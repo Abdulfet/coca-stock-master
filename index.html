@@ -13,8 +13,9 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
+      color-scheme: dark;
       --bg: #060a12; --surface: #0f172a; --surface-deep: #090f1d; --surface-elev: #070b14;
-      --surface-glass: rgba(15, 23, 42, 0.94); --nav-glass: rgba(15, 23, 42, 0.86);
+      --surface-glass: rgba(15, 23, 42, 0.95); --nav-glass: rgba(15, 23, 42, 0.88);
       --nav-border: rgba(255, 255, 255, 0.2); --shadow: rgba(0, 0, 0, 0.72);
       --border: #1e293b; --border-strong: #334155;
       --text: #f8fafc; --muted: #94a3b8;
@@ -49,6 +50,7 @@
     }
 
     [data-theme="light"] {
+      color-scheme: light;
       --bg: #f1f5f9; --surface: #ffffff; --surface-deep: #f8fafc; --surface-elev: #ffffff;
       --surface-glass: rgba(255, 255, 255, 0.96); --nav-glass: rgba(255, 255, 255, 0.95);
       --nav-border: rgba(15, 23, 42, 0.14); --shadow: rgba(15, 23, 42, 0.16);
@@ -91,6 +93,23 @@
     button:active:not(:disabled) { transform: scale(0.95); }
     button:disabled, .btn-busy { opacity: 0.5 !important; pointer-events: none !important; }
 
+    /* Chrome Autofill ነጭ ሳጥን መከላከያ */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill,
+    select:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 1000px var(--surface-deep) inset !important;
+      box-shadow: 0 0 0 1000px var(--surface-deep) inset !important;
+      -webkit-text-fill-color: var(--text) !important;
+      caret-color: var(--text);
+      transition: background-color 9999s ease-out 0s;
+    }
+    .doc-combo input:-webkit-autofill,
+    .inp.mono:-webkit-autofill {
+      -webkit-text-fill-color: var(--primary) !important;
+    }
+
     /* መግቢያ */
     .gate { position: fixed; inset: 0; z-index: 900; background: var(--gate-bg); display: flex; align-items: center; justify-content: center; padding: 14px; }
     .gate-card { width: 100%; max-width: 360px; background: var(--surface-glass); border: 1px solid var(--border-strong); border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 24px 48px var(--shadow); }
@@ -112,6 +131,7 @@
     .icon-btn { width: 34px; height: 32px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-deep); color: var(--primary); font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; }
     .icon-btn.back-btn { color: var(--text); font-size: 16px; }
     .icon-btn.pause-btn { color: var(--amber-ink); font-size: 13px; letter-spacing: 1px; }
+    .icon-btn.jump-btn { width: auto; min-width: 48px; padding: 0 9px; gap: 4px; font-size: 12.5px; color: var(--teal); border-color: var(--teal); background: var(--seg-teal-bg); }
     .icon-btn.on { background: rgba(14,165,233,0.22); border-color: var(--primary); color: var(--primary-ink); }
     .icon-btn.fmt-on { background: var(--seg-teal-bg); border-color: var(--teal); color: var(--teal-ink); }
     .icon-btn.voice-on { background: var(--seg-teal-bg); border-color: var(--teal); color: var(--teal-ink); }
@@ -119,11 +139,15 @@
     .brand-box { display: flex; flex-direction: column; min-width: 0; flex-shrink: 1; line-height: 1.18; }
     .brand-name { font-size: 12px; font-weight: 900; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-sub { font-size: 8.5px; font-weight: 800; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .focus-menu { position: absolute; top: 50px; left: 10px; min-width: 190px; background: var(--surface-elev); border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 500; box-shadow: 0 16px 36px var(--shadow); }
+
+    /* ፈጣን የገጽ መቀያየሪያ (ከበስተጀርባ መሸፈኛ ጋር) */
+    .focus-menu-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(2px); z-index: 490; display: none; }
+    .focus-menu-bg.open { display: block; }
+    .focus-menu { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); width: min(240px, calc(100% - 24px)); background: var(--surface-elev); border: 1.5px solid var(--teal); border-radius: 16px; padding: 7px; display: none; flex-direction: column; gap: 4px; z-index: 500; box-shadow: 0 18px 40px var(--shadow); }
     .focus-menu.open { display: flex; }
-    .focus-menu-item { height: 36px; padding: 0 10px; border-radius: 9px; border: none; background: transparent; color: var(--text); font-size: 12px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left; }
+    .focus-menu-item { height: 40px; padding: 0 12px; border-radius: 10px; border: none; background: transparent; color: var(--text); font-size: 13px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; }
     .focus-menu-item.active { background: var(--seg-adj-bg); color: var(--primary-ink); }
-    .wh-sel { margin-left: auto; max-width: 146px; height: 32px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--primary); background: var(--surface-deep); color: var(--primary); font-size: 11px; font-weight: 900; outline: none; flex-shrink: 0; }
+    .wh-sel { margin-left: auto; max-width: 142px; height: 32px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--primary); background: var(--surface-deep); color: var(--primary); font-size: 11px; font-weight: 900; outline: none; flex-shrink: 0; }
     .sync-pill { display: none; height: 28px; padding: 0 8px; border-radius: 14px; border: 1px solid var(--amber); background: var(--row-zero-bg); color: var(--amber-ink); font-size: 10px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
 
     /* ጎን ሜኑ + ዘመናዊ Toggle Switch */
@@ -147,11 +171,12 @@
     .view { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
     .view.active { display: flex; }
     .seg { display: flex; gap: 5px; margin-bottom: 6px; flex-shrink: 0; align-items: center; }
-    .seg-btn { flex: 1; height: 34px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+    .seg-btn { flex: 1; height: 34px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .seg-btn.out { background: var(--seg-out-bg); border-color: var(--rose); color: var(--rose-ink); }
     .seg-btn.in { background: var(--seg-in-bg); border-color: var(--emerald); color: var(--emerald-ink); }
     .seg-btn.adj { background: var(--seg-adj-bg); border-color: var(--primary); color: var(--primary-ink); }
     .seg-btn.teal { background: var(--seg-teal-bg); border-color: var(--teal); color: var(--teal-ink); }
+    .mode-badge { font-family: ui-monospace, monospace; font-size: 10px; padding: 1px 6px; border-radius: 9px; background: rgba(255,255,255,0.16); color: inherit; }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 6px; margin-bottom: 5px; flex-shrink: 0; }
     .inp, .sel, .txtarea { width: 100%; height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-deep); color: var(--text); font-size: 12px; font-weight: 800; outline: none; }
@@ -161,46 +186,55 @@
     .inp.sm { height: 30px; font-size: 11.5px; padding: 0 6px; }
     .grid-3 { display: grid; grid-template-columns: 1.15fr 1fr 0.95fr; gap: 5px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+
     .doc-combo { display: flex; border: 1.5px solid var(--primary); border-radius: 8px; overflow: hidden; height: 34px; background: var(--surface-deep); }
-    .doc-combo input { border: none; border-radius: 0; flex: 1; min-width: 0; text-align: center; color: var(--primary); font-family: ui-monospace, monospace; }
-    .btn-void-mini { border: none; border-left: 1px solid var(--void-mini-brd); background: var(--void-mini-bg); color: var(--rose-ink); padding: 0 7px; font-size: 9.5px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; }
+    .doc-combo input { border: none; border-radius: 0; flex: 1; min-width: 0; height: 100%; padding: 0 6px; background: transparent; text-align: center; color: var(--primary); font-family: ui-monospace, monospace; font-size: 13px; font-weight: 900; outline: none; }
+    .btn-void-mini { border: none; border-left: 1px solid var(--void-mini-brd); background: var(--void-mini-bg); color: var(--rose-ink); padding: 0 7px; font-size: 9.5px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; flex-shrink: 0; }
     .extra-fields { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
     .extra-fields:empty { display: none; margin-top: 0; }
     .extra-fields > * { flex: 1 1 110px; min-width: 96px; }
 
-    /* ገጽ 1: መመዝገቢያ */
+    /* ገጽ 1: መመዝገቢያ (ከ✕ ማጽጃ እና Flex Dock ጋር) */
     .quick-row { display: grid; grid-template-columns: 1fr 68px 40px; gap: 5px; margin-bottom: 6px; flex-shrink: 0; }
+    .search-wrap { position: relative; display: flex; align-items: center; min-width: 0; }
+    .search-wrap .inp { padding-right: 28px; }
+    .search-clr { position: absolute; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--border-strong); color: var(--text); font-size: 11px; font-weight: 900; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    .search-clr.show { display: inline-flex; }
     .btn-ok-sq { height: 34px; border: none; border-radius: 8px; background: var(--emerald); color: var(--btn-done-clr); font-size: 17px; font-weight: 900; cursor: pointer; }
-    .tiles { flex: 1 1 auto; min-height: 90px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(2, 1fr); align-content: start; gap: 5px; padding-bottom: 68px; }
-    .tiles.has-basket { padding-bottom: 8px; }
-    .shell.nav-hidden .tiles { padding-bottom: 14px; }
-    .tile { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
-    .tile.picked { border-color: var(--emerald); background: var(--tile-picked-bg); }
+
+    .tiles { flex: 1 1 auto; min-height: 75px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(2, 1fr); align-content: start; gap: 5px; padding-bottom: 76px; }
+    .shell.nav-hidden .tiles { padding-bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px)); }
+    .tiles.has-basket { padding-bottom: 8px !important; }
+    .tile { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; transition: opacity 0.12s ease, border-color 0.12s ease; }
+    .tile.out-zero { opacity: 0.56; }
+    .tile.picked { opacity: 1; border-color: var(--emerald); background: var(--tile-picked-bg); }
     .tile-top { display: flex; justify-content: space-between; gap: 4px; align-items: center; }
     .tile-name { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tile-bal { font-size: 11.5px; font-weight: 900; color: var(--emerald); font-family: ui-monospace, monospace; }
+    .tile-bal { font-size: 11.5px; font-weight: 900; color: var(--emerald); font-family: ui-monospace, monospace; flex-shrink: 0; }
     .tile-bal.zero { color: var(--amber); }
-    .tile-bot { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; color: var(--muted); font-weight: 800; }
-    .tile-cnt-btn { padding: 2px 6px; border-radius: 6px; border: 1px solid var(--teal); background: rgba(20,184,166,0.14); color: var(--teal-ink); font-size: 9.5px; font-weight: 900; cursor: pointer; }
+    .tile-bot { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.5px; color: var(--muted); font-weight: 800; }
+    .tile-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tile-cnt-btn { padding: 2px 6px; border-radius: 6px; border: 1px solid var(--teal); background: rgba(20,184,166,0.14); color: var(--teal-ink); font-size: 9.5px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
 
-    /* ቅርጫት + Dock */
-    .basket-wrap { display: none; flex: 0 0 auto; max-height: 36vh; flex-direction: column; margin-top: auto; margin-bottom: 60px; padding-top: 4px; }
-    .basket-list { overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; }
-    .b-row { height: 42px; background: var(--surface-glass); border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 21px; padding: 4px 8px 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; backdrop-filter: blur(6px); }
+    /* ቅርጫት + Dock (በFlex Flow — ከኪቦርድ ጋር ፈጽሞ አይጋጭም) */
+    .basket-wrap { display: none; flex: 0 0 auto; max-height: 29vh; flex-direction: column; padding-top: 5px; border-top: 1px solid var(--border); }
+    .basket-list { overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; padding-bottom: 2px; }
+    .b-row { height: 42px; background: var(--surface-glass); border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 21px; padding: 4px 8px 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
     .b-row.dragging { border-color: var(--teal); background: var(--seg-teal-bg); transform: scale(1.02); }
     .b-drag { min-width: 28px; height: 28px; border-radius: 14px; background: var(--primary); color: #fff; font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; touch-action: none; cursor: grab; }
     .b-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .b-qty { width: 60px; height: 29px; border-radius: 14px; border: 1.5px solid var(--primary); background: var(--surface-deep); color: var(--text); text-align: center; font-size: 12.5px; font-weight: 900; }
-    .b-del { width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--seg-out-bg); color: var(--rose-ink); font-weight: 900; cursor: pointer; }
+    .b-qty { width: 62px; height: 29px; border-radius: 14px; border: 1.5px solid var(--primary); background: var(--surface-deep); color: var(--text); text-align: center; font-size: 12.5px; font-weight: 900; outline: none; }
+    .b-qty.over-stock { border-color: var(--rose) !important; background: var(--seg-out-bg) !important; color: var(--rose-ink) !important; }
+    .b-del { width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--seg-out-bg); color: var(--rose-ink); font-weight: 900; cursor: pointer; flex-shrink: 0; }
 
-    .dock { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 14px); max-width: 626px; height: 46px; background: var(--surface-glass); border: 1.5px solid var(--primary); border-radius: 23px; padding: 4px 6px 4px 12px; display: none; align-items: center; justify-content: space-between; gap: 6px; z-index: 45; backdrop-filter: blur(8px); box-shadow: 0 10px 26px var(--shadow); }
+    .dock { width: 100%; height: 46px; background: var(--surface-glass); border: 1.5px solid var(--primary); border-radius: 23px; padding: 4px 6px 4px 12px; display: none; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; margin: 5px 0 max(8px, env(safe-area-inset-bottom)); box-shadow: 0 6px 18px var(--shadow); }
     .dock-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .dock-btn { height: 35px; padding: 0 12px; border: none; border-radius: 18px; font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
     .dock-btn.tally { background: var(--seg-teal-bg); border: 1px solid var(--teal); color: var(--teal-ink); }
     .dock-btn.out { background: var(--rose); color: #fff; }
     .dock-btn.in { background: var(--emerald); color: var(--btn-done-clr); }
 
-    /* ==================== ገጽ 2: ዘመናዊ ቆጠራ (v16) ==================== */
+    /* ==================== ገጽ 2: ዘመናዊ ቆጠራ (v17) ==================== */
     .t-cap-bar { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; flex-shrink: 0; }
     .t-cap-nav { width: 30px; height: 36px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--teal); font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
     .t-cap-main { flex: 1; min-width: 0; height: 36px; padding: 0 11px; border-radius: 18px; border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow: hidden; }
@@ -486,7 +520,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
         <span id="drawerUserInfo" style="font-size:11px;font-weight:800;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
         <button type="button" class="pdf-pill" style="height:26px;font-size:10px;" id="btnDrawerLang" onclick="toggleLang()"></button>
-        <span style="font-size:10px;font-weight:900;color:var(--teal);opacity:0.85;">v16</span>
+        <span style="font-size:10px;font-weight:900;color:var(--teal);opacity:0.85;">v17</span>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
     </div>
@@ -502,7 +536,7 @@
           <span class="brand-name" id="topBrand"></span>
           <span class="brand-sub" id="topOrgSub"></span>
         </div>
-        <button type="button" id="btnEntryQuickJump" class="icon-btn" style="display:none;width:auto;padding:0 8px;font-size:11px;color:var(--teal);" onclick="toggleFocusMenu()">🧭 ▾</button>
+        <button type="button" id="btnEntryQuickJump" class="icon-btn jump-btn" style="display:none;" onclick="toggleFocusMenu()">🧭 ▾</button>
       </div>
 
       <!-- የትኩረት ገጾች አሞሌ -->
@@ -519,6 +553,7 @@
       <select id="selWarehouse" class="wh-sel" onchange="switchWarehouse(this.value)"></select>
     </header>
 
+    <div id="focusMenuBg" class="focus-menu-bg" onclick="closeFocusMenu()"></div>
     <div id="focusMenu" class="focus-menu"></div>
 
     <!-- ገጽ 1: መመዝገቢያ -->
@@ -531,30 +566,35 @@
         <div id="entryOutForm">
           <div id="outMainRow" class="grid-3">
             <div class="doc-combo">
-              <input type="text" id="inpDocNo" onfocus="checkDocSilently()">
+              <input type="text" id="inpDocNo" autocomplete="off" onfocus="checkDocSilently()">
               <button type="button" id="btnVoidMini" class="btn-void-mini" onclick="promptDirectVoid()"></button>
             </div>
-            <input type="text" id="inpParty" class="inp">
-            <input type="text" id="inpRef" class="inp">
+            <input type="text" id="inpParty" class="inp" autocomplete="off">
+            <input type="text" id="inpRef" class="inp" autocomplete="off">
           </div>
           <div id="outExtraFields" class="extra-fields"></div>
         </div>
         <div id="entryInForm" style="display:none;">
           <div class="grid-3">
-            <input type="text" id="inpInSupplier" class="inp">
-            <input type="text" id="inpInDriver" class="inp">
-            <input type="text" id="inpInPlate" class="inp">
+            <input type="text" id="inpInSupplier" class="inp" autocomplete="off">
+            <input type="text" id="inpInDriver" class="inp" autocomplete="off">
+            <input type="text" id="inpInPlate" class="inp" autocomplete="off">
           </div>
           <div id="inExtraFields" class="extra-fields"></div>
         </div>
       </div>
 
       <div class="quick-row">
-        <input type="text" id="inpSearch" class="inp" oninput="onSmartDimInput(this); renderTiles()" onkeydown="if(event.key==='Enter') quickAdd()">
+        <div class="search-wrap">
+          <input type="text" id="inpSearch" class="inp" autocomplete="off" oninput="onSearchInput(this)" onkeydown="if(event.key==='Enter') quickAdd()">
+          <button type="button" id="btnClearSearch" class="search-clr" onclick="clearSearchBox()">✕</button>
+        </div>
         <input type="number" id="inpQuickQty" class="inp mono" min="1" inputmode="numeric" onkeydown="if(event.key==='Enter') quickAdd()">
         <button type="button" id="btnQuickAdd" class="btn-ok-sq" onclick="quickAdd()">✓</button>
       </div>
+
       <div id="tilesGrid" class="tiles"></div>
+
       <div id="basketWrap" class="basket-wrap"><div id="basketList" class="basket-list"></div></div>
       <div id="submitDock" class="dock">
         <span id="lblDockTot" style="font-size:11px;font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
@@ -565,7 +605,7 @@
       </div>
     </section>
 
-    <!-- ገጽ 2: ዘመናዊ ቆጠራ (v16) -->
+    <!-- ገጽ 2: ዘመናዊ ቆጠራ (v17) -->
     <section id="viewTally" class="view">
       <div class="seg">
         <button type="button" id="btnTTicket" class="seg-btn teal" onclick="setTallyTab('TICKET')"></button>
@@ -881,6 +921,7 @@
         tCfgVoice: 'የድምፅ ቆጠራ አብራ (🔊)',
         tCfgHaptic: 'ጠንካራ ንዝረት (ለጫጫታ መጋዘን)',
         dockTot: (c, q) => `${c} ዓይነት (${q})`,
+        errStockExceed: (n, s) => `⚠️ «${n}» በመጋዘን ያለው ${s} ፍሬ ብቻ ነው`,
         dCols: ['ሰነድ', 'ዕቃ', 'መነሻ', 'ገቢ', 'ወጪ', 'ቀሪ', 'ደንበኛ / ምክንያት', 'ፓድ / ታርጋ', 'ቀን', '⚙️'],
         dPdfMap: { doc: 'ሰነድ', item: 'ዕቃ', open: 'መነሻ', inq: 'ገቢ', outq: 'ወጪ', bal: 'ቀሪ', party: 'ደንበኛ / አቅራቢ', ref: 'ፓድ / ታርጋ', date: 'ቀን' },
         sCols: ['ረድፍ', 'የዕቃው አይነት', 'መነሻ', 'የገባ', 'የወጣ', 'ቀሪ', '⚙️'],
@@ -1054,7 +1095,8 @@
         tCfgAutoPause: 'Auto-Pause on App Switch',
         tCfgVoice: 'Voice Callout ON (🔊)',
         tCfgHaptic: 'Strong Industrial Vibration',
-        dockTot: (c, q) => `${c} items (${q})`,
+        dockTot: (c, q) => `${c} ${c === 1 ? 'item' : 'items'} (${q})`,
+        errStockExceed: (n, s) => `⚠️ Only ${s} in stock for "${n}"`,
         dCols: ['Doc', 'Item', 'Open', 'In', 'Out', 'Bal', 'Party / Reason', 'Pad / Plate', 'Date', '⚙️'],
         dPdfMap: { doc: 'Doc', item: 'Item', open: 'Open', inq: 'In', outq: 'Out', bal: 'Bal', party: 'Party', ref: 'Pad / Plate', date: 'Date' },
         sCols: ['Row', 'Item Name', 'Open', 'In', 'Out', 'Bal', '⚙️'],
@@ -1187,7 +1229,10 @@
     let whData = { warehouse: {}, items: [], categories: [], racks: [], slot_map: {}, last_doc_num: 0, next_doc_num: 1, pending_adjustments_count: 0, is_branch_admin: false, is_org_admin: false, org_warehouses: [] };
     let cachedChannels = [];
     let entryMode = 'OUT';
-    let basket = [];
+    // ለወጪ እና ለገቢ የተለያዩ ቅርጫቶች (በስህተት እንዳይደበላለቁ)
+    let baskets = { OUT: [], IN: [] };
+    function getBasket() { return baskets[entryMode] || (baskets[entryMode] = []); }
+    function clearActiveBasket() { baskets[entryMode] = []; }
 
     let tallyTab = 'TICKET';
     let carryMult = 5;
@@ -1298,6 +1343,15 @@
       }
     }
 
+    function normalizeForSort(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/©/g, 'ø')
+        .replace(/[x*]/g, '×')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function parseLtzInfo(name) {
       const m = String(name || '').trim().match(/^(\d+(?:\.\d+)?)\s*([LTZ])\s*[×x*]\s*(\d+(?:\.\d+)?)/i);
       if (!m) return null;
@@ -1305,7 +1359,7 @@
       return { size: parseFloat(m[1]), thick: parseFloat(m[3]), letterRank, groupKey: `${m[1]}_${m[3]}` };
     }
 
-    function naturalTokens(str) { return String(str || '').toLowerCase().match(/(\d+(?:\.\d+)?|\D+)/g) || []; }
+    function naturalTokens(str) { return normalizeForSort(str).match(/(\d+(?:\.\d+)?|\D+)/g) || []; }
 
     function compareItemsSmart(aName, bName, catName = '') {
       const isLtzCat = /ltz/i.test(catName);
@@ -1757,9 +1811,9 @@
       vib(25);
       if (session?.token) callRpc('rpc_logout', { p_token: session.token }).catch(() => {});
       releaseWakeLock();
-      session = null; basket = []; dailyRows = []; stockRows = []; cachedChannels = []; currentWhId = '';
+      session = null; baskets = { OUT: [], IN: [] }; dailyRows = []; stockRows = []; cachedChannels = []; currentWhId = '';
       localStorage.removeItem(SESSION_KEY);
-      closeDrawer(); closeSheetFormatBar();
+      closeDrawer(); closeFocusMenu(); closeSheetFormatBar();
       document.getElementById('appShell').style.display = 'none';
       document.getElementById('loginGate').style.display = 'flex';
       document.getElementById('inpLoginPin').value = '';
@@ -1823,7 +1877,7 @@
 
     function switchWarehouse(id) {
       vib(18);
-      basket = [];
+      baskets = { OUT: [], IN: [] };
       dailyRows = [];
       stockRows = [];
       selectedPdfIds = {};
@@ -1831,7 +1885,7 @@
       loadWarehouseData(id);
     }
 
-    // ==================== ገጽ 1: መመዝገቢያ ====================
+    // ==================== ገጽ 1: መመዝገቢያ (v17 Fixed) ====================
     function renderCustomFieldsHtml(mode, prefix, valuesMap = {}, onChangeExpr = '') {
       return getCustomFieldsFor(mode).map((cf) => {
         const val = valuesMap[cf.id] ?? '';
@@ -1847,7 +1901,7 @@
         }
         const inputType = cf.type === 'number' ? 'number' : (cf.type === 'date' ? 'date' : 'text');
         const cls = `inp ${prefix ? '' : 'sm'} ${cf.type === 'number' ? 'mono' : ''} cf-inp`;
-        return `<input type="${inputType}" ${idAttr} ${dataAttr} class="${cls}" value="${esc(val)}" placeholder="${esc(cf.label)}" ${ev ? `oninput="${ev}"` : ''}>`;
+        return `<input type="${inputType}" ${idAttr} ${dataAttr} class="${cls}" value="${esc(val)}" placeholder="${esc(cf.label)}" autocomplete="off" ${ev ? `oninput="${ev}"` : ''}>`;
       }).join('');
     }
 
@@ -1858,56 +1912,113 @@
       mainRow.className = formCfg.outShowPad ? 'grid-3' : 'grid-2';
 
       const outEx = [];
-      if (formCfg.outShowKg) outEx.push(`<input type="number" id="inpOutKg" class="inp mono" placeholder="${esc(t('kgPh'))}">`);
-      if (formCfg.outShowDriver) outEx.push(`<input type="text" id="inpOutDriver" class="inp" placeholder="${esc(t('driverPh'))}">`);
-      if (formCfg.outShowPlate) outEx.push(`<input type="text" id="inpOutPlate" class="inp" placeholder="${esc(t('platePh'))}">`);
-      if (formCfg.outShowNote) outEx.push(`<input type="text" id="inpOutNote" class="inp" placeholder="${esc(t('notePh'))}">`);
+      if (formCfg.outShowKg) outEx.push(`<input type="number" id="inpOutKg" class="inp mono" autocomplete="off" placeholder="${esc(t('kgPh'))}">`);
+      if (formCfg.outShowDriver) outEx.push(`<input type="text" id="inpOutDriver" class="inp" autocomplete="off" placeholder="${esc(t('driverPh'))}">`);
+      if (formCfg.outShowPlate) outEx.push(`<input type="text" id="inpOutPlate" class="inp" autocomplete="off" placeholder="${esc(t('platePh'))}">`);
+      if (formCfg.outShowNote) outEx.push(`<input type="text" id="inpOutNote" class="inp" autocomplete="off" placeholder="${esc(t('notePh'))}">`);
       outEx.push(renderCustomFieldsHtml('OUT', 'cfOut_'));
       document.getElementById('outExtraFields').innerHTML = outEx.join('');
 
       const inEx = [];
-      if (formCfg.inShowDocNo) inEx.push(`<input type="text" id="inpInDocNo" class="inp mono" placeholder="${esc(t('docPh'))}">`);
-      if (formCfg.inShowKg) inEx.push(`<input type="number" id="inpInKg" class="inp mono" placeholder="${esc(t('kgPh'))}">`);
-      if (formCfg.inShowNote) inEx.push(`<input type="text" id="inpInNote" class="inp" placeholder="${esc(t('notePh'))}">`);
+      if (formCfg.inShowDocNo) inEx.push(`<input type="text" id="inpInDocNo" class="inp mono" autocomplete="off" placeholder="${esc(t('docPh'))}">`);
+      if (formCfg.inShowKg) inEx.push(`<input type="number" id="inpInKg" class="inp mono" autocomplete="off" placeholder="${esc(t('kgPh'))}">`);
+      if (formCfg.inShowNote) inEx.push(`<input type="text" id="inpInNote" class="inp" autocomplete="off" placeholder="${esc(t('notePh'))}">`);
       inEx.push(renderCustomFieldsHtml('IN', 'cfIn_'));
       document.getElementById('inExtraFields').innerHTML = inEx.join('');
     }
 
+    function updateEntryModeButtons() {
+      const outC = baskets.OUT.length, inC = baskets.IN.length;
+      const bOut = document.getElementById('btnModeOut');
+      const bIn = document.getElementById('btnModeIn');
+      if (bOut) {
+        bOut.className = 'seg-btn' + (entryMode === 'OUT' ? ' out' : '');
+        bOut.innerHTML = `<span>${esc(t('modeOut'))}</span>${outC ? `<span class="mode-badge">${outC}</span>` : ''}`;
+      }
+      if (bIn) {
+        bIn.className = 'seg-btn' + (entryMode === 'IN' ? ' in' : '');
+        bIn.innerHTML = `<span>${esc(t('modeIn'))}</span>${inC ? `<span class="mode-badge">${inC}</span>` : ''}`;
+      }
+    }
+
     function setEntryMode(m) {
       entryMode = m; vib(18);
-      document.getElementById('btnModeOut').className = 'seg-btn' + (m === 'OUT' ? ' out' : '');
-      document.getElementById('btnModeIn').className = 'seg-btn' + (m === 'IN' ? ' in' : '');
       document.getElementById('entryOutForm').style.display = m === 'OUT' ? 'block' : 'none';
       document.getElementById('entryInForm').style.display = m === 'IN' ? 'block' : 'none';
-      if (m === 'OUT') document.getElementById('inpDocNo').value = String(whData.next_doc_num || 1);
+      if (m === 'OUT' && !document.getElementById('inpDocNo').value.trim()) {
+        document.getElementById('inpDocNo').value = String(whData.next_doc_num || 1);
+      }
+      updateEntryModeButtons();
       renderBasket();
+      renderTiles();
+    }
+
+    function updateSearchClearBtn() {
+      const inp = document.getElementById('inpSearch');
+      const btn = document.getElementById('btnClearSearch');
+      if (inp && btn) btn.classList.toggle('show', Boolean(inp.value.trim()));
+    }
+
+    function onSearchInput(el) {
+      onSmartDimInput(el);
+      updateSearchClearBtn();
+      renderTiles();
+    }
+
+    function clearSearchBox() {
+      vib(14);
+      const inp = document.getElementById('inpSearch');
+      if (inp) inp.value = '';
+      updateSearchClearBtn();
+      renderTiles();
+      inp?.focus();
     }
 
     function renderTiles() {
-      const q = document.getElementById('inpSearch').value.trim().toLowerCase();
-      const picked = {}; basket.forEach((b) => { picked[b.item_id] = b.qty; });
+      const q = normalizeForSort(document.getElementById('inpSearch').value);
+      const curBasket = getBasket();
+      const picked = {}; curBasket.forEach((b) => { picked[b.item_id] = b.qty; });
       const grid = document.getElementById('tilesGrid');
+      const isOut = entryMode === 'OUT';
+
       const sorted = (whData.items || []).slice().sort((a, b) => {
+        // በወጪ ላይ ስቶክ ያላቸው ዕቃዎች ከ0-ስቶክ ዕቃዎች በላይ ቅድሚያ ያገኛሉ
+        if (isOut) {
+          const aHas = Number(a.stock || 0) > 0 ? 0 : 1;
+          const bHas = Number(b.stock || 0) > 0 ? 0 : 1;
+          if (aHas !== bHas) return aHas - bHas;
+        }
         const ca = (a.category_name || '').localeCompare(b.category_name || '');
         if (ca !== 0) return ca;
         return compareItemsSmart(a.name, b.name, a.category_name || '');
       });
-      const filtered = sorted.filter((it) => !q || it.name.toLowerCase().includes(q) || (it.category_name || '').toLowerCase().includes(q));
+
+      const filtered = sorted.filter((it) => {
+        if (!q) return true;
+        return normalizeForSort(it.name).includes(q) || normalizeForSort(it.category_name || '').includes(q);
+      });
+
       if (!filtered.length) {
         grid.innerHTML = `<div style="grid-column:span 2;text-align:center;padding:18px;color:var(--muted);font-weight:800;">${esc(t('noItems'))}</div>`;
         return;
       }
-      grid.innerHTML = filtered.map((it) => `
-        <div class="tile ${picked[it.id] ? 'picked' : ''}" onclick="pickTile('${escJs(it.id)}')">
-          <div class="tile-top">
-            <span class="tile-name">${esc(it.name)}</span>
-            <span class="tile-bal ${it.stock === 0 ? 'zero' : ''}">${Number(it.stock).toLocaleString()}</span>
-          </div>
-          <div class="tile-bot">
-            <span>📍 ${esc((it.slots || []).join(', ') || '-')}</span>
-            <button type="button" class="tile-cnt-btn" onclick="event.stopPropagation(); openInTally('${escJs(it.id)}')">🧮 ${esc(t('countBtn'))}</button>
-          </div>
-        </div>`).join('');
+
+      grid.innerHTML = filtered.map((it) => {
+        const isZero = Number(it.stock || 0) <= 0;
+        const slots = (it.slots || []).filter(Boolean);
+        const subText = slots.length ? `📍 ${slots.join(', ')}` : (it.category_name || '');
+        return `
+          <div class="tile ${picked[it.id] ? 'picked' : ''} ${isOut && isZero ? 'out-zero' : ''}" onclick="pickTile('${escJs(it.id)}')">
+            <div class="tile-top">
+              <span class="tile-name">${esc(it.name)}</span>
+              <span class="tile-bal ${isZero ? 'zero' : ''}">${Number(it.stock).toLocaleString()}</span>
+            </div>
+            <div class="tile-bot">
+              <span class="tile-sub">${esc(subText)}</span>
+              <button type="button" class="tile-cnt-btn" onclick="event.stopPropagation(); openInTally('${escJs(it.id)}')">🧮 ${esc(t('countBtn'))}</button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function pickTile(id) {
@@ -1915,20 +2026,21 @@
       const it = whData.items.find((x) => x.id === id);
       if (!it) return;
       document.getElementById('inpSearch').value = it.name;
+      updateSearchClearBtn();
       document.getElementById('inpQuickQty').focus();
     }
 
     function quickAdd() {
       vib(18);
       const rawName = formatSmartDim(document.getElementById('inpSearch').value.trim());
-      const q = rawName.toLowerCase();
+      const q = normalizeForSort(rawName);
       const qty = Math.floor(Number(document.getElementById('inpQuickQty').value || 0));
       if (!rawName || qty <= 0) return;
 
       const all = whData.items || [];
-      let it = all.find((x) => x.name.toLowerCase() === q);
+      let it = all.find((x) => normalizeForSort(x.name) === q);
       if (!it) {
-        const partials = all.filter((x) => x.name.toLowerCase().includes(q));
+        const partials = all.filter((x) => normalizeForSort(x.name).includes(q));
         if (partials.length === 1) it = partials[0];
         else if (partials.length > 1) {
           showToast(t('quickMultiHint')(partials.length));
@@ -1956,9 +2068,10 @@
             closeMainModal();
             if (res.success && res.item_id) {
               await loadWarehouseData(currentWhId);
-              addToBasket(res.item_id, rawName, qty, null);
               document.getElementById('inpSearch').value = '';
               document.getElementById('inpQuickQty').value = '';
+              updateSearchClearBtn();
+              addToBasket(res.item_id, rawName, qty, null);
               showToast(t('savedOk'));
             } else showToast(t('errGeneric'));
           });
@@ -1966,16 +2079,35 @@
         return;
       }
 
-      addToBasket(it.id, it.name, qty, null);
+      // በወጪ ላይ ከስቶክ በላይ ከሆነ ወዲያውኑ ማስጠንቀቂያ መስጠት
+      if (entryMode === 'OUT') {
+        const curBasket = getBasket();
+        const existing = curBasket.find((x) => x.item_id === it.id);
+        const totalReq = (existing ? Number(existing.qty || 0) : 0) + qty;
+        const avail = Number(it.stock || 0);
+        if (totalReq > avail) {
+          vib([60, 40, 60]);
+          showToast(t('errStockExceed')(it.name, avail.toLocaleString()));
+          return;
+        }
+      }
+
+      // ቅድሚያ መፈለጊያውን አጽድቶ ከዚያ ቅርጫት + ሙሉ ዝርዝር መሳል (በ1 ዕቃ እንዳይጣበቅ)
       document.getElementById('inpSearch').value = '';
       document.getElementById('inpQuickQty').value = '';
+      updateSearchClearBtn();
+      addToBasket(it.id, it.name, qty, null);
     }
 
     function addToBasket(item_id, name, qty, tally_proof) {
-      const f = basket.find((x) => x.item_id === item_id);
+      const curBasket = getBasket();
+      const f = curBasket.find((x) => x.item_id === item_id);
       if (f) { f.qty += qty; if (tally_proof) f.tally_proof = tally_proof; }
-      else basket.push({ item_id, name, qty, tally_proof });
-      vib(22); renderBasket(); renderTiles();
+      else curBasket.push({ item_id, name, qty, tally_proof });
+      vib(22);
+      updateEntryModeButtons();
+      renderBasket();
+      renderTiles();
     }
 
     function renderBasket() {
@@ -1984,8 +2116,10 @@
       const dock = document.getElementById('submitDock');
       const grid = document.getElementById('tilesGrid');
       const active = currentView === 'entry';
+      const curBasket = getBasket();
+      updateEntryModeButtons();
 
-      if (!basket.length) {
+      if (!curBasket.length) {
         wrap.style.display = 'none'; dock.style.display = 'none'; grid.classList.remove('has-basket');
         updateShellFocusState();
         return;
@@ -1994,23 +2128,33 @@
       updateShellFocusState();
 
       list.innerHTML = '';
-      basket.forEach((b, i) => {
+      curBasket.forEach((b, i) => {
+        const itemObj = (whData.items || []).find((x) => x.id === b.item_id);
+        const isOver = entryMode === 'OUT' && itemObj && Number(b.qty || 0) > Number(itemObj.stock || 0);
         const row = document.createElement('div');
         row.className = 'b-row';
         row.innerHTML = `
           <span class="b-drag">${i + 1}</span>
           <span class="b-name">${esc(b.name)} ${b.tally_proof ? `<small style="color:var(--teal);">🧮${b.tally_proof.strokes.length}</small>` : ''}</span>
-          <input type="number" class="b-qty" value="${b.qty}" min="1">
+          <input type="number" class="b-qty ${isOver ? 'over-stock' : ''}" value="${b.qty}" min="1">
           <button type="button" class="b-del">✕</button>`;
 
         row.querySelector('.b-drag').addEventListener('pointerdown', (e) => startBasketDrag(row, e));
         row.querySelector('.b-qty').addEventListener('input', (e) => {
           const curIdx = Array.from(list.children).indexOf(row);
-          if (curIdx >= 0) { basket[curIdx].qty = Math.max(1, Math.floor(Number(e.target.value) || 1)); updateDockTot(); }
+          if (curIdx >= 0) {
+            const v = Math.max(1, Math.floor(Number(e.target.value) || 1));
+            curBasket[curIdx].qty = v;
+            const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
+            const over = entryMode === 'OUT' && itO && v > Number(itO.stock || 0);
+            e.target.classList.toggle('over-stock', Boolean(over));
+            if (over) showToast(t('errStockExceed')(itO.name, Number(itO.stock || 0).toLocaleString()));
+            updateDockTot();
+          }
         });
         row.querySelector('.b-del').addEventListener('click', () => {
           const curIdx = Array.from(list.children).indexOf(row);
-          if (curIdx >= 0) { basket.splice(curIdx, 1); vib(18); renderBasket(); renderTiles(); }
+          if (curIdx >= 0) { curBasket.splice(curIdx, 1); vib(18); renderBasket(); renderTiles(); }
         });
         list.appendChild(row);
       });
@@ -2018,8 +2162,9 @@
     }
 
     function updateDockTot() {
-      const tot = basket.reduce((s, b) => s + Number(b.qty || 0), 0);
-      document.getElementById('lblDockTot').textContent = t('dockTot')(basket.length, tot.toLocaleString());
+      const curBasket = getBasket();
+      const tot = curBasket.reduce((s, b) => s + Number(b.qty || 0), 0);
+      document.getElementById('lblDockTot').textContent = t('dockTot')(curBasket.length, tot.toLocaleString());
       document.getElementById('btnSendToTally').textContent = t('btnToTally');
       const btn = document.getElementById('btnCommitDoc');
       btn.className = 'dock-btn ' + (entryMode === 'OUT' ? 'out' : 'in');
@@ -2027,7 +2172,8 @@
     }
 
     function startBasketDrag(rowEl, e) {
-      if (basket.length <= 1) return;
+      const curBasket = getBasket();
+      if (curBasket.length <= 1) return;
       e.preventDefault();
       const list = document.getElementById('basketList');
       dragEl = rowEl; dragIdx = Array.from(list.children).indexOf(rowEl);
@@ -2039,8 +2185,8 @@
         for (let i = 0; i < rows.length; i++) {
           const r = rows[i].getBoundingClientRect();
           if (ev.clientY >= r.top && ev.clientY <= r.bottom && i !== dragIdx) {
-            const moved = basket.splice(dragIdx, 1)[0];
-            basket.splice(i, 0, moved);
+            const moved = curBasket.splice(dragIdx, 1)[0];
+            curBasket.splice(i, 0, moved);
             list.insertBefore(dragEl, i < dragIdx ? rows[i] : rows[i].nextSibling);
             dragIdx = i; vib(14);
             Array.from(list.children).forEach((el, k) => el.querySelector('.b-drag').textContent = k + 1);
@@ -2091,20 +2237,23 @@
     }
 
     function clearEntryInputs() {
-      basket = [];
-      ['inpParty','inpRef','inpOutKg','inpOutDriver','inpOutPlate','inpOutNote','inpInSupplier','inpInDriver','inpInPlate','inpInDocNo','inpInKg','inpInNote'].forEach((id) => {
-        const el = document.getElementById(id); if (el) el.value = '';
-      });
-      document.querySelectorAll('#outExtraFields .cf-inp, #inExtraFields .cf-inp').forEach((el) => { el.value = ''; });
+      clearActiveBasket();
+      const ids = entryMode === 'OUT'
+        ? ['inpParty','inpRef','inpOutKg','inpOutDriver','inpOutPlate','inpOutNote']
+        : ['inpInSupplier','inpInDriver','inpInPlate','inpInDocNo','inpInKg','inpInNote'];
+      ids.forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+      const sel = entryMode === 'OUT' ? '#outExtraFields .cf-inp' : '#inExtraFields .cf-inp';
+      document.querySelectorAll(sel).forEach((el) => { el.value = ''; });
       renderBasket(); renderTiles();
     }
 
     function sendBasketToTally() {
-      if (!basket.length) return;
+      const curBasket = getBasket();
+      if (!curBasket.length) return;
       vib([25, 20, 30]);
       const raw = readEntryRawFields();
       const id = 'tk_' + Date.now() + '_' + Math.floor(Math.random() * 99);
-      const tkItems = basket.map((b) => ({ item_id: b.item_id, name: b.name, target: Number(b.qty || 0), strokes: [] }));
+      const tkItems = curBasket.map((b) => ({ item_id: b.item_id, name: b.name, target: Number(b.qty || 0), strokes: [] }));
       tickets.push({
         id, dir: entryMode,
         docNo: raw.docNo, party: raw.party, pad: raw.pad,
@@ -2136,6 +2285,17 @@
       if (!itemsPayload.length) { showToast(t('errNeedCount')); return; }
       if (docType === 'OUT' && !docNo) { showToast(t('errNeedDoc')); return; }
 
+      if (docType === 'OUT') {
+        for (const p of itemsPayload) {
+          const it = (whData.items || []).find((x) => x.id === p.item_id);
+          if (it && Number(p.qty || 0) > Number(it.stock || 0)) {
+            vib([60, 40, 60]);
+            showToast(t('errStockExceed')(it.name, Number(it.stock || 0).toLocaleString()));
+            return;
+          }
+        }
+      }
+
       await withBusy(btnEl, async () => {
         if (docType === 'OUT' && navigator.onLine) {
           try {
@@ -2156,10 +2316,11 @@
     }
 
     function handleDocumentSubmit(btnEl) {
+      const curBasket = getBasket();
       const hdr = buildHeaderPayload(entryMode, readEntryRawFields());
       submitGenericDocument(
         entryMode, hdr.docNo, hdr.party, hdr.ref,
-        basket.map((b) => ({ item_id: b.item_id, qty: b.qty, tally_proof: b.tally_proof || null })),
+        curBasket.map((b) => ({ item_id: b.item_id, qty: b.qty, tally_proof: b.tally_proof || null })),
         () => clearEntryInputs(),
         btnEl
       );
@@ -2256,7 +2417,7 @@
       });
     }
 
-    // ==================== ገጽ 2: ዘመናዊ ቆጠራ ሞተር (v16) ====================
+    // ==================== ገጽ 2: ዘመናዊ ቆጠራ ሞተር (v17) ====================
     function getTallyStorageKey() { return TALLY_STATE_PREFIX + (currentWhId || 'default'); }
 
     function normalizeTicket(tk) {
@@ -2522,9 +2683,9 @@
     }
 
     function filterAuditItemSel(q) {
-      const clean = q.trim().toLowerCase();
+      const clean = normalizeForSort(q);
       document.getElementById('audModSel').innerHTML = (whData.items || [])
-        .filter((it) => !clean || it.name.toLowerCase().includes(clean))
+        .filter((it) => !clean || normalizeForSort(it.name).includes(clean))
         .sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''))
         .map((it) => `<option value="${esc(it.id)}" ${it.id === auditTally.itemId ? 'selected' : ''}>${esc(it.name)} (${it.stock})</option>`).join('');
     }
@@ -2585,9 +2746,9 @@
     }
 
     function filterTkItemSelect(q) {
-      const clean = q.trim().toLowerCase();
+      const clean = normalizeForSort(q);
       document.getElementById('tkModSel').innerHTML = (whData.items || [])
-        .filter((it) => !clean || it.name.toLowerCase().includes(clean))
+        .filter((it) => !clean || normalizeForSort(it.name).includes(clean))
         .sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''))
         .map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.stock})</option>`).join('');
     }
@@ -3422,7 +3583,7 @@
     }
 
     function renderDaily() {
-      const q = document.getElementById('inpDailySearch').value.trim().toLowerCase();
+      const q = normalizeForSort(document.getElementById('inpDailySearch').value);
       const isWys = activeFmtSheet === 'daily';
       const cfg = sheetCfgs.daily;
       const showAct = !isWys && Boolean(uiCfg.showDailyActions);
@@ -3448,7 +3609,7 @@
 
       ordered.forEach((r) => {
         if (zeroFilter && !r.is_zero_stock) return;
-        const txt = `${r.doc_no} ${r.item_name} ${r.party_name} ${r.ref_no} ${r.date_str}`.toLowerCase();
+        const txt = normalizeForSort(`${r.doc_no} ${r.item_name} ${r.party_name} ${r.ref_no} ${r.date_str}`);
         if (q && !txt.includes(q)) return;
 
         if (!q && lastDoc && lastDoc !== r.document_id) html.push(`<tr class="r-sp"><td colspan="${colSpan}"></td></tr>`);
@@ -3678,11 +3839,11 @@
     }
 
     function buildOrderedStockGroups(sourceRows, queryText = '') {
-      const q = queryText.trim().toLowerCase();
+      const q = normalizeForSort(queryText);
       const byCat = {};
       sourceRows.forEach((r) => {
         const cat = (r.category_name || 'ጠቅላላ').trim();
-        if (q && !r.item_name.toLowerCase().includes(q) && !cat.toLowerCase().includes(q)) return;
+        if (q && !normalizeForSort(r.item_name).includes(q) && !normalizeForSort(cat).includes(q)) return;
         if (!byCat[cat]) byCat[cat] = [];
         byCat[cat].push(r);
       });
@@ -4570,14 +4731,14 @@
       const rk = racks.find((r) => r.code === activeRack) || racks[0];
       const grid = document.getElementById('rackGrid');
       if (!rk) { grid.innerHTML = ''; return; }
-      const q = document.getElementById('inpMapSearch').value.trim().toLowerCase();
+      const q = normalizeForSort(document.getElementById('inpMapSearch').value);
       grid.style.gridTemplateColumns = `repeat(${rk.cols}, 1fr)`;
       const cells = [];
       for (let i = 1; i <= rk.cols * rk.rows; i++) {
         const sid = `${rk.code}-${i < 10 ? '0' + i : i}`;
         const list = whData.slot_map?.[sid] || [];
         const names = list.map((x) => x.item_name);
-        const hl = q && names.some((n) => n.toLowerCase().includes(q));
+        const hl = q && names.some((n) => normalizeForSort(n).includes(q));
         const cls = bulkMapSlots[sid] ? 'sel' : (hl ? 'hl' : (names.length ? 'used' : ''));
         cells.push(`<div class="bin ${cls}" onclick="onBinClick('${escJs(sid)}')"><span class="bin-id">${esc(sid)}</span><span class="bin-it">${names.length ? esc(names.join('፣ ')) : esc(t('emptySlot'))}</span></div>`);
       }
@@ -4657,7 +4818,7 @@
     function jumpToScannedSlot(code) { const clean = String(code || '').trim().toUpperCase(); if (!clean) return; closeMainModal(); const rk = clean.split('-')[0]; if ((whData.racks || []).some((r) => r.code === rk)) activeRack = rk; renderMap(); openBinModal(clean); }
 
     // ==================== ጎን ሜኑ (ላይት/ናይት ሙድ + ዘመናዊ Switch) ====================
-    function openDrawer() { vib(15); document.getElementById('focusMenu')?.classList.remove('open'); document.getElementById('drawerBg').style.display = 'block'; document.getElementById('drawer').classList.add('open'); }
+    function openDrawer() { vib(15); closeFocusMenu(); document.getElementById('drawerBg').style.display = 'block'; document.getElementById('drawer').classList.add('open'); }
     function closeDrawer() { document.getElementById('drawerBg').style.display = 'none'; document.getElementById('drawer').classList.remove('open'); }
 
     function toggleAlwaysHideNav(checked) {
@@ -5176,7 +5337,7 @@
 
     // ==================== Smart Focus Mode + Safe Edge-to-Edge Swipe + ዳሰሳ ====================
     function openMainModal(title, bodyHtml, footHtml) {
-      document.getElementById('focusMenu')?.classList.remove('open');
+      closeFocusMenu();
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalBody').innerHTML = bodyHtml;
       document.getElementById('modalFoot').innerHTML = footHtml;
@@ -5184,13 +5345,18 @@
     }
     function closeMainModal() { stopQrCamera(); document.getElementById('mainModal').classList.remove('open'); }
 
+    function closeFocusMenu() {
+      document.getElementById('focusMenu')?.classList.remove('open');
+      document.getElementById('focusMenuBg')?.classList.remove('open');
+    }
+
     function updateShellFocusState() {
       const shell = document.getElementById('appShell');
       if (!shell) return;
       const isFocus = currentView !== 'entry';
       shell.classList.toggle('focus-mode', isFocus);
       shell.classList.toggle('view-tally', currentView === 'tally');
-      const hideNav = isFocus || Boolean(uiCfg.alwaysHideBottomNav) || (currentView === 'entry' && basket.length > 0);
+      const hideNav = isFocus || Boolean(uiCfg.alwaysHideBottomNav) || (currentView === 'entry' && getBasket().length > 0);
       shell.classList.toggle('nav-hidden', hideNav);
 
       const jumpBtn = document.getElementById('btnEntryQuickJump');
@@ -5200,8 +5366,9 @@
     function toggleFocusMenu() {
       vib(14);
       const menu = document.getElementById('focusMenu');
+      const bg = document.getElementById('focusMenuBg');
       if (!menu) return;
-      if (menu.classList.contains('open')) { menu.classList.remove('open'); return; }
+      if (menu.classList.contains('open')) { closeFocusMenu(); return; }
       const opts = [
         { k: 'entry', ico: '📝', lbl: t('navEntry') },
         { k: 'tally', ico: '🧮', lbl: t('navTally') },
@@ -5210,22 +5377,23 @@
         { k: 'map',   ico: '🗺️', lbl: t('navMap') },
       ];
       menu.innerHTML = opts.map((o) => `
-        <button type="button" class="focus-menu-item ${currentView === o.k ? 'active' : ''}" onclick="document.getElementById('focusMenu').classList.remove('open');switchView('${o.k}')">
+        <button type="button" class="focus-menu-item ${currentView === o.k ? 'active' : ''}" onclick="closeFocusMenu();switchView('${o.k}')">
           <span>${o.ico}</span><span>${esc(o.lbl)}</span>
         </button>`).join('');
       menu.classList.add('open');
+      bg?.classList.add('open');
     }
 
     function exitFocusToEntry() {
       vib(16);
-      document.getElementById('focusMenu')?.classList.remove('open');
+      closeFocusMenu();
       if (activeFmtSheet) closeSheetFormatBar();
       switchView('entry', false);
     }
 
     function switchView(name, pushHist = true) {
       vib(16);
-      document.getElementById('focusMenu')?.classList.remove('open');
+      closeFocusMenu();
       if (activeFmtSheet && activeFmtSheet !== name) closeSheetFormatBar();
       if (currentView === 'tally' && name !== 'tally') releaseWakeLock();
 
@@ -5239,7 +5407,7 @@
       document.getElementById(nav[name]).classList.add('active');
 
       selectedPdfIds = {}; updatePdfBar();
-      document.getElementById('submitDock').style.display = (name === 'entry' && basket.length) ? 'flex' : 'none';
+      document.getElementById('submitDock').style.display = (name === 'entry' && getBasket().length) ? 'flex' : 'none';
       updateShellFocusState();
 
       if (pushHist && name !== 'entry' && prevView === 'entry') {
@@ -5254,6 +5422,7 @@
 
     window.addEventListener('popstate', () => {
       if (document.getElementById('mainModal')?.classList.contains('open')) { closeMainModal(); return; }
+      if (document.getElementById('focusMenu')?.classList.contains('open')) { closeFocusMenu(); return; }
       if (activeFmtSheet) { closeSheetFormatBar(); return; }
       if (currentView !== 'entry') switchView('entry', false);
     });
@@ -5263,13 +5432,6 @@
 
     function bindEdgeSwipeBack() {
       const shell = document.getElementById('appShell');
-      document.addEventListener('click', (e) => {
-        const menu = document.getElementById('focusMenu');
-        if (menu?.classList.contains('open') && !e.target.closest('#focusMenu, #btnEntryQuickJump')) {
-          menu.classList.remove('open');
-        }
-      });
-
       if (!shell || !ENABLE_EDGE_SWIPE) return;
 
       let sx = 0, sy = 0, curDx = 0, tracking = false;
@@ -5286,6 +5448,7 @@
         if (currentView === 'entry' || currentView === 'tally' || e.touches.length !== 1) return reset();
         if (document.getElementById('mainModal')?.classList.contains('open')) return reset();
         if (document.getElementById('drawer')?.classList.contains('open')) return reset();
+        if (document.getElementById('focusMenu')?.classList.contains('open')) return reset();
         const tgt = e.target;
         if (tgt.closest('#sheetFmtBar, #sheetFmtPanel, input, select, textarea, button')) return reset();
 
@@ -5360,8 +5523,7 @@
       document.getElementById('lblNavStock').textContent = t('navStock');
       document.getElementById('lblNavMap').textContent = t('navMap');
 
-      document.getElementById('btnModeOut').textContent = t('modeOut');
-      document.getElementById('btnModeIn').textContent = t('modeIn');
+      updateEntryModeButtons();
       document.getElementById('btnVoidMini').textContent = t('voidShort');
       document.getElementById('inpDocNo').placeholder = t('docPh');
       document.getElementById('inpParty').placeholder = t('partyOutPh');
@@ -5372,6 +5534,7 @@
       document.getElementById('inpSearch').placeholder = t('searchPh');
       document.getElementById('inpQuickQty').placeholder = t('qtyPh');
       document.getElementById('btnSendToTally').textContent = t('btnToTally');
+      updateSearchClearBtn();
 
       document.getElementById('btnTTicket').textContent = t('tTicket');
       document.getElementById('btnTFree').textContent = t('tFree');
