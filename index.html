@@ -344,6 +344,11 @@
     .batch-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--stats-bg); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; }
     .batch-chip { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 900; color: var(--teal); }
     .batch-sub { font-size: 10px; font-weight: 800; color: var(--muted); }
+    .tally-breakdown { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; padding: 2px 2px 0; }
+    .tb-chip { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; }
+    .tb-chip.cur { background: var(--seg-teal-bg); border-color: var(--teal); color: var(--teal-ink); }
+    .tb-chip.odd { background: var(--alert-warn-bg); border-color: var(--alert-warn-brd); color: var(--alert-warn-clr); }
+    .tap-btn.done-lock { border-color: var(--emerald); background: var(--alert-ok-bg); color: var(--alert-ok-clr); opacity: 0.92; cursor: default; }
     .dot-ring { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 4px 6px; }
     .b-dot { height: 40px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: var(--dot-bg); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 900; color: var(--muted); transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease; }
     .b-dot.filled { background: var(--seg-in-bg); border-color: var(--emerald); color: var(--emerald-ink); }
@@ -613,7 +618,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v20</span>
+          <span class="ver-pill">v21</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -873,7 +878,7 @@
 
     const SESSION_KEY = 'erp_session_v4';
     const QUEUE_KEY = 'erp_offline_queue_v4';
-    const WH_CACHE_PREFIX = 'erp_wh_cache_v20_';
+    const WH_CACHE_PREFIX = 'erp_wh_cache_v21_';
     const LANG_KEY = 'erp_lang_v4';
     const THEME_KEY = 'erp_theme_v16';
     const LAST_LOGIN_KEY = 'erp_last_login_v19';
@@ -1000,7 +1005,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v20) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v21) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkNew: 'አዲስ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1144,7 +1149,7 @@
         evLbl: 'የሚላኩ መልዕክቶች', evGrn: 'ገቢ', evAudit: 'ኦዲት', evRisk: 'የስጋት ኦዲት', evPdf: 'ፒዲኤፍ',
         phCatName: 'አዲስ ካቴጎሪ ስም', phItemName: 'የዕቃ ስም (32rx0.8 ➔ 32Ø×0.8)', phOpening: 'መነሻ ብዛት',
         phRackCode: 'ኮድ', phRackName: 'የመደርደሪያ ስም', phRackCols: 'ወደ ጎን (አምድ)', phRackRows: 'ወደ ላይ (ረድፍ)',
-        voidLabel: 'የተበላሸ', metricVoid: 'የተበላሸ', pdfLoading: 'ፒዲኤፍ በመዘጋጀት ላይ...', pdfLocal: 'ስልኩ ላይ ወርዷል',
+        voidLabel: 'የተበላሸ', metricVoid: 'የተበላሸ', pdfLoading: 'ፒዲኤፍ በመዘጋጀት ላይ...', pdfLibNotReady: 'የፒዲኤፍ መሳሪያ አልተጫነም — ኢንተርኔት አረጋግጠው ገጹን ያድሱ', pdfLocal: 'ስልኩ ላይ ወርዷል', loadUnitShort: 'ሸ', errPeriodLocked: 'ይህ የሂሳብ ጊዜ ተዘግቷል', errInvalidQty: 'ትክክለኛ ሙሉ ቁጥር (>0) ያስገቡ',
         errGeneric: 'ስህተት ተፈጥሯል', noItems: 'ምንም መረጃ የለም', sortDoc: 'በሰነድ ቁጥር', sortTime: 'በጊዜ',
         actShown: 'የማስተካከያ አምድ በርቷል', actHidden: 'የማስተካከያ አምድ ጠፍቷል', busyTxt: 'በመላክ ላይ...'
       },
@@ -1165,7 +1170,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v20) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v21) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkNew: 'New', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1309,7 +1314,7 @@
         evLbl: 'Events to Send', evGrn: 'Receive', evAudit: 'Audit', evRisk: 'Risk Audit', evPdf: 'PDF Reports',
         phCatName: 'New Category Name', phItemName: 'Item Name (32rx0.8 ➔ 32Ø×0.8)', phOpening: 'Opening Qty',
         phRackCode: 'Code', phRackName: 'Rack Name', phRackCols: 'Columns', phRackRows: 'Rows',
-        voidLabel: 'Void', metricVoid: 'Void', pdfLoading: 'Preparing PDF...', pdfLocal: 'Downloaded locally',
+        voidLabel: 'Void', metricVoid: 'Void', pdfLoading: 'Preparing PDF...', pdfLibNotReady: 'PDF library not loaded — check internet and refresh', pdfLocal: 'Downloaded locally', loadUnitShort: 'L', errPeriodLocked: 'This accounting period is locked', errInvalidQty: 'Enter a valid whole number (>0)',
         errGeneric: 'Operation failed', noItems: 'No records found', sortDoc: 'By Doc No', sortTime: 'By Time',
         actShown: 'Edit actions column shown', actHidden: 'Edit actions column hidden', busyTxt: 'Sending...'
       }
@@ -1336,6 +1341,7 @@
     let currentView = 'entry';
     let hasFocusHistory = false;
     let overlayHistPushed = false;
+    let ignoreNextPopstate = false;
     let docNoDirty = false;
     let entryFilter = 'ALL';
     let sheetTab = 'DAILY';
@@ -1634,7 +1640,7 @@
       voiceDbPromise = new Promise((resolve) => {
         if (!('indexedDB' in window)) return resolve(null);
         try {
-          const req = indexedDB.open('erp_voice_pack_v20', 1);
+          const req = indexedDB.open('erp_voice_pack_v21', 1);
           req.onupgradeneeded = () => {
             const db = req.result;
             if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
@@ -1713,20 +1719,26 @@
       } catch { return null; }
     }
 
-    async function preloadAmharicVoicePack(gender, onProgress = null) {
+    async function preloadAmharicVoicePack(gender, onProgress = null, force = false) {
       if (ttsPreloadingGender === gender || !navigator.onLine) return { ok: false, count: 0 };
       ttsPreloadingGender = gender;
       let done = 0;
       try {
+        if (force) {
+          for (const w of AM_VOICE_WORDS) decodedVoiceMem.delete(`${gender}:${w}`);
+        }
+        const bust = force ? `?v=${Date.now()}` : '';
         for (let i = 0; i < AM_VOICE_WORDS.length; i++) {
           const w = AM_VOICE_WORDS[i], key = `${gender}:${w}`;
-          const existing = await idbGetClip(key);
-          if (existing) {
-            done++;
-            if (onProgress) onProgress(done, AM_VOICE_WORDS.length);
-            continue;
+          if (!force) {
+            const existing = await idbGetClip(key);
+            if (existing) {
+              done++;
+              if (onProgress) onProgress(done, AM_VOICE_WORDS.length);
+              continue;
+            }
           }
-          const res = await fetch(`./voice/${gender}/w${i}.mp3`, { cache: 'no-store' });
+          const res = await fetch(`./voice/${gender}/w${i}.mp3${bust}`, { cache: 'no-store' });
           const ct = res.headers.get('content-type') || '';
           if (!res.ok || ct.includes('text/html')) {
             if (i === 0) { ttsServerMissing = true; return { ok: false, missingKey: true, count: done }; }
@@ -1735,6 +1747,7 @@
           const ab = await res.arrayBuffer();
           if (ab.byteLength > 300) {
             await idbPutClip(key, ab);
+            decodedVoiceMem.delete(key);
             await getDecodedVoiceWord(gender, w);
             done++;
             if (onProgress) onProgress(done, AM_VOICE_WORDS.length);
@@ -1801,9 +1814,13 @@
     }
 
     function pickNumberToSpeak(loadsNum, totalQty) {
-      const base = tallyCfg.voiceMode === 'TOTAL' ? Number(totalQty || 0) : Number(loadsNum || 0);
+      const isTotal = tallyCfg.voiceMode === 'TOTAL';
+      const base = isTotal ? Number(totalQty || 0) : Number(loadsNum || 0);
       const style = tallyCfg.voiceReadStyle || 'SHORT';
       if (style === 'CYCLE10') {
+        if (isTotal) {
+          return (base >= 100 && base % 100 !== 0) ? base % 100 : base;
+        }
         const cyc = ((Math.max(1, Number(loadsNum || 1)) - 1) % 10) + 1;
         return cyc === 10 ? base : cyc;
       }
@@ -1835,7 +1852,11 @@
         if (allHit && buffers.length) {
           const ctx = ensureAudioCtx();
           if (ctx) {
-            let startAt = ctx.currentTime + 0.01;
+            if (ctx.state === 'suspended') {
+              try { await ctx.resume(); } catch {}
+              if (mySeq !== voicePlaySeq) return;
+            }
+            let startAt = ctx.currentTime + 0.025;
             for (const buf of buffers) {
               const src = ctx.createBufferSource();
               src.buffer = buf;
@@ -1956,6 +1977,23 @@
       setTimeout(() => { isHandlingUnauthorized = false; }, 1200);
     }
 
+    function isNetworkError(e) {
+      if (!navigator.onLine) return true;
+      if (!e) return false;
+      if (e.isHttpError) return false;
+      if (e.name === 'AbortError') return true;
+      return /Failed to fetch|NetworkError|Load failed|fetch/i.test(String(e.message || ''));
+    }
+
+    function mapRpcError(code) {
+      const c = String(code || '');
+      if (c === 'INSUFFICIENT_STOCK') return t('errStock');
+      if (c === 'PERIOD_LOCKED') return t('errPeriodLocked');
+      if (c === 'INVALID_QTY') return t('errInvalidQty');
+      if (c === 'EMPTY_ITEMS') return t('errNeedCount');
+      return c || t('errGeneric');
+    }
+
     async function callRpc(fnName, params = {}, timeoutMs = 15000) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -1967,13 +2005,23 @@
         });
         const text = await res.text();
         let data = {};
-        try { data = text ? JSON.parse(text) : {}; } catch { throw new Error(`HTTP_${res.status}`); }
+        try { data = text ? JSON.parse(text) : {}; } catch {
+          const err = new Error(`HTTP_${res.status}`);
+          err.isHttpError = true; err.status = res.status;
+          throw err;
+        }
         const isLoginFn = fnName === 'rpc_login' || fnName === 'rpc_login_email' || fnName === 'rpc_verify_action_credential';
         if (!isLoginFn && (res.status === 401 || (data && data.success === false && /UNAUTHORIZED|INVALID_TOKEN|SESSION_EXPIRED/i.test(String(data.error || ''))))) {
           handleGlobalUnauthorized();
-          throw new Error('UNAUTHORIZED');
+          const err = new Error('UNAUTHORIZED');
+          err.isHttpError = true; err.status = 401;
+          throw err;
         }
-        if (!res.ok) throw new Error(data.message || data.error || `HTTP_${res.status}`);
+        if (!res.ok) {
+          const err = new Error(data.message || data.error || `HTTP_${res.status}`);
+          err.isHttpError = true; err.status = res.status;
+          throw err;
+        }
         return data;
       } finally { clearTimeout(timer); }
     }
@@ -2097,7 +2145,13 @@
 
     function removeOfflineJob(jobId) {
       vib(20);
-      saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== jobId));
+      const all = getAllOfflineQueue();
+      const job = all.find((x) => x.id === jobId);
+      saveJson(QUEUE_KEY, all.filter((x) => x.id !== jobId));
+      if (job?.params && job.params.p_warehouse_id === currentWhId) {
+        const revType = job.params.p_doc_type === 'OUT' ? 'IN' : (job.params.p_doc_type === 'IN' ? 'OUT' : '');
+        if (revType) applyOfflineStockDelta(revType, job.params.p_items);
+      }
       updateSyncPill(); renderDrawerMenu(); openOfflineQueueModal();
     }
     // ==================== መግቢያ (Eye Toggle + Full Cleanup + Offline Wh Cache) ====================
@@ -2191,8 +2245,15 @@
       baskets = { OUT: [], IN: [] };
       dailyRows = []; stockRows = []; cachedChannels = []; currentWhId = '';
       selectedPdfIds = {}; tickets = []; activeTicketId = '';
-      docNoDirty = false; entryFilter = 'ALL'; hasFocusHistory = false; overlayHistPushed = false;
+      docNoDirty = false; entryFilter = 'ALL'; hasFocusHistory = false; overlayHistPushed = false; ignoreNextPopstate = false;
+      workerLastTap = [0, 0, 0, 0];
       localStorage.removeItem(SESSION_KEY);
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
+        }
+      } catch {}
       closeDrawer(true); closeSheetMenu(); closeMainModal(true); exitSheetEditMode();
       hideStockInlineAlert();
       document.getElementById('appShell').style.display = 'none';
@@ -2625,7 +2686,11 @@
         qtyEl.addEventListener('blur', (e) => {
           const curIdx = Array.from(list.children).indexOf(row);
           if (curIdx >= 0 && Number(curBasket[curIdx].qty || 0) <= 0) {
-            curBasket[curIdx].qty = 1; e.target.value = '1'; e.target.classList.remove('over-stock'); updateDockTot();
+            curBasket[curIdx].qty = 1; e.target.value = '1';
+            const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
+            const stillOver = entryMode === 'OUT' && itO && 1 > Number(itO.stock || 0);
+            e.target.classList.toggle('over-stock', Boolean(stillOver));
+            updateDockTot();
           }
         });
         row.querySelector('.b-del').addEventListener('click', () => {
@@ -2743,6 +2808,7 @@
       clearEntryInputs();
       if (entryMode === 'OUT' && prevNum > 0) {
         document.getElementById('inpDocNo').value = String(prevNum + 1);
+        docNoDirty = true;
       }
       showToast(t('sentToTally'), 'ok'); switchView('tally');
     }
@@ -2757,6 +2823,10 @@
           if (!inp.value.trim()) { inp.value = String(r.next_doc_num); docNoDirty = false; }
         }
       } catch {}
+    }
+
+    function makeIdemKey(prefix = 'k') {
+      return crypto.randomUUID ? crypto.randomUUID() : `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     }
 
     async function submitGenericDocument(docType, docNo, party, ref, itemsPayload, onSuccess, btnEl = null) {
@@ -2776,23 +2846,28 @@
       }
 
       if (party) rememberPartyName(party);
+      const idemKey = makeIdemKey('doc');
 
       await withBusy(btnEl, async () => {
         if (docType === 'OUT' && navigator.onLine) {
           try {
             const chk = await callRpc('rpc_check_doc_sequence', { p_token: session.token, p_warehouse_id: currentWhId, p_doc_no: docNo }, 6000);
             if (chk && chk.is_duplicate) {
-              openDuplicateModal(docNo, chk.existing, (adminPin) => executePostDocument(docType, docNo, party, ref, validItems, null, adminPin, onSuccess));
+              openDuplicateModal(docNo, chk.existing, (adminPin, confirmBtn) =>
+                withBusy(confirmBtn, () => executePostDocument(docType, docNo, party, ref, validItems, null, adminPin, onSuccess, idemKey))
+              );
               return;
             }
             const nVal = Number(docNo);
             if (whData.last_doc_num > 0 && nVal > whData.next_doc_num && !/^\d+-\d+$/.test(docNo)) {
-              openSeqJumpModal(docNo, whData.next_doc_num, (voidRange) => executePostDocument(docType, docNo, party, ref, validItems, voidRange, null, onSuccess));
+              openSeqJumpModal(docNo, whData.next_doc_num, (voidRange, confirmBtn) =>
+                withBusy(confirmBtn, () => executePostDocument(docType, docNo, party, ref, validItems, voidRange, null, onSuccess, idemKey))
+              );
               return;
             }
           } catch {}
         }
-        await executePostDocument(docType, docNo, party, ref, validItems, null, null, onSuccess);
+        await executePostDocument(docType, docNo, party, ref, validItems, null, null, onSuccess, idemKey);
       });
     }
 
@@ -2811,13 +2886,22 @@
           <div>${esc(t('dupAskPin'))}</div>
           <div style="color:var(--amber);">${esc(existing.doc_no)} — ${esc(existing.party_name)} (${esc(existing.recorder_name)})</div>
           <div class="inp-eye-wrap">
-            <input type="password" id="inpDupPin" class="inp mono" maxlength="6" inputmode="numeric" placeholder="••••••">
+            <input type="password" id="inpDupPin" class="inp mono" maxlength="6" inputmode="numeric" placeholder="••••••" onkeydown="if(event.key==='Enter') document.getElementById('btnDupGo')?.click()">
             <button type="button" id="btnDupEye" class="eye-btn" onclick="toggleSecretVisibility('inpDupPin','btnDupEye')">${ico('eye', 'ic-sm')}</button>
           </div>
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" id="btnDupGo">${esc(t('ok'))}</button>`);
-      document.getElementById('btnDupGo').onclick = () => { const pin = document.getElementById('inpDupPin').value.trim(); closeMainModal(); onConfirm(pin); };
+      let fired = false;
+      const goBtn = document.getElementById('btnDupGo');
+      goBtn.onclick = async () => {
+        if (fired) return;
+        fired = true;
+        goBtn.disabled = true;
+        const pin = document.getElementById('inpDupPin').value.trim();
+        closeMainModal();
+        await onConfirm(pin, null);
+      };
     }
 
     function openSeqJumpModal(docNo, expectedNext, onConfirm) {
@@ -2833,45 +2917,65 @@
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" id="btnSeqGo">${esc(t('ok'))}</button>`);
-      document.getElementById('btnSeqGo').onclick = () => {
+      let fired = false;
+      const goBtn = document.getElementById('btnSeqGo');
+      goBtn.onclick = async () => {
+        if (fired) return;
+        fired = true;
+        goBtn.disabled = true;
         const useVoid = document.getElementById('chkRangeVoid').checked;
         const vEnd = Number(document.getElementById('inpRangeEnd').value || expectedNext);
         const rangeStr = useVoid && vEnd >= expectedNext ? (vEnd === expectedNext ? String(expectedNext) : `${expectedNext}-${vEnd}`) : null;
-        closeMainModal(); onConfirm(rangeStr);
+        closeMainModal();
+        await onConfirm(rangeStr, null);
       };
     }
 
-    async function executePostDocument(docType, docNo, party, ref, itemsPayload, voidRangeFirst, adminPin, onSuccess) {
+    function advanceLocalDocNumber(docType, docNo) {
+      const nextN = docNumInt(docNo);
+      if (docType === 'OUT' && nextN > 0) {
+        whData.last_doc_num = Math.max(Number(whData.last_doc_num || 0), nextN);
+        whData.next_doc_num = whData.last_doc_num + 1;
+        saveWhCache(currentWhId, whData);
+        const inp = document.getElementById('inpDocNo');
+        if (inp) inp.value = String(whData.next_doc_num);
+      }
+    }
+
+    async function executePostDocument(docType, docNo, party, ref, itemsPayload, voidRangeFirst, adminPin, onSuccess, idemKey = null) {
       const params = {
         p_token: session.token, p_warehouse_id: currentWhId, p_doc_type: docType,
         p_doc_no: docNo, p_party_name: party, p_ref_no: ref, p_items: itemsPayload,
-        p_idempotency_key: (crypto.randomUUID ? crypto.randomUUID() : 'k_' + Date.now() + '_' + Math.random()),
+        p_idempotency_key: idemKey || makeIdemKey('doc'),
         p_void_range_first: voidRangeFirst, p_admin_override_pin: adminPin,
       };
       if (!navigator.onLine) {
         enqueueOfflineJob(params);
-        const nextN = docNumInt(docNo);
-        if (docType === 'OUT' && nextN > 0) {
-          whData.last_doc_num = Math.max(Number(whData.last_doc_num || 0), nextN);
-          whData.next_doc_num = whData.last_doc_num + 1;
-          saveWhCache(currentWhId, whData);
-          document.getElementById('inpDocNo').value = String(whData.next_doc_num);
-        }
-        if (onSuccess) onSuccess(); renderBasket();
+        if (onSuccess) onSuccess();
+        advanceLocalDocNumber(docType, docNo);
+        renderBasket();
         showToast(t('offlineSaved'), 'warn'); return;
       }
       try {
         const res = await callRpc('rpc_post_document', params);
-        if (!res.success) { showToast(res.error === 'INSUFFICIENT_STOCK' ? t('errStock') : t('errGeneric'), 'err'); return; }
+        if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
         vib([35, 30, 50]); playTone(680, 0.1, 'triangle');
         if (docType === 'IN' && res.document_id) callBot({ action: 'send_grn', warehouse_id: currentWhId, document_id: res.document_id }).catch(() => {});
         if (onSuccess) onSuccess();
+        advanceLocalDocNumber(docType, docNo);
         showToast(t('savedOk') + (res.zero_out_items?.length ? ` · 0: ${res.zero_out_items.join(', ')}` : ''), 'ok');
         loadWarehouseData(currentWhId);
       } catch (e) {
         if (String(e?.message).includes('UNAUTHORIZED')) return;
-        enqueueOfflineJob(params); if (onSuccess) onSuccess(); renderBasket();
-        showToast(t('offlineSaved'), 'warn');
+        if (isNetworkError(e)) {
+          enqueueOfflineJob(params);
+          if (onSuccess) onSuccess();
+          advanceLocalDocNumber(docType, docNo);
+          renderBasket();
+          showToast(t('offlineSaved'), 'warn');
+        } else {
+          showToast(mapRpcError(e?.message), 'err');
+        }
       }
     }
 
@@ -2879,23 +2983,29 @@
       vib(18);
       const docNo = document.getElementById('inpDocNo').value.trim();
       if (!docNo) { showToast(t('errNeedDoc'), 'err'); return; }
+      const idemKey = makeIdemKey('void');
       openMainModal(t('voidLabel'), `<div class="sub-card" style="font-weight:900;text-align:center;">${esc(docNo)} ➔ ${esc(t('voidLabel'))}</div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn danger" id="btnDoVoid">${esc(t('voidShort'))}</button>`);
-      document.getElementById('btnDoVoid').onclick = () => executeDirectVoid(docNo);
+      let fired = false;
+      document.getElementById('btnDoVoid').onclick = () => {
+        if (fired) return;
+        fired = true;
+        executeDirectVoid(docNo, idemKey);
+      };
     }
 
-    async function executeDirectVoid(docNo) {
+    async function executeDirectVoid(docNo, idemKey = null) {
       closeMainModal();
       await withBusy(null, async () => {
         try {
           const res = await callRpc('rpc_post_document', {
             p_token: session.token, p_warehouse_id: currentWhId, p_doc_type: 'VOID',
             p_doc_no: docNo, p_party_name: t('voidLabel'), p_ref_no: '-', p_items: [],
-            p_idempotency_key: (crypto.randomUUID ? crypto.randomUUID() : 'v_' + Date.now()),
+            p_idempotency_key: idemKey || makeIdemKey('void'),
           });
-          if (res.success) { docNoDirty = false; showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); } else showToast(t('errGeneric'), 'err');
-        } catch { showToast(t('errGeneric'), 'err'); }
+          if (res.success) { docNoDirty = false; showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); } else showToast(mapRpcError(res.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
 
@@ -2968,7 +3078,7 @@
       if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal();
     }
 
-    function selectTicket(id) { vib(15); activeTicketId = id; saveTallyState(); renderTally(true); if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal(); }
+    function selectTicket(id) { vib(15); workerLastTap = [0, 0, 0, 0]; activeTicketId = id; saveTallyState(); renderTally(true); if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal(); }
 
     function confirmDeleteActiveTicket() {
       const tk = getActiveTicket();
@@ -2986,18 +3096,18 @@
 
     function cycleTicketItem(delta) {
       const tk = getActiveTicket(); if (!tk || tk.items.length <= 1) return;
-      vib(15);
+      vib(15); workerLastTap = [0, 0, 0, 0];
       const idx = Math.max(0, tk.items.findIndex((x) => x.item_id === tk.activeItemId));
       tk.activeItemId = tk.items[(idx + delta + tk.items.length) % tk.items.length].item_id;
       saveTallyState(); renderTally(true);
     }
 
     function selectTicketItem(itemId, keepModal = false) {
-      const tk = getActiveTicket(); tk.activeItemId = itemId; vib(15); saveTallyState(); renderTally(true);
+      const tk = getActiveTicket(); tk.activeItemId = itemId; workerLastTap = [0, 0, 0, 0]; vib(15); saveTallyState(); renderTally(true);
       if (!keepModal) closeMainModal(); else openTallyCapsuleModal();
     }
 
-    function setTallyTab(tab) { tallyTab = tab; vib(16); saveTallyState(); renderTally(true); }
+    function setTallyTab(tab) { tallyTab = tab; workerLastTap = [0, 0, 0, 0]; vib(16); saveTallyState(); renderTally(true); }
 
     function renderTallyCapsule() {
       const bar = document.getElementById('tallyCapsuleBar'); if (!bar) return;
@@ -3367,7 +3477,7 @@
       if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
       const ctx = getActiveStrokeContext(); if (!ctx.strokes.length) return;
       undoTallyBuf = ctx.strokes.slice();
-      ctx.strokes.length = 0; vib([40, 25, 40]); saveTallyState();
+      ctx.strokes.length = 0; workerLastTap = [0, 0, 0, 0]; vib([40, 25, 40]); saveTallyState();
       renderTallyCapsule(); renderTallyVisual(); renderTallyStats(); renderTallyTrigger(false); updateCadenceStrip();
       if (tallyCfg.carriers >= 2) updateMultiCarrierCounts();
       showToast(t('clear'), 'warn', () => {
@@ -3499,6 +3609,32 @@
       updateCadenceStrip(); setTallyPausedState(tallyPaused);
     }
 
+    function buildTallyBreakdownHtml(strokes) {
+      if (!strokes || !strokes.length) return '';
+      const order = [], map = new Map();
+      strokes.forEach((st) => {
+        const q = Number(st.qty || 0);
+        if (q <= 0) return;
+        if (!map.has(q)) {
+          const rec = { qty: q, count: 0, total: 0, hasOdd: false };
+          map.set(q, rec);
+          order.push(rec);
+        }
+        const rec = map.get(q);
+        rec.count++;
+        rec.total += q;
+        if (st.isOdd) rec.hasOdd = true;
+      });
+      if (!order.length) return '';
+      const unit = t('loadUnitShort');
+      const chips = order.map((g) => {
+        const isCur = g.qty === Number(carryMult);
+        const cls = isCur ? 'cur' : (g.hasOdd ? 'odd' : '');
+        return `<span class="tb-chip ${cls}">×${g.qty}: ${g.count.toLocaleString()}${esc(unit)} (${g.total.toLocaleString()})</span>`;
+      }).join('');
+      return `<div class="tally-breakdown">${chips}</div>`;
+    }
+
     function renderTallyVisual() {
       const box = document.getElementById('tallyVisual'), ctx = getActiveStrokeContext();
       if (!ctx.enabled) {
@@ -3512,6 +3648,7 @@
       }
 
       const s = ctx.strokes, n = s.length;
+      const breakdownHtml = buildTallyBreakdownHtml(s);
       if (tallyCfg.visualMode !== 'TALLY5') {
         box.className = 't-visual';
         const compBatches = n === 0 ? 0 : Math.floor((n - 1) / 10);
@@ -3531,6 +3668,7 @@
             <span class="batch-chip">${esc(t('batchDone')(compBatches, compSum.toLocaleString()))}</span>
             <span class="batch-sub">${esc(t('batchCur')(curSlice.length, curSum.toLocaleString()))}</span>
           </div>
+          ${breakdownHtml}
           <div class="dot-ring">${dots.join('')}</div>`;
         return;
       }
@@ -3543,7 +3681,7 @@
 
       const skipHundreds = n > 100 ? Math.floor((n - 1) / 100) * 100 : 0;
       let runningQty = sumStrokes(s.slice(0, skipHundreds));
-      let html = skipHundreds > 0 ? `<div class="tally-compact-bar">${esc(t('tallyCompBar')(skipHundreds, runningQty.toLocaleString()))}</div>` : '';
+      let html = (skipHundreds > 0 ? `<div class="tally-compact-bar">${esc(t('tallyCompBar')(skipHundreds, runningQty.toLocaleString()))}</div>` : '') + breakdownHtml;
       const vis = s.slice(skipHundreds);
       for (let r = 0; r < vis.length; r += 25) {
         const rowChunk = vis.slice(r, r + 25);
@@ -3649,11 +3787,18 @@
 
     function renderTallyTrigger(force = false) {
       const area = document.getElementById('tallyTriggerArea'); if (!area) return;
+      const ctx = getActiveStrokeContext();
+      const isTargetDoneLock = Boolean(ctx.enabled && ctx.hardStop && ctx.target > 0 && sumStrokes(ctx.strokes) >= ctx.target);
       const effMult = pendingOddFinishQty > 0 ? pendingOddFinishQty : carryMult;
       const isOddFin = pendingOddFinishQty > 0;
-      const sig = `${tallyCfg.carriers}|${tallyCfg.triggerMode}|${effMult}|${isOddFin}|${lang}`;
-      if (!force && sig === lastTriggerSig) { if (tallyCfg.carriers >= 2) updateMultiCarrierCounts(); return; }
+      const sig = `${tallyCfg.carriers}|${tallyCfg.triggerMode}|${effMult}|${isOddFin}|${isTargetDoneLock}|${lang}`;
+      if (!force && sig === lastTriggerSig) { if (tallyCfg.carriers >= 2 && !isTargetDoneLock) updateMultiCarrierCounts(); return; }
       lastTriggerSig = sig;
+
+      if (isTargetDoneLock) {
+        area.innerHTML = `<button type="button" class="tap-btn done-lock" disabled>${ico('check', 'ic-sm')}<span>${esc(t('stopAlert'))}</span></button>`;
+        return;
+      }
 
       if (tallyCfg.carriers >= 2) {
         const n = Math.min(4, Math.max(2, Number(tallyCfg.carriers)));
@@ -3751,7 +3896,7 @@
       if (mode === 'odd' && tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
       vib(16);
       openMainModal(mode === 'custom' ? t('perCarry') : t('odd'),
-        `<input type="number" id="inpNumMod" class="inp mono" style="height:46px;font-size:20px;" min="1" inputmode="numeric" value="${mode === 'custom' ? carryMult : ''}">`,
+        `<input type="number" id="inpNumMod" class="inp mono" style="height:46px;font-size:20px;" min="1" inputmode="numeric" value="${mode === 'custom' ? carryMult : ''}" onkeydown="if(event.key==='Enter') document.getElementById('btnNumGo')?.click()">`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" id="btnNumGo">${esc(t('ok'))}</button>`);
       const inp = document.getElementById('inpNumMod'); setTimeout(() => { inp.focus(); inp.select(); }, 40);
@@ -3807,7 +3952,7 @@
           <div class="grid-2">
             <div>
               <span class="lbl-sm">${esc(t('tCfgVoiceGenLbl'))}</span>
-              <select id="tcVoiceGen" class="sel" style="margin-top:3px;">
+              <select id="tcVoiceGen" class="sel" style="margin-top:3px;" onchange="refreshVoiceDlBtnLabel()">
                 <option value="male" ${gen==='male'?'selected':''}>${esc(t('tCfgVoiceMale'))}</option>
                 <option value="female" ${gen==='female'?'selected':''}>${esc(t('tCfgVoiceFemale'))}</option>
               </select>
@@ -3854,6 +3999,15 @@
          <button type="button" class="btn teal" onclick="saveTallyCfg()">${esc(t('save'))}</button>`);
     }
 
+    async function refreshVoiceDlBtnLabel() {
+      const btn = document.getElementById('btnDlVoicePack');
+      const gen = document.getElementById('tcVoiceGen')?.value === 'female' ? 'female' : 'male';
+      if (!btn) return;
+      const cnt = await countCachedVoiceWords(gen);
+      const genLbl = gen === 'female' ? t('tCfgVoiceFemale') : t('tCfgVoiceMale');
+      btn.innerHTML = `${ico(cnt >= AM_VOICE_WORDS.length ? 'check' : 'download', 'ic-xs')}<span>${esc(cnt >= AM_VOICE_WORDS.length ? t('tCfgVoiceReady')(genLbl, cnt) : t('tCfgVoiceDlBtn'))}</span>`;
+    }
+
     async function triggerDownloadVoicePack(btnEl) {
       if (!navigator.onLine) { showToast(t('errOfflineOnly'), 'err'); return; }
       const gen = document.getElementById('tcVoiceGen')?.value === 'female' ? 'female' : 'male';
@@ -3862,7 +4016,7 @@
       try {
         const res = await preloadAmharicVoicePack(gen, (i, tot) => {
           btnEl.textContent = t('tCfgVoiceLoading')(i, tot);
-        });
+        }, true);
         if (res.missingKey) {
           showToast(t('tCfgVoiceNoKey'), 'warn');
         } else if (res.ok) {
@@ -4113,7 +4267,7 @@
     }
 
     function getPeriodBounds(p) {
-      const now = new Date(), end = new Date(); let start = new Date(0);
+      const now = new Date(), end = new Date(now.getTime() + 86400000); let start = new Date(0);
       if (p === 'WEEK') { const d = new Date(now); const day = d.getDay() || 7; d.setHours(0,0,0,0); d.setDate(d.getDate() - (day - 1)); start = d; }
       else if (p === 'LAST_WEEK') { const d = new Date(now); const day = d.getDay() || 7; d.setHours(0,0,0,0); d.setDate(d.getDate() - (day - 1)); end.setTime(d.getTime() - 1); start = new Date(d.getTime() - 7 * 86400000); }
       else if (p === 'MONTH') start = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -4291,7 +4445,7 @@
                   ? `<button type="button" class="icon-btn" style="width:24px;height:22px;color:var(--emerald);border-color:var(--emerald);" onclick="event.stopPropagation();promptUnvoidDoc('${escJs(r.document_id)}','${escJs(r.doc_no)}')">${ico('undo', 'ic-xs')}</button>` : '';
                 const del = `<button type="button" class="icon-btn" style="width:24px;height:22px;color:var(--rose);border-color:var(--rose);" onclick="event.stopPropagation();promptHardDeleteDoc('${escJs(r.document_id)}','${escJs(r.doc_no)}')">${ico('trash', 'ic-xs')}</button>`;
                 actionBtns = `<div class="act-pair">${unv}${del}</div>`;
-              } else if ((r.can_edit || isBrAdm) && !isVoid) {
+              } else if ((r.can_edit || isBrAdm) && !isVoid && r.doc_type !== 'ADJ' && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING') {
                 actionBtns = `<button type="button" class="icon-btn" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditDocModal('${escJs(r.document_id)}')">${ico('edit', 'ic-xs')}</button>`;
               }
             }
@@ -4682,8 +4836,9 @@
       vib(18);
       const lines = dailyRows.filter((r) => r.document_id === docId && !r.is_voided);
       if (!lines.length) return;
-      editVoidIds = []; editAppendList = [];
       const head = lines[0];
+      if (head.doc_type !== 'IN' && head.doc_type !== 'OUT') return;
+      editVoidIds = []; editAppendList = [];
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
       const sortedItems = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
 
@@ -4752,16 +4907,22 @@
     function prepareSaveEditDoc(docId, docType, origDocNo) {
       const rows = Array.from(document.querySelectorAll('#edLinesWrap .ed-line-row'));
       const changes = [], updates = [], deltaMap = {};
-      rows.forEach((row) => {
+      for (const row of rows) {
         const lid = Number(row.dataset.lid), origId = row.dataset.origId || '', origName = row.dataset.origName || '', origQty = Number(row.dataset.origQty || 0);
-        if (editVoidIds.includes(lid)) { changes.push(`• የተሰረዘ ረድፍ: ${origName} (${origQty})`); if (origId) deltaMap[origId] = (deltaMap[origId] || 0) - origQty; return; }
+        if (editVoidIds.includes(lid)) { changes.push(`• የተሰረዘ ረድፍ: ${origName} (${origQty})`); if (origId) deltaMap[origId] = (deltaMap[origId] || 0) - origQty; continue; }
         const sel = row.querySelector('.ed-item-sel'), newName = sel.options[sel.selectedIndex]?.text || '';
-        const newQty = Math.max(1, Math.floor(Number(row.querySelector('.ed-qty-inp').value || 1)));
+        const rawQty = Number(row.querySelector('.ed-qty-inp').value);
+        if (!Number.isFinite(rawQty) || rawQty <= 0 || !Number.isInteger(rawQty)) {
+          showToast(t('errInvalidQty'), 'err');
+          row.querySelector('.ed-qty-inp')?.focus();
+          return;
+        }
+        const newQty = rawQty;
         updates.push({ ledger_id: lid, item_id: sel.value, qty: newQty });
         if (origId) deltaMap[origId] = (deltaMap[origId] || 0) - origQty;
         deltaMap[sel.value] = (deltaMap[sel.value] || 0) + newQty;
         if (newName !== origName || newQty !== origQty) changes.push(`• ${origName} (${origQty}) ➔ ${newName} (${newQty})`);
-      });
+      }
       editAppendList.forEach((x) => { changes.push(`• የተጨመረ: ${x.name} (${x.qty})`); deltaMap[x.item_id] = (deltaMap[x.item_id] || 0) + Number(x.qty || 0); });
 
       if (updates.length === 0 && editAppendList.length === 0) {
@@ -4774,6 +4935,13 @@
           if (netAdd > 0) {
             const it = (whData.items || []).find((x) => x.id === itemId);
             if (it && netAdd > Number(it.stock || 0)) { showToast(t('errStockExceed')(it.name, Number(it.stock || 0).toLocaleString()), 'err'); return; }
+          }
+        }
+      } else if (docType === 'IN') {
+        for (const [itemId, netChange] of Object.entries(deltaMap)) {
+          if (netChange < 0) {
+            const it = (whData.items || []).find((x) => x.id === itemId);
+            if (it && Number(it.stock || 0) + netChange < 0) { showToast(t('errStock'), 'err'); return; }
           }
         }
       }
@@ -4922,14 +5090,32 @@
       return { fPx, fSize, rowH, padY, vAlign, txtAlign, numAlign, txtPadX, numPadX, border, brdColor, brdW, theme, bannerCss, tdTextCss, tdNumCss, thCss, catCss };
     }
 
-    function isRowToday(dateStr) {
-      const s = String(dateStr || '').trim(); if (!s) return false;
-      const now = new Date();
-      const d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();
-      const dPat = d < 10 ? `0?${d}` : String(d);
-      const mPat = m < 10 ? `0?${m}` : String(m);
-      const re = new RegExp(`(^|[^\\d])(${dPat}[\\/\\-]${mPat}[\\/\\-]${y}|${y}[\\/\\-]${mPat}[\\/\\-]${dPat})(?!\\d)`);
-      return re.test(s);
+    function isRowToday(dateStr, occurredAt = null) {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', day: '2-digit', month: '2-digit', year: 'numeric' });
+        const todayAddis = fmt.format(new Date());
+        if (occurredAt) {
+          const dt = new Date(occurredAt);
+          if (!isNaN(dt.getTime())) return fmt.format(dt) === todayAddis;
+        }
+        const s = String(dateStr || '').trim();
+        if (!s) return false;
+        const [dd, mm, yyyy] = todayAddis.split('/');
+        const dNum = parseInt(dd, 10), mNum = parseInt(mm, 10), yy = yyyy.slice(-2);
+        const dPat = dNum < 10 ? `0?${dNum}` : String(dNum);
+        const mPat = mNum < 10 ? `0?${mNum}` : String(mNum);
+        const yPat = `(?:${yyyy}|${yy})`;
+        const re = new RegExp(`(^|[^\\d])(${dPat}[\\/\\-]${mPat}[\\/\\-]${yPat}|${yyyy}[\\/\\-]${mPat}[\\/\\-]${dPat})(?!\\d)`);
+        return re.test(s);
+      } catch {
+        const s = String(dateStr || '').trim(); if (!s) return false;
+        const now = new Date();
+        const d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear(), yy = String(y).slice(-2);
+        const dPat = d < 10 ? `0?${d}` : String(d);
+        const mPat = m < 10 ? `0?${m}` : String(m);
+        const re = new RegExp(`(^|[^\\d])(${dPat}[\\/\\-]${mPat}[\\/\\-](?:${y}|${yy})|${y}[\\/\\-]${mPat}[\\/\\-]${dPat})(?!\\d)`);
+        return re.test(s);
+      }
     }
 
     function csvCell(v) { const s = String(v ?? '').replace(/"/g, '""'); return /[",\n\r]/.test(s) ? `"${s}"` : s; }
@@ -4945,7 +5131,7 @@
         groups.forEach((g) => g.items.forEach((r) => lines.push([g.cat, ...cols.map((c) => c.k === 'item' ? r.item_name : c.k === 'open' ? r.opening_qty : c.k === 'inq' ? r.in_qty : c.k === 'outq' ? r.out_qty : c.k === 'adj' ? (r.adj_net_qty || 0) : r.closing_qty)].map(csvCell).join(','))));
       } else {
         const cfg = sheetCfgs.daily;
-        const raw = todayOnly ? dailyRows.filter((r) => isRowToday(r.date_str)) : dailyRows;
+        const raw = todayOnly ? dailyRows.filter((r) => isRowToday(r.date_str, r.occurred_at)) : dailyRows;
         const list = getSortedDailyRows(raw, true, Boolean(cfg.includeOpeningInDaily)), cols = getActiveDailyCols(cfg, false);
         lines.push(cols.map((c) => csvCell(c.lbl)).join(','));
         list.forEach((r) => {
@@ -4995,7 +5181,7 @@
     async function runSelectedPdf(deliveryMode, btnEl) { const ids = Object.keys(selectedPdfIds); if (!ids.length) return; await generateAndDeliverPdf(pdfSelectType === 'stock', ids, deliveryMode, false, btnEl, ''); clearPdfSelection(); }
 
     async function generateAndDeliverPdf(isStock, onlyIds, deliveryMode, todayOnly = false, btnEl = null, channelId = '') {
-      if (!window.html2canvas || !window.jspdf) { showToast(t('pdfLoading'), 'warn'); return; }
+      if (!window.html2canvas || !window.jspdf) { showToast(t('pdfLibNotReady'), 'err'); return; }
       await withBusy(btnEl, async () => {
         showToast(t('pdfLoading'));
         const stage = document.getElementById('pdfStage');
@@ -5027,11 +5213,12 @@
 
             let opT = 0, inT = 0, outT = 0, adjT = 0, clT = 0, totalItems = 0;
             const makeItemTr = (r) => {
-              totalItems++; opT += Number(r.opening_qty); inT += Number(r.in_qty); outT += Number(r.out_qty); adjT += Number(r.adj_net_qty); clT += Number(r.closing_qty);
+              const opV = Number(r.opening_qty || 0), inV = Number(r.in_qty || 0), outV = Number(r.out_qty || 0), adjV = Number(r.adj_net_qty || 0), clV = Number(r.closing_qty || 0);
+              totalItems++; opT += opV; inT += inV; outT += outV; adjT += adjV; clT += clV;
               const lowLim = whData.warehouse?.low_limit || 20;
-              const bg = r.closing_qty === 0 ? st.theme.rowZeroBg : (r.closing_qty <= lowLim ? st.theme.rowLowBg : st.theme.rowNormalBg);
-              const txtClr = r.closing_qty === 0 ? st.theme.rowZeroClr : (r.closing_qty <= lowLim ? st.theme.rowLowClr : st.theme.rowNormalClr);
-              const tds = cols.map((c) => c.k === 'item' ? `<td style="${st.tdTextCss(true)}">${esc(r.item_name)}</td>` : c.k === 'open' ? `<td style="${st.tdNumCss(false)}">${Number(r.opening_qty).toLocaleString()}</td>` : c.k === 'inq' ? `<td style="${st.tdNumCss(false)}">${Number(r.in_qty).toLocaleString()}</td>` : c.k === 'outq' ? `<td style="${st.tdNumCss(false)}">${Number(r.out_qty).toLocaleString()}</td>` : c.k === 'adj' ? `<td style="${st.tdNumCss(false)}">${Number(r.adj_net_qty).toLocaleString()}</td>` : `<td style="${st.tdNumCss(true)}">${Number(r.closing_qty).toLocaleString()}</td>`).join('');
+              const bg = clV === 0 ? st.theme.rowZeroBg : (clV <= lowLim ? st.theme.rowLowBg : st.theme.rowNormalBg);
+              const txtClr = clV === 0 ? st.theme.rowZeroClr : (clV <= lowLim ? st.theme.rowLowClr : st.theme.rowNormalClr);
+              const tds = cols.map((c) => c.k === 'item' ? `<td style="${st.tdTextCss(true)}">${esc(r.item_name)}</td>` : c.k === 'open' ? `<td style="${st.tdNumCss(false)}">${opV.toLocaleString()}</td>` : c.k === 'inq' ? `<td style="${st.tdNumCss(false)}">${inV.toLocaleString()}</td>` : c.k === 'outq' ? `<td style="${st.tdNumCss(false)}">${outV.toLocaleString()}</td>` : c.k === 'adj' ? `<td style="${st.tdNumCss(false)}">${adjV.toLocaleString()}</td>` : `<td style="${st.tdNumCss(true)}">${clV.toLocaleString()}</td>`).join('');
               return `<tr style="background:${bg};color:${txtClr};">${tds}</tr>`;
             };
 
@@ -5053,7 +5240,7 @@
             footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};${tableStyleExtra}">${colgroupHtml}<tbody><tr style="background:${st.theme.footBg};color:${st.theme.footClr};font-weight:900;border:${st.theme.thBorder};">${footTds}</tr></tbody></table>`;
           } else {
             let rawList = onlyIds ? dailyRows.filter((r) => onlyIds.includes(String(r.ledger_id || r.document_id))) : dailyRows;
-            if (todayOnly) rawList = rawList.filter((r) => isRowToday(r.date_str));
+            if (todayOnly) rawList = rawList.filter((r) => isRowToday(r.date_str, r.occurred_at));
             const list = getSortedDailyRows(rawList, true, Boolean(onlyIds || cfg.includeOpeningInDaily)), cols = getActiveDailyCols(cfg, false);
             colgroupHtml = buildColgroupHtmlFromPx(cols, cfg, DEFAULT_SHEET_DAILY.colPx);
             headHtml = `<thead><tr>${cols.map((c) => `<th style="${st.thCss}">${esc(c.lbl)}</th>`).join('')}</tr></thead>`;
@@ -5127,6 +5314,7 @@
             const canvas = await window.html2canvas(stage.firstElementChild, { scale: renderScale, backgroundColor: st.theme.pageBg, width: stagePx, height: pagePxH, windowWidth: stagePx, windowHeight: pagePxH, scrollX: 0, scrollY: 0 });
             if (i > 0) pdf.addPage([pw, ph], orient);
             pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, actualW, actualH, undefined, 'FAST');
+            canvas.width = 0; canvas.height = 0;
           }
 
           const reportType = isStock ? 'STOCK' : (todayOnly ? 'TODAY_DAILY' : 'FULL_DAILY');
@@ -5286,12 +5474,20 @@
       pushOverlayHistory();
     }
 
+    function popOverlayHistorySafely() {
+      if (!overlayHistPushed) return;
+      overlayHistPushed = false;
+      ignoreNextPopstate = true;
+      setTimeout(() => { ignoreNextPopstate = false; }, 450);
+      try { history.back(); } catch { ignoreNextPopstate = false; }
+    }
+
     function closeDrawer(silent = false) {
+      const wasOpen = document.getElementById('drawer')?.classList.contains('open');
       document.getElementById('drawerBg').style.display = 'none';
       document.getElementById('drawer').classList.remove('open');
-      if (!silent && overlayHistPushed && !document.getElementById('mainModal')?.classList.contains('open')) {
-        overlayHistPushed = false;
-        try { history.back(); } catch {}
+      if (!silent && wasOpen && overlayHistPushed && !document.getElementById('mainModal')?.classList.contains('open')) {
+        popOverlayHistorySafely();
       }
     }
 
@@ -5793,11 +5989,13 @@
             const c0 = parts[0] || '', c1 = parts[1] || '', c2 = parts[2] || '';
             if (!c0 && !c1 && !c2) return;
             if (/^(የዕቃ|item|category|ካቴጎሪ)/i.test(c0) && /^(መነሻ|open)/i.test(c1)) return;
-            if (parts.length >= 3 && c2 !== '') { if (c0) curCat = c0; if (c1) rows.push({ category: curCat, name: formatSmartDim(c1), opening_qty: Math.max(0, parseInt(c2.replace(/[^\d-]/g, ''), 10) || 0) }); }
+            const parseQtySafe = (s) => { const n = parseFloat(String(s || '').replace(/,/g, '').trim()); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+            const isNumStr = (s) => /^-?\d[\d,]*(?:\.\d+)?$/.test(String(s || '').trim());
+            if (parts.length >= 3 && c2 !== '') { if (c0) curCat = c0; if (c1) rows.push({ category: curCat, name: formatSmartDim(c1), opening_qty: parseQtySafe(c2) }); }
             else if (parts.length >= 2 && c1 !== '') {
-              if (/^-?\d[\d,]*$/.test(c1)) { if (c0) rows.push({ category: curCat, name: formatSmartDim(c0), opening_qty: Math.max(0, parseInt(c1.replace(/[^\d]/g, ''), 10) || 0) }); }
+              if (isNumStr(c1)) { if (c0) rows.push({ category: curCat, name: formatSmartDim(c0), opening_qty: parseQtySafe(c1) }); }
               else { if (c0) curCat = c0; if (c1) rows.push({ category: curCat, name: formatSmartDim(c1), opening_qty: 0 }); }
-            } else if (c0 && !/^-?\d[\d,]*$/.test(c0)) curCat = c0;
+            } else if (c0 && !isNumStr(c0)) curCat = c0;
           });
           if (!rows.length) return;
           const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'BULK_IMPORT', p_payload: { rows } });
@@ -5898,8 +6096,7 @@
       const wasOpen = document.getElementById('mainModal')?.classList.contains('open');
       document.getElementById('mainModal')?.classList.remove('open');
       if (!silent && wasOpen && overlayHistPushed && !document.getElementById('drawer')?.classList.contains('open')) {
-        overlayHistPushed = false;
-        try { history.back(); } catch {}
+        popOverlayHistorySafely();
       }
     }
 
@@ -5919,6 +6116,7 @@
     function exitFocusToEntry() {
       vib(16); closeSheetMenu();
       if (sheetEditMode) { exitSheetEditMode(); return; }
+      ignoreNextPopstate = false;
       if (hasFocusHistory) { hasFocusHistory = false; try { history.back(); return; } catch {} }
       switchView('entry', false);
     }
@@ -5952,6 +6150,7 @@
     }
 
     window.addEventListener('popstate', () => {
+      if (ignoreNextPopstate) { ignoreNextPopstate = false; return; }
       if (document.getElementById('mainModal')?.classList.contains('open')) {
         overlayHistPushed = false; closeMainModal(true); return;
       }
