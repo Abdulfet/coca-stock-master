@@ -19,13 +19,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install edge-tts
-        run: pip install --no-cache-dir edge-tts
+      - name: Install latest edge-tts
+        run: pip install -U --no-cache-dir edge-tts
 
-      - name: Generate 44 Amharic clips
+      - name: Generate, verify & trim 44 Amharic clips
         run: |
           python3 - <<'PYEOF'
-          import asyncio, os, edge_tts
+          import asyncio, hashlib, os, shutil, subprocess, sys, edge_tts
 
           WORDS = [
               'ዜሮ', 'አንድ', 'ሁለት', 'ሶስት', 'አራት', 'አምስት', 'ስድስት', 'ሰባት', 'ስምንት', 'ዘጠኝ',
@@ -37,24 +37,62 @@ jobs:
               'female': 'am-ET-MekdesNeural',
           }
 
-          async def gen_one(text, voice, out_path):
-              for i in range(4):
+          def sha256_file(path):
+              h = hashlib.sha256()
+              with open(path, 'rb') as f:
+                  h.update(f.read())
+              return h.hexdigest()
+
+          def trim_silence(src, dst):
+              cmd = [
+                  'ffmpeg', '-y', '-loglevel', 'error', '-i', src,
+                  '-af', (
+                      'silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB:detection=peak,'
+                      'areverse,'
+                      'silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB:detection=peak,'
+                      'areverse'
+                  ),
+                  '-b:a', '48k', '-ar', '24000', '-ac', '1', dst
+              ]
+              subprocess.run(cmd, check=True)
+
+          async def gen_one(text, voice, raw_path, out_path):
+              for attempt in range(4):
                   try:
-                      await edge_tts.Communicate(text, voice, rate="+12%").save(out_path)
-                      if os.path.exists(out_path) and os.path.getsize(out_path) > 300:
-                          return
+                      await edge_tts.Communicate(text, voice).save(raw_path)
+                      if os.path.exists(raw_path) and os.path.getsize(raw_path) > 400:
+                          try:
+                              trim_silence(raw_path, out_path)
+                          except Exception:
+                              pass
+                          if not os.path.exists(out_path) or os.path.getsize(out_path) < 350:
+                              shutil.copyfile(raw_path, out_path)
+                          return os.path.getsize(raw_path), os.path.getsize(out_path)
                   except Exception as e:
-                      print(f"Retry {i+1} for {out_path}: {e}")
+                      print(f"Retry {attempt + 1} for {out_path}: {e}")
                       await asyncio.sleep(1.5)
-              raise RuntimeError(f"Failed: {out_path}")
+              raise RuntimeError(f"Failed to generate valid audio: {out_path}")
 
           async def main():
               for gender, voice in VOICES.items():
                   os.makedirs(f"voice/{gender}", exist_ok=True)
-                  for idx, w in enumerate(WORDS):
-                      await gen_one(w, voice, f"voice/{gender}/w{idx}.mp3")
+                  raw_hashes = set()
+                  out_hashes = set()
+                  for idx, word in enumerate(WORDS):
+                      raw_path = f"/tmp/{gender}_w{idx}.mp3"
+                      out_path = f"voice/{gender}/w{idx}.mp3"
+                      raw_sz, out_sz = await gen_one(word, voice, raw_path, out_path)
+                      rh = sha256_file(raw_path)
+                      oh = sha256_file(out_path)
+                      raw_hashes.add(rh)
+                      out_hashes.add(oh)
+                      print(f"{gender}/w{idx}.mp3 ({word}): raw={raw_sz}B -> trimmed={out_sz}B | sha={oh[:8]}")
                       await asyncio.sleep(0.25)
-                  print(f"Done {gender}")
+
+                  if len(raw_hashes) < len(WORDS) - 1 or len(out_hashes) < len(WORDS) - 1:
+                      print(f"ERROR: Duplicate/corrupt clips detected for {gender}! unique_raw={len(raw_hashes)}, unique_out={len(out_hashes)}")
+                      sys.exit(1)
+                  print(f"VERIFIED {gender}: {len(out_hashes)}/{len(WORDS)} unique clips")
 
           asyncio.run(main())
           PYEOF
@@ -63,5 +101,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add voice/
-          git diff --cached --quiet || (git commit -m "Add Amharic voice pack" && git push)
+          git add -A voice/
+          git diff --cached --quiet || (git commit -m "Update verified Amharic voice pack (v21)" && git push)
