@@ -240,7 +240,6 @@
     .f-chip.on { background: var(--seg-teal-bg); border-color: var(--teal); color: var(--teal-ink); }
     .f-chip.warn-chip.on { background: rgba(245,158,11,0.2); border-color: var(--amber); color: var(--amber-ink); }
 
-    /* ረጋ ያለ 1-ቦታ የስቶክ ማስጠንቀቂያ (ያለ ድርብ Toast) */
     .stock-inline-alert { display: none; align-items: center; justify-content: space-between; gap: 8px; background: var(--alert-err-bg); border: 1px solid var(--alert-err-brd); color: var(--alert-err-clr); border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; font-size: 11.5px; font-weight: 800; flex-shrink: 0; }
     .stock-inline-alert.show { display: flex; }
     .stock-inline-fix { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid var(--alert-fix-brd); background: var(--alert-fix-bg); color: var(--alert-fix-clr); font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
@@ -401,7 +400,7 @@
     .mc-btn.cooling { opacity: 0.45; }
     .mc-cnt { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 900; }
 
-    /* ==================== ገጽ 3: ሙሉ-ስክሪን የመዝገብ ሠንጠረዥ (Fixed Resize + Loading Bar) ==================== */
+    /* ==================== ገጽ 3: ሙሉ-ስክሪን የመዝገብ ሠንጠረዥ ==================== */
     .sh-topbar { height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border-strong); flex-shrink: 0; z-index: 40; }
     .sh-top-mode { display: flex; align-items: center; gap: 6px; width: 100%; }
     #shTopEdit { display: none; }
@@ -425,7 +424,6 @@
     .sh-search-strip.open { display: flex; }
 
     .sh-grid-wrap { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: var(--sg-page-bg, #05070c); position: relative; }
-    /* ያለ min-width:100% ግጭት — ዓምድ ማጥበብና ማስፋት 100% ይታዘዛል */
     table.sh-tbl { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: var(--sg-font, 11.5px); }
     table.sh-tbl th, table.sh-tbl td { border-right: var(--sg-brd-w, 1px) solid var(--sg-brd-clr, #1f2937); border-bottom: var(--sg-brd-w, 1px) solid var(--sg-brd-clr, #1f2937); box-sizing: border-box; }
 
@@ -518,7 +516,7 @@
     .nav-badge { position: absolute; top: -5px; right: -11px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 900; font-family: ui-monospace, monospace; display: none; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(239,68,68,0.5); }
     .nav-badge.show { display: inline-flex; }
 
-    /* SW አዲስ እትም ባነር (ከታች ከ4-ታብ በላይ — ከToast ጋር አይጋጭም) */
+    /* SW አዲስ እትም ባነር */
     .sw-update-bar { position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 950; background: var(--surface-elev); border: 1.5px solid var(--teal); color: var(--text); padding: 7px 12px; border-radius: 22px; font-size: 11.5px; font-weight: 900; display: none; align-items: center; gap: 10px; box-shadow: 0 12px 28px var(--shadow); white-space: nowrap; max-width: 92vw; }
     .sw-update-bar.show { display: flex; }
     .sw-update-btn { background: var(--teal); color: var(--btn-teal-clr); border: none; border-radius: 12px; padding: 4px 10px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
@@ -1055,7 +1053,7 @@
         tCfgVoiceDlBtn: 'የአማርኛ ድምፅ ስልኩ ላይ አውርድ (Offline)',
         tCfgVoiceReady: (g, n) => `የአማርኛ ${g} ድምፅ ዝግጁ ነው (${n}/22)`,
         tCfgVoiceLoading: (i, tot) => `ድምፅ በመጫን ላይ (${i}/${tot})...`,
-        tCfgVoiceNoKey: 'የAzure Speech ቁልፍ በSupabase Secrets አልተጫነም — የስልኩ ድምፅ ይሠራል',
+        tCfgVoiceNoKey: 'የድምፅ ፋይሎች (voice/) ገና አልተገኙም — መጀመሪያ GitHub Action ን ያስኪዱ',
         tCfgTimer: 'የመጨረሻ ንክኪ ሰዓት ቆጣሪ + ብርሃን', tCfgAutoPause: 'ከአፑ ሲወጣ ራስ-ሰር መቆለፊያ',
         tCfgVoice: 'የድምፅ ቆጠራ አብራ', tCfgHaptic: 'ጠንካራ ንዝረት (ለጫጫታ መጋዘን)',
         dockTot: (c, q) => `${c} ዓይነት (${q})`,
@@ -1220,7 +1218,7 @@
         tCfgVoiceDlBtn: 'Download Amharic Voice (Offline)',
         tCfgVoiceReady: (g, n) => `Amharic ${g} voice ready (${n}/22)`,
         tCfgVoiceLoading: (i, tot) => `Downloading voice (${i}/${tot})...`,
-        tCfgVoiceNoKey: 'Azure Speech key not set in Supabase Secrets — using device voice',
+        tCfgVoiceNoKey: 'Voice files (voice/) not found yet — run the GitHub Action first',
         tCfgTimer: 'Last-Tap Timer + Edge Glow', tCfgAutoPause: 'Auto-Pause on App Switch',
         tCfgVoice: 'Voice Callout ON', tCfgHaptic: 'Strong Industrial Vibration',
         dockTot: (c, q) => `${c} ${c === 1 ? 'item' : 'items'} (${q})`,
@@ -1623,9 +1621,9 @@
       } catch {}
     }
 
-    // ==================== ፈጣን የወንድ/ሴት አማርኛ Neural TTS ሞተር (IndexedDB + Silence Trim + 0ms Pre-emption) ====================
+    // ==================== ፈጣን የወንድ/ሴት አማርኛ ድምፅ ሞተር (./voice/ + IndexedDB + Silence Trim + 0ms Pre-emption) ====================
     let voiceDbPromise = null;
-    const decodedVoiceMem = new Map(); // key: `${gender}:${word}` -> trimmed AudioBuffer
+    const decodedVoiceMem = new Map();
     let activeVoiceNodes = [];
     let voicePlaySeq = 0;
     let ttsServerMissing = false;
@@ -1681,13 +1679,6 @@
       return c;
     }
 
-    function base64ToArrayBuffer(b64) {
-      const bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes.buffer;
-    }
-
-    // በቃላት መካከል ያለውን ባዶ ዝምታ በራሱ ቆርጦ ፈጣንና ተያያዥ ንባብ ያደርጋል
     function trimSilenceBuffer(ctx, buf) {
       try {
         const ch = buf.getChannelData(0), len = ch.length, sr = buf.sampleRate;
@@ -1723,22 +1714,28 @@
     }
 
     async function preloadAmharicVoicePack(gender, onProgress = null) {
-      if (ttsPreloadingGender === gender || !navigator.onLine || !session?.token) return { ok: false, count: 0 };
+      if (ttsPreloadingGender === gender || !navigator.onLine) return { ok: false, count: 0 };
       ttsPreloadingGender = gender;
       let done = 0;
       try {
         for (let i = 0; i < AM_VOICE_WORDS.length; i++) {
           const w = AM_VOICE_WORDS[i], key = `${gender}:${w}`;
           const existing = await idbGetClip(key);
-          if (existing) { done++; if (onProgress) onProgress(done, AM_VOICE_WORDS.length); continue; }
-          const r = await callBot({ action: 'tts_amharic', text: w, gender }, 14000);
-          if (!r?.success) {
-            if (r?.error === 'TTS_NOT_CONFIGURED') { ttsServerMissing = true; return { ok: false, missingKey: true, count: done }; }
+          if (existing) {
+            done++;
+            if (onProgress) onProgress(done, AM_VOICE_WORDS.length);
             continue;
           }
-          if (r.audio_base64) {
-            const ab = base64ToArrayBuffer(r.audio_base64);
+          const res = await fetch(`./voice/${gender}/w${i}.mp3`, { cache: 'no-store' });
+          const ct = res.headers.get('content-type') || '';
+          if (!res.ok || ct.includes('text/html')) {
+            if (i === 0) { ttsServerMissing = true; return { ok: false, missingKey: true, count: done }; }
+            continue;
+          }
+          const ab = await res.arrayBuffer();
+          if (ab.byteLength > 300) {
             await idbPutClip(key, ab);
+            await getDecodedVoiceWord(gender, w);
             done++;
             if (onProgress) onProgress(done, AM_VOICE_WORDS.length);
           }
@@ -1811,14 +1808,14 @@
         return cyc === 10 ? base : cyc;
       }
       if (style === 'SHORT' && base >= 100 && base % 100 !== 0) {
-        return base % 100; // 2,345 -> 45 (በ0.4 ሰከንድ)፤ 2,400 ሲደርስ ሙሉውን ያነባል
+        return base % 100;
       }
       return base;
     }
 
     async function speakCount(loadsNum, totalQty) {
       if (!tallyCfg.voiceCallout) return;
-      stopAllVoiceNow(); // 0ms Instant Pre-emption
+      stopAllVoiceNow();
       const mySeq = voicePlaySeq;
       const val = pickNumberToSpeak(loadsNum, totalQty);
       const wantAm = tallyCfg.voiceLang !== 'en';
@@ -1855,7 +1852,6 @@
         }
       }
 
-      // Fallback: የስልኩ speechSynthesis (Azure ቁልፍ እስኪገባ ወይም ለእንግሊዝኛ)
       if (!('speechSynthesis' in window) || mySeq !== voicePlaySeq) return;
       try {
         const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
@@ -1897,7 +1893,6 @@
       else stopAllVoiceNow();
     }
 
-    // ረጋ ያለ Semantic Toast (ዓይን የማይጎዳ)
     function showToast(msg, typeOrUndo = null, maybeUndo = null) {
       let kind = '', undoCb = null;
       if (typeof typeOrUndo === 'function') undoCb = typeOrUndo;
@@ -1930,7 +1925,7 @@
       if (bSheet) { bSheet.textContent = String(pendCnt); bSheet.classList.toggle('show', pendCnt > 0); }
     }
 
-    // ==================== API (Global Unauthorized Guard) + Offline Cache & Queue ====================
+    // ==================== API + Offline Cache & Queue ====================
     function saveWhCache(whId, data) {
       if (!whId || !data) return;
       saveJson(WH_CACHE_PREFIX + whId, data);
@@ -2186,7 +2181,6 @@
       });
     }
 
-    // ሲወጣ ሁሉንም የቀድሞ ዳታ እና ሜሞሪ ሙሉ ለሙሉ ማጽዳት
     async function doLogout() {
       vib(25);
       stopAllVoiceNow();
@@ -2243,7 +2237,6 @@
       document.getElementById('drawerUserName').textContent = session?.user?.full_name || '';
       document.getElementById('drawerUserRole').textContent = roleLabel(session?.user?.role);
 
-      // ተጠቃሚው በእጅ የጻፈውን የሰነድ ቁጥር እንዳይገለብጥ docNoDirty ን መፈተሽ
       const docInp = document.getElementById('inpDocNo');
       if (entryMode === 'OUT' && docInp && (!docNoDirty || !docInp.value.trim())) {
         docInp.value = String(res.next_doc_num || 1);
@@ -2269,7 +2262,6 @@
       currentWhId = whId;
       if (whChanged) { entryFilter = 'ALL'; docNoDirty = false; loadTallyState(); }
 
-      // ቅድሚያ ከOffline Cache ፈጣን ማሳያ (ኢንተርኔት ባይኖርም ዕቃዎችና ካርታው ባዶ አይሆኑም)
       const cached = loadWhCache(whId);
       if (cached && cached.success && (!whData.items?.length || whChanged)) {
         applyWarehousePayload(cached, whId);
@@ -2278,7 +2270,7 @@
       if (!navigator.onLine) return;
       try {
         const res = await callRpc('rpc_get_initial_data', { p_token: session.token, p_warehouse_id: whId });
-        if (mySeq !== whLoadSeq || currentWhId !== whId) return; // Race Condition Guard
+        if (mySeq !== whLoadSeq || currentWhId !== whId) return;
         if (!res.success) return;
         saveWhCache(whId, res);
         applyWarehousePayload(res, whId);
@@ -2289,7 +2281,6 @@
       }
     }
 
-    // ቅርጫት ውስጥ ዕቃ ካለ ቅርንጫፍ ሲቀየር ቅድመ-ማረጋገጫ መጠየቅ
     function confirmSwitchWarehouse(newId) {
       if (!newId || newId === currentWhId) return;
       const hasBasketItems = baskets.OUT.length > 0 || baskets.IN.length > 0;
@@ -2312,7 +2303,7 @@
       loadWarehouseData(id);
     }
 
-    // ==================== ገጽ 1: መመዝገቢያ (All 8 Entry Fixes Applied) ====================
+    // ==================== ገጽ 1: መመዝገቢያ ====================
     function renderCustomFieldsHtml(mode, prefix, valuesMap = {}, onChangeExpr = '') {
       return getCustomFieldsFor(mode).map((cf) => {
         const val = valuesMap[cf.id] ?? '';
@@ -2400,7 +2391,6 @@
       ].join('');
     }
 
-    // 1 ቦታ ብቻ (ያለ ድርብ Toast!) + ረጋ ያለ ቀለም + የ1-ንክኪ «18 አስገባ» ቁልፍ
     function showStockInlineAlert(it, availRem) {
       const el = document.getElementById('stockInlineAlert'), qtyInp = document.getElementById('inpQuickQty');
       if (qtyInp) {
@@ -2464,7 +2454,6 @@
         return compareItemsSmart(a.name, b.name, a.category_name || '');
       });
 
-      // ጽሑፍ ሲጻፍ (q ሲኖር) ካቴጎሪ ቺፑን አልፎ በሁሉም ዕቃዎች ውስጥ ይፈልጋል!
       const filtered = sorted.filter((it) => {
         if (q) return normalizeForSort(it.name).includes(q) || normalizeForSort(it.category_name || '').includes(q);
         const bal = Number(it.stock || 0);
@@ -2729,7 +2718,6 @@
 
     function sendBasketToTally() {
       const curBasket = getBasket(); if (!curBasket.length) return;
-      // በወጪ ላይ ከስቶክ በላይ የገባ ዕቃ ካለ አስቀድሞ ማገድ
       if (entryMode === 'OUT') {
         for (const b of curBasket) {
           if (Number(b.qty || 0) <= 0) { showToast(t('errNeedQty'), 'warn'); return; }
@@ -2751,7 +2739,6 @@
       });
       activeTicketId = id; tallyTab = 'TICKET'; saveTallyState();
 
-      // መመዝገቢያው ላይ የሰነድ ቁጥር እንዳይደገም በራሱ ወደ ቀጣዩ (+1) ማሸጋገር
       const prevNum = docNumInt(raw.docNo);
       clearEntryInputs();
       if (entryMode === 'OUT' && prevNum > 0) {
@@ -2912,7 +2899,7 @@
       });
     }
 
-    // ==================== ገጽ 2: ዘመናዊ ቆጠራ ሞተር (Full Lock + Stock Cap + Uncounted Guard) ====================
+    // ==================== ገጽ 2: ዘመናዊ ቆጠራ ሞተር ====================
     function getTallyStorageKey() { return TALLY_STATE_PREFIX + (currentWhId || 'default'); }
 
     function normalizeTicket(tk) {
@@ -2956,7 +2943,6 @@
       } else if (!tickets.some((x) => x.id === activeTicketId)) activeTicketId = tickets[0].id;
     }
 
-    // ዕቃ ያልገባበት ባዶ ነባሪ ቲኬት ከአዲሱ next_doc_num ጋር በራሱ እንዲዘመን
     function syncEmptyTicketDocNo() {
       if (tickets.length === 1 && tickets[0].dir === 'OUT' && !tickets[0].items.length && !tickets[0].party && whData.next_doc_num) {
         tickets[0].docNo = String(whData.next_doc_num);
@@ -3319,7 +3305,6 @@
         vib([110, 50, 140]); playTone(920, 0.16, 'square', 0.16); return false;
       }
 
-      // በወጪ ቲኬት ላይ ዒላማ 0 ቢሆንም ከመጋዘን ቀሪ ስቶክ በላይ እንዳይቆጠር ጥበቃ
       if (ctx.stockCap !== null && counted >= ctx.stockCap) {
         vib([70, 40, 70]); playTone(260, 0.14, 'sawtooth', 0.14);
         showToast(t('errStockExceed')(ctx.itemName, ctx.stockCap.toLocaleString()), 'err');
@@ -3916,7 +3901,7 @@
       saveJson(TALLY_CFG_KEY, tallyCfg);
       closeMainModal(); renderTally(true); showToast(t('savedOk'), 'ok');
     }
-    // ==================== የደህንነት ፒን / የይለፍ ቃል ማረጋገጫ (የኔትወርክ ስህተት መለያ) ====================
+    // ==================== የደህንነት ፒን / የይለፍ ቃል ማረጋገጫ ====================
     function promptSecurityVerify(requireAdmin, onAuthorized) {
       vib(20);
       const msg = requireAdmin ? t('authVerifyAdminMsg') : t('authVerifyMsg');
@@ -3985,7 +3970,7 @@
       }).catch(() => {});
     }
 
-    // ==================== ገጽ 3: ሙሉ-ስክሪን የመዝገብ ሠንጠረዥ (True px Resize + Per-Tab Undo + Race Guard) ====================
+    // ==================== ገጽ 3: ሙሉ-ስክሪን የመዝገብ ሠንጠረዥ ====================
     let renderedStockGroups = [];
 
     function getSheetCfgKey() { return sheetTab === 'DAILY' ? 'daily' : 'stock'; }
@@ -4360,7 +4345,6 @@
         document.getElementById('shMetricsLine').textContent = `${itemCnt} ${lang === 'en' ? 'items' : 'ዓይነት'}  |  ${t('sPdfMap').bal}: ${balTot.toLocaleString()}`;
       }
 
-      // እውነተኛ የሠንጠረዥ ድምር ስፋት (px) — ዓምድ ስታጠብና ስታሰፋ 100% ይታዘዛል
       let totalTablePx = 32;
       const colTags = cols.map((c) => {
         const px = getColPxVal(cfg, c.k, fallbackPx);
@@ -4654,7 +4638,7 @@
 
     function closeSheetMenu() { document.getElementById('shMenuBg')?.classList.remove('open'); document.getElementById('shMenu')?.classList.remove('open'); }
 
-    // ==================== የሰነድ እና የዕቃ ማስተካከያ (Deleted Item Safe + Empty Doc Block) ====================
+    // ==================== የሰነድ እና የዕቃ ማስተካከያ ====================
     function promptUnvoidDoc(docId, docNo) {
       vib(18);
       openMainModal(`${t('unvoidShort')} ${docNo}`, `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('unvoidAsk'))}</div>`,
@@ -4703,7 +4687,6 @@
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
       const sortedItems = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
 
-      // ከካታሎግ የተሰረዘ ዕቃ ቢሆንም ኦሪጅናሉን ጠብቆ ያቆያል (ወደ ሌላ ዕቃ አይቀይረውም)
       const allOpts = (selId, fallbackName = '') => {
         const exists = selId && sortedItems.some((it) => it.id === selId);
         const extra = (selId && !exists) ? `<option value="${esc(selId)}" selected>${esc(fallbackName || selId)}</option>` : '';
@@ -4781,7 +4764,6 @@
       });
       editAppendList.forEach((x) => { changes.push(`• የተጨመረ: ${x.name} (${x.qty})`); deltaMap[x.item_id] = (deltaMap[x.item_id] || 0) + Number(x.qty || 0); });
 
-      // ሁሉንም ረድፎች መሰረዝ (ባዶ ሰነድ) እገዳ
       if (updates.length === 0 && editAppendList.length === 0) {
         showToast(t('errEmptyEditDoc'), 'warn');
         return;
@@ -4894,7 +4876,7 @@
       document.getElementById('btnPdfSend').textContent = `${t('pdfSend')} (${cnt})`;
     }
 
-    // ==================== WYSIWYG PDF + Excel (CSV) Export (Exact Date Boundary + Non-Blocking Yield) ====================
+    // ==================== WYSIWYG PDF + Excel (CSV) Export ====================
     function getLockedPageSizeMm(cfg) {
       if (cfg.mode === 'MOBILE') return { w: 110, h: 215 };
       if (cfg.mode === 'A4_L') return { w: 297, h: 210 };
@@ -4940,7 +4922,6 @@
       return { fPx, fSize, rowH, padY, vAlign, txtAlign, numAlign, txtPadX, numPadX, border, brdColor, brdW, theme, bannerCss, tdTextCss, tdNumCss, thCss, catCss };
     }
 
-    // ትክክለኛ የቀን ድንበር ፍተሻ (3/11/2026 ከ 13/11/2026 ጋር እንዳይጋጭ)
     function isRowToday(dateStr) {
       const s = String(dateStr || '').trim(); if (!s) return false;
       const now = new Date();
@@ -5135,7 +5116,7 @@
           stage.style.width = `${stagePx}px`;
           for (let i = 0; i < totalPages; i++) {
             if (totalPages > 1) showToast(t('pdfProgress')(i + 1, totalPages));
-            await new Promise((r) => setTimeout(r, 15)); // ስልኩ እንዳይቆም UI Yield
+            await new Promise((r) => setTimeout(r, 15));
             const isLast = i === totalPages - 1, pRows = pages[i].rows.join('') + (isLast ? endListRow : '');
             stage.innerHTML = `
               <div class="pdf-page-box" style="width:${stagePx}px;height:${pagePxH}px;padding:${padPx}px;background:${st.theme.pageBg};color:${st.theme.textClr};">
@@ -5174,7 +5155,7 @@
       });
     }
 
-    // ==================== ገጽ 4: ካርታ + የዕቃ ፍለጋ + ካሜራ መልዕክት ====================
+    // ==================== ገጽ 4: ካርታ + የዕቃ ፍለጋ + ካሜራ ====================
     function onMapSearchInput(el) { onSmartDimInput(el); document.getElementById('btnClearMapSearch')?.classList.toggle('show', Boolean(el.value.trim())); renderMap(); }
     function clearMapSearch() { vib(14); const inp = document.getElementById('inpMapSearch'); if (inp) inp.value = ''; document.getElementById('btnClearMapSearch')?.classList.remove('show'); renderMap(); }
 
@@ -6093,7 +6074,6 @@
           if (ctx.strokes && ctx.strokes.length > 0) setTallyPausedState(true);
         }
       } else {
-        // ከጥሪ ወይም ስክሪን መቆለፍ ሲመለስ WakeLock ን ዳግም ማስያዝ
         if (currentView === 'tally' && !tallyPaused) ensureWakeLock();
       }
     });
