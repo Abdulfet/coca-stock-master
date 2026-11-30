@@ -41,6 +41,12 @@
       --tap-clr: #ccfbf1; --tap-odd-clr: #fef3c7;
       --btn-muted-bg: #1e293b; --btn-muted-clr: #f8fafc;
       --nav-act-bg: rgba(20, 184, 166, 0.16); --nav-act-brd: rgba(20, 184, 166, 0.36); --nav-act-clr: #2dd4bf;
+      /* ዓይን የማይጎዱ ረጋ ያሉ የማሳወቂያ ቀለሞች */
+      --alert-err-bg: #261217; --alert-err-brd: rgba(239, 68, 68, 0.48); --alert-err-clr: #fecaca;
+      --alert-warn-bg: #271d0e; --alert-warn-brd: rgba(245, 158, 11, 0.48); --alert-warn-clr: #fde68a;
+      --alert-ok-bg: #0c261f; --alert-ok-brd: rgba(16, 185, 129, 0.48); --alert-ok-clr: #a7f3d0;
+      --alert-info-bg: #0f202c; --alert-info-brd: rgba(20, 184, 166, 0.45); --alert-info-clr: #ccfbf1;
+      --alert-fix-bg: rgba(239, 68, 68, 0.24); --alert-fix-brd: rgba(248, 113, 113, 0.55); --alert-fix-clr: #fee2e2;
     }
 
     [data-theme="light"] {
@@ -72,6 +78,11 @@
       --tap-clr: #0f766e; --tap-odd-clr: #92400e;
       --btn-muted-bg: #e2e8f0; --btn-muted-clr: #0f172a;
       --nav-act-bg: rgba(13, 148, 136, 0.13); --nav-act-brd: rgba(13, 148, 136, 0.34); --nav-act-clr: #0d9488;
+      --alert-err-bg: #fef2f2; --alert-err-brd: #fca5a5; --alert-err-clr: #991b1b;
+      --alert-warn-bg: #fffbeb; --alert-warn-brd: #fcd34d; --alert-warn-clr: #92400e;
+      --alert-ok-bg: #ecfdf5; --alert-ok-brd: #6ee7b7; --alert-ok-clr: #065f46;
+      --alert-info-bg: #f0fdfa; --alert-info-brd: #5eead4; --alert-info-clr: #115e59;
+      --alert-fix-bg: #fee2e2; --alert-fix-brd: #f87171; --alert-fix-clr: #991b1b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -81,13 +92,11 @@
     button:active:not(:disabled) { transform: scale(0.96); }
     button:disabled, .btn-busy { opacity: 0.45 !important; pointer-events: none !important; }
 
-    /* Premier SVG Icons */
     .ic { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: inline-block; vertical-align: middle; }
     .ic-sm { width: 15px; height: 15px; }
     .ic-xs { width: 13px; height: 13px; }
     .ic-lg { width: 21px; height: 21px; }
 
-    /* Chrome Autofill ነጭ ሳጥን መከላከያ */
     input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill, select:-webkit-autofill {
       -webkit-box-shadow: 0 0 0 1000px var(--surface-deep) inset !important;
       box-shadow: 0 0 0 1000px var(--surface-deep) inset !important;
@@ -102,9 +111,14 @@
       20%, 60% { transform: translateX(-5px); }
       40%, 80% { transform: translateX(5px); }
     }
-    .shake-err { animation: shakeX 0.34s ease; border-color: var(--rose) !important; background: var(--seg-out-bg) !important; color: var(--rose-ink) !important; }
+    .shake-err { animation: shakeX 0.34s ease; border-color: var(--rose) !important; background: var(--alert-err-bg) !important; color: var(--alert-err-clr) !important; }
 
-    /* ==================== መግቢያ (v19 Polished) ==================== */
+    @keyframes shLoadPulse {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    /* ==================== መግቢያ ==================== */
     .gate { position: fixed; inset: 0; z-index: 900; background: var(--gate-bg); display: flex; align-items: center; justify-content: center; padding: 14px; }
     .gate-card { width: 100%; max-width: 368px; background: var(--surface-glass); border: 1px solid var(--border-strong); border-radius: 24px; padding: 24px 18px 20px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 24px 48px var(--shadow); }
     .gate-mark { width: 58px; height: 58px; margin: 0 auto; border-radius: 17px; border: 1.8px solid var(--teal); background: var(--seg-teal-bg); color: var(--teal); display: flex; align-items: center; justify-content: center; }
@@ -112,14 +126,15 @@
     .gate-sub { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: -6px; }
     .inp-eye-wrap { position: relative; display: flex; align-items: center; width: 100%; }
     .inp-eye-wrap .inp { padding-right: 40px; }
+    .inp-eye-wrap .gate-pin { padding-left: 40px; padding-right: 40px; }
     .eye-btn { position: absolute; right: 5px; width: 32px; height: 32px; border-radius: 8px; border: none; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .eye-btn:active { background: var(--border); color: var(--teal); }
     .eye-btn.on { color: var(--teal); }
     .gate-pin { height: 44px; text-align: center; font-size: 20px; letter-spacing: 7px; font-family: ui-monospace, monospace; }
-    .login-err { display: none; background: var(--seg-out-bg); border: 1px solid var(--rose); color: var(--rose-ink); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; text-align: center; align-items: center; justify-content: center; gap: 6px; }
+    .login-err { display: none; background: var(--alert-err-bg); border: 1px solid var(--alert-err-brd); color: var(--alert-err-clr); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; text-align: center; align-items: center; justify-content: center; gap: 6px; }
     .login-err.show { display: flex; }
 
-    /* ==================== ዋና ቅርፊት + Full-Screen Sheet Support ==================== */
+    /* ==================== ዋና ቅርፊት ==================== */
     .shell { max-width: 640px; height: 100vh; height: 100dvh; margin: 0 auto; display: none; flex-direction: column; padding: 6px 6px 0; position: relative; overflow: hidden; }
     .shell.view-sheet { max-width: 100%; padding: 0; }
     .shell.view-sheet .topbar { display: none; }
@@ -146,7 +161,7 @@
     .wh-sel { margin-left: auto; max-width: 144px; height: 32px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-deep); color: var(--primary-ink); font-size: 11px; font-weight: 900; outline: none; flex-shrink: 0; }
     .sync-pill { display: none; height: 28px; padding: 0 9px; border-radius: 14px; border: 1px solid var(--amber); background: rgba(245,158,11,0.18); color: var(--amber-ink); font-size: 10px; font-weight: 900; cursor: pointer; flex-shrink: 0; gap: 4px; align-items: center; }
 
-    /* ==================== ፕሪሚየም ጎን ሜኑ (Kora-inspired) ==================== */
+    /* ==================== ፕሪሚየም ጎን ሜኑ ==================== */
     .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.66); backdrop-filter: blur(4px); z-index: 600; display: none; }
     .drawer { position: fixed; top: 0; left: -306px; width: 296px; height: 100%; background: var(--surface-elev); border-right: 1px solid var(--border); z-index: 601; transition: left 0.22s ease; display: flex; flex-direction: column; padding: 16px 14px 14px; gap: 10px; }
     .drawer.open { left: 0; }
@@ -155,7 +170,6 @@
     .drawer-brand-title { font-size: 15px; font-weight: 900; color: var(--teal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .drawer-brand-sub { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* 4ቱ ገጾች — የታች ዳሰሳ ሲደበቅ ብቻ የሚታይ Grid */
     .drawer-nav-grid { display: none; grid-template-columns: 1fr 1fr; gap: 7px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .drawer-nav-grid.show { display: grid; }
     .d-nav-card { height: 54px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-deep); color: var(--text); font-size: 11.5px; font-weight: 900; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; }
@@ -177,11 +191,13 @@
     .badge-cnt.amber { background: var(--amber); color: #000; }
 
     .drawer-foot { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
-    .drawer-user-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .drawer-user-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .drawer-user-col { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
     .drawer-user-name { font-size: 12.5px; font-weight: 900; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .drawer-user-role { font-size: 10.5px; font-weight: 800; color: var(--teal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .drawer-lang-btn { height: 30px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--ico-box-bg); color: var(--text); font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    .drawer-user-role { font-size: 10px; font-weight: 800; color: var(--teal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drawer-foot-r { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .drawer-lang-btn { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--ico-box-bg); color: var(--text); font-size: 11px; font-weight: 900; cursor: pointer; }
+    .ver-pill { font-size: 10px; font-weight: 900; font-family: ui-monospace, monospace; color: var(--muted); padding: 2px 6px; border-radius: 6px; background: var(--ico-box-bg); border: 1px solid var(--border); }
 
     /* የጋራ ክፍሎች */
     .view { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
@@ -210,7 +226,7 @@
     .extra-fields:empty { display: none; margin-top: 0; }
     .extra-fields > * { flex: 1 1 110px; min-width: 96px; }
 
-    /* ==================== ገጽ 1: መመዝገቢያ (ከፈጣን ማጣሪያ ቺፖች ጋር) ==================== */
+    /* ==================== ገጽ 1: መመዝገቢያ ==================== */
     .quick-row { display: grid; grid-template-columns: 1fr 68px 40px; gap: 5px; margin-bottom: 5px; flex-shrink: 0; }
     .search-wrap { position: relative; display: flex; align-items: center; min-width: 0; flex: 1; }
     .search-wrap .inp { padding-right: 28px; }
@@ -224,9 +240,10 @@
     .f-chip.on { background: var(--seg-teal-bg); border-color: var(--teal); color: var(--teal-ink); }
     .f-chip.warn-chip.on { background: rgba(245,158,11,0.2); border-color: var(--amber); color: var(--amber-ink); }
 
-    .stock-inline-alert { display: none; align-items: center; justify-content: space-between; gap: 8px; background: #dc2626; color: #fff; border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; font-size: 11.5px; font-weight: 900; flex-shrink: 0; box-shadow: 0 6px 16px rgba(220,38,38,0.35); }
+    /* ረጋ ያለ 1-ቦታ የስቶክ ማስጠንቀቂያ (ያለ ድርብ Toast) */
+    .stock-inline-alert { display: none; align-items: center; justify-content: space-between; gap: 8px; background: var(--alert-err-bg); border: 1px solid var(--alert-err-brd); color: var(--alert-err-clr); border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; font-size: 11.5px; font-weight: 800; flex-shrink: 0; }
     .stock-inline-alert.show { display: flex; }
-    .stock-inline-fix { height: 26px; padding: 0 10px; border-radius: 13px; border: none; background: #fff; color: #b91c1c; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .stock-inline-fix { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid var(--alert-fix-brd); background: var(--alert-fix-bg); color: var(--alert-fix-clr); font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 
     .tiles { flex: 1 1 auto; min-height: 75px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(2, 1fr); align-content: start; gap: 5px; padding-bottom: 78px; }
     .shell.nav-hidden .tiles { padding-bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px)); }
@@ -237,13 +254,11 @@
     .tile-top { display: flex; justify-content: space-between; gap: 4px; align-items: center; }
     .tile-name { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tile-bal { font-size: 11.5px; font-weight: 900; color: var(--emerald); font-family: ui-monospace, monospace; flex-shrink: 0; }
-    .tile-bal.zero { color: var(--amber); }
-    .tile-bal.low { color: var(--amber); }
+    .tile-bal.zero, .tile-bal.low { color: var(--amber); }
     .tile-bot { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.5px; color: var(--muted); font-weight: 800; }
     .tile-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
     .tile-cnt-btn { padding: 2px 7px; border-radius: 6px; border: 1px solid var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); font-size: 9.5px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; }
 
-    /* ቅርጫት + Flex Dock */
     .basket-wrap { display: none; flex: 0 0 auto; max-height: 29vh; flex-direction: column; padding-top: 5px; border-top: 1px solid var(--border); }
     .basket-list { overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; padding-bottom: 2px; }
     .b-row { height: 42px; background: var(--surface-glass); border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 21px; padding: 4px 8px 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
@@ -251,7 +266,7 @@
     .b-drag { min-width: 28px; height: 28px; border-radius: 14px; background: var(--primary); color: #fff; font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; touch-action: none; cursor: grab; }
     .b-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .b-qty { width: 62px; height: 29px; border-radius: 14px; border: 1.5px solid var(--primary); background: var(--surface-deep); color: var(--text); text-align: center; font-size: 12.5px; font-weight: 900; outline: none; }
-    .b-qty.over-stock { border-color: var(--rose) !important; background: var(--seg-out-bg) !important; color: var(--rose-ink) !important; }
+    .b-qty.over-stock { border-color: var(--rose) !important; background: var(--alert-err-bg) !important; color: var(--alert-err-clr) !important; }
     .b-del { width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--seg-out-bg); color: var(--rose-ink); cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
 
     .dock { width: 100%; height: 46px; background: var(--surface-glass); border: 1.5px solid var(--primary); border-radius: 23px; padding: 4px 6px 4px 8px; display: none; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; margin: 5px 0 max(8px, env(safe-area-inset-bottom)); box-shadow: 0 6px 18px var(--shadow); }
@@ -263,7 +278,7 @@
     .dock-btn.out { background: var(--rose); color: #fff; }
     .dock-btn.in { background: var(--emerald); color: var(--btn-done-clr); }
 
-    /* ==================== ገጽ 2: ዘመናዊ ቆጠራ ==================== */
+    /* ==================== ገጽ 2: ቆጠራ ==================== */
     .t-cap-bar { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; flex-shrink: 0; }
     .t-cap-nav { width: 30px; height: 36px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--teal); font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
     .t-cap-main { flex: 1; min-width: 0; height: 36px; padding: 0 11px; border-radius: 18px; border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow: hidden; }
@@ -274,7 +289,8 @@
     .t-cap-badge { font-family: ui-monospace, monospace; font-size: 11px; color: var(--teal-ink); background: var(--seg-teal-bg); padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
     .t-cap-mult { height: 36px; min-width: 58px; padding: 0 10px; border-radius: 18px; border: 1.5px solid var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); font-family: ui-monospace, monospace; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 
-    .t-top-actions { display: grid; grid-template-columns: 0.78fr 0.78fr 0.8fr 1.64fr; gap: 5px; margin-bottom: 6px; flex-shrink: 0; }
+    .t-top-actions { display: grid; grid-template-columns: 0.78fr 0.78fr 0.8fr 1.64fr; gap: 5px; margin-bottom: 6px; flex-shrink: 0; transition: opacity 0.16s ease; }
+    .t-top-actions.paused .t-lockable { opacity: 0.36; }
     .t-act-btn { position: relative; height: 36px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 11px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; overflow: hidden; white-space: nowrap; touch-action: none; }
     .t-act-btn > span { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; }
     .t-act-btn.commit { background: var(--seg-teal-bg); border: 1.5px solid var(--teal); color: var(--teal-ink); }
@@ -296,10 +312,10 @@
     .preset-btn-lg.active { background: var(--teal); border-color: var(--teal); color: var(--btn-teal-clr); }
 
     .alert-box { display: none; padding: 6px 10px; border-radius: 10px; text-align: center; font-size: 11.5px; font-weight: 900; margin-bottom: 5px; flex-shrink: 0; }
-    .alert-box.warn { display: block; background: rgba(245,158,11,0.22); border: 1.5px solid var(--amber); color: var(--amber-ink); }
-    .alert-box.clickable { cursor: pointer; box-shadow: 0 0 10px rgba(245,158,11,0.25); }
-    .alert-box.stop { display: block; background: var(--emerald); color: var(--btn-done-clr); }
-    .alert-box.over { display: block; background: var(--seg-adj-bg); border: 1.5px solid var(--primary); color: var(--primary-ink); }
+    .alert-box.warn { display: block; background: var(--alert-warn-bg); border: 1px solid var(--alert-warn-brd); color: var(--alert-warn-clr); }
+    .alert-box.clickable { cursor: pointer; }
+    .alert-box.stop { display: block; background: var(--alert-ok-bg); border: 1px solid var(--alert-ok-brd); color: var(--alert-ok-clr); }
+    .alert-box.over { display: block; background: var(--seg-adj-bg); border: 1px solid var(--primary); color: var(--primary-ink); }
 
     .t-stage { position: relative; flex: 1; min-height: 0; background: var(--stage-bg); border: 1.5px solid var(--border-strong); border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 8px; transition: border-color 0.25s ease, box-shadow 0.45s ease; }
     .t-stage.glow-ok { border-color: var(--emerald); box-shadow: inset 0 0 22px rgba(16,185,129,0.22), 0 0 12px rgba(16,185,129,0.22); }
@@ -385,12 +401,16 @@
     .mc-btn.cooling { opacity: 0.45; }
     .mc-cnt { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 900; }
 
-    /* ==================== ገጽ 3: ሙሉ-ስክሪን የመዝገብ ሠንጠረዥ ==================== */
+    /* ==================== ገጽ 3: ሙሉ-ስክሪን የመዝገብ ሠንጠረዥ (Fixed Resize + Loading Bar) ==================== */
     .sh-topbar { height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border-strong); flex-shrink: 0; z-index: 40; }
     .sh-top-mode { display: flex; align-items: center; gap: 6px; width: 100%; }
     #shTopEdit { display: none; }
     .view.sh-editing #shTopBrowse { display: none; }
     .view.sh-editing #shTopEdit { display: flex; }
+
+    .sh-load-bar { height: 2.5px; width: 100%; background: transparent; overflow: hidden; flex-shrink: 0; position: relative; display: none; }
+    .sh-load-bar.on { display: block; background: rgba(20,184,166,0.16); }
+    .sh-load-bar::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 42%; background: var(--teal); animation: shLoadPulse 1s infinite linear; }
 
     .sh-done-btn { width: 38px; height: 34px; border-radius: 17px; border: none; background: #93c5fd; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .sh-title-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
@@ -405,13 +425,15 @@
     .sh-search-strip.open { display: flex; }
 
     .sh-grid-wrap { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: var(--sg-page-bg, #05070c); position: relative; }
-    table.sh-tbl { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; min-width: 100%; font-size: var(--sg-font, 11.5px); }
+    /* ያለ min-width:100% ግጭት — ዓምድ ማጥበብና ማስፋት 100% ይታዘዛል */
+    table.sh-tbl { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: var(--sg-font, 11.5px); }
     table.sh-tbl th, table.sh-tbl td { border-right: var(--sg-brd-w, 1px) solid var(--sg-brd-clr, #1f2937); border-bottom: var(--sg-brd-w, 1px) solid var(--sg-brd-clr, #1f2937); box-sizing: border-box; }
 
     tr.sh-letters-row th { position: sticky; top: 0; z-index: 15; height: 24px; background: var(--sg-let-bg, #161b22); color: var(--sg-let-clr, #9ca3af); font-size: 10.5px; font-weight: 800; text-align: center; padding: 0 4px; cursor: pointer; overflow: visible; }
     tr.sh-letters-row th.sh-corner { left: 0; z-index: 25; width: 32px; cursor: pointer; }
     tr.sh-letters-row th.col-sel { background: #1d4ed8 !important; color: #ffffff !important; border-bottom: 2px solid #60a5fa !important; }
     .sh-resizer { position: absolute; right: -12px; top: -2px; bottom: -2px; width: 24px; z-index: 40; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center; }
+    .sh-resizer.last-col { right: -2px; }
     .sh-resizer-knob { width: 16px; height: 22px; border-radius: 8px; background: #60a5fa; color: #0b1220; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(96,165,250,0.85); }
 
     tr.sh-hdr-row th { position: sticky; top: 24px; z-index: 14; height: var(--sg-row-h, 26px); padding: 2px 5px; background: var(--sg-th-bg, #1e293b); color: var(--sg-th-clr, #f8fafc); font-weight: 900; text-align: center; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -468,7 +490,6 @@
     .gs-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; }
     .gs-swatch.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--teal); transform: scale(1.1); }
 
-    /* ተንሳፋፊ የፒዲኤፍ ምርጫ አሞሌ */
     .pdf-bar { position: fixed; bottom: calc(52px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 16px); max-width: 600px; height: 44px; background: rgba(6,78,59,0.96); border: 1.5px solid var(--emerald); border-radius: 22px; padding: 4px 8px; display: none; align-items: center; justify-content: space-between; gap: 5px; z-index: 68; backdrop-filter: blur(8px); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
     .pdf-pill { height: 30px; padding: 0 9px; border-radius: 15px; border: 1px solid var(--border-strong); background: var(--surface-deep); color: var(--text); font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
     .pdf-bar .pdf-pill { border-color: rgba(255,255,255,0.28); background: rgba(15,23,42,0.84); color: #fff; }
@@ -488,7 +509,7 @@
     .bin-id { font-size: 9.5px; font-weight: 900; color: var(--primary); }
     .bin-it { font-size: 8.5px; font-weight: 800; word-break: break-word; }
 
-    /* ==================== ፕሪሚየም 4-ታብ ዳሰሳ (Kora-inspired SVG + Teal Glow + Red Badges) ==================== */
+    /* ፕሪሚየም 4-ታብ ዳሰሳ */
     .bottom-nav { position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 16px); max-width: 624px; height: 58px; background: var(--nav-glass); border: 1px solid var(--nav-border); border-radius: 29px; display: flex; align-items: center; padding: 5px 6px; gap: 4px; z-index: 50; backdrop-filter: blur(12px); box-shadow: 0 10px 28px var(--shadow); }
     .shell.focus-mode .bottom-nav, .shell.nav-hidden .bottom-nav { display: none !important; }
     .nav-item { position: relative; flex: 1; height: 46px; border-radius: 22px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
@@ -497,12 +518,12 @@
     .nav-badge { position: absolute; top: -5px; right: -11px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 900; font-family: ui-monospace, monospace; display: none; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(239,68,68,0.5); }
     .nav-badge.show { display: inline-flex; }
 
-    /* SW አዲስ እትም 1-መስመር ባነር */
-    .sw-update-bar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 950; background: #0284c7; color: #fff; padding: 7px 12px; border-radius: 22px; font-size: 11.5px; font-weight: 900; display: none; align-items: center; gap: 10px; box-shadow: 0 12px 28px rgba(0,0,0,0.45); white-space: nowrap; max-width: 92vw; }
+    /* SW አዲስ እትም ባነር (ከታች ከ4-ታብ በላይ — ከToast ጋር አይጋጭም) */
+    .sw-update-bar { position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 950; background: var(--surface-elev); border: 1.5px solid var(--teal); color: var(--text); padding: 7px 12px; border-radius: 22px; font-size: 11.5px; font-weight: 900; display: none; align-items: center; gap: 10px; box-shadow: 0 12px 28px var(--shadow); white-space: nowrap; max-width: 92vw; }
     .sw-update-bar.show { display: flex; }
-    .sw-update-btn { background: #fff; color: #0369a1; border: none; border-radius: 12px; padding: 4px 10px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    .sw-update-btn { background: var(--teal); color: var(--btn-teal-clr); border: none; border-radius: 12px; padding: 4px 10px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
 
-    /* ሞዳል፣ ታቦች እና Semantic Toast */
+    /* ሞዳል እና ረጋ ያለ Semantic Toast */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; padding: 10px; z-index: 800; }
     .modal-bg.open { display: flex; }
     .modal-card { width: 100%; max-width: 440px; max-height: 90vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 20px 44px var(--shadow); }
@@ -521,11 +542,11 @@
     .ev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .risk-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 11.5px; font-weight: 800; }
 
-    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #0f766e; border: 1.5px solid #2dd4bf; color: #ffffff; padding: 10px 15px; border-radius: 14px; font-size: 12.5px; font-weight: 900; z-index: 999; display: flex; align-items: center; gap: 10px; box-shadow: 0 12px 28px rgba(0,0,0,0.55); max-width: 92vw; }
-    .toast.t-err { background: #dc2626; border-color: #fca5a5; color: #ffffff; }
-    .toast.t-warn { background: #d97706; border-color: #fde68a; color: #ffffff; }
-    .toast.t-ok { background: #059669; border-color: #6ee7b7; color: #ffffff; }
-    .toast-btn { background: #fff; color: #0f172a; border: none; border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 900; cursor: pointer; }
+    .toast { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); background: var(--alert-info-bg); border: 1px solid var(--alert-info-brd); color: var(--alert-info-clr); padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; z-index: 999; display: flex; align-items: center; gap: 9px; box-shadow: 0 10px 24px var(--shadow); max-width: 92vw; backdrop-filter: blur(8px); }
+    .toast.t-err { background: var(--alert-err-bg); border-color: var(--alert-err-brd); color: var(--alert-err-clr); }
+    .toast.t-warn { background: var(--alert-warn-bg); border-color: var(--alert-warn-brd); color: var(--alert-warn-clr); }
+    .toast.t-ok { background: var(--alert-ok-bg); border-color: var(--alert-ok-brd); color: var(--alert-ok-clr); }
+    .toast-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 900; cursor: pointer; }
     video.qr-video { width: 100%; border-radius: 12px; background: #000; max-height: 260px; object-fit: cover; }
 
     #pdfStage { position: fixed; left: -14000px; top: 0; background: #fff; color: #000; font-family: system-ui, Arial, sans-serif; }
@@ -537,7 +558,7 @@
 </head>
 <body>
 
-  <!-- መግቢያ (ከዓይን ማሳያ/መደበቂያ እና የኢሜል ማጽጃ ጋር) -->
+  <!-- መግቢያ -->
   <div id="loginGate" class="gate">
     <div class="gate-card">
       <div class="gate-mark" id="gateMark"></div>
@@ -592,7 +613,10 @@
           <span id="drawerUserName" class="drawer-user-name"></span>
           <span id="drawerUserRole" class="drawer-user-role"></span>
         </div>
-        <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
+        <div class="drawer-foot-r">
+          <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
+          <span class="ver-pill">v20</span>
+        </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
     </div>
@@ -620,7 +644,7 @@
       </div>
 
       <button type="button" id="syncPill" class="sync-pill" onclick="openOfflineQueueModal()"></button>
-      <select id="selWarehouse" class="wh-sel" onchange="switchWarehouse(this.value)"></select>
+      <select id="selWarehouse" class="wh-sel" onchange="confirmSwitchWarehouse(this.value)"></select>
     </header>
 
     <!-- ገጽ 1: መመዝገቢያ -->
@@ -633,7 +657,7 @@
         <div id="entryOutForm">
           <div id="outMainRow" class="grid-3">
             <div class="doc-combo">
-              <input type="text" id="inpDocNo" autocomplete="off" onfocus="checkDocSilently()">
+              <input type="text" id="inpDocNo" autocomplete="off" oninput="docNoDirty=true" onfocus="checkDocSilently()">
               <button type="button" id="btnVoidMini" class="btn-void-mini" onclick="promptDirectVoid()"></button>
             </div>
             <input type="text" id="inpParty" class="inp" list="recentPartiesList" autocomplete="off">
@@ -688,10 +712,10 @@
 
       <div id="tallyCapsuleBar" class="t-cap-bar"></div>
 
-      <div class="t-top-actions">
-        <button type="button" class="t-act-btn" style="color:var(--rose-ink);" onclick="undoTally()"><span id="btnTUndoWrap"></span></button>
-        <button type="button" class="t-act-btn" style="color:var(--amber);" onclick="openNumModal('odd')"><span id="btnTOddWrap"></span></button>
-        <button type="button" id="btnTClearHold" class="t-act-btn">
+      <div id="tallyTopActions" class="t-top-actions">
+        <button type="button" class="t-act-btn t-lockable" style="color:var(--rose-ink);" onclick="undoTally()"><span id="btnTUndoWrap"></span></button>
+        <button type="button" class="t-act-btn t-lockable" style="color:var(--amber);" onclick="openNumModal('odd')"><span id="btnTOddWrap"></span></button>
+        <button type="button" id="btnTClearHold" class="t-act-btn t-lockable">
           <div id="tClearFill" class="t-hold-fill"></div>
           <span id="btnTClearWrap"></span>
         </button>
@@ -752,6 +776,8 @@
         </div>
       </div>
 
+      <div id="shLoadBar" class="sh-load-bar"></div>
+
       <div id="shSearchStrip" class="sh-search-strip">
         <div class="search-wrap">
           <input type="text" id="inpShSearch" class="inp sm" autocomplete="off" oninput="onSheetSearchInput(this)">
@@ -802,7 +828,7 @@
       </div>
     </div>
 
-    <!-- ፕሪሚየም 4-ታብ ዳሰሳ (SVG + Teal Glow + Live Red Badges) -->
+    <!-- ፕሪሚየም 4-ታብ ዳሰሳ -->
     <nav id="bottomNav" class="bottom-nav">
       <button type="button" class="nav-item active" id="navEntry" onclick="switchView('entry')">
         <span class="nav-ico-wrap"><span id="icoNavEntry"></span><span id="badgeNavEntry" class="nav-badge"></span></span>
@@ -849,6 +875,7 @@
 
     const SESSION_KEY = 'erp_session_v4';
     const QUEUE_KEY = 'erp_offline_queue_v4';
+    const WH_CACHE_PREFIX = 'erp_wh_cache_v20_';
     const LANG_KEY = 'erp_lang_v4';
     const THEME_KEY = 'erp_theme_v16';
     const LAST_LOGIN_KEY = 'erp_last_login_v19';
@@ -861,7 +888,13 @@
     const UI_CFG_KEY = 'erp_ui_cfg_v14';
     const PRESETS = [1, 2, 3, 5, 10, 15, 20];
 
-    // ==================== ፕሪሚየም SVG አይከኖች (Lucide-style) ====================
+    const AM_VOICE_WORDS = [
+      'ዜሮ', 'አንድ', 'ሁለት', 'ሶስት', 'አራት', 'አምስት', 'ስድስት', 'ሰባት', 'ስምንት', 'ዘጠኝ',
+      'አስር', 'አስራ', 'ሃያ', 'ሰላሳ', 'አርባ', 'ሃምሳ', 'ስልሳ', 'ሰባ', 'ሰማንያ', 'ዘጠና',
+      'መቶ', 'ሺህ'
+    ];
+
+    // ==================== ፕሪሚየም SVG አይከኖች ====================
     const SVG_PATHS = {
       menu: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
       close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
@@ -923,29 +956,14 @@
     }
 
     const DEFAULT_FORM_CFG = {
-      outAutoPadLabel: true,
-      outShowPad: true,
-      outShowKg: false,
-      outShowDriver: false,
-      outShowPlate: false,
-      outShowNote: false,
-      inShowDocNo: false,
-      inShowKg: false,
-      inShowNote: false,
-      customFields: [],
+      outAutoPadLabel: true, outShowPad: true, outShowKg: false, outShowDriver: false, outShowPlate: false, outShowNote: false,
+      inShowDocNo: false, inShowKg: false, inShowNote: false, customFields: [],
     };
 
     const DEFAULT_TALLY_CFG = {
-      triggerMode: 'SWIPE',
-      visualMode: 'BATCH10',
-      carriers: 0,
-      showTimer: true,
-      cooldownMs: 600,
-      autoPauseCall: true,
-      voiceCallout: false,
-      voiceMode: 'LOADS',
-      voiceLang: 'am',
-      strongHaptics: true,
+      triggerMode: 'SWIPE', visualMode: 'BATCH10', carriers: 0, showTimer: true, cooldownMs: 600,
+      autoPauseCall: true, voiceCallout: false, voiceMode: 'LOADS', voiceLang: 'am',
+      voiceGender: 'male', voiceReadStyle: 'SHORT', voiceSpeed: 1.2, strongHaptics: true,
     };
 
     const DEFAULT_SHEET_STOCK = {
@@ -964,13 +982,8 @@
       headerSub: '', footerNote: '', showSign: false, showOpening: true, showParty: true, showRef: true, showDate: true, includeOpeningInDaily: false,
     };
 
-    const DEFAULT_UI_CFG = {
-      showDailyActions: false,
-      showStockActions: false,
-      alwaysHideBottomNav: false,
-    };
+    const DEFAULT_UI_CFG = { showDailyActions: false, showStockActions: false, alwaysHideBottomNav: false };
 
-    // ==================== 100% ንጹህ ቋንቋ (ያለ መቀላቀል) ====================
     const I18N = {
       am: {
         defaultBrand: 'መጋዘን', defaultSub: 'ዘመናዊ የክምችት አስተዳደር', gateTitle: 'ወደ ሲስተም ግባ', gateSub: 'የመጋዘን ክምችት መቆጣጠሪያ',
@@ -989,26 +1002,29 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v19) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v20) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkNew: 'አዲስ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
         tkManageTitle: 'የቲኬት እና የዕቃ ማስተካከያ', freeManageTitle: 'የነጻ ቆጠራ ቅንብር', auditManageTitle: 'የስቶክ ቆጠራ ዕቃ ምርጫ',
         tkAddModalTitle: 'ወደ ቲኬት ዕቃዎች ጨምር', tkTargetPh: 'ዒላማ ብዛት (0 = ክፍት)',
         tkNoItems: 'በዚህ ቲኬት ውስጥ ገና ዕቃ አልተመረጠም',
+        tkUncountedTitle: 'ያልተቆጠሩ ዕቃዎች አሉ',
+        tkUncountedAsk: (n) => `በዚህ ቲኬት ውስጥ ገና ያልተቆጠሩ ${n} ዕቃዎች አሉ። የተቆጠሩትን ብቻ መዝግቤ የቀሩትን ቲኬት ውስጥ ላስቀምጥ?`,
         freeLabelPh: 'ማስታወሻ (አማራጭ)', freeTargetPh: 'ዒላማ ብዛት (0 = ክፍት)', freeLockLbl: 'ግቡ ሲሞላ በራሱ ይቆም',
         postDirect: 'ቀጥታ መዝግብ', sendEntry: 'ወደ መመዝገቢያ', applyAdj: 'ማስተካከያ ላክ',
         btnToTally: 'ቆጠራ', sentToTally: 'ወደ ቆጠራ ገጽ ተልኳል',
         docPh: 'ሰነድ ቁ.', partyOutPh: 'ደንበኛ', partyInPh: 'አቅራቢ', driverPh: 'ሹፌር', platePh: 'ታርጋ ቁጥር',
         refOutPh: 'ፓድ ቁ.', padPrefix: 'ፓድ ቁ.', kgUnit: 'ኪ.ግ', kgPh: 'ክብደት (ኪ.ግ)', notePh: 'ማስታወሻ',
         searchPh: 'ዕቃ ፈልግ... (32rx0.8 ➔ 32Ø×0.8)', qtyPh: 'ብዛት', dailySearchPh: 'ሰነድ፣ ዕቃ፣ ደንበኛ ወይም ቀን ፈልግ...',
-        mapSearchPh: 'በካርታው ላይ ዕቃ ፈልግ...',
+        stockSearchPh: 'ዕቃ ወይም ካቴጎሪ ፈልግ...', mapSearchPh: 'በካርታው ላይ ዕቃ ፈልግ...',
         countBtn: 'ቁጠር', perCarry: 'በአንድ ሸክም ብዛት', other: 'ሌላ',
         counted: 'የተቆጠረ', tLoaded: 'የተጫነ', tUnloaded: 'የተራገፈ', tLoads: 'ሸክም',
         tRemQty: 'ቀሪ ብዛት', tRemLoads: 'ቀሪ ሸክም', tSysBal: 'ሲስተም', diff: 'ልዩነት',
         remLoadMix: (l, r) => `${l}ሸ+${r}`,
         undo: 'መልስ', odd: 'ጎዶሎ', clear: 'አጽዳ', holdClearHint: 'ለማጽዳት 1 ሰከንድ ጫን አድርገው ይያዙ',
         clearBasketAsk: 'በቅርጫት ውስጥ ያሉትን ሁሉንም ዕቃዎች ላጽዳ?',
+        switchWhAsk: 'ቅርጫት ውስጥ ያልተመዘገቡ ዕቃዎች አሉ። ቅርንጫፍ ቢቀየር ይጸዳሉ — ይቀጥሉ?',
         submitOut: 'ወጪ መዝግብ', submitIn: 'ገቢ መዝግብ',
         stopAlert: 'ግቡ ሞልቷል — ጭነት አስቆም', tTargetDone: 'ግቡ ሙሉ በሙሉ ሞልቷል',
         nearAlert: (s, r) => `የመጨረሻ ${s} ሸክም (${r} ፍሬ) ብቻ ቀረ`,
@@ -1033,10 +1049,18 @@
         tCfgCdLbl: 'የድጋሚ-ንክኪ መከላከያ', tCfgCdOff: 'ጠፍቷል',
         tCfgVoiceModeLbl: 'በድምፅ ምን ይቁጠር?', tCfgVoiceLoads: 'የሸክም ቁጥር (አንድ፣ ሁለት...)', tCfgVoiceTotal: 'ጠቅላላ ብዛት (5፣ 10...)',
         tCfgVoiceLangLbl: 'የድምፅ ቋንቋ', tCfgVoiceAm: 'አማርኛ', tCfgVoiceEn: 'እንግሊዝኛ',
+        tCfgVoiceGenLbl: 'የድምፅ ዓይነት', tCfgVoiceMale: 'የወንድ ድምፅ (አመሃ)', tCfgVoiceFemale: 'የሴት ድምፅ (መቅደስ)',
+        tCfgVoiceReadLbl: 'የንባብ ፍጥነት ዘዴ', tCfgReadShort: 'ብልህ አጭር (የመጨረሻ 2 አሃዝ)', tCfgReadCycle: 'የ1–10 ዙር (ፈጣን)', tCfgReadFull: 'ሙሉ ቁጥር',
+        tCfgVoiceSpdLbl: 'የንባብ ፍጥነት',
+        tCfgVoiceDlBtn: 'የአማርኛ ድምፅ ስልኩ ላይ አውርድ (Offline)',
+        tCfgVoiceReady: (g, n) => `የአማርኛ ${g} ድምፅ ዝግጁ ነው (${n}/22)`,
+        tCfgVoiceLoading: (i, tot) => `ድምፅ በመጫን ላይ (${i}/${tot})...`,
+        tCfgVoiceNoKey: 'የAzure Speech ቁልፍ በSupabase Secrets አልተጫነም — የስልኩ ድምፅ ይሠራል',
         tCfgTimer: 'የመጨረሻ ንክኪ ሰዓት ቆጣሪ + ብርሃን', tCfgAutoPause: 'ከአፑ ሲወጣ ራስ-ሰር መቆለፊያ',
         tCfgVoice: 'የድምፅ ቆጠራ አብራ', tCfgHaptic: 'ጠንካራ ንዝረት (ለጫጫታ መጋዘን)',
         dockTot: (c, q) => `${c} ዓይነት (${q})`,
         errStockExceed: (n, s) => `«${n}» በመጋዘን ያለው ${s} ፍሬ ብቻ ነው`,
+        errNeedQty: 'ብዛት ያስገቡ',
         fillAvailBtn: (n) => `${n} አስገባ`,
         dPdfMap: { doc: 'ሰነድ', item: 'ዕቃ', open: 'መነሻ', inq: 'ገቢ', outq: 'ወጪ', bal: 'ቀሪ', party: 'ደንበኛ / አቅራቢ', ref: 'ፓድ / ታርጋ', date: 'ቀን' },
         sPdfMap: { item: 'የዕቃ አይነት', open: 'መነሻ', inq: 'የገባ (+)', outq: 'የወጣ (-)', adj: 'ማስተካከያ', bal: 'ቀሪ' },
@@ -1048,15 +1072,14 @@
         pdfEndList: '✦ የዝርዝር መጨረሻ ✦', pdfTotLabel: 'ጠቅላላ ድምር (ገቢ / ወጪ)',
         pdfRowsCount: (n) => `የተመዘገቡ፦ ${n} ረድፍ`, pdfStockTot: (n) => `ጠቅላላ (${n} ዓይነት)`,
         pdfSignPrep: 'ያዘጋጀው፦ ___________________', pdfSignApp: 'ያረጋገጠው፦ ___________________',
-        // የተጠቃለለ ንጹህ ጎን ሜኑ
+        pdfProgress: (i, tot) => `ፒዲኤፍ በመዘጋጀት ላይ (${i}/${tot})...`,
         mOrgHub: 'ድርጅት', mOrgBrandTab: 'ስም እና መግለጫ', mOrgListTab: 'ድርጅቶች',
         mBranches: 'ቅርንጫፎች', mStaff: 'ሰራተኞች', mChannels: 'መልዕክቶች',
         mCatalog: 'ዕቃዎች', mRacks: 'መደርደሪያዎች',
         mAuditHub: 'ቁጥጥር እና ኦዲት', mApprovalsTab: 'የማስተካከያ ጥያቄዎች', mRiskTab: 'የስጋት ኦዲት',
         riskSendNowBtn: 'የስጋት ኦዲት አሁን ላክ', riskZeroHead: 'ዜሮ የሆኑ ዕቃዎች', riskLowHead: 'ለማለቅ የቀረቡ ዕቃዎች', riskAllGood: 'ሁሉም ዕቃዎች በጥሩ ክምችት ላይ ናቸው',
         mFormCfg: 'የቅጽ ቅንብር', mOfflineQueue: 'ያልተላኩ ሰነዶች', mPin: 'ፒን ቀይር', mHideNavToggle: 'የታች ዳሰሳ ደብቅ',
-        brandAmSec: 'በአማርኛ', brandEnSec: 'በእንግሊዝኛ',
-        phBrandTitle: 'የድርጅት ስም', phBrandSub: 'መግለጫ / መፈክር',
+        brandAmSec: 'በአማርኛ', brandEnSec: 'በእንግሊዝኛ', phBrandTitle: 'የድርጅት ስም', phBrandSub: 'መግለጫ / መፈክር',
         editItemTitle: 'የዕቃ ማስተካከያ', itemCatLbl: 'ካቴጎሪ', itemDelBtn: 'ዕቃውን አጥፋ',
         itemAdjHint: 'ቀሪ ለማስተካከል በቆጠራ → ስቶክ ማስተካከያ ይጠቀሙ',
         authVerifyTitle: 'የደህንነት ማረጋገጫ',
@@ -1066,8 +1089,7 @@
         cfgOutHead: 'የወጪ ቅጽ አማራጮች', cfgInHead: 'የገቢ ቅጽ አማራጮች',
         cfgAutoPad: 'በፓድ ቁጥር ላይ «ፓድ ቁ.» በራሱ ይጨምር', cfgShowPad: 'ፓድ ቁጥር አሳይ', cfgShowKg: 'ክብደት (ኪ.ግ) አሳይ',
         cfgShowDriver: 'ሹፌር አሳይ', cfgShowPlate: 'ታርጋ ቁጥር አሳይ', cfgShowNote: 'ማስታወሻ አሳይ', cfgInDocNo: 'በገቢ ላይ የሰነድ ቁጥር አሳይ',
-        cfgCustomHead: 'ተለዋዋጭ የድርጅት መስኮች',
-        cfgCustomHint: 'የሚጨመሩ መስኮች ከሰነዱ ዝርዝር ጋር ተያይዘው በዕለታዊ ሪፖርት ላይ ይታያሉ።',
+        cfgCustomHead: 'ተለዋዋጭ የድርጅት መስኮች', cfgCustomHint: 'የሚጨመሩ መስኮች ከሰነዱ ዝርዝር ጋር ተያይዘው በዕለታዊ ሪፖርት ላይ ይታያሉ።',
         cfNamePh: 'የመስክ ስም (ለምሳሌ፦ ፕሮጀክት / የገዢ ስልክ)', cfOptPh: 'ምርጫዎች በኮማ (ለምሳሌ፦ ቦሌ, ቃሊቲ)',
         cfTypeText: 'ጽሑፍ', cfTypeNum: 'ቁጥር', cfTypeSel: 'ዝርዝር ምርጫ', cfTypeDate: 'ቀን',
         cfScopeOut: 'ወጪ ላይ', cfScopeIn: 'ገቢ ላይ', cfScopeBoth: 'ሁለቱም ላይ',
@@ -1083,7 +1105,7 @@
         pdfChkSign: 'የፊርማ መስመር አሳይ', pdfChkOpen: 'መነሻ ብዛት አሳይ', pdfChkParty: 'ደንበኛ / አቅራቢ አሳይ',
         pdfChkRef: 'ፓድ / ታርጋ አሳይ', pdfChkDate: 'ቀን አሳይ', pdfChkZero: 'ቀድሞ ዜሮ የቆዩትንም በስቶክ አሳይ',
         pdfChkIncOpen: 'በዕለታዊ ላይ መነሻን አሳይ',
-        quickNewTitle: 'አዲስ ዕቃ መዝግብ', quickNewAsk: (n) => `«${n}» በዝርዝር ውስጥ የለም። እንደ አዲስ ዕቃ ተመዝግቦ ወደ ቅርጫት ይግባ?`,
+        quickNewTitle: 'አዲስ ዕቃ መዝግብ', quickNewAsk: (n) => `«${n}» በዝርዝር ውስጥ የለም። መነሻ ብዛቱን አስገብተው ይመዝግቡት፦`,
         quickMultiHint: (n) => `${n} ተመሳሳይ ዕቃዎች አሉ — ትክክለኛውን ከዝርዝሩ ይንኩ`,
         bulkTitle: 'በጅምላ አስገባ', bulkHint: 'ከሠንጠረዥ አምድ A እና B ን ኮፒ አድርገው ይለጥፉ',
         bulkBtn: 'በጅምላ አስገባ', bulkDone: (n) => `${n} አዳዲስ ዕቃዎች ገብተዋል`,
@@ -1097,13 +1119,15 @@
         auditConfirmMsg: (nm, st, nw, df) => `«${nm}»: ${st} ➔ ${nw} (${df >= 0 ? '+' : ''}${df})። ይላክ?`,
         errInvalidEmail: 'ትክክለኛ የኢሜል አድራሻ ያስገቡ', errEmptyPass: 'የይለፍ ቃል ያስገቡ',
         errEmptyPin: 'የፒን ቁጥር ያስገቡ', errNoNetLogin: 'ኢንተርኔት የለም — ለመግባት ኮኔክሽን ያስፈልጋል',
+        errSessionExp: 'የመግቢያ ጊዜዎ አልቋል — እባክዎ ዳግም ይግቡ',
         errPin: 'የተሳሳተ ኢሜል ወይም የይለፍ ቃል — ዓይኑን ነክተው ያረጋግጡ',
         errPinCode: 'የተሳሳተ የድርጅት ኮድ ወይም ፒን — ዓይኑን ነክተው ያረጋግጡ',
         errStock: 'በቂ ስቶክ የለም', errNeedDoc: 'የሰነድ ቁጥር ያስገቡ', errNeedCount: 'ቢያንስ አንድ ዕቃ ይቁጠሩ',
         errOfflineOnly: 'ኢንተርኔት የለም — ይህን ለመክፈት ኮኔክሽን ያስፈልጋል',
+        errEmptyEditDoc: 'ሁሉንም ዕቃዎች ከሰረዙ ከታች ያለውን «የተበላሸ አድርግ» ቁልፍ ይጠቀሙ',
         dupTitle: 'የተደገመ የሰነድ ቁጥር', dupAskPin: 'ይህ ሰነድ ቀድሞ ተመዝግቧል። በአዲስ ፓድ ከሆነ የአድሚን ፒን ያስገቡ፦',
         seqJumpTitle: 'የሰነድ ተራ ቁጥር ለውጥ', seqVoidChk: 'የቀድሞውን ፓድ ቀሪ ቅጠሎች በአንድ ረድፍ የተበላሸ አድርግ፦',
-        qrTitle: 'የመደርደሪያ ኮድ ስካነር', qrManualPh: 'ወይም ሳጥን ኮድ ይጻፉ',
+        qrTitle: 'የመደርደሪያ ኮድ ስካነር', qrManualPh: 'ወይም ሳጥን ኮድ ይጻፉ', qrCamErr: 'ካሜራ መክፈት አልተቻለም — ኮዱን ከታች ይጻፉ',
         adjPending: 'ለአድሚን ማጽደቂያ ተልኳል', adjApproved: 'ማስተካከያው ጸድቆ ተመዝግቧል',
         adjPlusReason: 'የቆጠራ ትርፍ ማስተካከያ', adjMinusReason: 'የቆጠራ ጉድለት ማስተካከያ',
         editDocTitle: 'ሰነድ ማስተካከያ', addForgotten: 'የተረሳ ዕቃ ጨምር',
@@ -1143,26 +1167,29 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v19) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v20) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkNew: 'New', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
         tkManageTitle: 'Ticket & Items Setup', freeManageTitle: 'Free Count Setup', auditManageTitle: 'Select Audit Item',
         tkAddModalTitle: 'Add Items to Ticket', tkTargetPh: 'Target Qty (0 = Open)',
         tkNoItems: 'No items added to this ticket yet',
+        tkUncountedTitle: 'Uncounted Items Remaining',
+        tkUncountedAsk: (n) => `${n} item(s) in this ticket are still uncounted. Post only counted items and keep the remaining items in this ticket?`,
         freeLabelPh: 'Note (optional)', freeTargetPh: 'Target Qty (0 = Open)', freeLockLbl: 'Stop automatically at target',
         postDirect: 'Post Directly', sendEntry: 'Copy to Entry', applyAdj: 'Submit Adjustment',
         btnToTally: 'Tally', sentToTally: 'Queued in Tally screen',
         docPh: 'Doc No.', partyOutPh: 'Customer', partyInPh: 'Supplier', driverPh: 'Driver', platePh: 'Plate No.',
         refOutPh: 'Pad No.', padPrefix: 'Pad No.', kgUnit: 'kg', kgPh: 'Weight (kg)', notePh: 'Note',
         searchPh: 'Search item... (32rx0.8 ➔ 32Ø×0.8)', qtyPh: 'Qty', dailySearchPh: 'Search doc, item, party, date...',
-        mapSearchPh: 'Find item on map...',
+        stockSearchPh: 'Search item or category...', mapSearchPh: 'Find item on map...',
         countBtn: 'Count', perCarry: 'Qty Per Load', other: 'Other',
         counted: 'Counted', tLoaded: 'Loaded', tUnloaded: 'Unloaded', tLoads: 'Loads',
         tRemQty: 'Rem. Qty', tRemLoads: 'Rem. Loads', tSysBal: 'System', diff: 'Variance',
         remLoadMix: (l, r) => `${l}L+${r}`,
         undo: 'Undo', odd: 'Odd', clear: 'Clear', holdClearHint: 'Hold 1 second to clear',
         clearBasketAsk: 'Clear all items in the current basket?',
+        switchWhAsk: 'You have unsaved items in your basket. Switching branch will clear them — continue?',
         submitOut: 'Post Issue', submitIn: 'Post Receipt',
         stopAlert: 'Target reached — Stop loading', tTargetDone: 'Target Reached',
         nearAlert: (s, r) => `Final ${s} loads (${r} pcs) left`,
@@ -1187,10 +1214,18 @@
         tCfgCdLbl: 'Double-Tap Lock', tCfgCdOff: 'Off',
         tCfgVoiceModeLbl: 'Voice Callout Reads', tCfgVoiceLoads: 'Load Number (1, 2, 3...)', tCfgVoiceTotal: 'Total Quantity (5, 10...)',
         tCfgVoiceLangLbl: 'Voice Language', tCfgVoiceAm: 'Amharic', tCfgVoiceEn: 'English',
+        tCfgVoiceGenLbl: 'Voice Gender', tCfgVoiceMale: 'Male (Ameha)', tCfgVoiceFemale: 'Female (Mekdes)',
+        tCfgVoiceReadLbl: 'Fast Reading Mode', tCfgReadShort: 'Smart Short (Last 2 digits)', tCfgReadCycle: '1–10 Cycle (Fast)', tCfgReadFull: 'Full Number',
+        tCfgVoiceSpdLbl: 'Speech Speed',
+        tCfgVoiceDlBtn: 'Download Amharic Voice (Offline)',
+        tCfgVoiceReady: (g, n) => `Amharic ${g} voice ready (${n}/22)`,
+        tCfgVoiceLoading: (i, tot) => `Downloading voice (${i}/${tot})...`,
+        tCfgVoiceNoKey: 'Azure Speech key not set in Supabase Secrets — using device voice',
         tCfgTimer: 'Last-Tap Timer + Edge Glow', tCfgAutoPause: 'Auto-Pause on App Switch',
         tCfgVoice: 'Voice Callout ON', tCfgHaptic: 'Strong Industrial Vibration',
         dockTot: (c, q) => `${c} ${c === 1 ? 'item' : 'items'} (${q})`,
         errStockExceed: (n, s) => `Only ${s} in stock for "${n}"`,
+        errNeedQty: 'Enter quantity',
         fillAvailBtn: (n) => `Use ${n}`,
         dPdfMap: { doc: 'Doc', item: 'Item', open: 'Open', inq: 'In', outq: 'Out', bal: 'Bal', party: 'Party', ref: 'Pad / Plate', date: 'Date' },
         sPdfMap: { item: 'Item Name', open: 'Open', inq: 'In (+)', outq: 'Out (-)', adj: 'Adj', bal: 'Bal' },
@@ -1202,14 +1237,14 @@
         pdfEndList: '✦ End of List ✦', pdfTotLabel: 'Report Totals (In / Out)',
         pdfRowsCount: (n) => `Recorded Lines: ${n}`, pdfStockTot: (n) => `Total (${n} items)`,
         pdfSignPrep: 'Prepared by: ___________________', pdfSignApp: 'Approved by: ___________________',
+        pdfProgress: (i, tot) => `Rendering PDF (${i}/${tot})...`,
         mOrgHub: 'Organization', mOrgBrandTab: 'Name & Tagline', mOrgListTab: 'Organizations',
         mBranches: 'Branches', mStaff: 'Staff', mChannels: 'Messages',
         mCatalog: 'Items', mRacks: 'Racks',
         mAuditHub: 'Control & Audit', mApprovalsTab: 'Adjustments', mRiskTab: 'Risk Audit',
         riskSendNowBtn: 'Send Risk Audit Now', riskZeroHead: 'Out of Stock Items', riskLowHead: 'Low Stock Items', riskAllGood: 'All items have healthy stock levels',
         mFormCfg: 'Form Settings', mOfflineQueue: 'Unsent Queue', mPin: 'Change PIN', mHideNavToggle: 'Hide Bottom Nav',
-        brandAmSec: 'Amharic', brandEnSec: 'English',
-        phBrandTitle: 'Organization Name', phBrandSub: 'Tagline',
+        brandAmSec: 'Amharic', brandEnSec: 'English', phBrandTitle: 'Organization Name', phBrandSub: 'Tagline',
         editItemTitle: 'Edit Item', itemCatLbl: 'Category', itemDelBtn: 'Delete Item',
         itemAdjHint: 'Use Tally → Stock Audit to adjust stock balance',
         authVerifyTitle: 'Security Verification',
@@ -1219,8 +1254,7 @@
         cfgOutHead: 'Issue (OUT) Fields', cfgInHead: 'Receive (IN) Fields',
         cfgAutoPad: 'Auto-prepend "Pad No." on save & display', cfgShowPad: 'Show Pad No.', cfgShowKg: 'Show Weight (kg)',
         cfgShowDriver: 'Show Driver', cfgShowPlate: 'Show Plate No.', cfgShowNote: 'Show Note', cfgInDocNo: 'Show Doc No. on Receive',
-        cfgCustomHead: 'Custom Organization Fields',
-        cfgCustomHint: 'Added fields are saved with the document details and shown on Daily reports.',
+        cfgCustomHead: 'Custom Organization Fields', cfgCustomHint: 'Added fields are saved with the document details and shown on Daily reports.',
         cfNamePh: 'Field Label (e.g. Project / Buyer Phone)', cfOptPh: 'Comma options (e.g. Bole, Kality)',
         cfTypeText: 'Text', cfTypeNum: 'Number', cfTypeSel: 'Dropdown', cfTypeDate: 'Date',
         cfScopeOut: 'Issue (OUT)', cfScopeIn: 'Receive (IN)', cfScopeBoth: 'Both',
@@ -1236,7 +1270,7 @@
         pdfChkSign: 'Show Signature Line', pdfChkOpen: 'Show Opening Qty', pdfChkParty: 'Show Party / Customer',
         pdfChkRef: 'Show Pad / Plate', pdfChkDate: 'Show Date', pdfChkZero: 'Include Old Zero-Stock Items',
         pdfChkIncOpen: 'Include OPENING rows in Daily',
-        quickNewTitle: 'Register New Item', quickNewAsk: (n) => `"${n}" is not in catalog. Register as new item and add to basket?`,
+        quickNewTitle: 'Register New Item', quickNewAsk: (n) => `"${n}" is not in catalog. Enter opening stock to register it:`,
         quickMultiHint: (n) => `${n} matching items — tap the exact one from the list`,
         bulkTitle: 'Bulk Import', bulkHint: 'Copy Columns A & B from spreadsheet and paste here',
         bulkBtn: 'Bulk Import', bulkDone: (n) => `Imported ${n} new items`,
@@ -1250,13 +1284,15 @@
         auditConfirmMsg: (nm, st, nw, df) => `"${nm}": ${st} ➔ ${nw} (${df >= 0 ? '+' : ''}${df}). Submit?`,
         errInvalidEmail: 'Please enter a valid email address', errEmptyPass: 'Please enter your password',
         errEmptyPin: 'Please enter your PIN code', errNoNetLogin: 'No internet connection — connect to sign in',
+        errSessionExp: 'Session expired — please sign in again',
         errPin: 'Invalid email or password — tap the eye icon to verify',
         errPinCode: 'Invalid org code or PIN — tap the eye icon to verify',
         errStock: 'Insufficient stock', errNeedDoc: 'Enter document number', errNeedCount: 'Count at least one item first',
         errOfflineOnly: 'Offline — Internet connection is required',
+        errEmptyEditDoc: 'To remove all items, use the "Mark Document as VOID" button below',
         dupTitle: 'Duplicate Document', dupAskPin: 'This document number already exists. Enter Admin PIN to override:',
         seqJumpTitle: 'Document Sequence Change', seqVoidChk: 'Close previous pad leaves as one Void row:',
-        qrTitle: 'Bin QR Scanner', qrManualPh: 'Or type slot code',
+        qrTitle: 'Bin QR Scanner', qrManualPh: 'Or type slot code', qrCamErr: 'Camera unavailable — enter slot code below',
         adjPending: 'Sent for Admin approval', adjApproved: 'Adjustment approved & posted',
         adjPlusReason: 'Physical count surplus', adjMinusReason: 'Physical count shortage',
         editDocTitle: 'Edit Document', addForgotten: 'Add Forgotten Item',
@@ -1297,17 +1333,24 @@
     };
     let uiCfg = { ...DEFAULT_UI_CFG, ...loadJson('erp_ui_cfg_v1', {}), ...loadJson(UI_CFG_KEY, {}) };
 
+    const EMPTY_WH_DATA = () => ({ warehouse: {}, items: [], categories: [], racks: [], slot_map: {}, last_doc_num: 0, next_doc_num: 1, pending_adjustments_count: 0, is_branch_admin: false, is_org_admin: false, org_warehouses: [] });
+
     let currentView = 'entry';
     let hasFocusHistory = false;
-    let entryFilter = 'ALL'; // ALL | IN_STOCK | LOW | cat:<name>
+    let overlayHistPushed = false;
+    let docNoDirty = false;
+    let entryFilter = 'ALL';
     let sheetTab = 'DAILY';
     let sheetEditMode = false;
     let selectedColKey = null;
     let activeFmtSub = null;
-    let sheetUndoStack = [];
-    let sheetRedoStack = [];
+    let sheetUndoStacks = { daily: [], stock: [] };
+    let sheetRedoStacks = { daily: [], stock: [] };
+    let whLoadSeq = 0;
+    let dailyLoadSeq = 0;
+    let stockLoadSeq = 0;
     let currentWhId = '';
-    let whData = { warehouse: {}, items: [], categories: [], racks: [], slot_map: {}, last_doc_num: 0, next_doc_num: 1, pending_adjustments_count: 0, is_branch_admin: false, is_org_admin: false, org_warehouses: [] };
+    let whData = EMPTY_WH_DATA();
     let cachedChannels = [];
     let entryMode = 'OUT';
     let baskets = { OUT: [], IN: [] };
@@ -1351,6 +1394,7 @@
     let editAppendList = [];
     let isBusyAction = false;
     let isSyncingQueue = false;
+    let isHandlingUnauthorized = false;
     let formDraftCustom = [];
     let pendingStockFix = null;
 
@@ -1394,9 +1438,8 @@
       isBusyAction = true;
       const prevHtml = btnEl ? btnEl.innerHTML : '';
       if (btnEl) { btnEl.disabled = true; btnEl.classList.add('btn-busy'); btnEl.textContent = '...'; }
-      try {
-        return await fn();
-      } finally {
+      try { return await fn(); }
+      finally {
         isBusyAction = false;
         if (btnEl) { btnEl.disabled = false; btnEl.classList.remove('btn-busy'); if (btnEl.textContent === '...') btnEl.innerHTML = prevHtml; }
       }
@@ -1489,8 +1532,7 @@
 
       let docNo = '', party = '', ref = '';
       if (mode === 'OUT') {
-        docNo = String(d.docNo || '').trim();
-        party = String(d.party || '').trim();
+        docNo = String(d.docNo || '').trim(); party = String(d.party || '').trim();
         const parts = [];
         if (formCfg.outShowPad && String(d.pad || '').trim()) parts.push(formatPadRef(d.pad));
         if (formCfg.outShowKg && String(d.kg || '').trim()) parts.push(`${String(d.kg).trim()} ${t('kgUnit')}`);
@@ -1499,8 +1541,7 @@
         if (formCfg.outShowNote && String(d.note || '').trim()) parts.push(String(d.note).trim());
         ref = [...parts, ...customParts].join(' | ') || '-';
       } else {
-        docNo = formCfg.inShowDocNo ? String(d.docNo || '').trim() : '';
-        party = String(d.party || '').trim();
+        docNo = formCfg.inShowDocNo ? String(d.docNo || '').trim() : ''; party = String(d.party || '').trim();
         const dr = String(d.driver || '').trim(), pl = String(d.plate || '').trim(), parts = [];
         if (dr || pl) parts.push(`${dr || '-'} / ${pl || '-'}`);
         if (formCfg.inShowKg && String(d.kg || '').trim()) parts.push(`${String(d.kg).trim()} ${t('kgUnit')}`);
@@ -1510,7 +1551,6 @@
       return { docNo, party, ref };
     }
 
-    // የቅርብ ጊዜ ደንበኞች / አቅራቢዎች ራስ-ሰር ምርጫ (datalist)
     function rememberPartyName(name) {
       const clean = String(name || '').trim();
       if (!clean || clean === '-' || clean.length < 2) return;
@@ -1521,10 +1561,8 @@
     }
 
     function renderRecentPartiesDatalist() {
-      const dl = document.getElementById('recentPartiesList');
-      if (!dl) return;
-      const list = loadJson(RECENT_PARTIES_KEY, []);
-      dl.innerHTML = list.map((p) => `<option value="${esc(p)}"></option>`).join('');
+      const dl = document.getElementById('recentPartiesList'); if (!dl) return;
+      dl.innerHTML = loadJson(RECENT_PARTIES_KEY, []).map((p) => `<option value="${esc(p)}"></option>`).join('');
     }
 
     function getBrandCfgMap() { return loadJson(BRAND_CFG_KEY, {}); }
@@ -1560,45 +1598,181 @@
     });
 
     async function triggerPwaInstall() {
-      vib(20);
-      if (!deferredInstallPrompt) return;
+      vib(20); if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null; document.getElementById('btnInstallApp').style.display = 'none';
     }
 
+    function ensureAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
     function playTone(f, d, type = 'sine', vol = 0.12) {
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        const ctx = ensureAudioCtx(); if (!ctx) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = type; o.frequency.value = f;
-        g.gain.setValueAtTime(vol, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + d);
+        g.gain.setValueAtTime(vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + d);
       } catch {}
     }
 
-    function numberToAmharicWords(num) {
+    // ==================== ፈጣን የወንድ/ሴት አማርኛ Neural TTS ሞተር (IndexedDB + Silence Trim + 0ms Pre-emption) ====================
+    let voiceDbPromise = null;
+    const decodedVoiceMem = new Map(); // key: `${gender}:${word}` -> trimmed AudioBuffer
+    let activeVoiceNodes = [];
+    let voicePlaySeq = 0;
+    let ttsServerMissing = false;
+    let ttsPreloadingGender = null;
+
+    function openVoiceDb() {
+      if (voiceDbPromise) return voiceDbPromise;
+      voiceDbPromise = new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        try {
+          const req = indexedDB.open('erp_voice_pack_v20', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+      return voiceDbPromise;
+    }
+
+    async function idbGetClip(key) {
+      const db = await openVoiceDb(); if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('clips', 'readonly');
+          const r = tx.objectStore('clips').get(key);
+          r.onsuccess = () => resolve(r.result || null);
+          r.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function idbPutClip(key, arrBuf) {
+      const db = await openVoiceDb(); if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('clips', 'readwrite');
+          tx.objectStore('clips').put(arrBuf, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch { resolve(); }
+      });
+    }
+
+    async function countCachedVoiceWords(gender) {
+      let c = 0;
+      for (const w of AM_VOICE_WORDS) {
+        const k = `${gender}:${w}`;
+        if (decodedVoiceMem.has(k) || (await idbGetClip(k))) c++;
+      }
+      return c;
+    }
+
+    function base64ToArrayBuffer(b64) {
+      const bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    // በቃላት መካከል ያለውን ባዶ ዝምታ በራሱ ቆርጦ ፈጣንና ተያያዥ ንባብ ያደርጋል
+    function trimSilenceBuffer(ctx, buf) {
+      try {
+        const ch = buf.getChannelData(0), len = ch.length, sr = buf.sampleRate;
+        const thresh = 0.015;
+        let start = 0, end = len - 1;
+        while (start < len && Math.abs(ch[start]) < thresh) start++;
+        while (end > start && Math.abs(ch[end]) < thresh) end--;
+        const pad = Math.floor(sr * 0.012);
+        start = Math.max(0, start - pad);
+        end = Math.min(len - 1, end + pad);
+        const newLen = Math.max(1, end - start + 1);
+        const out = ctx.createBuffer(buf.numberOfChannels, newLen, sr);
+        for (let c = 0; c < buf.numberOfChannels; c++) {
+          out.copyToChannel(buf.getChannelData(c).subarray(start, end + 1), c);
+        }
+        return out;
+      } catch { return buf; }
+    }
+
+    async function getDecodedVoiceWord(gender, word) {
+      const key = `${gender}:${word}`;
+      if (decodedVoiceMem.has(key)) return decodedVoiceMem.get(key);
+      const raw = await idbGetClip(key);
+      if (!raw) return null;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return null;
+      try {
+        const decoded = await ctx.decodeAudioData(raw.slice(0));
+        const trimmed = trimSilenceBuffer(ctx, decoded);
+        decodedVoiceMem.set(key, trimmed);
+        return trimmed;
+      } catch { return null; }
+    }
+
+    async function preloadAmharicVoicePack(gender, onProgress = null) {
+      if (ttsPreloadingGender === gender || !navigator.onLine || !session?.token) return { ok: false, count: 0 };
+      ttsPreloadingGender = gender;
+      let done = 0;
+      try {
+        for (let i = 0; i < AM_VOICE_WORDS.length; i++) {
+          const w = AM_VOICE_WORDS[i], key = `${gender}:${w}`;
+          const existing = await idbGetClip(key);
+          if (existing) { done++; if (onProgress) onProgress(done, AM_VOICE_WORDS.length); continue; }
+          const r = await callBot({ action: 'tts_amharic', text: w, gender }, 14000);
+          if (!r?.success) {
+            if (r?.error === 'TTS_NOT_CONFIGURED') { ttsServerMissing = true; return { ok: false, missingKey: true, count: done }; }
+            continue;
+          }
+          if (r.audio_base64) {
+            const ab = base64ToArrayBuffer(r.audio_base64);
+            await idbPutClip(key, ab);
+            done++;
+            if (onProgress) onProgress(done, AM_VOICE_WORDS.length);
+          }
+        }
+        return { ok: done === AM_VOICE_WORDS.length, count: done };
+      } catch {
+        return { ok: false, count: done };
+      } finally {
+        ttsPreloadingGender = null;
+      }
+    }
+
+    function numberToAmharicTokens(num) {
       const n = Math.floor(Math.abs(Number(num || 0)));
-      if (n === 0) return 'ዜሮ';
+      if (n === 0) return ['ዜሮ'];
       const ones = ['', 'አንድ', 'ሁለት', 'ሶስት', 'አራት', 'አምስት', 'ስድስት', 'ሰባት', 'ስምንት', 'ዘጠኝ'];
       const tens = ['', 'አስር', 'ሃያ', 'ሰላሳ', 'አርባ', 'ሃምሳ', 'ስልሳ', 'ሰባ', 'ሰማንያ', 'ዘጠና'];
       const sub100 = (x) => {
-        if (x < 10) return ones[x]; if (x === 10) return 'አስር'; if (x < 20) return `አስራ ${ones[x - 10]}`;
+        if (x < 10) return [ones[x]];
+        if (x === 10) return ['አስር'];
+        if (x < 20) return ['አስራ', ones[x - 10]];
         const tPart = tens[Math.floor(x / 10)], oPart = ones[x % 10];
-        return oPart ? `${tPart} ${oPart}` : tPart;
+        return oPart ? [tPart, oPart] : [tPart];
       };
       const sub1000 = (x) => {
         if (x < 100) return sub100(x);
-        const h = Math.floor(x / 100), r = x % 100, hTxt = h === 1 ? 'መቶ' : `${ones[h]} መቶ`;
-        return r ? `${hTxt} ${sub100(r)}` : hTxt;
+        const h = Math.floor(x / 100), r = x % 100;
+        const head = h === 1 ? ['መቶ'] : [ones[h], 'መቶ'];
+        return r ? [...head, ...sub100(r)] : head;
       };
       if (n < 1000) return sub1000(n);
       const th = Math.floor(n / 1000), rem = n % 1000;
-      return rem ? `${sub1000(th)} ሺህ ${sub1000(rem)}` : `${sub1000(th)} ሺህ`;
+      const thPart = th === 1 ? ['አንድ', 'ሺህ'] : [...sub1000(th), 'ሺህ'];
+      return rem ? [...thPart, ...sub1000(rem)] : thPart;
     }
 
     function numberToAmharicPhonetic(num) {
@@ -1621,33 +1795,90 @@
       return rem ? `${sub1000(th)} shee ${sub1000(rem)}` : `${sub1000(th)} shee`;
     }
 
-    function speakCount(loadsNum, totalQty) {
-      if (!tallyCfg.voiceCallout || !('speechSynthesis' in window)) return;
+    function stopAllVoiceNow() {
+      voicePlaySeq++;
+      activeVoiceNodes.forEach((n) => { try { n.stop(); } catch {} });
+      activeVoiceNodes = [];
+      if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
+    }
+
+    function pickNumberToSpeak(loadsNum, totalQty) {
+      const base = tallyCfg.voiceMode === 'TOTAL' ? Number(totalQty || 0) : Number(loadsNum || 0);
+      const style = tallyCfg.voiceReadStyle || 'SHORT';
+      if (style === 'CYCLE10') {
+        const cyc = ((Math.max(1, Number(loadsNum || 1)) - 1) % 10) + 1;
+        return cyc === 10 ? base : cyc;
+      }
+      if (style === 'SHORT' && base >= 100 && base % 100 !== 0) {
+        return base % 100; // 2,345 -> 45 (በ0.4 ሰከንድ)፤ 2,400 ሲደርስ ሙሉውን ያነባል
+      }
+      return base;
+    }
+
+    async function speakCount(loadsNum, totalQty) {
+      if (!tallyCfg.voiceCallout) return;
+      stopAllVoiceNow(); // 0ms Instant Pre-emption
+      const mySeq = voicePlaySeq;
+      const val = pickNumberToSpeak(loadsNum, totalQty);
+      const wantAm = tallyCfg.voiceLang !== 'en';
+      const gender = tallyCfg.voiceGender === 'female' ? 'female' : 'male';
+      const speed = Math.max(0.95, Math.min(1.5, Number(tallyCfg.voiceSpeed || 1.2)));
+
+      if (wantAm) {
+        const tokens = numberToAmharicTokens(val);
+        const buffers = [];
+        let allHit = true;
+        for (const w of tokens) {
+          const b = await getDecodedVoiceWord(gender, w);
+          if (mySeq !== voicePlaySeq) return;
+          if (!b) { allHit = false; break; }
+          buffers.push(b);
+        }
+        if (allHit && buffers.length) {
+          const ctx = ensureAudioCtx();
+          if (ctx) {
+            let startAt = ctx.currentTime + 0.01;
+            for (const buf of buffers) {
+              const src = ctx.createBufferSource();
+              src.buffer = buf;
+              src.playbackRate.value = speed;
+              src.connect(ctx.destination);
+              src.start(startAt);
+              activeVoiceNodes.push(src);
+              startAt += Math.max(0.08, (buf.duration / speed) - 0.015);
+            }
+            return;
+          }
+        } else if (!ttsServerMissing && navigator.onLine && !ttsPreloadingGender) {
+          preloadAmharicVoicePack(gender).catch(() => {});
+        }
+      }
+
+      // Fallback: የስልኩ speechSynthesis (Azure ቁልፍ እስኪገባ ወይም ለእንግሊዝኛ)
+      if (!('speechSynthesis' in window) || mySeq !== voicePlaySeq) return;
       try {
-        const val = tallyCfg.voiceMode === 'TOTAL' ? totalQty : loadsNum;
-        const wantAm = tallyCfg.voiceLang !== 'en';
         const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
         const amVoice = voices.find((v) => /^am/i.test(v.lang) || /amharic/i.test(v.name));
-
         const u = new SpeechSynthesisUtterance();
-        if (wantAm && amVoice) { u.text = numberToAmharicWords(val); u.voice = amVoice; u.lang = 'am-ET'; u.rate = 1.1; }
-        else if (wantAm) {
+        if (wantAm && amVoice) {
+          u.text = numberToAmharicTokens(val).join(' ');
+          u.voice = amVoice; u.lang = 'am-ET'; u.rate = speed;
+        } else if (wantAm) {
           u.text = numberToAmharicPhonetic(val);
           const enVoice = voices.find((v) => /^en/i.test(v.lang));
           if (enVoice) u.voice = enVoice;
-          u.lang = 'en-US'; u.rate = 1.05;
+          u.lang = 'en-US'; u.rate = speed;
         } else {
           u.text = String(val);
           const enVoice = voices.find((v) => /^en/i.test(v.lang));
           if (enVoice) u.voice = enVoice;
-          u.lang = 'en-US'; u.rate = 1.15;
+          u.lang = 'en-US'; u.rate = speed;
         }
-
-        if (speakTimer) clearTimeout(speakTimer);
-        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-          window.speechSynthesis.cancel();
-          speakTimer = setTimeout(() => { try { window.speechSynthesis.speak(u); } catch {} }, 55);
-        } else window.speechSynthesis.speak(u);
+        u.pitch = gender === 'male' ? 0.84 : 1.12;
+        speakTimer = setTimeout(() => {
+          if (mySeq === voicePlaySeq) { try { window.speechSynthesis.speak(u); } catch {} }
+        }, 30);
       } catch {}
     }
 
@@ -1663,8 +1894,10 @@
       vib(18); updateQuickVoiceBtn();
       showToast(tallyCfg.voiceCallout ? t('voiceOnToast') : t('voiceOffToast'));
       if (tallyCfg.voiceCallout) speakCount(1, carryMult);
+      else stopAllVoiceNow();
     }
 
+    // ረጋ ያለ Semantic Toast (ዓይን የማይጎዳ)
     function showToast(msg, typeOrUndo = null, maybeUndo = null) {
       let kind = '', undoCb = null;
       if (typeof typeOrUndo === 'function') undoCb = typeOrUndo;
@@ -1681,10 +1914,9 @@
         el.appendChild(b);
       }
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), undoCb ? 4500 : (kind === 'err' ? 3400 : 2500));
+      setTimeout(() => el.remove(), undoCb ? 4500 : (kind === 'err' ? 3200 : 2400));
     }
 
-    // ==================== 4-ታብ ቀጥታ ባጆች (Live Badges) ====================
     function updateNavBadges() {
       const bEntry = document.getElementById('badgeNavEntry');
       const bTally = document.getElementById('badgeNavTally');
@@ -1698,7 +1930,37 @@
       if (bSheet) { bSheet.textContent = String(pendCnt); bSheet.classList.toggle('show', pendCnt > 0); }
     }
 
-    // ==================== API & Offline Queue ====================
+    // ==================== API (Global Unauthorized Guard) + Offline Cache & Queue ====================
+    function saveWhCache(whId, data) {
+      if (!whId || !data) return;
+      saveJson(WH_CACHE_PREFIX + whId, data);
+    }
+
+    function loadWhCache(whId) {
+      return whId ? loadJson(WH_CACHE_PREFIX + whId, null) : null;
+    }
+
+    function applyOfflineStockDelta(docType, itemsPayload) {
+      if (!whData?.items?.length || !Array.isArray(itemsPayload)) return;
+      const sign = docType === 'IN' ? 1 : (docType === 'OUT' ? -1 : 0);
+      if (!sign) return;
+      itemsPayload.forEach((p) => {
+        const it = whData.items.find((x) => x.id === p.item_id);
+        if (it) it.stock = Math.max(0, Number(it.stock || 0) + sign * Number(p.qty || 0));
+      });
+      saveWhCache(currentWhId, whData);
+      renderEntryFilterChips();
+      renderTiles();
+    }
+
+    function handleGlobalUnauthorized() {
+      if (isHandlingUnauthorized || !session) return;
+      isHandlingUnauthorized = true;
+      showToast(t('errSessionExp'), 'warn');
+      doLogout();
+      setTimeout(() => { isHandlingUnauthorized = false; }, 1200);
+    }
+
     async function callRpc(fnName, params = {}, timeoutMs = 15000) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -1711,6 +1973,11 @@
         const text = await res.text();
         let data = {};
         try { data = text ? JSON.parse(text) : {}; } catch { throw new Error(`HTTP_${res.status}`); }
+        const isLoginFn = fnName === 'rpc_login' || fnName === 'rpc_login_email' || fnName === 'rpc_verify_action_credential';
+        if (!isLoginFn && (res.status === 401 || (data && data.success === false && /UNAUTHORIZED|INVALID_TOKEN|SESSION_EXPIRED/i.test(String(data.error || ''))))) {
+          handleGlobalUnauthorized();
+          throw new Error('UNAUTHORIZED');
+        }
         if (!res.ok) throw new Error(data.message || data.error || `HTTP_${res.status}`);
         return data;
       } finally { clearTimeout(timer); }
@@ -1725,13 +1992,14 @@
           headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'x-session-token': session?.token || '' },
           body: JSON.stringify({ ...payload, token: session?.token || '', function_name: BOT_FUNCTION }),
         });
+        if (res.status === 401) { handleGlobalUnauthorized(); return { success: false, error: 'UNAUTHORIZED' }; }
         const text = await res.text();
         try { return text ? JSON.parse(text) : { success: res.ok }; } catch { return { success: false, error: `HTTP_${res.status}` }; }
       } finally { clearTimeout(timer); }
     }
 
     async function refreshCachedChannels() {
-      if (!session?.token || !whData.warehouse?.organization_id) return;
+      if (!session?.token || !whData.warehouse?.organization_id || !navigator.onLine) return;
       try {
         const res = await callRpc('rpc_manage_notification_channels', {
           p_token: session.token, p_action: 'LIST',
@@ -1755,6 +2023,7 @@
         params, meta, ts: Date.now(), last_error: '',
       });
       saveJson(QUEUE_KEY, all);
+      applyOfflineStockDelta(params.p_doc_type, params.p_items);
       updateSyncPill();
       renderDrawerMenu();
     }
@@ -1836,8 +2105,7 @@
       saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== jobId));
       updateSyncPill(); renderDrawerMenu(); openOfflineQueueModal();
     }
-
-    // ==================== መግቢያ (Eye Toggle + Clear + Specific Validation + Memory) ====================
+    // ==================== መግቢያ (Eye Toggle + Full Cleanup + Offline Wh Cache) ====================
     function toggleSecretVisibility(inpId, btnId) {
       vib(14);
       const inp = document.getElementById(inpId), btn = document.getElementById(btnId);
@@ -1918,17 +2186,27 @@
       });
     }
 
+    // ሲወጣ ሁሉንም የቀድሞ ዳታ እና ሜሞሪ ሙሉ ለሙሉ ማጽዳት
     async function doLogout() {
       vib(25);
+      stopAllVoiceNow();
       if (session?.token) callRpc('rpc_logout', { p_token: session.token }).catch(() => {});
       releaseWakeLock();
-      session = null; baskets = { OUT: [], IN: [] }; dailyRows = []; stockRows = []; cachedChannels = []; currentWhId = '';
+      session = null;
+      whData = EMPTY_WH_DATA();
+      baskets = { OUT: [], IN: [] };
+      dailyRows = []; stockRows = []; cachedChannels = []; currentWhId = '';
+      selectedPdfIds = {}; tickets = []; activeTicketId = '';
+      docNoDirty = false; entryFilter = 'ALL'; hasFocusHistory = false; overlayHistPushed = false;
       localStorage.removeItem(SESSION_KEY);
-      closeDrawer(); closeSheetMenu(); exitSheetEditMode();
+      closeDrawer(true); closeSheetMenu(); closeMainModal(true); exitSheetEditMode();
+      hideStockInlineAlert();
       document.getElementById('appShell').style.display = 'none';
       document.getElementById('loginGate').style.display = 'flex';
       document.getElementById('inpLoginPin').value = '';
       document.getElementById('inpLoginPass').value = '';
+      document.getElementById('tilesGrid').innerHTML = '';
+      document.getElementById('rackGrid').innerHTML = '';
     }
 
     function populateWarehouseSelector(list) {
@@ -1956,46 +2234,85 @@
       syncOfflineQueue();
     }
 
+    function applyWarehousePayload(res, whId) {
+      whData = res;
+      if (res.org_warehouses && res.org_warehouses.length) {
+        populateWarehouseSelector(res.org_warehouses.filter((w) => w.is_active !== false));
+      }
+      applyBrandDisplay();
+      document.getElementById('drawerUserName').textContent = session?.user?.full_name || '';
+      document.getElementById('drawerUserRole').textContent = roleLabel(session?.user?.role);
+
+      // ተጠቃሚው በእጅ የጻፈውን የሰነድ ቁጥር እንዳይገለብጥ docNoDirty ን መፈተሽ
+      const docInp = document.getElementById('inpDocNo');
+      if (entryMode === 'OUT' && docInp && (!docNoDirty || !docInp.value.trim())) {
+        docInp.value = String(res.next_doc_num || 1);
+        docNoDirty = false;
+      }
+
+      if (!res.items.some((x) => x.id === auditTally.itemId)) {
+        auditTally.itemId = res.items.length ? res.items[0].id : '';
+        auditTally.strokes = [];
+        saveTallyState();
+      }
+      if (res.racks.length && !res.racks.some((r) => r.code === activeRack)) activeRack = res.racks[0].code;
+      ensureDefaultTicket();
+      syncEmptyTicketDocNo();
+
+      renderDrawerMenu(); renderEntryFilterChips(); renderTiles(); renderBasket(); renderTally(true); renderMap(); updateNavBadges();
+    }
+
     async function loadWarehouseData(whId) {
       if (!whId || !session?.token) return;
+      const mySeq = ++whLoadSeq;
       const whChanged = currentWhId && currentWhId !== whId;
       currentWhId = whId;
-      if (whChanged) { entryFilter = 'ALL'; loadTallyState(); }
+      if (whChanged) { entryFilter = 'ALL'; docNoDirty = false; loadTallyState(); }
+
+      // ቅድሚያ ከOffline Cache ፈጣን ማሳያ (ኢንተርኔት ባይኖርም ዕቃዎችና ካርታው ባዶ አይሆኑም)
+      const cached = loadWhCache(whId);
+      if (cached && cached.success && (!whData.items?.length || whChanged)) {
+        applyWarehousePayload(cached, whId);
+      }
+
+      if (!navigator.onLine) return;
       try {
         const res = await callRpc('rpc_get_initial_data', { p_token: session.token, p_warehouse_id: whId });
+        if (mySeq !== whLoadSeq || currentWhId !== whId) return; // Race Condition Guard
         if (!res.success) return;
-        whData = res;
-        if (res.org_warehouses && res.org_warehouses.length) {
-          populateWarehouseSelector(res.org_warehouses.filter((w) => w.is_active !== false));
-        }
-        applyBrandDisplay();
-        document.getElementById('drawerUserName').textContent = session.user.full_name || '';
-        document.getElementById('drawerUserRole').textContent = roleLabel(session.user.role);
-        if (entryMode === 'OUT') document.getElementById('inpDocNo').value = String(res.next_doc_num || 1);
-
-        if (!res.items.some((x) => x.id === auditTally.itemId)) {
-          auditTally.itemId = res.items.length ? res.items[0].id : '';
-          auditTally.strokes = [];
-          saveTallyState();
-        }
-        if (res.racks.length && !res.racks.some((r) => r.code === activeRack)) activeRack = res.racks[0].code;
-        ensureDefaultTicket();
+        saveWhCache(whId, res);
+        applyWarehousePayload(res, whId);
         refreshCachedChannels();
-
-        renderDrawerMenu(); renderEntryFilterChips(); renderTiles(); renderBasket(); renderTally(true); renderMap(); updateNavBadges();
         if (currentView === 'sheet') loadActiveSheetTab(false);
-      } catch (e) { if (String(e.message).includes('UNAUTHORIZED')) doLogout(); }
+      } catch (e) {
+        if (String(e?.message).includes('UNAUTHORIZED')) handleGlobalUnauthorized();
+      }
+    }
+
+    // ቅርጫት ውስጥ ዕቃ ካለ ቅርንጫፍ ሲቀየር ቅድመ-ማረጋገጫ መጠየቅ
+    function confirmSwitchWarehouse(newId) {
+      if (!newId || newId === currentWhId) return;
+      const hasBasketItems = baskets.OUT.length > 0 || baskets.IN.length > 0;
+      if (!hasBasketItems) { switchWarehouse(newId); return; }
+      const sel = document.getElementById('selWarehouse');
+      if (sel) sel.value = currentWhId;
+      vib(20);
+      openMainModal(t('shSwitchWh'), `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('switchWhAsk'))}</div>`,
+        `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
+         <button type="button" class="btn danger" onclick="closeMainModal();switchWarehouse('${escJs(newId)}')">${esc(t('ok'))}</button>`);
     }
 
     function switchWarehouse(id) {
       vib(18);
+      const sel = document.getElementById('selWarehouse');
+      if (sel) sel.value = id;
       baskets = { OUT: [], IN: [] };
-      dailyRows = []; stockRows = []; selectedPdfIds = {}; entryFilter = 'ALL';
+      dailyRows = []; stockRows = []; selectedPdfIds = {}; entryFilter = 'ALL'; docNoDirty = false;
       hideStockInlineAlert(); updatePdfBar();
       loadWarehouseData(id);
     }
 
-    // ==================== ገጽ 1: መመዝገቢያ (ከፈጣን ማጣሪያ ቺፖች + Stock Alert ጋር) ====================
+    // ==================== ገጽ 1: መመዝገቢያ (All 8 Entry Fixes Applied) ====================
     function renderCustomFieldsHtml(mode, prefix, valuesMap = {}, onChangeExpr = '') {
       return getCustomFieldsFor(mode).map((cf) => {
         const val = valuesMap[cf.id] ?? '';
@@ -2056,6 +2373,7 @@
       document.getElementById('entryInForm').style.display = m === 'IN' ? 'block' : 'none';
       if (m === 'OUT' && !document.getElementById('inpDocNo').value.trim()) {
         document.getElementById('inpDocNo').value = String(whData.next_doc_num || 1);
+        docNoDirty = false;
       }
       updateEntryModeButtons(); renderBasket(); renderTiles();
     }
@@ -2068,38 +2386,36 @@
     }
 
     function renderEntryFilterChips() {
-      const bar = document.getElementById('entryFilterBar');
-      if (!bar) return;
+      const bar = document.getElementById('entryFilterBar'); if (!bar) return;
       const items = whData.items || [];
       const lowLim = Number(whData.warehouse?.low_limit || 20);
       const lowCnt = items.filter((it) => Number(it.stock || 0) > 0 && Number(it.stock || 0) <= lowLim).length;
       const cats = Array.from(new Set(items.map((it) => (it.category_name || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
 
-      const chips = [
+      bar.innerHTML = [
         `<button type="button" class="f-chip ${entryFilter === 'ALL' ? 'on' : ''}" onclick="setEntryFilter('ALL')">${esc(t('fltAll'))}</button>`,
         `<button type="button" class="f-chip ${entryFilter === 'IN_STOCK' ? 'on' : ''}" onclick="setEntryFilter('IN_STOCK')">${esc(t('fltInStock'))}</button>`,
         `<button type="button" class="f-chip warn-chip ${entryFilter === 'LOW' ? 'on' : ''}" onclick="setEntryFilter('LOW')">${esc(t('fltLow'))}${lowCnt ? ` (${lowCnt})` : ''}</button>`,
         ...cats.map((c) => `<button type="button" class="f-chip ${entryFilter === 'cat:' + c ? 'on' : ''}" onclick="setEntryFilter('cat:${escJs(c)}')">${esc(c)}</button>`),
-      ];
-      bar.innerHTML = chips.join('');
+      ].join('');
     }
 
+    // 1 ቦታ ብቻ (ያለ ድርብ Toast!) + ረጋ ያለ ቀለም + የ1-ንክኪ «18 አስገባ» ቁልፍ
     function showStockInlineAlert(it, availRem) {
       const el = document.getElementById('stockInlineAlert'), qtyInp = document.getElementById('inpQuickQty');
       if (qtyInp) {
         qtyInp.classList.remove('shake-err'); void qtyInp.offsetWidth; qtyInp.classList.add('shake-err');
-        setTimeout(() => qtyInp.classList.remove('shake-err'), 900);
+        setTimeout(() => qtyInp.classList.remove('shake-err'), 850);
       }
       pendingStockFix = availRem > 0 ? { item_id: it.id, name: it.name, qty: availRem } : null;
       const msg = t('errStockExceed')(it.name, Number(it.stock || 0).toLocaleString());
       if (el) {
         el.innerHTML = `
-          <span style="display:inline-flex;align-items:center;gap:6px;">${ico('alert', 'ic-sm')}<span>${esc(msg)}</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">${ico('alert', 'ic-sm')}<span>${esc(msg)}</span></span>
           ${availRem > 0 ? `<button type="button" class="stock-inline-fix" onclick="applyStockInlineFix()">${esc(t('fillAvailBtn')(availRem.toLocaleString()))}</button>` : ''}`;
         el.classList.add('show');
       }
-      vib([70, 40, 70]); playTone(260, 0.14, 'sawtooth', 0.14);
-      showToast(msg, 'err');
+      vib([55, 35, 55]); playTone(260, 0.12, 'sawtooth', 0.12);
     }
 
     function hideStockInlineAlert() {
@@ -2148,13 +2464,14 @@
         return compareItemsSmart(a.name, b.name, a.category_name || '');
       });
 
+      // ጽሑፍ ሲጻፍ (q ሲኖር) ካቴጎሪ ቺፑን አልፎ በሁሉም ዕቃዎች ውስጥ ይፈልጋል!
       const filtered = sorted.filter((it) => {
+        if (q) return normalizeForSort(it.name).includes(q) || normalizeForSort(it.category_name || '').includes(q);
         const bal = Number(it.stock || 0);
         if (entryFilter === 'IN_STOCK' && bal <= 0) return false;
         if (entryFilter === 'LOW' && (bal <= 0 || bal > lowLim)) return false;
         if (entryFilter.startsWith('cat:') && (it.category_name || '').trim() !== entryFilter.slice(4)) return false;
-        if (!q) return true;
-        return normalizeForSort(it.name).includes(q) || normalizeForSort(it.category_name || '').includes(q);
+        return true;
       });
 
       if (!filtered.length) {
@@ -2182,8 +2499,7 @@
 
     function pickTile(id) {
       vib(15); hideStockInlineAlert();
-      const it = whData.items.find((x) => x.id === id);
-      if (!it) return;
+      const it = whData.items.find((x) => x.id === id); if (!it) return;
       document.getElementById('inpSearch').value = it.name;
       updateSearchClearBtn();
       document.getElementById('inpQuickQty').focus();
@@ -2193,8 +2509,14 @@
       vib(18);
       const rawName = formatSmartDim(document.getElementById('inpSearch').value.trim());
       const q = normalizeForSort(rawName);
-      const qty = Math.floor(Number(document.getElementById('inpQuickQty').value || 0));
-      if (!rawName || qty <= 0) return;
+      const qtyInp = document.getElementById('inpQuickQty');
+      const qty = Math.floor(Number(qtyInp.value || 0));
+      if (!rawName) { document.getElementById('inpSearch').focus(); return; }
+      if (qty <= 0) {
+        qtyInp.classList.remove('shake-err'); void qtyInp.offsetWidth; qtyInp.classList.add('shake-err');
+        setTimeout(() => qtyInp.classList.remove('shake-err'), 600);
+        qtyInp.focus(); showToast(t('errNeedQty'), 'warn'); return;
+      }
 
       const all = whData.items || [];
       let it = all.find((x) => normalizeForSort(x.name) === q);
@@ -2206,10 +2528,12 @@
 
       if (!it) {
         const cats = (whData.categories || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+        const sugOpen = entryMode === 'OUT' ? qty : 0;
         openMainModal(t('quickNewTitle'), `
           <div class="sub-card" style="font-size:12px;font-weight:800;">
             <div>${esc(t('quickNewAsk')(rawName))}</div>
             <select id="qNewCat" class="sel"><option value="">-</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+            <input type="number" id="qNewOpen" class="inp mono" min="0" value="${sugOpen}" placeholder="${esc(t('phOpening'))}">
           </div>`,
           `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
            <button type="button" class="btn teal" id="btnQNewGo">${esc(t('add'))}</button>`);
@@ -2217,9 +2541,10 @@
           await withBusy(document.getElementById('btnQNewGo'), async () => {
             try {
               const catId = document.getElementById('qNewCat').value;
+              const openQty = Math.max(0, Math.floor(Number(document.getElementById('qNewOpen').value || 0)));
               const res = await callRpc('rpc_manage_catalog', {
                 p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPSERT_ITEM',
-                p_payload: { name: rawName, category_id: catId, opening_qty: 0 },
+                p_payload: { name: rawName, category_id: catId, opening_qty: openQty },
               });
               closeMainModal();
               if (res.success && res.item_id) {
@@ -2227,10 +2552,12 @@
                 document.getElementById('inpSearch').value = '';
                 document.getElementById('inpQuickQty').value = '';
                 updateSearchClearBtn();
-                addToBasket(res.item_id, rawName, qty, null);
+                if (entryMode === 'IN' || openQty >= qty) {
+                  addToBasket(res.item_id, rawName, qty, null);
+                }
                 showToast(t('savedOk'), 'ok');
               } else showToast(t('errGeneric'), 'err');
-            } catch { closeMainModal(); showToast(t('errGeneric'), 'err'); }
+            } catch { closeMainModal(); showToast(t('errOfflineOnly'), 'err'); }
           });
         };
         return;
@@ -2293,16 +2620,23 @@
           <button type="button" class="b-del">${ico('close', 'ic-xs')}</button>`;
 
         row.querySelector('.b-drag').addEventListener('pointerdown', (e) => startBasketDrag(row, e));
-        row.querySelector('.b-qty').addEventListener('input', (e) => {
+        const qtyEl = row.querySelector('.b-qty');
+        qtyEl.addEventListener('input', (e) => {
           const curIdx = Array.from(list.children).indexOf(row);
-          if (curIdx >= 0) {
-            const v = Math.max(1, Math.floor(Number(e.target.value) || 1));
-            curBasket[curIdx].qty = v;
-            const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
-            const over = entryMode === 'OUT' && itO && v > Number(itO.stock || 0);
-            e.target.classList.toggle('over-stock', Boolean(over));
-            if (over) showToast(t('errStockExceed')(itO.name, Number(itO.stock || 0).toLocaleString()), 'err');
-            updateDockTot();
+          if (curIdx < 0) return;
+          const raw = e.target.value.trim();
+          const v = raw === '' ? 0 : Math.floor(Number(raw) || 0);
+          curBasket[curIdx].qty = v;
+          const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
+          const over = entryMode === 'OUT' && itO && v > Number(itO.stock || 0);
+          e.target.classList.toggle('over-stock', Boolean(over || v <= 0));
+          if (over) showToast(t('errStockExceed')(itO.name, Number(itO.stock || 0).toLocaleString()), 'err');
+          updateDockTot();
+        });
+        qtyEl.addEventListener('blur', (e) => {
+          const curIdx = Array.from(list.children).indexOf(row);
+          if (curIdx >= 0 && Number(curBasket[curIdx].qty || 0) <= 0) {
+            curBasket[curIdx].qty = 1; e.target.value = '1'; e.target.classList.remove('over-stock'); updateDockTot();
           }
         });
         row.querySelector('.b-del').addEventListener('click', () => {
@@ -2315,7 +2649,7 @@
     }
 
     function updateDockTot() {
-      const curBasket = getBasket(), tot = curBasket.reduce((s, b) => s + Number(b.qty || 0), 0);
+      const curBasket = getBasket(), tot = curBasket.reduce((s, b) => s + Math.max(0, Number(b.qty || 0)), 0);
       document.getElementById('lblDockTot').textContent = t('dockTot')(curBasket.length, tot.toLocaleString());
       document.getElementById('btnSendToTally').innerHTML = `${ico('tally', 'ic-xs')}<span>${esc(t('btnToTally'))}</span>`;
       const btn = document.getElementById('btnCommitDoc');
@@ -2324,8 +2658,7 @@
     }
 
     function startBasketDrag(rowEl, e) {
-      const curBasket = getBasket();
-      if (curBasket.length <= 1) return;
+      const curBasket = getBasket(); if (curBasket.length <= 1) return;
       e.preventDefault();
       const list = document.getElementById('basketList');
       dragEl = rowEl; dragIdx = Array.from(list.children).indexOf(rowEl);
@@ -2346,14 +2679,16 @@
           }
         }
       };
-      const onUp = () => {
+      const onEnd = () => {
         if (dragEl) dragEl.classList.remove('dragging');
         dragEl = null; dragIdx = -1;
         window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
       };
       window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
     }
 
     function readEntryRawFields() {
@@ -2383,7 +2718,7 @@
     }
 
     function clearEntryInputs() {
-      clearActiveBasket(); hideStockInlineAlert();
+      clearActiveBasket(); hideStockInlineAlert(); docNoDirty = false;
       const ids = entryMode === 'OUT'
         ? ['inpParty','inpRef','inpOutKg','inpOutDriver','inpOutPlate','inpOutNote']
         : ['inpInSupplier','inpInDriver','inpInPlate','inpInDocNo','inpInKg','inpInNote'];
@@ -2394,17 +2729,35 @@
 
     function sendBasketToTally() {
       const curBasket = getBasket(); if (!curBasket.length) return;
+      // በወጪ ላይ ከስቶክ በላይ የገባ ዕቃ ካለ አስቀድሞ ማገድ
+      if (entryMode === 'OUT') {
+        for (const b of curBasket) {
+          if (Number(b.qty || 0) <= 0) { showToast(t('errNeedQty'), 'warn'); return; }
+          const it = (whData.items || []).find((x) => x.id === b.item_id);
+          if (it && Number(b.qty) > Number(it.stock || 0)) {
+            showToast(t('errStockExceed')(it.name, Number(it.stock || 0).toLocaleString()), 'err'); return;
+          }
+        }
+      }
+
       vib([25, 20, 30]);
       const raw = readEntryRawFields();
       const id = 'tk_' + Date.now() + '_' + Math.floor(Math.random() * 99);
-      const tkItems = curBasket.map((b) => ({ item_id: b.item_id, name: b.name, target: Number(b.qty || 0), strokes: [] }));
+      const tkItems = curBasket.map((b) => ({ item_id: b.item_id, name: b.name, target: Math.max(1, Number(b.qty || 1)), strokes: [] }));
       tickets.push({
         id, dir: entryMode, docNo: raw.docNo, party: raw.party, pad: raw.pad,
         driver: raw.driver, plate: raw.plate, kg: raw.kg, note: raw.note,
         custom: { ...(raw.custom || {}) }, items: tkItems, activeItemId: tkItems[0]?.item_id || '',
       });
       activeTicketId = id; tallyTab = 'TICKET'; saveTallyState();
-      clearEntryInputs(); showToast(t('sentToTally'), 'ok'); switchView('tally');
+
+      // መመዝገቢያው ላይ የሰነድ ቁጥር እንዳይደገም በራሱ ወደ ቀጣዩ (+1) ማሸጋገር
+      const prevNum = docNumInt(raw.docNo);
+      clearEntryInputs();
+      if (entryMode === 'OUT' && prevNum > 0) {
+        document.getElementById('inpDocNo').value = String(prevNum + 1);
+      }
+      showToast(t('sentToTally'), 'ok'); switchView('tally');
     }
 
     async function checkDocSilently() {
@@ -2414,20 +2767,21 @@
         if (r.success) {
           whData.last_doc_num = r.last_doc_num; whData.next_doc_num = r.next_doc_num;
           const inp = document.getElementById('inpDocNo');
-          if (!inp.value.trim()) inp.value = String(r.next_doc_num);
+          if (!inp.value.trim()) { inp.value = String(r.next_doc_num); docNoDirty = false; }
         }
       } catch {}
     }
 
     async function submitGenericDocument(docType, docNo, party, ref, itemsPayload, onSuccess, btnEl = null) {
-      if (!itemsPayload.length) { showToast(t('errNeedCount'), 'warn'); return; }
+      const validItems = (itemsPayload || []).filter((p) => Number(p.qty || 0) > 0);
+      if (!validItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
       if (docType === 'OUT' && !docNo) { showToast(t('errNeedDoc'), 'err'); return; }
 
       if (docType === 'OUT') {
-        for (const p of itemsPayload) {
+        for (const p of validItems) {
           const it = (whData.items || []).find((x) => x.id === p.item_id);
           if (it && Number(p.qty || 0) > Number(it.stock || 0)) {
-            vib([70, 40, 70]);
+            vib([60, 35, 60]);
             showToast(t('errStockExceed')(it.name, Number(it.stock || 0).toLocaleString()), 'err');
             return;
           }
@@ -2441,17 +2795,17 @@
           try {
             const chk = await callRpc('rpc_check_doc_sequence', { p_token: session.token, p_warehouse_id: currentWhId, p_doc_no: docNo }, 6000);
             if (chk && chk.is_duplicate) {
-              openDuplicateModal(docNo, chk.existing, (adminPin) => executePostDocument(docType, docNo, party, ref, itemsPayload, null, adminPin, onSuccess));
+              openDuplicateModal(docNo, chk.existing, (adminPin) => executePostDocument(docType, docNo, party, ref, validItems, null, adminPin, onSuccess));
               return;
             }
             const nVal = Number(docNo);
             if (whData.last_doc_num > 0 && nVal > whData.next_doc_num && !/^\d+-\d+$/.test(docNo)) {
-              openSeqJumpModal(docNo, whData.next_doc_num, (voidRange) => executePostDocument(docType, docNo, party, ref, itemsPayload, voidRange, null, onSuccess));
+              openSeqJumpModal(docNo, whData.next_doc_num, (voidRange) => executePostDocument(docType, docNo, party, ref, validItems, voidRange, null, onSuccess));
               return;
             }
           } catch {}
         }
-        await executePostDocument(docType, docNo, party, ref, itemsPayload, null, null, onSuccess);
+        await executePostDocument(docType, docNo, party, ref, validItems, null, null, onSuccess);
       });
     }
 
@@ -2459,7 +2813,7 @@
       const curBasket = getBasket(), hdr = buildHeaderPayload(entryMode, readEntryRawFields());
       submitGenericDocument(
         entryMode, hdr.docNo, hdr.party, hdr.ref,
-        curBasket.map((b) => ({ item_id: b.item_id, qty: b.qty, tally_proof: b.tally_proof || null })),
+        curBasket.map((b) => ({ item_id: b.item_id, qty: Math.floor(Number(b.qty || 0)), tally_proof: b.tally_proof || null })),
         () => clearEntryInputs(), btnEl
       );
     }
@@ -2469,7 +2823,10 @@
         <div class="sub-card" style="font-size:12px;font-weight:800;">
           <div>${esc(t('dupAskPin'))}</div>
           <div style="color:var(--amber);">${esc(existing.doc_no)} — ${esc(existing.party_name)} (${esc(existing.recorder_name)})</div>
-          <input type="password" id="inpDupPin" class="inp mono" maxlength="6" inputmode="numeric" placeholder="••••••">
+          <div class="inp-eye-wrap">
+            <input type="password" id="inpDupPin" class="inp mono" maxlength="6" inputmode="numeric" placeholder="••••••">
+            <button type="button" id="btnDupEye" class="eye-btn" onclick="toggleSecretVisibility('inpDupPin','btnDupEye')">${ico('eye', 'ic-sm')}</button>
+          </div>
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" id="btnDupGo">${esc(t('ok'))}</button>`);
@@ -2505,7 +2862,15 @@
         p_void_range_first: voidRangeFirst, p_admin_override_pin: adminPin,
       };
       if (!navigator.onLine) {
-        enqueueOfflineJob(params); if (onSuccess) onSuccess(); renderBasket();
+        enqueueOfflineJob(params);
+        const nextN = docNumInt(docNo);
+        if (docType === 'OUT' && nextN > 0) {
+          whData.last_doc_num = Math.max(Number(whData.last_doc_num || 0), nextN);
+          whData.next_doc_num = whData.last_doc_num + 1;
+          saveWhCache(currentWhId, whData);
+          document.getElementById('inpDocNo').value = String(whData.next_doc_num);
+        }
+        if (onSuccess) onSuccess(); renderBasket();
         showToast(t('offlineSaved'), 'warn'); return;
       }
       try {
@@ -2516,7 +2881,8 @@
         if (onSuccess) onSuccess();
         showToast(t('savedOk') + (res.zero_out_items?.length ? ` · 0: ${res.zero_out_items.join(', ')}` : ''), 'ok');
         loadWarehouseData(currentWhId);
-      } catch {
+      } catch (e) {
+        if (String(e?.message).includes('UNAUTHORIZED')) return;
         enqueueOfflineJob(params); if (onSuccess) onSuccess(); renderBasket();
         showToast(t('offlineSaved'), 'warn');
       }
@@ -2541,12 +2907,12 @@
             p_doc_no: docNo, p_party_name: t('voidLabel'), p_ref_no: '-', p_items: [],
             p_idempotency_key: (crypto.randomUUID ? crypto.randomUUID() : 'v_' + Date.now()),
           });
-          if (res.success) { showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); } else showToast(t('errGeneric'), 'err');
+          if (res.success) { docNoDirty = false; showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); } else showToast(t('errGeneric'), 'err');
         } catch { showToast(t('errGeneric'), 'err'); }
       });
     }
 
-    // ==================== ገጽ 2: ዘመናዊ ቆጠራ ሞተር ====================
+    // ==================== ገጽ 2: ዘመናዊ ቆጠራ ሞተር (Full Lock + Stock Cap + Uncounted Guard) ====================
     function getTallyStorageKey() { return TALLY_STATE_PREFIX + (currentWhId || 'default'); }
 
     function normalizeTicket(tk) {
@@ -2588,6 +2954,14 @@
         tickets.push(normalizeTicket({ id, dir: 'OUT', docNo: String(whData.next_doc_num || '') }));
         activeTicketId = id; saveTallyState();
       } else if (!tickets.some((x) => x.id === activeTicketId)) activeTicketId = tickets[0].id;
+    }
+
+    // ዕቃ ያልገባበት ባዶ ነባሪ ቲኬት ከአዲሱ next_doc_num ጋር በራሱ እንዲዘመን
+    function syncEmptyTicketDocNo() {
+      if (tickets.length === 1 && tickets[0].dir === 'OUT' && !tickets[0].items.length && !tickets[0].party && whData.next_doc_num) {
+        tickets[0].docNo = String(whData.next_doc_num);
+        saveTallyState();
+      }
     }
 
     function getActiveTicket() { ensureDefaultTicket(); return tickets.find((x) => x.id === activeTicketId) || tickets[0]; }
@@ -2869,20 +3243,22 @@
     }
 
     function getActiveStrokeContext() {
-      if (tallyTab === 'FREE') return { strokes: freeTally.strokes, target: Number(freeTally.target || 0), hardStop: Boolean(freeTally.lockTarget), isAudit: false, dir: 'FREE', enabled: true };
+      if (tallyTab === 'FREE') return { strokes: freeTally.strokes, target: Number(freeTally.target || 0), stockCap: null, itemName: '', hardStop: Boolean(freeTally.lockTarget), isAudit: false, dir: 'FREE', enabled: true };
       if (tallyTab === 'AUDIT') {
         const it = (whData.items || []).find((x) => x.id === auditTally.itemId);
-        return { strokes: auditTally.strokes, target: it ? Number(it.stock) : 0, hardStop: false, isAudit: true, dir: 'AUDIT', enabled: Boolean(it) };
+        return { strokes: auditTally.strokes, target: it ? Number(it.stock) : 0, stockCap: null, itemName: it?.name || '', hardStop: false, isAudit: true, dir: 'AUDIT', enabled: Boolean(it) };
       }
       const tk = getActiveTicket(), item = getActiveTicketItem();
-      if (!item) return { strokes: [], target: 0, hardStop: false, isAudit: false, dir: tk.dir, enabled: false };
-      return { strokes: item.strokes, target: Number(item.target || 0), hardStop: tk.dir === 'OUT', isAudit: false, dir: tk.dir, enabled: true };
+      if (!item) return { strokes: [], target: 0, stockCap: null, itemName: '', hardStop: false, isAudit: false, dir: tk.dir, enabled: false };
+      const whItem = (whData.items || []).find((x) => x.id === item.item_id);
+      const stockCap = tk.dir === 'OUT' && whItem ? Math.max(0, Number(whItem.stock || 0)) : null;
+      return { strokes: item.strokes, target: Number(item.target || 0), stockCap, itemName: item.name, hardStop: tk.dir === 'OUT', isAudit: false, dir: tk.dir, enabled: true };
     }
 
     function sumStrokes(arr) { return (arr || []).reduce((s, x) => s + Number(x.qty || 0), 0); }
 
     async function ensureWakeLock() {
-      if (!('wakeLock' in navigator) || wakeLock) return;
+      if (!('wakeLock' in navigator) || wakeLock || document.hidden) return;
       try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } catch {}
     }
     function releaseWakeLock() { if (wakeLock) { try { wakeLock.release(); } catch {} wakeLock = null; } }
@@ -2898,9 +3274,11 @@
 
     function setTallyPausedState(paused) {
       tallyPaused = Boolean(paused);
-      const mask = document.getElementById('tallyPauseMask'), btn = document.getElementById('btnTPause'), trig = document.getElementById('tallyTriggerArea');
+      const mask = document.getElementById('tallyPauseMask'), btn = document.getElementById('btnTPause');
+      const trig = document.getElementById('tallyTriggerArea'), topAct = document.getElementById('tallyTopActions');
       if (!mask || !btn) return;
       if (trig) trig.classList.toggle('paused', tallyPaused);
+      if (topAct) topAct.classList.toggle('paused', tallyPaused);
       if (tallyPaused) {
         const ctx = getActiveStrokeContext();
         document.getElementById('icoPauseMask').innerHTML = ico('lock', 'ic-lg');
@@ -2914,7 +3292,7 @@
     }
 
     function toggleManualTallyPause() { vib(20); setTallyPausedState(!tallyPaused); }
-    function resumeTallyFromPause() { vib(35); setTallyPausedState(false); }
+    function resumeTallyFromPause() { vib(35); setTallyPausedState(false); ensureWakeLock(); }
     function onTallyAlertClick() { if (pendingOddFinishQty > 0) addTallyStroke(pendingOddFinishQty, null); }
 
     function addTallyStroke(customQty = null, workerIdx = null) {
@@ -2941,6 +3319,13 @@
         vib([110, 50, 140]); playTone(920, 0.16, 'square', 0.16); return false;
       }
 
+      // በወጪ ቲኬት ላይ ዒላማ 0 ቢሆንም ከመጋዘን ቀሪ ስቶክ በላይ እንዳይቆጠር ጥበቃ
+      if (ctx.stockCap !== null && counted >= ctx.stockCap) {
+        vib([70, 40, 70]); playTone(260, 0.14, 'sawtooth', 0.14);
+        showToast(t('errStockExceed')(ctx.itemName, ctx.stockCap.toLocaleString()), 'err');
+        return false;
+      }
+
       let add;
       if (customQty !== null) add = Math.floor(Number(customQty));
       else if (!ctx.isAudit && ctx.target > 0 && (ctx.target - counted) > 0 && (ctx.target - counted) < carryMult) add = ctx.target - counted;
@@ -2949,6 +3334,11 @@
       if (!add || add <= 0) return false;
       let isOdd = add !== carryMult;
       if (ctx.hardStop && ctx.target > 0 && counted + add > ctx.target) { add = ctx.target - counted; isOdd = add !== carryMult; }
+      if (ctx.stockCap !== null && counted + add > ctx.stockCap) {
+        add = ctx.stockCap - counted; isOdd = add !== carryMult;
+        showToast(t('errStockExceed')(ctx.itemName, ctx.stockCap.toLocaleString()), 'warn');
+      }
+      if (add <= 0) return false;
 
       const entry = { qty: add, isOdd, ts: now };
       if (workerIdx !== null && workerIdx >= 0) entry.worker = workerIdx;
@@ -2981,6 +3371,7 @@
     }
 
     function undoTally() {
+      if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
       const ctx = getActiveStrokeContext(); if (!ctx.strokes.length) return;
       ctx.strokes.pop(); vib(24); saveTallyState();
       renderTallyCapsule(); renderTallyVisual(); renderTallyStats(); renderTallyTrigger(false); updateCadenceStrip();
@@ -2988,6 +3379,7 @@
     }
 
     function clearTallyUndoable() {
+      if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
       const ctx = getActiveStrokeContext(); if (!ctx.strokes.length) return;
       undoTallyBuf = ctx.strokes.slice();
       ctx.strokes.length = 0; vib([40, 25, 40]); saveTallyState();
@@ -3012,13 +3404,14 @@
       const cancelHold = (wasUp) => {
         if (timer) { clearTimeout(timer); timer = null; }
         fill.style.transition = 'width 0.15s ease'; fill.style.width = '0%';
-        if (wasUp && !fired) {
+        if (wasUp && !fired && !tallyPaused) {
           const ctx = getActiveStrokeContext();
           if (ctx.strokes && ctx.strokes.length > 0) showToast(t('holdClearHint'), 'warn');
         }
       };
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
         const ctx = getActiveStrokeContext();
         if (!ctx.strokes || !ctx.strokes.length) return;
         fired = false; vib(15);
@@ -3055,16 +3448,37 @@
       }
 
       const tk = getActiveTicket();
-      const payloadItems = tk.items
+      const countedItems = tk.items
         .map((x) => ({ item_id: x.item_id, qty: sumStrokes(x.strokes), tally_proof: { mode: tk.dir, strokes: x.strokes } }))
         .filter((x) => x.qty > 0);
-      if (!payloadItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
+      if (!countedItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
 
+      const uncounted = tk.items.filter((x) => sumStrokes(x.strokes) <= 0);
       const hdr = buildHeaderPayload(tk.dir, tk);
-      submitGenericDocument(tk.dir, hdr.docNo, hdr.party, hdr.ref, payloadItems, () => {
-        tickets = tickets.filter((x) => x.id !== tk.id);
-        ensureDefaultTicket(); saveTallyState(); renderTally(true);
-      }, btnEl);
+
+      const postNow = (keepUncounted) => {
+        submitGenericDocument(tk.dir, hdr.docNo, hdr.party, hdr.ref, countedItems, () => {
+          if (keepUncounted && uncounted.length) {
+            tk.items = uncounted;
+            tk.activeItemId = uncounted[0].item_id;
+            const prevN = docNumInt(tk.docNo);
+            if (tk.dir === 'OUT' && prevN > 0) tk.docNo = String(prevN + 1);
+          } else {
+            tickets = tickets.filter((x) => x.id !== tk.id);
+            ensureDefaultTicket();
+          }
+          saveTallyState(); renderTally(true);
+        }, btnEl);
+      };
+
+      if (uncounted.length > 0) {
+        openMainModal(t('tkUncountedTitle'), `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('tkUncountedAsk')(uncounted.length))}</div>`,
+          `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
+           <button type="button" class="btn teal" id="btnKeepUncGo">${esc(t('ok'))}</button>`);
+        document.getElementById('btnKeepUncGo').onclick = () => { closeMainModal(); postNow(true); };
+        return;
+      }
+      postNow(false);
     }
 
     async function submitAuditAdjustmentNow(it, total, btnEl) {
@@ -3194,8 +3608,11 @@
         else if (d === 0 && cnt > 0) { box.className = 'alert-box stop'; box.textContent = t('exactMatch'); stage.classList.add('done'); }
       } else {
         rQtyLbl.textContent = t('tRemQty'); rLdLbl.textContent = t('tRemLoads');
-        if (trg <= 0) { rQtyVal.textContent = '∞'; rLdVal.textContent = '∞'; if (cnt > 0) commitBtn.classList.add('ready-done'); }
-        else {
+        if (trg <= 0) {
+          rQtyVal.textContent = ctx.stockCap !== null ? Math.max(0, ctx.stockCap - cnt).toLocaleString() : '∞';
+          rLdVal.textContent = '∞';
+          if (cnt > 0) commitBtn.classList.add('ready-done');
+        } else {
           const rem = Math.max(0, trg - cnt);
           const fullL = Math.floor(rem / mult), oddR = rem % mult, remLoadsCeil = Math.ceil(rem / mult);
           if (rem === 0) rLdVal.textContent = '0';
@@ -3346,6 +3763,7 @@
     }
 
     function openNumModal(mode) {
+      if (mode === 'odd' && tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
       vib(16);
       openMainModal(mode === 'custom' ? t('perCarry') : t('odd'),
         `<input type="number" id="inpNumMod" class="inp mono" style="height:46px;font-size:20px;" min="1" inputmode="numeric" value="${mode === 'custom' ? carryMult : ''}">`,
@@ -3359,8 +3777,12 @@
       };
     }
 
-    function openTallyCfgModal() {
+    async function openTallyCfgModal() {
       vib(18);
+      const gen = tallyCfg.voiceGender === 'female' ? 'female' : 'male';
+      const cachedCnt = await countCachedVoiceWords(gen);
+      const genLbl = gen === 'female' ? t('tCfgVoiceFemale') : t('tCfgVoiceMale');
+
       openMainModal(t('mTallyCfg'), `
         <div class="sub-card">
           <span class="lbl-sm">${esc(t('tCfgTrigLbl'))}</span>
@@ -3399,10 +3821,10 @@
           <label class="chk-row"><input type="checkbox" id="tcVoice" ${tallyCfg.voiceCallout?'checked':''}><span>${esc(t('tCfgVoice'))}</span></label>
           <div class="grid-2">
             <div>
-              <span class="lbl-sm">${esc(t('tCfgVoiceModeLbl'))}</span>
-              <select id="tcVoiceMode" class="sel" style="margin-top:3px;">
-                <option value="LOADS" ${tallyCfg.voiceMode!=='TOTAL'?'selected':''}>${esc(t('tCfgVoiceLoads'))}</option>
-                <option value="TOTAL" ${tallyCfg.voiceMode==='TOTAL'?'selected':''}>${esc(t('tCfgVoiceTotal'))}</option>
+              <span class="lbl-sm">${esc(t('tCfgVoiceGenLbl'))}</span>
+              <select id="tcVoiceGen" class="sel" style="margin-top:3px;">
+                <option value="male" ${gen==='male'?'selected':''}>${esc(t('tCfgVoiceMale'))}</option>
+                <option value="female" ${gen==='female'?'selected':''}>${esc(t('tCfgVoiceFemale'))}</option>
               </select>
             </div>
             <div>
@@ -3413,12 +3835,65 @@
               </select>
             </div>
           </div>
+          <div class="grid-2">
+            <div>
+              <span class="lbl-sm">${esc(t('tCfgVoiceReadLbl'))}</span>
+              <select id="tcVoiceRead" class="sel" style="margin-top:3px;">
+                <option value="SHORT" ${(tallyCfg.voiceReadStyle||'SHORT')==='SHORT'?'selected':''}>${esc(t('tCfgReadShort'))}</option>
+                <option value="CYCLE10" ${tallyCfg.voiceReadStyle==='CYCLE10'?'selected':''}>${esc(t('tCfgReadCycle'))}</option>
+                <option value="FULL" ${tallyCfg.voiceReadStyle==='FULL'?'selected':''}>${esc(t('tCfgReadFull'))}</option>
+              </select>
+            </div>
+            <div>
+              <span class="lbl-sm">${esc(t('tCfgVoiceSpdLbl'))}</span>
+              <select id="tcVoiceSpd" class="sel" style="margin-top:3px;">
+                <option value="1.0" ${Number(tallyCfg.voiceSpeed)===1.0?'selected':''}>1.0×</option>
+                <option value="1.2" ${Number(tallyCfg.voiceSpeed||1.2)===1.2?'selected':''}>1.2×</option>
+                <option value="1.4" ${Number(tallyCfg.voiceSpeed)===1.4?'selected':''}>1.4×</option>
+              </select>
+            </div>
+          </div>
+          <span class="lbl-sm">${esc(t('tCfgVoiceModeLbl'))}</span>
+          <select id="tcVoiceMode" class="sel">
+            <option value="LOADS" ${tallyCfg.voiceMode!=='TOTAL'?'selected':''}>${esc(t('tCfgVoiceLoads'))}</option>
+            <option value="TOTAL" ${tallyCfg.voiceMode==='TOTAL'?'selected':''}>${esc(t('tCfgVoiceTotal'))}</option>
+          </select>
+          <button type="button" id="btnDlVoicePack" class="btn primary" style="height:36px;font-size:11px;" onclick="triggerDownloadVoicePack(this)">
+            ${ico('download', 'ic-xs')}<span>${esc(cachedCnt >= AM_VOICE_WORDS.length ? t('tCfgVoiceReady')(genLbl, cachedCnt) : t('tCfgVoiceDlBtn'))}</span>
+          </button>
           <label class="chk-row"><input type="checkbox" id="tcTimer" ${tallyCfg.showTimer?'checked':''}><span>${esc(t('tCfgTimer'))}</span></label>
           <label class="chk-row"><input type="checkbox" id="tcAutoPause" ${tallyCfg.autoPauseCall?'checked':''}><span>${esc(t('tCfgAutoPause'))}</span></label>
           <label class="chk-row"><input type="checkbox" id="tcHaptic" ${tallyCfg.strongHaptics?'checked':''}><span>${esc(t('tCfgHaptic'))}</span></label>
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" onclick="saveTallyCfg()">${esc(t('save'))}</button>`);
+    }
+
+    async function triggerDownloadVoicePack(btnEl) {
+      if (!navigator.onLine) { showToast(t('errOfflineOnly'), 'err'); return; }
+      const gen = document.getElementById('tcVoiceGen')?.value === 'female' ? 'female' : 'male';
+      ttsServerMissing = false;
+      btnEl.disabled = true;
+      try {
+        const res = await preloadAmharicVoicePack(gen, (i, tot) => {
+          btnEl.textContent = t('tCfgVoiceLoading')(i, tot);
+        });
+        if (res.missingKey) {
+          showToast(t('tCfgVoiceNoKey'), 'warn');
+        } else if (res.ok) {
+          const genLbl = gen === 'female' ? t('tCfgVoiceFemale') : t('tCfgVoiceMale');
+          btnEl.innerHTML = `${ico('check', 'ic-xs')}<span>${esc(t('tCfgVoiceReady')(genLbl, res.count))}</span>`;
+          tallyCfg.voiceGender = gen;
+          tallyCfg.voiceCallout = true;
+          saveJson(TALLY_CFG_KEY, tallyCfg);
+          showToast(t('savedOk'), 'ok');
+          speakCount(1, 5);
+        } else {
+          showToast(t('errGeneric'), 'err');
+        }
+      } finally {
+        btnEl.disabled = false;
+      }
     }
 
     function saveTallyCfg() {
@@ -3433,12 +3908,15 @@
         voiceCallout: document.getElementById('tcVoice').checked,
         voiceMode: document.getElementById('tcVoiceMode').value,
         voiceLang: document.getElementById('tcVoiceLang').value,
+        voiceGender: document.getElementById('tcVoiceGen').value,
+        voiceReadStyle: document.getElementById('tcVoiceRead').value,
+        voiceSpeed: Number(document.getElementById('tcVoiceSpd').value || 1.2),
         strongHaptics: document.getElementById('tcHaptic').checked,
       };
       saveJson(TALLY_CFG_KEY, tallyCfg);
       closeMainModal(); renderTally(true); showToast(t('savedOk'), 'ok');
     }
-    // ==================== የደህንነት ፒን / የይለፍ ቃል ማረጋገጫ ====================
+    // ==================== የደህንነት ፒን / የይለፍ ቃል ማረጋገጫ (የኔትወርክ ስህተት መለያ) ====================
     function promptSecurityVerify(requireAdmin, onAuthorized) {
       vib(20);
       const msg = requireAdmin ? t('authVerifyAdminMsg') : t('authVerifyMsg');
@@ -3460,28 +3938,38 @@
         const val = document.getElementById('inpSecCred').value.trim();
         const errEl = document.getElementById('secErr');
         if (!val) { errEl.textContent = t('authVerifyWrong'); return; }
+        if (!navigator.onLine) { errEl.textContent = t('errOfflineOnly'); vib([50, 35, 50]); return; }
 
         await withBusy(btn, async () => {
           let actor = null;
+          let netFailed = false;
           try {
             const r = await callRpc('rpc_verify_action_credential', {
               p_token: session.token, p_warehouse_id: currentWhId,
               p_secret: val, p_require_admin: Boolean(requireAdmin),
             });
             if (r?.success) actor = { full_name: r.actor_name || session?.user?.full_name || '', role: r.role || '' };
-          } catch {
-            try {
-              if (/^\d{4,6}$/.test(val)) {
-                const r1 = await callRpc('rpc_login', { p_org_code: session?.organization?.code || '', p_pin: val });
-                if (r1?.success) {
-                  const okAdm = !requireAdmin || r1.user.role === 'SUPER_ADMIN' || r1.user.role === 'ORG_ADMIN';
-                  if (okAdm) actor = r1.user;
-                  callRpc('rpc_logout', { p_token: r1.token }).catch(() => {});
+          } catch (e) {
+            const em = String(e?.message || '');
+            if (e?.name === 'AbortError' || /Failed to fetch|NetworkError|Load failed/i.test(em)) {
+              netFailed = true;
+            } else {
+              try {
+                if (/^\d{4,6}$/.test(val)) {
+                  const r1 = await callRpc('rpc_login', { p_org_code: session?.organization?.code || '', p_pin: val });
+                  if (r1?.success) {
+                    const okAdm = !requireAdmin || r1.user.role === 'SUPER_ADMIN' || r1.user.role === 'ORG_ADMIN';
+                    if (okAdm) actor = r1.user;
+                    callRpc('rpc_logout', { p_token: r1.token }).catch(() => {});
+                  }
                 }
+              } catch (e2) {
+                if (e2?.name === 'AbortError' || /Failed to fetch|NetworkError/i.test(String(e2?.message || ''))) netFailed = true;
               }
-            } catch {}
+            }
           }
 
+          if (netFailed) { errEl.textContent = t('errOfflineOnly'); vib([60, 40, 60]); return; }
           if (!actor) { errEl.textContent = t('authVerifyWrong'); vib([60, 40, 60]); return; }
           closeMainModal();
           await onAuthorized(actor);
@@ -3497,7 +3985,7 @@
       }).catch(() => {});
     }
 
-    // ==================== ገጽ 3: ሙሉ-ስክሪን የመዝገብ ሠንጠረዥ ====================
+    // ==================== ገጽ 3: ሙሉ-ስክሪን የመዝገብ ሠንጠረዥ (True px Resize + Per-Tab Undo + Race Guard) ====================
     let renderedStockGroups = [];
 
     function getSheetCfgKey() { return sheetTab === 'DAILY' ? 'daily' : 'stock'; }
@@ -3505,43 +3993,50 @@
     function saveSheetCfgs() { saveJson(SHEET_CFG_KEY, sheetCfgs); }
     function cloneSheetCfg(cfg) { return { ...cfg, colPx: { ...(cfg.colPx || {}) } }; }
 
+    function setSheetLoading(on) {
+      document.getElementById('shLoadBar')?.classList.toggle('on', Boolean(on));
+    }
+
     function pushSheetUndo() {
       const k = getSheetCfgKey();
-      sheetUndoStack.push({ key: k, snap: cloneSheetCfg(sheetCfgs[k]) });
-      if (sheetUndoStack.length > 30) sheetUndoStack.shift();
-      sheetRedoStack = [];
+      sheetUndoStacks[k].push(cloneSheetCfg(sheetCfgs[k]));
+      if (sheetUndoStacks[k].length > 30) sheetUndoStacks[k].shift();
+      sheetRedoStacks[k] = [];
       updateSheetUndoBtns();
     }
 
     function undoSheetStyle() {
-      if (!sheetUndoStack.length) return;
+      const k = getSheetCfgKey();
+      if (!sheetUndoStacks[k].length) return;
       vib(16);
-      const prev = sheetUndoStack.pop();
-      sheetRedoStack.push({ key: prev.key, snap: cloneSheetCfg(sheetCfgs[prev.key]) });
-      sheetCfgs[prev.key] = prev.snap;
+      sheetRedoStacks[k].push(cloneSheetCfg(sheetCfgs[k]));
+      sheetCfgs[k] = sheetUndoStacks[k].pop();
       saveSheetCfgs(); updateSheetUndoBtns(); renderSheet(); renderSheetFmtBar(); renderSheetFmtPanel();
     }
 
     function redoSheetStyle() {
-      if (!sheetRedoStack.length) return;
+      const k = getSheetCfgKey();
+      if (!sheetRedoStacks[k].length) return;
       vib(16);
-      const next = sheetRedoStack.pop();
-      sheetUndoStack.push({ key: next.key, snap: cloneSheetCfg(sheetCfgs[next.key]) });
-      sheetCfgs[next.key] = next.snap;
+      sheetUndoStacks[k].push(cloneSheetCfg(sheetCfgs[k]));
+      sheetCfgs[k] = sheetRedoStacks[k].pop();
       saveSheetCfgs(); updateSheetUndoBtns(); renderSheet(); renderSheetFmtBar(); renderSheetFmtPanel();
     }
 
     function updateSheetUndoBtns() {
+      const k = getSheetCfgKey();
       const u = document.getElementById('btnShUndo'), r = document.getElementById('btnShRedo');
-      if (u) u.disabled = sheetUndoStack.length === 0;
-      if (r) r.disabled = sheetRedoStack.length === 0;
+      if (u) u.disabled = sheetUndoStacks[k].length === 0;
+      if (r) r.disabled = sheetRedoStacks[k].length === 0;
     }
 
     function setSheetTab(tab) {
       if (sheetTab === tab && currentView === 'sheet') return;
       vib(16);
       sheetTab = tab; selectedPdfIds = {}; selectedColKey = null; activeFmtSub = null;
-      updatePdfBar(); closeSheetMenu(); renderSheetTabBar();
+      updatePdfBar(); closeSheetMenu(); renderSheetTabBar(); updateSheetUndoBtns();
+      const shInp = document.getElementById('inpShSearch');
+      if (shInp) shInp.placeholder = tab === 'DAILY' ? t('dailySearchPh') : t('stockSearchPh');
       loadActiveSheetTab(tab === 'DAILY');
     }
 
@@ -3609,17 +4104,27 @@
     }
 
     async function loadDaily(scrollBottom = true) {
+      const mySeq = ++dailyLoadSeq;
+      const myWh = currentWhId;
+      setSheetLoading(true);
       try {
-        const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId });
+        const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: myWh });
+        if (mySeq !== dailyLoadSeq || myWh !== currentWhId) return;
         if (res.success) {
           dailyRows = res.rows || [];
-          renderSheet();
-          if (scrollBottom) {
-            const wrap = document.getElementById('shGridWrap');
-            if (wrap) requestAnimationFrame(() => { wrap.scrollTop = wrap.scrollHeight; });
+          if (sheetTab === 'DAILY') {
+            renderSheet();
+            if (scrollBottom) {
+              const wrap = document.getElementById('shGridWrap');
+              if (wrap) requestAnimationFrame(() => { wrap.scrollTop = wrap.scrollHeight; });
+            }
           }
         }
-      } catch { showToast(t('errGeneric'), 'err'); }
+      } catch (e) {
+        if (!String(e?.message).includes('UNAUTHORIZED')) showToast(navigator.onLine ? t('errGeneric') : t('errOfflineOnly'), 'err');
+      } finally {
+        if (mySeq === dailyLoadSeq) setSheetLoading(false);
+      }
     }
 
     function getPeriodBounds(p) {
@@ -3631,11 +4136,19 @@
     }
 
     async function loadStock(period = 'WEEK') {
+      const mySeq = ++stockLoadSeq;
+      const myWh = currentWhId;
+      setSheetLoading(true);
       try {
         const b = getPeriodBounds(period);
-        const res = await callRpc('rpc_get_period_stock_report', { p_token: session.token, p_warehouse_id: currentWhId, p_start: b.start, p_end: b.end, p_active_only: false });
+        const res = await callRpc('rpc_get_period_stock_report', { p_token: session.token, p_warehouse_id: myWh, p_start: b.start, p_end: b.end, p_active_only: false });
+        if (mySeq !== stockLoadSeq || myWh !== currentWhId || sheetTab !== period) return;
         if (res.success) { stockRows = res.rows || []; renderSheet(); }
-      } catch { showToast(t('errGeneric'), 'err'); }
+      } catch (e) {
+        if (!String(e?.message).includes('UNAUTHORIZED')) showToast(navigator.onLine ? t('errGeneric') : t('errOfflineOnly'), 'err');
+      } finally {
+        if (mySeq === stockLoadSeq) setSheetLoading(false);
+      }
     }
 
     function buildOrderedStockGroups(sourceRows, queryText = '') {
@@ -3737,7 +4250,9 @@
       const isDaily = sheetTab === 'DAILY';
       const cfg = getActiveSheetCfg();
       const fallbackPx = isDaily ? DEFAULT_SHEET_DAILY.colPx : DEFAULT_SHEET_STOCK.colPx;
-      const q = normalizeForSort(document.getElementById('inpShSearch')?.value || '');
+      const shInp = document.getElementById('inpShSearch');
+      if (shInp) shInp.placeholder = isDaily ? t('dailySearchPh') : t('stockSearchPh');
+      const q = normalizeForSort(shInp?.value || '');
       const showAct = !sheetEditMode && (isDaily ? Boolean(uiCfg.showDailyActions) : Boolean(uiCfg.showStockActions));
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
 
@@ -3845,12 +4360,22 @@
         document.getElementById('shMetricsLine').textContent = `${itemCnt} ${lang === 'en' ? 'items' : 'ዓይነት'}  |  ${t('sPdfMap').bal}: ${balTot.toLocaleString()}`;
       }
 
-      document.getElementById('shColgroup').innerHTML = `<col style="width:32px;">` + cols.map((c) => `<col data-col-key="${c.k}" style="width:${getColPxVal(cfg, c.k, fallbackPx)}px;">`).join('');
+      // እውነተኛ የሠንጠረዥ ድምር ስፋት (px) — ዓምድ ስታጠብና ስታሰፋ 100% ይታዘዛል
+      let totalTablePx = 32;
+      const colTags = cols.map((c) => {
+        const px = getColPxVal(cfg, c.k, fallbackPx);
+        totalTablePx += px;
+        return `<col data-col-key="${c.k}" style="width:${px}px;">`;
+      }).join('');
+      const tblEl = document.getElementById('shTable');
+      if (tblEl) tblEl.style.width = `${totalTablePx}px`;
+      document.getElementById('shColgroup').innerHTML = `<col style="width:32px;">${colTags}`;
 
       const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
       const lettersRow = `<tr class="sh-letters-row"><th class="sh-corner" onclick="enterSheetEditMode(null)"></th>` + cols.map((c, idx) => {
         const isSel = selectedColKey === c.k, canResize = c.k !== 'act';
-        const resizer = (isSel && canResize) ? `<div class="sh-resizer" data-resize-key="${c.k}"><div class="sh-resizer-knob">↔</div></div>` : '';
+        const isLast = idx === cols.length - 1;
+        const resizer = (isSel && canResize) ? `<div class="sh-resizer ${isLast ? 'last-col' : ''}" data-resize-key="${c.k}"><div class="sh-resizer-knob">↔</div></div>` : '';
         return `<th class="${isSel ? 'col-sel' : ''}" onclick="${canResize ? `selectSheetCol('${c.k}')` : ''}">${letters[idx] || ''}${resizer}</th>`;
       }).join('') + `</tr>`;
 
@@ -3874,19 +4399,24 @@
       const handle = document.querySelector('#shHead .sh-resizer'); if (!handle) return;
       const colKey = handle.dataset.resizeKey, cfg = getActiveSheetCfg();
       const fallbackPx = sheetTab === 'DAILY' ? DEFAULT_SHEET_DAILY.colPx : DEFAULT_SHEET_STOCK.colPx;
-      let active = false, startX = 0, startW = 0, curW = 0;
+      let active = false, startX = 0, startW = 0, startTblW = 0, curW = 0;
       const colEl = document.querySelector(`#shColgroup col[data-col-key="${colKey}"]`);
+      const tblEl = document.getElementById('shTable');
 
       handle.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); e.stopPropagation(); if (!colEl) return;
-        pushSheetUndo(); active = true; startX = e.clientX; startW = getColPxVal(cfg, colKey, fallbackPx); curW = startW; vib(18);
+        e.preventDefault(); e.stopPropagation(); if (!colEl || !tblEl) return;
+        pushSheetUndo(); active = true; startX = e.clientX;
+        startW = getColPxVal(cfg, colKey, fallbackPx);
+        startTblW = parseInt(tblEl.style.width, 10) || tblEl.offsetWidth;
+        curW = startW; vib(18);
         try { handle.setPointerCapture(e.pointerId); } catch {}
       });
       handle.addEventListener('pointermove', (e) => {
-        if (!active || !colEl) return;
+        if (!active || !colEl || !tblEl) return;
         e.preventDefault();
         curW = Math.max(36, Math.min(340, Math.round(startW + (e.clientX - startX))));
         colEl.style.width = `${curW}px`;
+        tblEl.style.width = `${Math.max(120, startTblW + (curW - startW))}px`;
         const sub = document.getElementById('shEditSub'); if (sub) sub.textContent = `↔ ${curW}`;
       });
       const finish = () => { if (!active) return; active = false; cfg.colPx[colKey] = curW; saveSheetCfgs(); renderSheet(); };
@@ -4113,7 +4643,7 @@
           <div class="sh-menu-sep"></div>
           <div style="padding:4px 8px;">
             <span class="lbl-sm">${esc(t('shSwitchWh'))}</span>
-            <select class="sel sm" style="margin-top:4px;" onchange="closeSheetMenu();switchWarehouse(this.value)">
+            <select class="sel sm" style="margin-top:4px;" onchange="closeSheetMenu();confirmSwitchWarehouse(this.value)">
               ${whs.map((w) => `<option value="${esc(w.id)}" ${w.id === currentWhId ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}
             </select>
           </div>` : ''}`;
@@ -4124,7 +4654,7 @@
 
     function closeSheetMenu() { document.getElementById('shMenuBg')?.classList.remove('open'); document.getElementById('shMenu')?.classList.remove('open'); }
 
-    // ==================== የሰነድ እና የዕቃ ማስተካከያ ====================
+    // ==================== የሰነድ እና የዕቃ ማስተካከያ (Deleted Item Safe + Empty Doc Block) ====================
     function promptUnvoidDoc(docId, docNo) {
       vib(18);
       openMainModal(`${t('unvoidShort')} ${docNo}`, `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('unvoidAsk'))}</div>`,
@@ -4172,11 +4702,17 @@
       const head = lines[0];
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
       const sortedItems = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
-      const allOpts = (selId) => sortedItems.map((it) => `<option value="${esc(it.id)}" ${it.id === selId ? 'selected' : ''}>${esc(it.name)}</option>`).join('');
+
+      // ከካታሎግ የተሰረዘ ዕቃ ቢሆንም ኦሪጅናሉን ጠብቆ ያቆያል (ወደ ሌላ ዕቃ አይቀይረውም)
+      const allOpts = (selId, fallbackName = '') => {
+        const exists = selId && sortedItems.some((it) => it.id === selId);
+        const extra = (selId && !exists) ? `<option value="${esc(selId)}" selected>${esc(fallbackName || selId)}</option>` : '';
+        return extra + sortedItems.map((it) => `<option value="${esc(it.id)}" ${it.id === selId ? 'selected' : ''}>${esc(it.name)}</option>`).join('');
+      };
 
       const rowsHtml = lines.map((l) => `
         <div class="ed-line-row" data-lid="${l.ledger_id}" data-orig-id="${esc(l.item_id)}" data-orig-name="${esc(l.item_name)}" data-orig-qty="${l.qty_in || l.qty_out}" style="display:grid;grid-template-columns:1fr 64px 28px;gap:4px;align-items:center;">
-          <select class="sel ed-item-sel">${allOpts(l.item_id)}</select>
+          <select class="sel ed-item-sel">${allOpts(l.item_id, l.item_name)}</select>
           <input type="number" class="inp mono ed-qty-inp" value="${l.qty_in || l.qty_out}" min="1">
           <button type="button" class="icon-btn" style="width:28px;height:32px;color:var(--rose);" onclick="markLineVoid(this,${l.ledger_id})">${ico('trash', 'ic-xs')}</button>
         </div>`).join('');
@@ -4237,13 +4773,19 @@
         const lid = Number(row.dataset.lid), origId = row.dataset.origId || '', origName = row.dataset.origName || '', origQty = Number(row.dataset.origQty || 0);
         if (editVoidIds.includes(lid)) { changes.push(`• የተሰረዘ ረድፍ: ${origName} (${origQty})`); if (origId) deltaMap[origId] = (deltaMap[origId] || 0) - origQty; return; }
         const sel = row.querySelector('.ed-item-sel'), newName = sel.options[sel.selectedIndex]?.text || '';
-        const newQty = Math.max(1, Number(row.querySelector('.ed-qty-inp').value || 1));
+        const newQty = Math.max(1, Math.floor(Number(row.querySelector('.ed-qty-inp').value || 1)));
         updates.push({ ledger_id: lid, item_id: sel.value, qty: newQty });
         if (origId) deltaMap[origId] = (deltaMap[origId] || 0) - origQty;
         deltaMap[sel.value] = (deltaMap[sel.value] || 0) + newQty;
         if (newName !== origName || newQty !== origQty) changes.push(`• ${origName} (${origQty}) ➔ ${newName} (${newQty})`);
       });
       editAppendList.forEach((x) => { changes.push(`• የተጨመረ: ${x.name} (${x.qty})`); deltaMap[x.item_id] = (deltaMap[x.item_id] || 0) + Number(x.qty || 0); });
+
+      // ሁሉንም ረድፎች መሰረዝ (ባዶ ሰነድ) እገዳ
+      if (updates.length === 0 && editAppendList.length === 0) {
+        showToast(t('errEmptyEditDoc'), 'warn');
+        return;
+      }
 
       if (docType === 'OUT') {
         for (const [itemId, netAdd] of Object.entries(deltaMap)) {
@@ -4352,7 +4894,7 @@
       document.getElementById('btnPdfSend').textContent = `${t('pdfSend')} (${cnt})`;
     }
 
-    // ==================== WYSIWYG PDF + Excel (CSV) Export ====================
+    // ==================== WYSIWYG PDF + Excel (CSV) Export (Exact Date Boundary + Non-Blocking Yield) ====================
     function getLockedPageSizeMm(cfg) {
       if (cfg.mode === 'MOBILE') return { w: 110, h: 215 };
       if (cfg.mode === 'A4_L') return { w: 297, h: 210 };
@@ -4398,10 +4940,15 @@
       return { fPx, fSize, rowH, padY, vAlign, txtAlign, numAlign, txtPadX, numPadX, border, brdColor, brdW, theme, bannerCss, tdTextCss, tdNumCss, thCss, catCss };
     }
 
+    // ትክክለኛ የቀን ድንበር ፍተሻ (3/11/2026 ከ 13/11/2026 ጋር እንዳይጋጭ)
     function isRowToday(dateStr) {
       const s = String(dateStr || '').trim(); if (!s) return false;
-      const now = new Date(), dd = String(now.getDate()).padStart(2, '0'), mm = String(now.getMonth() + 1).padStart(2, '0'), yyyy = String(now.getFullYear());
-      return s.includes(`${dd}/${mm}/${yyyy}`) || s.includes(`${yyyy}-${mm}-${dd}`) || s.includes(`${now.getDate()}/${now.getMonth() + 1}/${yyyy}`);
+      const now = new Date();
+      const d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();
+      const dPat = d < 10 ? `0?${d}` : String(d);
+      const mPat = m < 10 ? `0?${m}` : String(m);
+      const re = new RegExp(`(^|[^\\d])(${dPat}[\\/\\-]${mPat}[\\/\\-]${y}|${y}[\\/\\-]${mPat}[\\/\\-]${dPat})(?!\\d)`);
+      return re.test(s);
     }
 
     function csvCell(v) { const s = String(v ?? '').replace(/"/g, '""'); return /[",\n\r]/.test(s) ? `"${s}"` : s; }
@@ -4587,6 +5134,8 @@
 
           stage.style.width = `${stagePx}px`;
           for (let i = 0; i < totalPages; i++) {
+            if (totalPages > 1) showToast(t('pdfProgress')(i + 1, totalPages));
+            await new Promise((r) => setTimeout(r, 15)); // ስልኩ እንዳይቆም UI Yield
             const isLast = i === totalPages - 1, pRows = pages[i].rows.join('') + (isLast ? endListRow : '');
             stage.innerHTML = `
               <div class="pdf-page-box" style="width:${stagePx}px;height:${pagePxH}px;padding:${padPx}px;background:${st.theme.pageBg};color:${st.theme.textClr};">
@@ -4625,7 +5174,7 @@
       });
     }
 
-    // ==================== ገጽ 4: ካርታ + ካሜራ ስካነር ====================
+    // ==================== ገጽ 4: ካርታ + የዕቃ ፍለጋ + ካሜራ መልዕክት ====================
     function onMapSearchInput(el) { onSmartDimInput(el); document.getElementById('btnClearMapSearch')?.classList.toggle('show', Boolean(el.value.trim())); renderMap(); }
     function clearMapSearch() { vib(14); const inp = document.getElementById('inpMapSearch'); if (inp) inp.value = ''; document.getElementById('btnClearMapSearch')?.classList.remove('show'); renderMap(); }
 
@@ -4666,6 +5215,15 @@
       openBinModal(sid);
     }
 
+    function filterBinItemSel(q) {
+      const clean = normalizeForSort(q);
+      const sel = document.getElementById('selBinIt'); if (!sel) return;
+      sel.innerHTML = (whData.items || [])
+        .filter((it) => !clean || normalizeForSort(it.name).includes(clean))
+        .sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''))
+        .map((it) => `<option value="${esc(it.id)}">${esc(it.name)}</option>`).join('');
+    }
+
     function openBinModal(singleSlot) {
       activeModalSlots = singleSlot ? [singleSlot] : Object.keys(bulkMapSlots);
       if (!activeModalSlots.length) return;
@@ -4679,6 +5237,7 @@
 
       openMainModal(activeModalSlots.join(', '), `
         ${curHtml ? `<div class="sub-card">${curHtml}</div>` : ''}
+        <input type="text" class="inp sm" placeholder="${esc(t('searchPh'))}" oninput="onSmartDimInput(this);filterBinItemSel(this.value)">
         <select id="selBinIt" class="sel">${sorted.map((it) => `<option value="${esc(it.id)}">${esc(it.name)}</option>`).join('')}</select>
         <label class="chk-row"><input type="checkbox" id="chkBinApp" checked><span>${esc(t('appendSlot'))}</span></label>`,
         `${singleSlot ? `<button type="button" class="btn danger" onclick="confirmClearSingleBin('${escJs(singleSlot)}')">${esc(t('clearSlot'))}</button>` : `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>`}
@@ -4698,20 +5257,22 @@
           if (!itemId || !activeModalSlots.length) return;
           const res = await callRpc('rpc_manage_bin_slots', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ASSIGN', p_slots: activeModalSlots, p_item_id: itemId, p_append_mode: append });
           if (res.success) { closeMainModal(); if (bulkMapMode) toggleBulkMap(); showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); }
-        } catch { showToast(t('errGeneric'), 'err'); }
+        } catch { showToast(t('errOfflineOnly'), 'err'); }
       });
     }
-    async function removeBinItem(slot, itemId) { vib(18); try { await callRpc('rpc_manage_bin_slots', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'REMOVE_ITEM', p_slots: [slot], p_item_id: itemId }); closeMainModal(); loadWarehouseData(currentWhId); } catch { showToast(t('errGeneric'), 'err'); } }
-    async function clearSingleBin(slot) { vib(20); try { await callRpc('rpc_manage_bin_slots', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'CLEAR_SLOT', p_slots: [slot] }); closeMainModal(); loadWarehouseData(currentWhId); } catch { showToast(t('errGeneric'), 'err'); } }
+    async function removeBinItem(slot, itemId) { vib(18); try { await callRpc('rpc_manage_bin_slots', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'REMOVE_ITEM', p_slots: [slot], p_item_id: itemId }); closeMainModal(); loadWarehouseData(currentWhId); } catch { showToast(t('errOfflineOnly'), 'err'); } }
+    async function clearSingleBin(slot) { vib(20); try { await callRpc('rpc_manage_bin_slots', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'CLEAR_SLOT', p_slots: [slot] }); closeMainModal(); loadWarehouseData(currentWhId); } catch { showToast(t('errOfflineOnly'), 'err'); } }
 
     async function openQrScanner() {
       vib(18);
       openMainModal(t('qrTitle'), `
         <video id="qrVideo" class="qr-video" autoplay playsinline muted></video>
+        <div id="qrCamStatus" style="display:none;font-size:11.5px;font-weight:800;color:var(--amber-ink);text-align:center;"></div>
         <input type="text" id="inpQrManual" class="inp mono" placeholder="${esc(t('qrManualPh'))}" onkeydown="if(event.key==='Enter') jumpToScannedSlot(this.value)">`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
          <button type="button" class="btn teal" onclick="jumpToScannedSlot(document.getElementById('inpQrManual').value)">${esc(t('ok'))}</button>`);
       try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('NO_CAM');
         qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         const vid = document.getElementById('qrVideo'); vid.srcObject = qrStream;
         if ('BarcodeDetector' in window) {
@@ -4719,27 +5280,47 @@
           const scan = async () => { if (!qrStream) return; try { const codes = await detector.detect(vid); if (codes.length && codes[0].rawValue) { jumpToScannedSlot(codes[0].rawValue); return; } } catch {} qrLoopId = requestAnimationFrame(scan); };
           qrLoopId = requestAnimationFrame(scan);
         }
-      } catch {}
+      } catch {
+        const vid = document.getElementById('qrVideo'), st = document.getElementById('qrCamStatus');
+        if (vid) vid.style.display = 'none';
+        if (st) { st.style.display = 'block'; st.textContent = t('qrCamErr'); }
+        setTimeout(() => document.getElementById('inpQrManual')?.focus(), 60);
+      }
     }
     function stopQrCamera() { if (qrLoopId) { cancelAnimationFrame(qrLoopId); qrLoopId = null; } if (qrStream) { qrStream.getTracks().forEach((tr) => tr.stop()); qrStream = null; } }
     function jumpToScannedSlot(code) { const clean = String(code || '').trim().toUpperCase(); if (!clean) return; closeMainModal(); const rk = clean.split('-')[0]; if ((whData.racks || []).some((r) => r.code === rk)) activeRack = rk; renderMap(); openBinModal(clean); }
 
-    // ==================== ፕሪሚየም የተጠቃለለ ጎን ሜኑ + Hubs ====================
-    function openDrawer() { vib(15); closeSheetMenu(); renderDrawerNavGrid(); document.getElementById('drawerBg').style.display = 'block'; document.getElementById('drawer').classList.add('open'); }
-    function closeDrawer() { document.getElementById('drawerBg').style.display = 'none'; document.getElementById('drawer').classList.remove('open'); }
-
-    function toggleAlwaysHideNav(checked) {
-      vib(18);
-      uiCfg.alwaysHideBottomNav = Boolean(checked);
-      saveJson(UI_CFG_KEY, uiCfg);
-      updateShellFocusState();
-      renderDrawerNavGrid();
+    // ==================== ፕሪሚየም ጎን ሜኑ + የተጠቃለሉ ማዕከላት + ንጹህ Back History ====================
+    function pushOverlayHistory() {
+      if (!overlayHistPushed) {
+        overlayHistPushed = true;
+        try { history.pushState({ overlay: true }, ''); } catch {}
+      }
     }
 
-    // 4ቱ ገጾች — የታች ዳሰሳ ሲደበቅ ብቻ ይታያሉ!
+    function openDrawer() {
+      vib(15); closeSheetMenu(); renderDrawerNavGrid();
+      document.getElementById('drawerBg').style.display = 'block';
+      document.getElementById('drawer').classList.add('open');
+      pushOverlayHistory();
+    }
+
+    function closeDrawer(silent = false) {
+      document.getElementById('drawerBg').style.display = 'none';
+      document.getElementById('drawer').classList.remove('open');
+      if (!silent && overlayHistPushed && !document.getElementById('mainModal')?.classList.contains('open')) {
+        overlayHistPushed = false;
+        try { history.back(); } catch {}
+      }
+    }
+
+    function toggleAlwaysHideNav(checked) {
+      vib(18); uiCfg.alwaysHideBottomNav = Boolean(checked); saveJson(UI_CFG_KEY, uiCfg);
+      updateShellFocusState(); renderDrawerNavGrid();
+    }
+
     function renderDrawerNavGrid() {
-      const box = document.getElementById('drawerNavGrid');
-      if (!box) return;
+      const box = document.getElementById('drawerNavGrid'); if (!box) return;
       const show = Boolean(uiCfg.alwaysHideBottomNav);
       box.classList.toggle('show', show);
       if (!show) { box.innerHTML = ''; return; }
@@ -4750,7 +5331,7 @@
         { k: 'map',   ic: 'map', lbl: t('navMap') },
       ];
       box.innerHTML = cards.map((c) => `
-        <button type="button" class="d-nav-card ${currentView === c.k ? 'active' : ''}" onclick="closeDrawer();switchView('${c.k}')">
+        <button type="button" class="d-nav-card ${currentView === c.k ? 'active' : ''}" onclick="closeDrawer(true);switchView('${c.k}')">
           ${ico(c.ic)}<span>${esc(c.lbl)}</span>
         </button>`).join('');
     }
@@ -4783,7 +5364,7 @@
 
       const listHtml = items.map((it) => {
         if (it.sep) return `<div class="drawer-sep"></div>`;
-        return `<button type="button" class="drawer-item" onclick="vib(15);closeDrawer();${it.fn}">
+        return `<button type="button" class="drawer-item" onclick="vib(15);closeDrawer(true);${it.fn}">
           <span class="drawer-item-left"><span class="d-ico-box">${ico(it.ic)}</span><span>${esc(it.lbl)}</span></span>
           ${it.badge ? `<span class="badge-cnt ${it.amber ? 'amber' : ''}">${it.badge}</span>` : ''}
         </button>`;
@@ -4801,7 +5382,6 @@
         </label>`;
     }
 
-    // 1. የተጠቃለለ «ድርጅት» ማዕከል (ስም እና መግለጫ + ድርጅቶች በአንድ ውስጥ)
     function openOrgHubModal(tab = 'BRAND') {
       const isSuper = session?.user?.role === 'SUPER_ADMIN';
       const activeTab = (tab === 'ORGS' && isSuper) ? 'ORGS' : 'BRAND';
@@ -4875,7 +5455,6 @@
       });
     }
 
-    // 2. የተጠቃለለ «ቁጥጥር እና ኦዲት» ማዕከል (ማጽደቂያዎች + የቀጥታ ስጋት ኦዲት ቅድመ-እይታ)
     async function openAuditHubModal(tab = 'RISK') {
       const pendCnt = Number(whData.pending_adjustments_count || 0);
       const tabsHtml = `
@@ -4901,9 +5480,7 @@
         return;
       }
 
-      // Live Risk Audit Preview
-      const lowLim = Number(whData.warehouse?.low_limit || 20);
-      const all = whData.items || [];
+      const lowLim = Number(whData.warehouse?.low_limit || 20), all = whData.items || [];
       const zeros = all.filter((x) => Number(x.stock || 0) <= 0).sort((a, b) => a.name.localeCompare(b.name));
       const lows = all.filter((x) => Number(x.stock || 0) > 0 && Number(x.stock || 0) <= lowLim).sort((a, b) => a.stock - b.stock);
 
@@ -4921,9 +5498,7 @@
 
       const emptyHtml = (!lows.length && !zeros.length) ? `<div class="sub-card" style="text-align:center;color:var(--emerald);">${esc(t('riskAllGood'))}</div>` : '';
 
-      openMainModal(t('mAuditHub'), `
-        ${tabsHtml}
-        ${lowHtml}${zeroHtml}${emptyHtml}`,
+      openMainModal(t('mAuditHub'), `${tabsHtml}${lowHtml}${zeroHtml}${emptyHtml}`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
          <button type="button" class="btn teal" onclick="sendRiskAuditNow(this)">${ico('send', 'ic-sm')}<span>${esc(t('riskSendNowBtn'))}</span></button>`);
     }
@@ -5327,15 +5902,25 @@
       });
     }
 
-    // ==================== Smart Focus Mode + Clean History + ዳሰሳ ====================
+    // ==================== Smart Focus Mode + Clean Back History + WakeLock Resume ====================
     function openMainModal(title, bodyHtml, footHtml) {
       closeSheetMenu();
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalBody').innerHTML = bodyHtml;
       document.getElementById('modalFoot').innerHTML = footHtml;
       document.getElementById('mainModal').classList.add('open');
+      pushOverlayHistory();
     }
-    function closeMainModal() { stopQrCamera(); document.getElementById('mainModal').classList.remove('open'); }
+
+    function closeMainModal(silent = false) {
+      stopQrCamera();
+      const wasOpen = document.getElementById('mainModal')?.classList.contains('open');
+      document.getElementById('mainModal')?.classList.remove('open');
+      if (!silent && wasOpen && overlayHistPushed && !document.getElementById('drawer')?.classList.contains('open')) {
+        overlayHistPushed = false;
+        try { history.back(); } catch {}
+      }
+    }
 
     function updateShellFocusState() {
       const shell = document.getElementById('appShell'); if (!shell) return;
@@ -5360,7 +5945,7 @@
     function switchView(name, pushHist = true) {
       vib(16); closeSheetMenu();
       if (sheetEditMode && name !== 'sheet') exitSheetEditMode();
-      if (currentView === 'tally' && name !== 'tally') releaseWakeLock();
+      if (currentView === 'tally' && name !== 'tally') { releaseWakeLock(); stopAllVoiceNow(); }
 
       const prevView = currentView;
       currentView = name;
@@ -5381,15 +5966,28 @@
       } else if (name === 'entry') hasFocusHistory = false;
 
       if (name === 'tally') { ensureWakeLock(); renderTally(true); }
-      if (name === 'sheet') { renderSheetTabBar(); loadActiveSheetTab(sheetTab === 'DAILY'); }
+      if (name === 'sheet') { renderSheetTabBar(); updateSheetUndoBtns(); loadActiveSheetTab(sheetTab === 'DAILY'); }
       if (name === 'map') renderMap();
     }
 
     window.addEventListener('popstate', () => {
+      if (document.getElementById('mainModal')?.classList.contains('open')) {
+        overlayHistPushed = false; closeMainModal(true); return;
+      }
+      if (document.getElementById('drawer')?.classList.contains('open')) {
+        overlayHistPushed = false; closeDrawer(true); return;
+      }
+      if (document.getElementById('shMenu')?.classList.contains('open')) {
+        closeSheetMenu();
+        if (currentView !== 'entry') { hasFocusHistory = true; try { history.pushState({ view: currentView }, ''); } catch {} }
+        return;
+      }
+      if (sheetEditMode) {
+        exitSheetEditMode();
+        if (currentView !== 'entry') { hasFocusHistory = true; try { history.pushState({ view: currentView }, ''); } catch {} }
+        return;
+      }
       hasFocusHistory = false;
-      if (document.getElementById('mainModal')?.classList.contains('open')) { closeMainModal(); return; }
-      if (document.getElementById('shMenu')?.classList.contains('open')) { closeSheetMenu(); return; }
-      if (sheetEditMode) { exitSheetEditMode(); return; }
       if (currentView !== 'entry') switchView('entry', false);
     });
 
@@ -5481,19 +6079,25 @@
       document.getElementById('btnTOddWrap').innerHTML = `${ico('plus', 'ic-xs')}<span>${esc(t('odd'))}</span>`;
       document.getElementById('btnTClearWrap').innerHTML = `${ico('backspace', 'ic-xs')}<span>${esc(t('clear'))}</span>`;
 
-      document.getElementById('inpShSearch').placeholder = t('dailySearchPh');
+      document.getElementById('inpShSearch').placeholder = sheetTab === 'DAILY' ? t('dailySearchPh') : t('stockSearchPh');
       document.getElementById('inpMapSearch').placeholder = t('mapSearchPh');
       document.getElementById('btnPdfClear').textContent = t('pdfClear');
       document.getElementById('btnPdfDownload').textContent = t('pdfDown');
       document.getElementById('btnPdfShare').textContent = t('pdfShare');
     }
 
-    function maybeAutoPauseTally() {
-      if (!tallyCfg.autoPauseCall || tallyPaused || currentView !== 'tally') return;
-      const ctx = getActiveStrokeContext();
-      if (ctx.strokes && ctx.strokes.length > 0) setTallyPausedState(true);
-    }
-    document.addEventListener('visibilitychange', () => { if (document.hidden) maybeAutoPauseTally(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (tallyCfg.autoPauseCall && !tallyPaused && currentView === 'tally') {
+          const ctx = getActiveStrokeContext();
+          if (ctx.strokes && ctx.strokes.length > 0) setTallyPausedState(true);
+        }
+      } else {
+        // ከጥሪ ወይም ስክሪን መቆለፍ ሲመለስ WakeLock ን ዳግም ማስያዝ
+        if (currentView === 'tally' && !tallyPaused) ensureWakeLock();
+      }
+    });
+
     setInterval(() => { if (currentView === 'tally') updateCadenceStrip(); }, 1000);
 
     (function boot() {
