@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: generate-voices
+  cancel-in-progress: false
+
 jobs:
   build-voices:
     runs-on: ubuntu-latest
@@ -19,8 +23,12 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install latest edge-tts
-        run: pip install -U --no-cache-dir edge-tts
+      - name: Ensure ffmpeg & latest edge-tts
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          pip install -U --no-cache-dir edge-tts
 
       - name: Generate, verify & trim 44 Amharic clips
         run: |
@@ -47,9 +55,9 @@ jobs:
               cmd = [
                   'ffmpeg', '-y', '-loglevel', 'error', '-i', src,
                   '-af', (
-                      'silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB:detection=peak,'
+                      'silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB:start_silence=0.015:detection=peak,'
                       'areverse,'
-                      'silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB:detection=peak,'
+                      'silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB:start_silence=0.015:detection=peak,'
                       'areverse'
                   ),
                   '-b:a', '48k', '-ar', '24000', '-ac', '1', dst
@@ -59,18 +67,22 @@ jobs:
           async def gen_one(text, voice, raw_path, out_path):
               for attempt in range(4):
                   try:
+                      if os.path.exists(raw_path):
+                          os.remove(raw_path)
+                      if os.path.exists(out_path):
+                          os.remove(out_path)
                       await edge_tts.Communicate(text, voice).save(raw_path)
                       if os.path.exists(raw_path) and os.path.getsize(raw_path) > 400:
                           try:
                               trim_silence(raw_path, out_path)
-                          except Exception:
-                              pass
+                          except Exception as te:
+                              print(f"Trim fallback for {out_path}: {te}")
                           if not os.path.exists(out_path) or os.path.getsize(out_path) < 350:
                               shutil.copyfile(raw_path, out_path)
                           return os.path.getsize(raw_path), os.path.getsize(out_path)
                   except Exception as e:
                       print(f"Retry {attempt + 1} for {out_path}: {e}")
-                      await asyncio.sleep(1.5)
+                      await asyncio.sleep(1.5 * (attempt + 1))
               raise RuntimeError(f"Failed to generate valid audio: {out_path}")
 
           async def main():
@@ -89,7 +101,7 @@ jobs:
                       print(f"{gender}/w{idx}.mp3 ({word}): raw={raw_sz}B -> trimmed={out_sz}B | sha={oh[:8]}")
                       await asyncio.sleep(0.25)
 
-                  if len(raw_hashes) < len(WORDS) - 1 or len(out_hashes) < len(WORDS) - 1:
+                  if len(raw_hashes) != len(WORDS) or len(out_hashes) != len(WORDS):
                       print(f"ERROR: Duplicate/corrupt clips detected for {gender}! unique_raw={len(raw_hashes)}, unique_out={len(out_hashes)}")
                       sys.exit(1)
                   print(f"VERIFIED {gender}: {len(out_hashes)}/{len(WORDS)} unique clips")
@@ -102,4 +114,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A voice/
-          git diff --cached --quiet || (git commit -m "Update verified Amharic voice pack (v21)" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "Update verified Amharic voice pack (v21)"
+            git pull --rebase --autostash
+            git push
+          fi
