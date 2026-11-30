@@ -1,0 +1,70 @@
+name: Generate Amharic Voices
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-voices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install edge-tts
+        run: pip install --no-cache-dir edge-tts
+
+      - name: Generate 44 Amharic number clips (Male & Female)
+        run: |
+          python3 - << 'EOF'
+          import asyncio, os, edge_tts
+
+          WORDS = [
+              'ዜሮ', 'አንድ', 'ሁለት', 'ሶስት', 'አራት', 'አምስት', 'ስድስት', 'ሰባት', 'ስምንት', 'ዘጠኝ',
+              'አስር', 'አስራ', 'ሃያ', 'ሰላሳ', 'አርባ', 'ሃምሳ', 'ስልሳ', 'ሰባ', 'ሰማንያ', 'ዘጠና',
+              'መቶ', 'ሺህ'
+          ]
+
+          VOICES = {
+              'male': 'am-ET-AmehaNeural',
+              'female': 'am-ET-MekdesNeural',
+          }
+
+          async def gen_one(text, voice, out_path):
+              for attempt in range(4):
+                  try:
+                      comm = edge_tts.Communicate(text, voice, rate="+12%")
+                      await comm.save(out_path)
+                      if os.path.exists(out_path) and os.path.getsize(out_path) > 500:
+                          return
+                  except Exception as e:
+                      print(f"Retry {attempt + 1} for {out_path}: {e}")
+                      await asyncio.sleep(1.5)
+              raise RuntimeError(f"Failed to generate {out_path}")
+
+          async def main():
+              for gender, voice in VOICES.items():
+                  folder = f"voice/{gender}"
+                  os.makedirs(folder, exist_ok=True)
+                  for idx, word in enumerate(WORDS):
+                      out_path = f"{folder}/w{idx}.mp3"
+                      await gen_one(word, voice, out_path)
+                      await asyncio.sleep(0.25)
+                  print(f"Done {gender}: {len(WORDS)} files")
+
+          asyncio.run(main())
+          EOF
+
+      - name: Commit and push voice files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add voice/
+          git diff --cached --quiet || (git commit -m "Add Amharic neural voice pack (male & female)" && git push)
