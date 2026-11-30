@@ -1151,6 +1151,19 @@
         phCatName: 'አዲስ ካቴጎሪ ስም', phItemName: 'የዕቃ ስም (32rx0.8 ➔ 32Ø×0.8)', phOpening: 'መነሻ ብዛት',
         phRackCode: 'ኮድ', phRackName: 'የመደርደሪያ ስም', phRackCols: 'ወደ ጎን (አምድ)', phRackRows: 'ወደ ላይ (ረድፍ)',
         voidLabel: 'የተበላሸ', metricVoid: 'የተበላሸ', pdfLoading: 'ፒዲኤፍ በመዘጋጀት ላይ...', pdfLibNotReady: 'የፒዲኤፍ መሳሪያ አልተጫነም — ኢንተርኔት አረጋግጠው ገጹን ያድሱ', pdfLocal: 'ስልኩ ላይ ወርዷል', loadUnitShort: 'ሸ', errPeriodLocked: 'ይህ የሂሳብ ጊዜ ተዘግቷል', errInvalidQty: 'ትክክለኛ ሙሉ ቁጥር (>0) ያስገቡ',
+        errPinInUse: 'ይህ ፒን ቀድሞ በሌላ ሰራተኛ ተይዟል — ሌላ ፒን ይምረጡ',
+        errWrongOldPin: 'የአሁኑ ፒን የተሳሳተ ነው',
+        errPinShort: 'ፒን ቢያንስ 4 አሃዝ መሆን አለበት',
+        errEmailExists: 'ይህ ኢሜል ቀድሞ ተመዝግቧል',
+        errItemExists: 'ይህ የዕቃ ስም ቀድሞ አለ',
+        errBranchExists: 'ይህ የቅርንጫፍ ኮድ ቀድሞ አለ',
+        errOrgExists: 'ይህ የድርጅት ኮድ ቀድሞ አለ',
+        errDupDoc: 'ይህ የሰነድ ቁጥር ቀድሞ ተመዝግቧል',
+        errVoidOverlap: 'የተመረጠው የቮይድ ክልል ቀድሞ ከተመዘገበ ሰነድ ጋር ይጋጫል',
+        errEditLocked: 'የማስተካከያ ጊዜው አልፏል ወይም ሰነዱ የሌላ ሰራተኛ ነው',
+        errNoChannels: 'ንቁ የመልዕክት ቻናል አልተገኘም',
+        errOpenProtect: 'የመነሻ (OPENING) ሰነድ መሰረዝ ወይም ቮይድ መሆን አይችልም',
+        errSelfDeact: 'የራስዎን አካውንት መዝጋት አይችሉም',
         errGeneric: 'ስህተት ተፈጥሯል', noItems: 'ምንም መረጃ የለም', sortDoc: 'በሰነድ ቁጥር', sortTime: 'በጊዜ',
         actShown: 'የማስተካከያ አምድ በርቷል', actHidden: 'የማስተካከያ አምድ ጠፍቷል', busyTxt: 'በመላክ ላይ...'
       },
@@ -1316,6 +1329,19 @@
         phCatName: 'New Category Name', phItemName: 'Item Name (32rx0.8 ➔ 32Ø×0.8)', phOpening: 'Opening Qty',
         phRackCode: 'Code', phRackName: 'Rack Name', phRackCols: 'Columns', phRackRows: 'Rows',
         voidLabel: 'Void', metricVoid: 'Void', pdfLoading: 'Preparing PDF...', pdfLibNotReady: 'PDF library not loaded — check internet and refresh', pdfLocal: 'Downloaded locally', loadUnitShort: 'L', errPeriodLocked: 'This accounting period is locked', errInvalidQty: 'Enter a valid whole number (>0)',
+        errPinInUse: 'This PIN is already used by another staff member',
+        errWrongOldPin: 'Current PIN is incorrect',
+        errPinShort: 'PIN must be at least 4 digits',
+        errEmailExists: 'This email address is already registered',
+        errItemExists: 'An item with this name already exists',
+        errBranchExists: 'This branch code already exists',
+        errOrgExists: 'This organization code already exists',
+        errDupDoc: 'This document number already exists',
+        errVoidOverlap: 'Selected void range overlaps an existing document',
+        errEditLocked: 'Edit window expired or document belongs to another user',
+        errNoChannels: 'No active notification channel found',
+        errOpenProtect: 'OPENING balance document cannot be voided or deleted',
+        errSelfDeact: 'You cannot deactivate your own account',
         errGeneric: 'Operation failed', noItems: 'No records found', sortDoc: 'By Doc No', sortTime: 'By Time',
         actShown: 'Edit actions column shown', actHidden: 'Edit actions column hidden', busyTxt: 'Sending...'
       }
@@ -1557,10 +1583,15 @@
       return { docNo, party, ref };
     }
 
+    function getRecentParties() {
+      const raw = loadJson(RECENT_PARTIES_KEY, []);
+      return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string' && x.trim()) : [];
+    }
+
     function rememberPartyName(name) {
       const clean = String(name || '').trim();
       if (!clean || clean === '-' || clean.length < 2) return;
-      const list = loadJson(RECENT_PARTIES_KEY, []).filter((x) => x.toLowerCase() !== clean.toLowerCase());
+      const list = getRecentParties().filter((x) => x.toLowerCase() !== clean.toLowerCase());
       list.unshift(clean);
       saveJson(RECENT_PARTIES_KEY, list.slice(0, 25));
       renderRecentPartiesDatalist();
@@ -1568,7 +1599,7 @@
 
     function renderRecentPartiesDatalist() {
       const dl = document.getElementById('recentPartiesList'); if (!dl) return;
-      dl.innerHTML = loadJson(RECENT_PARTIES_KEY, []).map((p) => `<option value="${esc(p)}"></option>`).join('');
+      dl.innerHTML = getRecentParties().map((p) => `<option value="${esc(p)}"></option>`).join('');
     }
 
     function getBrandCfgMap() { return loadJson(BRAND_CFG_KEY, {}); }
@@ -2014,7 +2045,20 @@
       if (c === 'INVALID_QTY') return t('errInvalidQty');
       if (c === 'EMPTY_ITEMS') return t('errNeedCount');
       if (c === 'NO_VARIANCE') return t('exactMatch');
-      if (c === 'ADMIN_ONLY' || c === 'ADMIN_ONLY_DELETE' || c === 'ADMIN_ONLY_UNVOID' || c === 'ADMIN_ONLY_VOID') return t('authVerifyAdminMsg');
+      if (c === 'PIN_ALREADY_IN_USE') return t('errPinInUse');
+      if (c === 'WRONG_OLD_PIN') return t('errWrongOldPin');
+      if (c === 'PIN_TOO_SHORT') return t('errPinShort');
+      if (c === 'EMAIL_ALREADY_EXISTS') return t('errEmailExists');
+      if (c === 'ITEM_ALREADY_EXISTS') return t('errItemExists');
+      if (c === 'BRANCH_CODE_EXISTS') return t('errBranchExists');
+      if (c === 'ORG_CODE_EXISTS') return t('errOrgExists');
+      if (c === 'DUPLICATE_DOC_NO') return t('errDupDoc');
+      if (c === 'VOID_RANGE_OVERLAPS_EXISTING') return t('errVoidOverlap');
+      if (c === 'EDIT_WINDOW_OR_OWNER_LOCKED') return t('errEditLocked');
+      if (c === 'NO_ACTIVE_CHANNELS') return t('errNoChannels');
+      if (c === 'CANNOT_VOID_OPENING' || c === 'CANNOT_DELETE_OPENING') return t('errOpenProtect');
+      if (c === 'CANNOT_DEACTIVATE_SELF') return t('errSelfDeact');
+      if (c === 'ADMIN_ONLY' || c === 'ADMIN_ONLY_DELETE' || c === 'ADMIN_ONLY_UNVOID' || c === 'ADMIN_ONLY_VOID' || c === 'ORG_ADMIN_ONLY' || c === 'SUPER_ADMIN_ONLY' || c === 'FORBIDDEN') return t('authVerifyAdminMsg');
       return c || t('errGeneric');
     }
 
@@ -2078,7 +2122,7 @@
       } catch {}
     }
 
-    function getAllOfflineQueue() { return loadJson(QUEUE_KEY, []); }
+    function getAllOfflineQueue() { const raw = loadJson(QUEUE_KEY, []); return Array.isArray(raw) ? raw : []; }
     function getMyOfflineQueue() {
       const uid = session?.user?.id || '';
       return getAllOfflineQueue().filter((j) => !j.user_id || !uid || j.user_id === uid);
@@ -2303,8 +2347,21 @@
       document.getElementById('loginGate').style.display = 'flex';
       document.getElementById('inpLoginPin').value = '';
       document.getElementById('inpLoginPass').value = '';
+      resetAllWorkspaceInputs(true);
       document.getElementById('tilesGrid').innerHTML = '';
       document.getElementById('rackGrid').innerHTML = '';
+    }
+
+    function resetAllWorkspaceInputs(closeSearchBar = false) {
+      ['inpDocNo','inpParty','inpRef','inpInSupplier','inpInDriver','inpInPlate','inpSearch','inpQuickQty','inpShSearch','inpMapSearch'].forEach((id) => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      document.querySelectorAll('#outExtraFields input, #outExtraFields select, #inExtraFields input, #inExtraFields select').forEach((el) => { el.value = ''; });
+      ['btnClearSearch','btnClearShSearch','btnClearMapSearch'].forEach((id) => document.getElementById(id)?.classList.remove('show'));
+      if (closeSearchBar) {
+        document.getElementById('shSearchStrip')?.classList.remove('open');
+        document.getElementById('btnShSearch')?.classList.remove('on');
+      }
     }
 
     function populateWarehouseSelector(list) {
@@ -2413,6 +2470,7 @@
       entryFilter = 'ALL'; docNoDirty = false;
       bulkMapMode = false; bulkMapSlots = {}; activeRack = '';
       tallyPaused = false; undoTallyBuf = null; lastTriggerSig = '';
+      resetAllWorkspaceInputs(false);
       document.getElementById('btnBulkMap')?.classList.remove('on');
       const bAssign = document.getElementById('btnBulkAssign'); if (bAssign) bAssign.style.display = 'none';
       hideStockInlineAlert(); updatePdfBar();
@@ -3087,6 +3145,7 @@
 
     async function executeDirectVoid(docNo, idemKey = null) {
       closeMainModal();
+      if (!session?.token || !currentWhId) return;
       await withBusy(null, async () => {
         try {
           const res = await callRpc('rpc_post_document', {
@@ -5229,13 +5288,20 @@
       return { fPx, fSize, rowH, padY, vAlign, txtAlign, numAlign, txtPadX, numPadX, border, brdColor, brdW, theme, bannerCss, tdTextCss, tdNumCss, thCss, catCss };
     }
 
+    function getAddisDateStr(dt = new Date()) {
+      try {
+        return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', day: '2-digit', month: '2-digit', year: 'numeric' }).format(dt);
+      } catch {
+        return dt.toLocaleDateString('en-GB');
+      }
+    }
+
     function isRowToday(dateStr, occurredAt = null) {
       try {
-        const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', day: '2-digit', month: '2-digit', year: 'numeric' });
-        const todayAddis = fmt.format(new Date());
+        const todayAddis = getAddisDateStr(new Date());
         if (occurredAt) {
           const dt = new Date(occurredAt);
-          if (!isNaN(dt.getTime())) return fmt.format(dt) === todayAddis;
+          if (!isNaN(dt.getTime())) return getAddisDateStr(dt) === todayAddis;
         }
         const s = String(dateStr || '').trim();
         if (!s) return false;
@@ -5261,7 +5327,7 @@
 
     function exportSheetCsv(isStock, todayOnly = false) {
       vib(20);
-      const dateStr = new Date().toLocaleDateString('en-GB').replace(/\//g, '-'), lines = [];
+      const dateStr = getAddisDateStr().replace(/\//g, '-'), lines = [];
       if (isStock) {
         const cfg = sheetCfgs.stock;
         const baseList = cfg.stockShowZero ? stockRows : stockRows.filter((r) => Number(r.closing_qty || 0) > 0 || Number(r.in_qty || 0) > 0 || Number(r.out_qty || 0) > 0 || Number(r.adj_net_qty || 0) !== 0);
@@ -5326,7 +5392,7 @@
         const stage = document.getElementById('pdfStage');
         try {
           const cfg = isStock ? sheetCfgs.stock : sheetCfgs.daily;
-          const brand = getActiveBrand(), dateStr = new Date().toLocaleDateString('en-GB');
+          const brand = getActiveBrand(), dateStr = getAddisDateStr();
           const subTitle = (cfg.headerSub || '').trim() || (isStock ? t('pdfStockSub') : (todayOnly ? t('pdfTodaySub') : t('pdfDailySub')));
           const title = `${brand} — ${subTitle} (${dateStr})`, st = getPdfStyleTokens(cfg);
           const sz = getLockedPageSizeMm(cfg), pw = sz.w * 2.83465, ph = sz.h * 2.83465, orient = pw > ph ? 'l' : 'p';
@@ -5486,7 +5552,7 @@
             if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
             const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
             if (res.success) { vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true; }
-            else { pdf.save(fileName); showToast(res.errors?.[0] || res.error || t('pdfLocal'), 'warn'); return true; }
+            else { pdf.save(fileName); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('pdfLocal')), 'warn'); return true; }
           } catch { pdf.save(fileName); showToast(t('pdfLocal'), 'warn'); return true; }
           finally { clearTimeout(upTimer); }
         } catch {
@@ -5917,7 +5983,7 @@
         showToast(t('busyTxt'));
         try {
           const res = await callBot({ action: 'send_risk_audit', warehouse_id: currentWhId });
-          showToast(res.success ? t('savedOk') : (res.errors?.[0] || res.error || t('errGeneric')), res.success ? 'ok' : 'err');
+          showToast(res.success ? t('savedOk') : mapRpcError(res.errors?.[0] || res.error), res.success ? 'ok' : 'err');
         } catch { showToast(t('errOfflineOnly'), 'err'); }
       });
     }
@@ -6187,10 +6253,10 @@
     }
 
     async function linkTelegramWebhook(channelId, silent = false, btnEl = null) {
-      const fn = async () => { try { const res = await callBot({ action: 'register_telegram_webhook', channel_id: channelId }); if (!silent) showToast(res.success ? t('savedOk') : (res.error || t('errGeneric')), res.success ? 'ok' : 'err'); } catch { if (!silent) showToast(t('errOfflineOnly'), 'err'); } };
+      const fn = async () => { try { const res = await callBot({ action: 'register_telegram_webhook', channel_id: channelId }); if (!silent) showToast(res.success ? t('savedOk') : mapRpcError(res.error), res.success ? 'ok' : 'err'); } catch { if (!silent) showToast(t('errOfflineOnly'), 'err'); } };
       if (btnEl) await withBusy(btnEl, fn); else await fn();
     }
-    async function testNotifChannel(channelId, btnEl) { await withBusy(btnEl, async () => { try { const res = await callBot({ action: 'test_channel', channel_id: channelId }); showToast(res.success ? t('savedOk') : (res.error || t('errGeneric')), res.success ? 'ok' : 'err'); } catch { showToast(t('errOfflineOnly'), 'err'); } }); }
+    async function testNotifChannel(channelId, btnEl) { await withBusy(btnEl, async () => { try { const res = await callBot({ action: 'test_channel', channel_id: channelId }); showToast(res.success ? t('savedOk') : mapRpcError(res.error), res.success ? 'ok' : 'err'); } catch { showToast(t('errOfflineOnly'), 'err'); } }); }
     async function deleteNotifChannel(channelId, btnEl = null) {
       await withBusy(btnEl, async () => {
         try {
