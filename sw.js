@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v21-16';
+const CACHE = 'erp-shell-v21-17';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png'];
 const CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
