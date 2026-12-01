@@ -554,6 +554,25 @@
     .toast-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 900; cursor: pointer; }
     video.qr-video { width: 100%; border-radius: 12px; background: #000; max-height: 260px; object-fit: cover; }
 
+    /* ሜታል ካልኩሌተር */
+    .calc-shape-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .calc-shape-btn { border: 1px solid var(--border-strong); background: var(--surface-deep); color: var(--text); border-radius: 10px; padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 9.5px; font-weight: 900; text-align: center; line-height: 1.15; }
+    .calc-shape-btn.on { border-color: var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); box-shadow: 0 0 0 1px var(--teal); }
+    .calc-shape-svg { width: 26px; height: 26px; display: block; }
+    .calc-dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .calc-fld { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .calc-res-box { background: var(--surface-elev); border: 1.5px solid var(--teal); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .calc-res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .calc-kpi { background: var(--kpi-bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 4px; text-align: center; display: flex; flex-direction: column; gap: 1px; }
+    .calc-kpi-lbl { font-size: 9px; font-weight: 800; color: var(--muted); }
+    .calc-kpi-val { font-family: ui-monospace, monospace; font-size: 13.5px; font-weight: 900; color: var(--text); }
+    .calc-kpi-val.hi { color: var(--teal); }
+    .calc-res-sub { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 800; color: var(--muted); padding-top: 4px; border-top: 1px dashed var(--border); }
+    .calc-err { background: var(--alert-err-bg); border: 1px solid var(--alert-err-brd); color: var(--alert-err-clr); border-radius: 9px; padding: 7px 9px; font-size: 11px; font-weight: 800; text-align: center; }
+    .calc-warn { background: var(--alert-warn-bg); border: 1px solid var(--alert-warn-brd); color: var(--alert-warn-clr); border-radius: 9px; padding: 6px 9px; font-size: 10.5px; font-weight: 800; }
+    .calc-load-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 11px; font-weight: 800; }
+    .calc-load-row:last-child { border-bottom: none; }
+
     #pdfStage { position: fixed; left: -14000px; top: 0; background: #fff; color: #000; font-family: system-ui, Arial, sans-serif; }
     .pdf-page-box { background: #ffffff; color: #0f172a; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; position: relative; }
     .pdf-page-body { flex: 1; overflow: hidden; }
@@ -954,6 +973,7 @@
       alignR: '<line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/>',
       wrap: '<line x1="3" y1="6" x2="21" y2="6"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><polyline points="16 16 14 18 16 20"/><line x1="3" y1="18" x2="10" y2="18"/>',
       refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+      calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/>',
     };
 
     function ico(name, cls = '') {
@@ -1083,7 +1103,27 @@
         mCatalog: 'ዕቃዎች', mRacks: 'መደርደሪያዎች',
         mAuditHub: 'ቁጥጥር እና ኦዲት', mApprovalsTab: 'የማስተካከያ ጥያቄዎች', mRiskTab: 'የስጋት ኦዲት',
         riskSendNowBtn: 'የስጋት ኦዲት አሁን ላክ', riskZeroHead: 'ዜሮ የሆኑ ዕቃዎች', riskLowHead: 'ለማለቅ የቀረቡ ዕቃዎች', riskAllGood: 'ሁሉም ዕቃዎች በጥሩ ክምችት ላይ ናቸው',
-        mFormCfg: 'የቅጽ ቅንብር', mOfflineQueue: 'ያልተላኩ ሰነዶች', mPin: 'ፒን ቀይር', mHideNavToggle: 'የታች ዳሰሳ ደብቅ',
+        mMetalCalc: 'ሜታል ካልኩሌተር', mFormCfg: 'የቅጽ ቅንብር', mOfflineQueue: 'ያልተላኩ ሰነዶች', mPin: 'ፒን ቀይር', mHideNavToggle: 'የታች ዳሰሳ ደብቅ',
+        mcTitle: 'የብረት ክብደት ካልኩሌተር', mcPickItem: 'ከመጋዘን ዕቃ ምረጥ (አማራጭ)', mcMetalType: 'የብረት ዓይነት (እፍጋት g/cm³)',
+        mcStdSize: 'መደበኛ መጠን (UPN / IPE)', mcManualSize: 'በራስ መለኪያ',
+        mcLenM: 'ርዝመት (ሜትር)', mcQtyPcs: 'ብዛት (ፍሬ)', mcDensity: 'እፍጋት (g/cm³)',
+        mcPerM: 'በሜትር (ኪ.ግ)', mcPerSqM: 'በካሬ ሜ. (ኪ.ግ)', mcPerPc: '1 ፍሬ (ኪ.ግ)', mcTotalKg: 'ጠቅላላ (ኪ.ግ)',
+        mcQuintal: 'ኩንታል', mcTon: 'ቶን',
+        mcAddLoad: 'ወደ ጭነት ድምር', mcSaveItemW: 'ለዕቃው ክብደት አስቀምጥ', mcLoadHead: 'የጭነት ክብደት ድምር',
+        mcCopyLoad: 'ድምር ኮፒ አድርግ', mcCopied: 'ተገልብጧል',
+        mcGeomErr: 'የተሳሳተ መለኪያ — ውፍረቱ ከጎኑ/ዲያሜትሩ ግማሽ ማነስ አለበት',
+        mcLtzNote: 'LTZ ፕሮፋይል ከተመሳሳይ ካሬ ቱቦ ጋር እኩል አቆራረጥ ስላለው በራሱ ተቀይሯል (6 ሜትር)።',
+        mcItemWtLbl: 'የ1 ፍሬ ክብደት (ኪ.ግ)', mcBundleLbl: 'በ1 እስር ብዛት',
+        mcShSqTube: 'ካሬ ቱቦ', mcShRdTube: 'ክብ ቱቦ (Ø)', mcShRdBar: 'ቶንዲኖ / ክብ',
+        mcShSqBar: 'ሙሉ ካሬ', mcShHexBar: 'ባለ 6 ጎን', mcShAngle: 'አንግል (L)',
+        mcShFlat: 'ፍላት ባር', mcShTBar: 'ቲ ባር (T)', mcShChannel: 'ዩ ቻናል (U)',
+        mcShBeam: 'አይ/ኤች ቢም', mcShSheet: 'ላሜራ / ሪጋ',
+        mcDimA: 'ጎን A (mm)', mcDimB: 'ጎን B (mm)', mcDimT: 'ውፍረት t (mm)', mcDimD: 'ዲያሜትር D (mm)',
+        mcDimS: 'ስፋት S (mm)', mcDimW: 'ስፋት W (mm)', mcDimH: 'ቁመት H (mm)',
+        mcDimTw: 'መካከል tw (mm)', mcDimTf: 'ጫፍ tf (mm)', mcDimLmm: 'ርዝመት L (mm)',
+        mcAlSteel: 'መደበኛ ብረት (7.85)', mcAlGalv: 'ጋልቫናይዝድ (7.87)', mcAlSs304: 'ስቴንለስ 304 (7.93)',
+        mcAlSs316: 'ስቴንለስ 316 (7.98)', mcAlAlum: 'አሉሚኒየም (2.70)', mcAlCopp: 'መዳብ (8.96)',
+        mcAlBrass: 'ነሐስ (8.50)', mcAlCustom: 'ሌላ እፍጋት...',
         brandAmSec: 'በአማርኛ', brandEnSec: 'በእንግሊዝኛ', phBrandTitle: 'የድርጅት ስም', phBrandSub: 'መግለጫ / መፈክር',
         editItemTitle: 'የዕቃ ማስተካከያ', itemCatLbl: 'ካቴጎሪ', itemDelBtn: 'ዕቃውን አጥፋ',
         itemAdjHint: 'ቀሪ ለማስተካከል በቆጠራ → ስቶክ ማስተካከያ ይጠቀሙ',
@@ -1261,7 +1301,27 @@
         mCatalog: 'Items', mRacks: 'Racks',
         mAuditHub: 'Control & Audit', mApprovalsTab: 'Adjustments', mRiskTab: 'Risk Audit',
         riskSendNowBtn: 'Send Risk Audit Now', riskZeroHead: 'Out of Stock Items', riskLowHead: 'Low Stock Items', riskAllGood: 'All items have healthy stock levels',
-        mFormCfg: 'Form Settings', mOfflineQueue: 'Unsent Queue', mPin: 'Change PIN', mHideNavToggle: 'Hide Bottom Nav',
+        mMetalCalc: 'Metal Calculator', mFormCfg: 'Form Settings', mOfflineQueue: 'Unsent Queue', mPin: 'Change PIN', mHideNavToggle: 'Hide Bottom Nav',
+        mcTitle: 'Metal Weight Calculator', mcPickItem: 'Select Warehouse Item (Optional)', mcMetalType: 'Metal / Alloy (g/cm³)',
+        mcStdSize: 'Standard Profile (UPN / IPE)', mcManualSize: 'Custom Dimensions',
+        mcLenM: 'Length (m)', mcQtyPcs: 'Quantity (pcs)', mcDensity: 'Density (g/cm³)',
+        mcPerM: 'kg / m', mcPerSqM: 'kg / m²', mcPerPc: 'kg / pc', mcTotalKg: 'Total (kg)',
+        mcQuintal: 'Qtl', mcTon: 'Ton',
+        mcAddLoad: 'Add to Truck Load', mcSaveItemW: 'Save Weight to Item', mcLoadHead: 'Truck Load Total',
+        mcCopyLoad: 'Copy Summary', mcCopied: 'Copied',
+        mcGeomErr: 'Invalid geometry — thickness must be less than half of width/diameter',
+        mcLtzNote: 'LTZ uses the same strip cut as its equivalent square tube (6m) — auto-mapped.',
+        mcItemWtLbl: 'Weight / pc (kg)', mcBundleLbl: 'Pcs / Bundle',
+        mcShSqTube: 'Square Tube', mcShRdTube: 'Round Tube', mcShRdBar: 'Round Bar',
+        mcShSqBar: 'Square Bar', mcShHexBar: 'Hexagon', mcShAngle: 'Angle (L)',
+        mcShFlat: 'Flat Bar', mcShTBar: 'T-Bar', mcShChannel: 'U-Channel',
+        mcShBeam: 'I / H Beam', mcShSheet: 'Sheet / Plate',
+        mcDimA: 'Side A (mm)', mcDimB: 'Side B (mm)', mcDimT: 'Thick t (mm)', mcDimD: 'Outer D (mm)',
+        mcDimS: 'Flats S (mm)', mcDimW: 'Width W (mm)', mcDimH: 'Height H (mm)',
+        mcDimTw: 'Web tw (mm)', mcDimTf: 'Flange tf (mm)', mcDimLmm: 'Length L (mm)',
+        mcAlSteel: 'Carbon Steel (7.85)', mcAlGalv: 'Galvanized (7.87)', mcAlSs304: 'Stainless 304 (7.93)',
+        mcAlSs316: 'Stainless 316 (7.98)', mcAlAlum: 'Aluminum (2.70)', mcAlCopp: 'Copper (8.96)',
+        mcAlBrass: 'Brass (8.50)', mcAlCustom: 'Custom Density...',
         brandAmSec: 'Amharic', brandEnSec: 'English', phBrandTitle: 'Organization Name', phBrandSub: 'Tagline',
         editItemTitle: 'Edit Item', itemCatLbl: 'Category', itemDelBtn: 'Delete Item',
         itemAdjHint: 'Use Tally → Stock Audit to adjust stock balance',
@@ -2329,6 +2389,7 @@
       workerLastTap = [0, 0, 0, 0]; undoTallyBuf = null; tallyPaused = false; lastTriggerSig = '';
       bulkMapMode = false; bulkMapSlots = {}; activeRack = ''; zeroFilter = false; dailySort = 'DOC';
       editVoidIds = []; editAppendList = []; pendingStockFix = null;
+      mcState.itemId = ''; mcState.ltzWarn = false; mcState.loadList = [];
       localStorage.removeItem(SESSION_KEY);
       try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -2471,6 +2532,7 @@
       entryFilter = 'ALL'; docNoDirty = false;
       bulkMapMode = false; bulkMapSlots = {}; activeRack = '';
       tallyPaused = false; undoTallyBuf = null; lastTriggerSig = '';
+      mcState.itemId = ''; mcState.ltzWarn = false; mcState.loadList = [];
       resetAllWorkspaceInputs(false);
       document.getElementById('btnBulkMap')?.classList.remove('on');
       const bAssign = document.getElementById('btnBulkAssign'); if (bAssign) bAssign.style.display = 'none';
@@ -2829,7 +2891,14 @@
 
     function updateDockTot() {
       const curBasket = getBasket(), tot = curBasket.reduce((s, b) => s + Math.max(0, Number(b.qty || 0)), 0);
-      document.getElementById('lblDockTot').textContent = t('dockTot')(curBasket.length, tot.toLocaleString());
+      let totKg = 0;
+      curBasket.forEach((b) => {
+        const it = (whData.items || []).find((x) => x.id === b.item_id);
+        const uw = it ? getItemUnitWeightKg(it) : 0;
+        if (uw > 0) totKg += uw * Math.max(0, Number(b.qty || 0));
+      });
+      const wtPart = totKg > 0 ? ` · ${formatWeightShort(totKg)}` : '';
+      document.getElementById('lblDockTot').textContent = t('dockTot')(curBasket.length, tot.toLocaleString()) + wtPart;
       document.getElementById('btnSendToTally').innerHTML = `${ico('tally', 'ic-xs')}<span>${esc(t('btnToTally'))}</span>`;
       const btn = document.getElementById('btnCommitDoc');
       btn.className = 'dock-btn ' + (entryMode === 'OUT' ? 'out' : 'in');
@@ -5177,12 +5246,27 @@
       vib(18);
       const it = (whData.items || []).find((x) => x.id === itemId); if (!it) return;
       const cats = (whData.categories || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+      const curWt = getItemUnitWeightKg(it);
+      const curBdl = Math.max(1, Number(it.pieces_per_bundle || 1));
       openMainModal(t('editItemTitle'), `
         <div class="sub-card">
           <span class="lbl-sm">${esc(t('phItemName'))}</span>
           <input id="edStItemName" class="inp" value="${esc(it.name)}" oninput="onSmartDimInput(this)">
           <span class="lbl-sm">${esc(t('itemCatLbl'))}</span>
           <select id="edStItemCat" class="sel">${cats.map((c) => `<option value="${esc(c.id)}" ${c.id === it.category_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+          <div class="grid-2">
+            <div>
+              <span class="lbl-sm">${esc(t('mcItemWtLbl'))}</span>
+              <div style="display:flex;gap:4px;margin-top:2px;">
+                <input type="number" step="0.001" min="0" id="edStItemWt" class="inp mono" value="${curWt > 0 ? curWt : ''}" placeholder="0.000">
+                <button type="button" class="icon-btn accent" style="height:34px;width:36px;" onclick="openMetalCalcModal('${escJs(itemId)}')">${ico('calc', 'ic-sm')}</button>
+              </div>
+            </div>
+            <div>
+              <span class="lbl-sm">${esc(t('mcBundleLbl'))}</span>
+              <input type="number" min="1" id="edStItemBdl" class="inp mono" style="margin-top:2px;" value="${curBdl}">
+            </div>
+          </div>
           <span class="lbl-sm" style="color:var(--teal);">${esc(t('itemAdjHint'))}</span>
         </div>
         <button type="button" class="btn danger" onclick="verifyDeleteStockItem('${escJs(itemId)}','${escJs(it.name)}')">${ico('trash', 'ic-sm')}<span>${esc(t('itemDelBtn'))}</span></button>`,
@@ -5192,12 +5276,18 @@
 
     function verifySaveStockItem(itemId, oldName) {
       const newName = formatSmartDim(document.getElementById('edStItemName').value.trim()), newCat = document.getElementById('edStItemCat').value;
+      const newWt = Math.max(0, Number(document.getElementById('edStItemWt')?.value || 0));
+      const newBdl = Math.max(1, Math.floor(Number(document.getElementById('edStItemBdl')?.value || 1)));
       if (!newName) return;
       promptSecurityVerify(false, async (actor) => {
         try {
-          const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPDATE_ITEM', p_payload: { item_id: itemId, name: newName, category_id: newCat } });
+          const res = await callRpc('rpc_manage_catalog', {
+            p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPDATE_ITEM',
+            p_payload: { item_id: itemId, name: newName, category_id: newCat, unit_weight_kg: Number(newWt.toFixed(4)), pieces_per_bundle: newBdl }
+          });
           if (!res.success) { showToast(mapRpcError(res?.error), 'err'); return; }
-          sendAuditLog(t('editItemTitle'), '', `${oldName} ➔ ${newName}`, actor.full_name);
+          setLocalItemWeightKg(itemId, newWt);
+          sendAuditLog(t('editItemTitle'), '', `${oldName} ➔ ${newName}${newWt > 0 ? ` (${newWt} kg)` : ''}`, actor.full_name);
           showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); loadActiveSheetTab(false);
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
@@ -5813,6 +5903,7 @@
         items.push({ ic: 'shield', lbl: t('mAuditHub'), fn: `openAuditHubModal('${pendCnt > 0 ? 'APPROVALS' : 'RISK'}')`, badge: pendCnt });
       }
       items.push({ sep: true });
+      items.push({ ic: 'calc', lbl: t('mMetalCalc'), fn: "openMetalCalcModal('')" });
       items.push({ ic: 'form', lbl: t('mFormCfg'), fn: 'openFormCfgModal()' });
       if (offCnt > 0) items.push({ ic: 'cloud', lbl: t('mOfflineQueue'), fn: 'openOfflineQueueModal()', badge: offCnt, amber: true });
       items.push({ ic: 'key', lbl: t('mPin'), fn: 'openOwnPinModal()' });
@@ -6023,6 +6114,582 @@
           if (res?.success) { closeMainModal(); showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
+    }
+
+    // ==================== ዘመናዊ ሜታል ካልኩሌተር (11 ቅርጾች + UPN/IPE + ራስ-ሰር መለያ + የጭነት ድምር) ====================
+    const ITEM_WEIGHTS_KEY = 'erp_item_weights_v21';
+
+    function getLocalItemWeightMap() { return loadJson(ITEM_WEIGHTS_KEY, {}); }
+    function getItemUnitWeightKg(item) {
+      if (!item) return 0;
+      const dbW = Number(item.unit_weight_kg || 0);
+      if (dbW > 0) return dbW;
+      const loc = getLocalItemWeightMap()[item.id];
+      if (Number(loc || 0) > 0) return Number(loc);
+      const spec = parseItemNameToMetalSpec(item.name, item.category_name || '');
+      if (!spec || !spec.shape) return 0;
+      const calc = computeMetalCalcFromSpec(spec.shape, spec.dims || {}, spec.lengthM || 6, 7.85, 1);
+      return calc.ok ? Number(calc.kgPerPc.toFixed(4)) : 0;
+    }
+    function setLocalItemWeightKg(itemId, kg) {
+      if (!itemId) return;
+      const map = getLocalItemWeightMap();
+      if (kg > 0) map[itemId] = Number(Number(kg).toFixed(4));
+      else delete map[itemId];
+      saveJson(ITEM_WEIGHTS_KEY, map);
+      const it = (whData.items || []).find((x) => x.id === itemId);
+      if (it) {
+        it.unit_weight_kg = kg > 0 ? Number(Number(kg).toFixed(4)) : 0;
+        saveWhCache(currentWhId, whData);
+      }
+      renderBasket();
+    }
+
+    function formatWeightShort(kg) {
+      const n = Number(kg || 0);
+      if (n >= 1000) return `${(n / 1000).toFixed(2)} ${t('mcTon')}`;
+      return `${n.toFixed(1)} ${t('kgUnit')}`;
+    }
+
+    const MC_UPN_STD = {
+      50:  { h: 50,  b: 38, tw: 5.0, tf: 7.0 },
+      65:  { h: 65,  b: 42, tw: 5.5, tf: 7.5 },
+      80:  { h: 80,  b: 45, tw: 6.0, tf: 8.0 },
+      100: { h: 100, b: 50, tw: 6.0, tf: 8.5 },
+      120: { h: 120, b: 55, tw: 7.0, tf: 9.0 },
+      140: { h: 140, b: 60, tw: 7.0, tf: 10.0 },
+      160: { h: 160, b: 65, tw: 7.5, tf: 10.5 },
+      180: { h: 180, b: 70, tw: 8.0, tf: 11.0 },
+      200: { h: 200, b: 75, tw: 8.5, tf: 11.5 },
+      220: { h: 220, b: 80, tw: 9.0, tf: 12.5 },
+      240: { h: 240, b: 85, tw: 9.5, tf: 13.0 },
+    };
+
+    const MC_IPE_STD = {
+      80:  { h: 80,  b: 46, tw: 3.8, tf: 5.2 },
+      100: { h: 100, b: 55, tw: 4.1, tf: 5.7 },
+      120: { h: 120, b: 64, tw: 4.4, tf: 6.3 },
+      140: { h: 140, b: 73, tw: 4.7, tf: 6.9 },
+      160: { h: 160, b: 82, tw: 5.0, tf: 7.4 },
+      180: { h: 180, b: 91, tw: 5.3, tf: 8.0 },
+      200: { h: 200, b: 100, tw: 5.6, tf: 8.5 },
+      220: { h: 220, b: 110, tw: 5.9, tf: 9.2 },
+      240: { h: 240, b: 120, tw: 6.2, tf: 9.8 },
+    };
+
+    const MC_ALLOYS = [
+      { id: 'STEEL',  lblKey: 'mcAlSteel',  rho: 7.85 },
+      { id: 'GALV',   lblKey: 'mcAlGalv',   rho: 7.87 },
+      { id: 'SS304',  lblKey: 'mcAlSs304',  rho: 7.93 },
+      { id: 'SS316',  lblKey: 'mcAlSs316',  rho: 7.98 },
+      { id: 'ALUM',   lblKey: 'mcAlAlum',   rho: 2.70 },
+      { id: 'COPPER', lblKey: 'mcAlCopp',   rho: 8.96 },
+      { id: 'BRASS',  lblKey: 'mcAlBrass',  rho: 8.50 },
+      { id: 'CUSTOM', lblKey: 'mcAlCustom', rho: 7.85 },
+    ];
+
+    const MC_SHAPES = [
+      { id: 'SQ_TUBE', lblKey: 'mcShSqTube', defL: 6, fields: [['a','mcDimA',30],['b','mcDimB',30],['t','mcDimT',1.2]],
+        svg: '<rect x="5" y="5" width="18" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="3"/>' },
+      { id: 'RD_TUBE', lblKey: 'mcShRdTube', defL: 6, fields: [['d','mcDimD',32],['t','mcDimT',1.2]],
+        svg: '<circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="3"/>' },
+      { id: 'RD_BAR',  lblKey: 'mcShRdBar',  defL: 12, fields: [['d','mcDimD',12]],
+        svg: '<circle cx="14" cy="14" r="9.5" fill="currentColor" opacity="0.88"/>' },
+      { id: 'SQ_BAR',  lblKey: 'mcShSqBar',  defL: 6, fields: [['a','mcDimA',16]],
+        svg: '<rect x="5" y="5" width="18" height="18" rx="1.5" fill="currentColor" opacity="0.88"/>' },
+      { id: 'HEX_BAR', lblKey: 'mcShHexBar', defL: 6, fields: [['s','mcDimS',20]],
+        svg: '<polygon points="14,3 23.5,8.5 23.5,19.5 14,25 4.5,19.5 4.5,8.5" fill="currentColor" opacity="0.88"/>' },
+      { id: 'ANGLE',   lblKey: 'mcShAngle',  defL: 6, fields: [['a','mcDimA',40],['b','mcDimB',40],['t','mcDimT',4]],
+        svg: '<path d="M6 4v20h18v-4.5H10.5V4z" fill="currentColor"/>' },
+      { id: 'FLAT',    lblKey: 'mcShFlat',   defL: 6, fields: [['w','mcDimW',25],['t','mcDimT',3]],
+        svg: '<rect x="3" y="10" width="22" height="8" rx="1" fill="currentColor"/>' },
+      { id: 'T_BAR',   lblKey: 'mcShTBar',   defL: 6, fields: [['b','mcDimB',30],['h','mcDimH',30],['t','mcDimT',5]],
+        svg: '<path d="M4 5h20v4.5h-7.75V24h-4.5V9.5H4z" fill="currentColor"/>' },
+      { id: 'CHANNEL', lblKey: 'mcShChannel', defL: 6, fields: [['h','mcDimH',100],['b','mcDimB',50],['tw','mcDimTw',6],['tf','mcDimTf',8.5]],
+        svg: '<path d="M6 4h16v4.2H10.2v11.6H22V24H6z" fill="currentColor"/>' },
+      { id: 'BEAM',    lblKey: 'mcShBeam',   defL: 6, fields: [['h','mcDimH',120],['b','mcDimB',64],['tw','mcDimTw',4.4],['tf','mcDimTf',6.3]],
+        svg: '<path d="M5 4h18v4h-6.8v12H23v4H5v-4h6.8V8H5z" fill="currentColor"/>' },
+      { id: 'SHEET',   lblKey: 'mcShSheet',  defL: 1, fields: [['t','mcDimT',1.0],['w','mcDimW',1000],['lmm','mcDimLmm',2000]],
+        svg: '<polygon points="4,18 10,8 24,8 18,18" fill="currentColor" opacity="0.88"/><line x1="4" y1="20.5" x2="18" y2="20.5" stroke="currentColor" stroke-width="2"/>' },
+    ];
+
+    function makeDefaultDimsByShape() {
+      const out = {};
+      MC_SHAPES.forEach((sh) => {
+        const obj = {};
+        sh.fields.forEach(([k, , defVal]) => { obj[k] = defVal; });
+        out[sh.id] = obj;
+      });
+      return out;
+    }
+
+    let mcState = {
+      shape: 'SQ_TUBE', alloy: 'STEEL', density: 7.85, lengthM: 6, qty: 1,
+      dimsByShape: makeDefaultDimsByShape(),
+      itemId: '', ltzWarn: false, loadList: [],
+    };
+
+    function getMcDims(shapeId = mcState.shape) {
+      if (!mcState.dimsByShape[shapeId]) {
+        const def = MC_SHAPES.find((x) => x.id === shapeId);
+        const obj = {};
+        if (def) def.fields.forEach(([k, , defVal]) => { obj[k] = defVal; });
+        mcState.dimsByShape[shapeId] = obj;
+      }
+      return mcState.dimsByShape[shapeId];
+    }
+
+    // Preserves words containing 'x' (e.g. 'hexagon', 'box', 'inox') while normalizing dimension 'x' to '×'
+    function normalizeForMetal(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/©/g, 'ø')
+        .replace(/\*/g, '×')
+        .replace(/(\d|ø|\b[ltzd]|\bltz)\s*x\s*(?=\d|\.)/g, '$1×')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function parseItemNameToMetalSpec(rawName, catName = '') {
+      const s = normalizeForMetal(rawName);
+      const c = normalizeForMetal(catName);
+      const m3 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
+      const m2 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
+
+      // 1. LTZ (28 -> 30×30, 38 -> 40×40, 48 -> 50×50; 6m; last number = thickness)
+      const mLtz = s.match(/(\d+(?:\.\d+)?)\s*(?:ltz|[ltz])\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/);
+      if (mLtz || /\bltz\b/.test(c)) {
+        if (mLtz) {
+          const sz = parseFloat(mLtz[1]), th = parseFloat(mLtz[2]);
+          const eq = (sz === 28 || sz === 38 || sz === 48 || Math.round(sz) % 10 === 8) ? sz + 2 : sz;
+          return { shape: 'SQ_TUBE', dims: { a: eq, b: eq, t: th }, lengthM: 6, ltzEq: true };
+        }
+        return { ltzWarn: true };
+      }
+
+      // 2. D-Pipe (25 D = 25Ø, 32 D = 32Ø; default t = 0.4mm when unspecified, or explicit ×t like 32 D×0.45; 6m)
+      const mDp = s.match(/(\d+(?:\.\d+)?)\s*d(?:\s*(?:×\s*|\s+)(\d+(?:\.\d+)?))?(?:\s|$)/);
+      if (mDp && (/d\s*-?\s*pipe/.test(c) || /\d+\s*d(?:\s*×|\s+\d|\s*$)/.test(s))) {
+        return { shape: 'RD_TUBE', dims: { d: parseFloat(mDp[1]), t: mDp[2] ? parseFloat(mDp[2]) : 0.4 }, lengthM: 6 };
+      }
+
+      // 3. Torno shaped/patterned pipe (e.g. 25Ø Torno = 25Ø hollow round pipe shaped by machine, no added material; 6m)
+      if (/(torno|ቶርኖ)/.test(s) || /(torno|ቶርኖ)/.test(c)) {
+        if (m3) return { shape: 'SQ_TUBE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
+        const rtTorno = s.match(/(\d+(?:\.\d+)?)\s*ø(?:\s*(?:×\s*|\s+)(\d+(?:\.\d+)?))?/);
+        if (rtTorno) {
+          const tAfter = s.match(/torno\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/);
+          const th = rtTorno[2] ? parseFloat(rtTorno[2]) : (tAfter ? parseFloat(tAfter[1]) : 0.4);
+          return { shape: 'RD_TUBE', dims: { d: parseFloat(rtTorno[1]), t: th }, lengthM: 6 };
+        }
+        if (m2) return { shape: 'SQ_TUBE', dims: { a: parseFloat(m2[1]), b: parseFloat(m2[2]), t: 0.4 }, lengthM: 6 };
+        const dmT = s.match(/(\d+(?:\.\d+)?)/);
+        if (dmT) return { shape: 'RD_TUBE', dims: { d: parseFloat(dmT[1]), t: 0.4 }, lengthM: 6 };
+      }
+
+      // 4. SKR LAMERA / LAMERA / RIGA / SHEET (W(m)×L(m)×t(mm) or single t mm on 1×2m)
+      const isSheet = /(lamera|skr|riga|sheet|plate|cheq|ሪጋ|ላሜራ)/.test(s) || /(lamera|skr|riga|sheet|plate|ሪጋ|ላሜራ)/.test(c);
+      if (m3) {
+        const n1 = parseFloat(m3[1]), n2 = parseFloat(m3[2]), n3 = parseFloat(m3[3]);
+        if (isSheet || (n1 <= 6 && n2 <= 6)) {
+          return { shape: 'SHEET', dims: { w: Math.round(n1 * 1000), lmm: Math.round(n2 * 1000), t: n3 }, lengthM: 1 };
+        }
+      }
+      if (isSheet) {
+        const tm = s.match(/(\d+(?:\.\d+)?)\s*(?:mm)?/);
+        if (tm) return { shape: 'SHEET', dims: { w: 1000, lmm: 2000, t: parseFloat(tm[1]) }, lengthM: 1 };
+      }
+
+      // 5. Round Tube (Ø or ROUND PIPE category; default 6m)
+      const rt = s.match(/(\d+(?:\.\d+)?)\s*ø\s*(?:×\s*(\d+(?:\.\d+)?))?/);
+      if (rt) return { shape: 'RD_TUBE', dims: { d: parseFloat(rt[1]), t: rt[2] ? parseFloat(rt[2]) : 0.4 }, lengthM: 6 };
+      if (/round\s*pipe/.test(c) && m2) {
+        return { shape: 'RD_TUBE', dims: { d: parseFloat(m2[1]), t: parseFloat(m2[2]) }, lengthM: 6 };
+      }
+
+      // 6. Angle (equal A×t or unequal A×B×t; 6m)
+      if (/(angle|አንግል)/.test(s) || /(angle|አንግል)/.test(c)) {
+        if (m3) return { shape: 'ANGLE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
+        if (m2) { const av = parseFloat(m2[1]); return { shape: 'ANGLE', dims: { a: av, b: av, t: parseFloat(m2[2]) }, lengthM: 6 }; }
+      }
+
+      // 7. Flat Bar (W×t; 6m)
+      if (/(flat|ፍላት)/.test(s) || /(flat|ፍላት)/.test(c)) {
+        if (m2) return { shape: 'FLAT', dims: { w: parseFloat(m2[1]), t: parseFloat(m2[2]) }, lengthM: 6 };
+      }
+
+      // 8. T-Bar (30×30 T Bar -> default t=5mm, or B×H×t; 6m)
+      if (/\bt\s*bar\b/.test(s) || /\bt\s*bar\b/.test(c)) {
+        if (m3) return { shape: 'T_BAR', dims: { b: parseFloat(m3[1]), h: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
+        if (m2) return { shape: 'T_BAR', dims: { b: parseFloat(m2[1]), h: parseFloat(m2[2]), t: 5 }, lengthM: 6 };
+      }
+
+      // 9. U-Channel (UPN; 6m)
+      if (/(channel|upn|ቻናል|\bu\s*ch)/.test(s) || /(channel|upn|ቻናል)/.test(c)) {
+        const hm = s.match(/(\d+)/), hVal = hm ? parseInt(hm[1], 10) : 100;
+        const std = MC_UPN_STD[hVal];
+        return { shape: 'CHANNEL', dims: std ? { ...std } : { h: hVal, b: Math.round(hVal * 0.45), tw: 6, tf: 8.5 }, lengthM: 6 };
+      }
+
+      // 10. I/H Beam (IPE; 6m)
+      if (/(ipe|beam|hea|heb|ቢም)/.test(s) || /(ipe|beam|ቢም)/.test(c)) {
+        const hm = s.match(/(\d+)/), hVal = hm ? parseInt(hm[1], 10) : 120;
+        const std = MC_IPE_STD[hVal];
+        return { shape: 'BEAM', dims: std ? { ...std } : { h: hVal, b: Math.round(hVal * 0.52), tw: 5, tf: 7.4 }, lengthM: 6 };
+      }
+
+      // 11. Square Bar (e.g. 10×10 Tondino, Square Bar; 6m)
+      if (/square\s*bar/.test(c) || /square\s*bar|solid\s*sq|ካሬ\s*ባር/.test(s) || (/tondino/.test(s) && s.includes('×'))) {
+        if (m2) return { shape: 'SQ_BAR', dims: { a: parseFloat(m2[1]) }, lengthM: 6 };
+        const am = s.match(/(\d+(?:\.\d+)?)/);
+        if (am) return { shape: 'SQ_BAR', dims: { a: parseFloat(am[1]) }, lengthM: 6 };
+      }
+
+      // 12. Round Bar / Tondino (12m)
+      if (/(tondino|rebar|deformed|round\s*bar|ቶንዲኖ|በርጋ|ፌሮ)/.test(s) || /(tondino|rebar|round\s*bar|ቶንዲኖ|ፌሮ)/.test(c)) {
+        const dm = s.match(/(\d+(?:\.\d+)?)/);
+        if (dm) return { shape: 'RD_BAR', dims: { d: parseFloat(dm[1]) }, lengthM: 12 };
+      }
+
+      // 13. Hexagon Bar (6m)
+      if (/(hex|ሄክስ)/.test(s) || /(hex|ሄክስ)/.test(c)) {
+        const sm = s.match(/(\d+(?:\.\d+)?)/);
+        if (sm) return { shape: 'HEX_BAR', dims: { s: parseFloat(sm[1]) }, lengthM: 6 };
+      }
+
+      // 14. RHS / SHS Tubo Lare (A×B×t or 20×10 China -> t=0.3mm; 6m)
+      if (m3) return { shape: 'SQ_TUBE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
+      if ((/china/.test(s) || /tubo|rhs|shs/.test(c)) && m2) {
+        return { shape: 'SQ_TUBE', dims: { a: parseFloat(m2[1]), b: parseFloat(m2[2]), t: /china/.test(s) ? 0.3 : 0.7 }, lengthM: 6 };
+      }
+
+      return null;
+    }
+
+    function computeMetalCalcFromSpec(sh, d, lengthM, rhoVal, qtyVal) {
+      const rho = Number(rhoVal || 0);
+      const qty = Math.max(1, Math.floor(Number(qtyVal || 1)));
+      if (!Number.isFinite(rho) || rho <= 0) return { ok: false, err: t('mcGeomErr') };
+
+      if (sh === 'SHEET') {
+        const th = Number(d.t || 0), w = Number(d.w || 0), lmm = Number(d.lmm || 0);
+        if (th <= 0 || w <= 0 || lmm <= 0) return { ok: false, err: t('mcGeomErr') };
+        const kgPerSqM = th * rho;
+        const kgPerPc = (w / 1000) * (lmm / 1000) * th * rho;
+        return { ok: true, isSheet: true, kgPerUnit: kgPerSqM, kgPerPc, totalKg: kgPerPc * qty, qty };
+      }
+
+      const L = Number(lengthM || 0);
+      if (!Number.isFinite(L) || L <= 0) return { ok: false, err: t('mcGeomErr') };
+
+      let areaMm2 = 0;
+      if (sh === 'SQ_TUBE') {
+        const a = Number(d.a || 0), b = Number(d.b || 0), th = Number(d.t || 0);
+        if (a <= 0 || b <= 0 || th <= 0 || 2 * th >= Math.min(a, b)) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = 2 * th * (a + b - 2 * th);
+      } else if (sh === 'RD_TUBE') {
+        const od = Number(d.d || 0), th = Number(d.t || 0);
+        if (od <= 0 || th <= 0 || 2 * th >= od) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = Math.PI * th * (od - th);
+      } else if (sh === 'RD_BAR') {
+        const od = Number(d.d || 0);
+        if (od <= 0) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = Math.PI * Math.pow(od / 2, 2);
+      } else if (sh === 'SQ_BAR') {
+        const a = Number(d.a || 0);
+        if (a <= 0) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = a * a;
+      } else if (sh === 'HEX_BAR') {
+        const s = Number(d.s || 0);
+        if (s <= 0) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = (Math.sqrt(3) / 2) * s * s;
+      } else if (sh === 'ANGLE') {
+        const a = Number(d.a || 0), b = Number(d.b || 0), th = Number(d.t || 0);
+        if (a <= 0 || b <= 0 || th <= 0 || th >= Math.min(a, b)) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = th * (a + b - th);
+      } else if (sh === 'FLAT') {
+        const w = Number(d.w || 0), th = Number(d.t || 0);
+        if (w <= 0 || th <= 0) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = w * th;
+      } else if (sh === 'T_BAR') {
+        const b = Number(d.b || 0), h = Number(d.h || 0), th = Number(d.t || 0);
+        if (b <= 0 || h <= 0 || th <= 0 || th >= b || th >= h) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = th * (b + h - th);
+      } else if (sh === 'CHANNEL') {
+        const h = Number(d.h || 0), b = Number(d.b || 0), tw = Number(d.tw || 0), tf = Number(d.tf || 0);
+        if (h <= 0 || b <= 0 || tw <= 0 || tf <= 0 || 2 * tf >= h || tw >= b) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = h * tw + 2 * tf * (b - tw);
+      } else if (sh === 'BEAM') {
+        const h = Number(d.h || 0), b = Number(d.b || 0), tw = Number(d.tw || 0), tf = Number(d.tf || 0);
+        if (h <= 0 || b <= 0 || tw <= 0 || tf <= 0 || 2 * tf >= h || tw >= b) return { ok: false, err: t('mcGeomErr') };
+        areaMm2 = 2 * b * tf + (h - 2 * tf) * tw;
+      }
+      if (areaMm2 <= 0) return { ok: false, err: t('mcGeomErr') };
+      const kgPerM = areaMm2 * (rho / 1000);
+      const kgPerPc = kgPerM * L;
+      return { ok: true, isSheet: false, kgPerUnit: kgPerM, kgPerPc, totalKg: kgPerPc * qty, qty };
+    }
+
+    function computeMetalCalc() {
+      return computeMetalCalcFromSpec(mcState.shape, getMcDims(), mcState.lengthM, mcState.density, mcState.qty);
+    }
+
+    function applyItemToMetalCalc(itemId) {
+      mcState.itemId = itemId || '';
+      mcState.ltzWarn = false;
+      const it = (whData.items || []).find((x) => x.id === itemId);
+      if (it) {
+        const parsed = parseItemNameToMetalSpec(it.name, it.category_name || '');
+        if (parsed?.shape) {
+          mcState.shape = parsed.shape;
+          mcState.dimsByShape[parsed.shape] = { ...getMcDims(parsed.shape), ...(parsed.dims || {}) };
+          if (parsed.lengthM) mcState.lengthM = parsed.lengthM;
+          mcState.ltzWarn = Boolean(parsed.ltzEq);
+        } else if (parsed?.ltzWarn) {
+          mcState.ltzWarn = true;
+        }
+      }
+    }
+
+    function openMetalCalcModal(preselectItemId = '') {
+      vib(18);
+      if (preselectItemId) applyItemToMetalCalc(preselectItemId);
+      renderMetalCalcModal();
+    }
+
+    function selectMcShape(shId) {
+      vib(14);
+      const def = MC_SHAPES.find((x) => x.id === shId); if (!def) return;
+      mcState.shape = shId;
+      mcState.lengthM = def.defL;
+      mcState.ltzWarn = false;
+      getMcDims(shId);
+      renderMetalCalcModal();
+    }
+
+    function onMcItemPick(itemId) {
+      vib(14);
+      applyItemToMetalCalc(itemId);
+      renderMetalCalcModal();
+    }
+
+    function onMcAlloyChange(alloyId) {
+      mcState.alloy = alloyId;
+      const al = MC_ALLOYS.find((x) => x.id === alloyId);
+      if (al && alloyId !== 'CUSTOM') mcState.density = al.rho;
+      renderMetalCalcModal();
+    }
+
+    function onMcStdPreset(sizeStr) {
+      const sz = parseInt(sizeStr, 10); if (!sz) return;
+      const map = mcState.shape === 'CHANNEL' ? MC_UPN_STD : MC_IPE_STD;
+      if (map[sz]) { mcState.dimsByShape[mcState.shape] = { ...getMcDims(), ...map[sz] }; renderMetalCalcModal(); }
+    }
+
+    function onMcDimInput(key, val) {
+      const n = parseFloat(val);
+      if (key === 'lengthM') mcState.lengthM = Number.isFinite(n) ? n : 0;
+      else if (key === 'qty') mcState.qty = Math.max(1, Math.floor(Number.isFinite(n) ? n : 1));
+      else if (key === 'density') mcState.density = Number.isFinite(n) ? n : 0;
+      else getMcDims()[key] = Number.isFinite(n) ? n : 0;
+      updateMetalCalcOutputOnly();
+    }
+
+    function describeMcCurrentLine() {
+      const it = (whData.items || []).find((x) => x.id === mcState.itemId);
+      if (it) return it.name;
+      const sh = MC_SHAPES.find((x) => x.id === mcState.shape);
+      const d = getMcDims();
+      if (mcState.shape === 'SQ_TUBE') return `${d.a}×${d.b}×${d.t} (${mcState.lengthM}m)`;
+      if (mcState.shape === 'RD_TUBE') return `${d.d}Ø×${d.t} (${mcState.lengthM}m)`;
+      if (mcState.shape === 'RD_BAR') return `Ø${d.d} (${mcState.lengthM}m)`;
+      if (mcState.shape === 'SQ_BAR') return `${d.a}×${d.a} (${mcState.lengthM}m)`;
+      if (mcState.shape === 'HEX_BAR') return `Hex ${d.s} (${mcState.lengthM}m)`;
+      if (mcState.shape === 'ANGLE') return `${d.a}×${d.b}×${d.t} Angle (${mcState.lengthM}m)`;
+      if (mcState.shape === 'FLAT') return `${d.w}×${d.t} Flat (${mcState.lengthM}m)`;
+      if (mcState.shape === 'T_BAR') return `${d.b}×${d.h}×${d.t} T-Bar (${mcState.lengthM}m)`;
+      if (mcState.shape === 'CHANNEL') return `UPN ${d.h} (${mcState.lengthM}m)`;
+      if (mcState.shape === 'BEAM') return `IPE ${d.h} (${mcState.lengthM}m)`;
+      if (mcState.shape === 'SHEET') return `${d.t}mm ${(d.w / 1000).toFixed(2)}×${(d.lmm / 1000).toFixed(2)}m`;
+      return `${sh ? t(sh.lblKey) : mcState.shape} (${mcState.lengthM}m)`;
+    }
+
+    function addMcToLoadList() {
+      const res = computeMetalCalc();
+      if (!res.ok) { showToast(res.err, 'err'); return; }
+      vib(22);
+      mcState.loadList.push({ label: describeMcCurrentLine(), qty: res.qty, kgPerPc: res.kgPerPc, totalKg: res.totalKg });
+      renderMetalCalcModal();
+    }
+
+    function removeMcLoadRow(idx) { vib(14); mcState.loadList.splice(idx, 1); renderMetalCalcModal(); }
+    function clearMcLoadList() { vib(18); mcState.loadList = []; renderMetalCalcModal(); }
+
+    async function copyMcLoadSummary() {
+      if (!mcState.loadList.length) return;
+      const totKg = mcState.loadList.reduce((s, r) => s + r.totalKg, 0);
+      const lines = [
+        `⚖️ ${t('mcLoadHead')}`,
+        ...mcState.loadList.map((r, i) => `${i + 1}. ${r.label} × ${r.qty} = ${r.totalKg.toFixed(2)} ${t('kgUnit')}`),
+        `━━━━━━━━━━━━━━━`,
+        `${t('mcTotalKg')}: ${totKg.toFixed(2)} ${t('kgUnit')} (${(totKg / 100).toFixed(2)} ${t('mcQuintal')} | ${(totKg / 1000).toFixed(3)} ${t('mcTon')})`,
+      ].join('\n');
+      try { await navigator.clipboard.writeText(lines); showToast(t('mcCopied'), 'ok'); }
+      catch { showToast(`${totKg.toFixed(2)} ${t('kgUnit')}`, 'ok'); }
+    }
+
+    async function saveMcWeightToItem(btnEl) {
+      const it = (whData.items || []).find((x) => x.id === mcState.itemId);
+      const res = computeMetalCalc();
+      if (!it || !res.ok) return;
+      const kgVal = Number(res.kgPerPc.toFixed(4));
+      setLocalItemWeightKg(it.id, kgVal);
+      const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
+      if (isBrAdm && navigator.onLine && session?.token && currentWhId) {
+        await withBusy(btnEl, async () => {
+          try {
+            const rpcRes = await callRpc('rpc_manage_catalog', {
+              p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPDATE_ITEM',
+              p_payload: { item_id: it.id, name: it.name, unit_weight_kg: kgVal },
+            });
+            if (rpcRes && !rpcRes.success) {
+              showToast(mapRpcError(rpcRes.error), 'warn');
+              return;
+            }
+          } catch {}
+        });
+      }
+      vib([20, 20, 30]);
+      showToast(`${it.name}: ${kgVal.toFixed(3)} ${t('kgUnit')}`, 'ok');
+      renderMetalCalcModal();
+    }
+
+    function buildMcResultHtml() {
+      const res = computeMetalCalc();
+      if (!res.ok) return `<div class="calc-err">${esc(res.err)}</div>`;
+      const qtl = res.totalKg / 100, ton = res.totalKg / 1000;
+      return `
+        <div class="calc-res-box">
+          <div class="calc-res-grid">
+            <div class="calc-kpi">
+              <span class="calc-kpi-lbl">${esc(res.isSheet ? t('mcPerSqM') : t('mcPerM'))}</span>
+              <span class="calc-kpi-val">${res.kgPerUnit.toFixed(3)}</span>
+            </div>
+            <div class="calc-kpi">
+              <span class="calc-kpi-lbl">${esc(t('mcPerPc'))}</span>
+              <span class="calc-kpi-val">${res.kgPerPc.toFixed(3)}</span>
+            </div>
+            <div class="calc-kpi">
+              <span class="calc-kpi-lbl">${esc(t('mcTotalKg'))}</span>
+              <span class="calc-kpi-val hi">${res.totalKg.toFixed(2)}</span>
+            </div>
+          </div>
+          <div class="calc-res-sub">
+            <span>${esc(t('mcQuintal'))}: <b>${qtl.toFixed(2)}</b></span>
+            <span>${esc(t('mcTon'))}: <b>${ton.toFixed(3)}</b></span>
+          </div>
+        </div>`;
+    }
+
+    function updateMetalCalcOutputOnly() {
+      const el = document.getElementById('mcResWrap');
+      if (el) el.innerHTML = buildMcResultHtml();
+    }
+
+    function renderMetalCalcModal() {
+      const shDef = MC_SHAPES.find((x) => x.id === mcState.shape) || MC_SHAPES[0];
+      const curDims = getMcDims();
+      const sortedItems = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
+      const linkedIt = sortedItems.find((x) => x.id === mcState.itemId);
+      const stdMap = mcState.shape === 'CHANNEL' ? MC_UPN_STD : (mcState.shape === 'BEAM' ? MC_IPE_STD : null);
+
+      const shapesHtml = MC_SHAPES.map((s) => `
+        <button type="button" class="calc-shape-btn ${mcState.shape === s.id ? 'on' : ''}" onclick="selectMcShape('${s.id}')">
+          <svg class="calc-shape-svg" viewBox="0 0 28 28" aria-hidden="true">${s.svg}</svg>
+          <span>${esc(t(s.lblKey))}</span>
+        </button>`).join('');
+
+      const dimInputsHtml = shDef.fields.map(([k, lblKey]) => `
+        <div class="calc-fld">
+          <span class="lbl-sm">${esc(t(lblKey))}</span>
+          <input type="number" step="any" min="0" class="inp sm mono" value="${esc(curDims[k] ?? '')}" oninput="onMcDimInput('${k}',this.value)">
+        </div>`).join('');
+
+      const loadTotKg = mcState.loadList.reduce((s, r) => s + r.totalKg, 0);
+      const loadHtml = mcState.loadList.length ? `
+        <div class="sub-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="font-size:11.5px;color:var(--teal);">${esc(t('mcLoadHead'))} (${mcState.loadList.length})</b>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="pdf-pill" onclick="copyMcLoadSummary()">${esc(t('mcCopyLoad'))}</button>
+              <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="clearMcLoadList()">${esc(t('clear'))}</button>
+            </div>
+          </div>
+          ${mcState.loadList.map((r, i) => `
+            <div class="calc-load-row">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${esc(r.label)} × ${r.qty}</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;font-family:ui-monospace,monospace;">
+                <b>${r.totalKg.toFixed(2)} ${esc(t('kgUnit'))}</b>
+                <button type="button" style="background:none;border:none;color:var(--rose);cursor:pointer;" onclick="removeMcLoadRow(${i})">${ico('close', 'ic-xs')}</button>
+              </span>
+            </div>`).join('')}
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:var(--emerald);padding-top:4px;border-top:1px solid var(--border);">
+            <span>${loadTotKg.toFixed(2)} ${esc(t('kgUnit'))}</span>
+            <span>${(loadTotKg / 100).toFixed(2)} ${esc(t('mcQuintal'))} · ${(loadTotKg / 1000).toFixed(3)} ${esc(t('mcTon'))}</span>
+          </div>
+        </div>` : '';
+
+      openMainModal(t('mcTitle'), `
+        ${sortedItems.length ? `
+          <div class="sub-card">
+            <span class="lbl-sm">${esc(t('mcPickItem'))}</span>
+            <select class="sel sm" onchange="onMcItemPick(this.value)">
+              <option value="">— ${esc(t('mcManualSize'))} —</option>
+              ${sortedItems.map((it) => {
+                const w = getItemUnitWeightKg(it);
+                return `<option value="${esc(it.id)}" ${mcState.itemId === it.id ? 'selected' : ''}>${esc(it.name)}${w > 0 ? ` (${w.toFixed(2)} ${esc(t('kgUnit'))})` : ''}</option>`;
+              }).join('')}
+            </select>
+          </div>` : ''}
+        ${mcState.ltzWarn ? `<div class="calc-warn">${esc(t('mcLtzNote'))}</div>` : ''}
+        <div class="calc-shape-grid">${shapesHtml}</div>
+        <div class="sub-card">
+          ${stdMap ? `
+            <span class="lbl-sm">${esc(t('mcStdSize'))}</span>
+            <select class="sel sm" onchange="onMcStdPreset(this.value)">
+              <option value="">— ${esc(t('mcManualSize'))} —</option>
+              ${Object.keys(stdMap).map((sz) => `<option value="${sz}" ${Number(curDims.h) === Number(sz) ? 'selected' : ''}>${mcState.shape === 'CHANNEL' ? 'UPN' : 'IPE'} ${sz}</option>`).join('')}
+            </select>` : ''}
+          <div class="calc-dim-grid">
+            ${dimInputsHtml}
+            ${mcState.shape !== 'SHEET' ? `
+              <div class="calc-fld">
+                <span class="lbl-sm">${esc(t('mcLenM'))}</span>
+                <input type="number" step="any" min="0" class="inp sm mono" value="${esc(mcState.lengthM)}" oninput="onMcDimInput('lengthM',this.value)">
+              </div>` : ''}
+            <div class="calc-fld">
+              <span class="lbl-sm">${esc(t('mcQtyPcs'))}</span>
+              <input type="number" min="1" class="inp sm mono" value="${esc(mcState.qty)}" oninput="onMcDimInput('qty',this.value)">
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:2px;">
+            <div class="calc-fld">
+              <span class="lbl-sm">${esc(t('mcMetalType'))}</span>
+              <select class="sel sm" onchange="onMcAlloyChange(this.value)">
+                ${MC_ALLOYS.map((al) => `<option value="${al.id}" ${mcState.alloy === al.id ? 'selected' : ''}>${esc(t(al.lblKey))}</option>`).join('')}
+              </select>
+            </div>
+            <div class="calc-fld">
+              <span class="lbl-sm">${esc(t('mcDensity'))}</span>
+              <input type="number" step="0.01" min="0.1" class="inp sm mono" ${mcState.alloy !== 'CUSTOM' ? 'readonly' : ''} value="${esc(mcState.density)}" oninput="onMcDimInput('density',this.value)">
+            </div>
+          </div>
+        </div>
+        <div id="mcResWrap">${buildMcResultHtml()}</div>
+        ${linkedIt ? `<button type="button" class="btn primary" style="height:36px;" onclick="saveMcWeightToItem(this)">${ico('check', 'ic-sm')}<span>${esc(t('mcSaveItemW'))} (${esc(linkedIt.name)})</span></button>` : ''}
+        ${loadHtml}`,
+        `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
+         <button type="button" class="btn teal" onclick="addMcToLoadList()">${ico('plus', 'ic-sm')}<span>${esc(t('mcAddLoad'))}</span></button>`);
     }
 
     function openFormCfgModal() {
