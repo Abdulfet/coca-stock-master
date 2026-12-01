@@ -266,6 +266,7 @@
     .b-drag { min-width: 28px; height: 28px; border-radius: 14px; background: var(--primary); color: #fff; font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; touch-action: none; cursor: grab; }
     .b-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .b-wt-pill { height: 24px; padding: 0 7px; border-radius: 12px; border: 1px solid rgba(20,184,166,0.38); background: var(--seg-teal-bg); color: var(--teal-ink); font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; white-space: nowrap; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; }
+    .b-wt-pill.unit-mode { border-color: var(--alert-warn-brd); background: var(--alert-warn-bg); color: var(--alert-warn-clr); }
     .bin-hist-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 11px; font-weight: 800; }
     .bin-hist-row:last-child { border-bottom: none; }
     .bin-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 20px; padding: 0 5px; border-radius: 6px; font-size: 10px; font-weight: 900; flex-shrink: 0; }
@@ -2873,9 +2874,15 @@
       curBasket.forEach((b, i) => {
         const itemObj = (whData.items || []).find((x) => x.id === b.item_id);
         const unitKg = itemObj ? getItemUnitWeightKg(itemObj) : 0;
-        const lineKg = unitKg > 0 ? unitKg * Math.max(0, Number(b.qty || 0)) : 0;
+        const fmtPill = (uKg, qVal, showUnit) => {
+          if (showUnit) {
+            const uFmt = uKg >= 100 ? uKg.toFixed(1) : (uKg >= 10 ? uKg.toFixed(2) : uKg.toFixed(3));
+            return `1${t('unitPc')}=${uFmt} ${t('kgUnit')}`;
+          }
+          return formatWeightShort(uKg * Math.max(0, Number(qVal || 0)));
+        };
         const wtHtml = unitKg > 0
-          ? `<button type="button" class="b-wt-pill">${esc(formatWeightShort(lineKg))}</button>`
+          ? `<button type="button" class="b-wt-pill ${b._showUnit ? 'unit-mode' : ''}">${esc(fmtPill(unitKg, b.qty, b._showUnit))}</button>`
           : '';
         const isOver = entryMode === 'OUT' && itemObj && Number(b.qty || 0) > Number(itemObj.stock || 0);
         const row = document.createElement('div');
@@ -2896,11 +2903,11 @@
             vib(14);
             const curIdx = Array.from(list.children).indexOf(row);
             const curRow = curIdx >= 0 ? curBasket[curIdx] : b;
+            curRow._showUnit = !curRow._showUnit;
             const itO = (whData.items || []).find((x) => x.id === curRow.item_id);
             const uKg = itO ? getItemUnitWeightKg(itO) : unitKg;
-            const qNow = Math.max(0, Number(curRow.qty || 0));
-            const uFmt = uKg >= 10 ? uKg.toFixed(2) : uKg.toFixed(3);
-            showToast(`${curRow.name} · 1 ${t('unitPc')} = ${uFmt} ${t('kgUnit')} (×${qNow} = ${formatWeightShort(uKg * qNow)})`);
+            wtPillEl.classList.toggle('unit-mode', Boolean(curRow._showUnit));
+            wtPillEl.textContent = fmtPill(uKg, curRow.qty, curRow._showUnit);
           });
         }
         qtyEl.addEventListener('input', (e) => {
@@ -2911,7 +2918,7 @@
           curBasket[curIdx].qty = v;
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
           const uKg = itO ? getItemUnitWeightKg(itO) : 0;
-          if (wtPillEl && uKg > 0) wtPillEl.textContent = formatWeightShort(uKg * Math.max(0, v));
+          if (wtPillEl && uKg > 0 && !curBasket[curIdx]._showUnit) wtPillEl.textContent = fmtPill(uKg, v, false);
           const over = entryMode === 'OUT' && itO && v > Number(itO.stock || 0);
           e.target.classList.toggle('over-stock', Boolean(over || v <= 0));
           if (over) showToast(t('errStockExceed')(itO.name, Number(itO.stock || 0).toLocaleString()), 'err');
@@ -2924,7 +2931,7 @@
           e.target.value = String(curBasket[curIdx].qty);
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
           const uKg = itO ? getItemUnitWeightKg(itO) : 0;
-          if (wtPillEl && uKg > 0) wtPillEl.textContent = formatWeightShort(uKg * Math.max(0, curBasket[curIdx].qty));
+          if (wtPillEl && uKg > 0 && !curBasket[curIdx]._showUnit) wtPillEl.textContent = fmtPill(uKg, curBasket[curIdx].qty, false);
           const stillOver = entryMode === 'OUT' && itO && Number(curBasket[curIdx].qty) > Number(itO.stock || 0);
           e.target.classList.toggle('over-stock', Boolean(stillOver));
           updateDockTot();
@@ -3810,16 +3817,40 @@
       if (tallyCfg.carriers >= 2) updateMultiCarrierCounts();
     }
 
+    function hasTallyClearableData() {
+      const ctx = getActiveStrokeContext();
+      if (ctx.strokes && ctx.strokes.length > 0) return true;
+      if (tallyTab === 'FREE') {
+        return Boolean((freeTally.label || '').trim() || Number(freeTally.target || 0) > 0);
+      }
+      return false;
+    }
+
     function clearTallyUndoable() {
       if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
-      const ctx = getActiveStrokeContext(); if (!ctx.strokes.length) return;
-      undoTallyBuf = ctx.strokes.slice();
-      ctx.strokes.length = 0; workerLastTap = [0, 0, 0, 0]; vib([40, 25, 40]); saveTallyState();
+      if (!hasTallyClearableData()) return;
+      const ctx = getActiveStrokeContext();
+      if (tallyTab === 'FREE') {
+        undoTallyBuf = { mode: 'FREE', strokes: freeTally.strokes.slice(), label: freeTally.label || '', target: Number(freeTally.target || 0) };
+        freeTally.strokes.length = 0;
+        freeTally.label = '';
+        freeTally.target = 0;
+      } else {
+        undoTallyBuf = { mode: tallyTab, strokes: ctx.strokes.slice() };
+        ctx.strokes.length = 0;
+      }
+      workerLastTap = [0, 0, 0, 0]; vib([40, 25, 40]); saveTallyState();
       renderTallyCapsule(); renderTallyVisual(); renderTallyStats(); renderTallyTrigger(false); updateCadenceStrip();
       if (tallyCfg.carriers >= 2) updateMultiCarrierCounts();
       showToast(t('clear'), 'warn', () => {
         if (undoTallyBuf) {
-          undoTallyBuf.forEach((x) => ctx.strokes.push(x));
+          if (undoTallyBuf.mode === 'FREE') {
+            freeTally.label = undoTallyBuf.label || '';
+            freeTally.target = Number(undoTallyBuf.target || 0);
+            (undoTallyBuf.strokes || []).forEach((x) => freeTally.strokes.push(x));
+          } else {
+            (undoTallyBuf.strokes || []).forEach((x) => ctx.strokes.push(x));
+          }
           undoTallyBuf = null; saveTallyState();
           renderTallyCapsule(); renderTallyVisual(); renderTallyStats(); renderTallyTrigger(false); updateCadenceStrip();
           if (tallyCfg.carriers >= 2) updateMultiCarrierCounts();
@@ -3837,15 +3868,13 @@
         if (timer) { clearTimeout(timer); timer = null; }
         fill.style.transition = 'width 0.15s ease'; fill.style.width = '0%';
         if (wasUp && !fired && !tallyPaused) {
-          const ctx = getActiveStrokeContext();
-          if (ctx.strokes && ctx.strokes.length > 0) showToast(t('holdClearHint'), 'warn');
+          if (hasTallyClearableData()) showToast(t('holdClearHint'), 'warn');
         }
       };
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
-        const ctx = getActiveStrokeContext();
-        if (!ctx.strokes || !ctx.strokes.length) return;
+        if (!hasTallyClearableData()) return;
         fired = false; vib(15);
         fill.style.transition = 'none'; fill.style.width = '0%'; void fill.offsetWidth;
         fill.style.transition = 'width 0.85s linear'; fill.style.width = '100%';
