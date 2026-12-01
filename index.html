@@ -583,6 +583,16 @@
     .calc-load-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 11px; font-weight: 800; }
     .calc-load-row:last-child { border-bottom: none; }
 
+    /* ዘመናዊ የሰነድ ስቱዲዮ (Document Authoring Studio) */
+    .doc-tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .doc-tpl-btn { border: 1.5px solid var(--border-strong); background: var(--surface-deep); color: var(--text); border-radius: 10px; padding: 7px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 900; text-align: center; line-height: 1.2; }
+    .doc-tpl-btn small { font-size: 8.5px; font-weight: 700; color: var(--muted); }
+    .doc-tpl-btn.on { border-color: var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); }
+    .doc-tpl-btn.on small { color: var(--teal); }
+    .doc-prev-shell { background: #1e293b; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .doc-prev-viewport { width: 100%; height: 215px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; position: relative; }
+    .doc-prev-frame { transform-origin: top center; box-shadow: 0 8px 22px rgba(0,0,0,0.45); border-radius: 3px; overflow: hidden; flex-shrink: 0; pointer-events: none; }
+    .doc-deliv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     #pdfStage { position: fixed; left: -14000px; top: 0; background: #fff; color: #000; font-family: system-ui, Arial, sans-serif; }
     .pdf-page-box { background: #ffffff; color: #0f172a; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; position: relative; }
     .pdf-page-body { flex: 1; overflow: hidden; }
@@ -787,6 +797,7 @@
             <span id="shWhTitle" class="sh-title-main"></span>
             <span id="shMetricsLine" class="sh-title-sub"></span>
           </div>
+          <button type="button" id="btnShDocStudio" class="sh-ico-btn" style="color:var(--teal);" onclick="openActiveDocStudio()"></button>
           <button type="button" id="btnShSearch" class="sh-ico-btn" onclick="toggleSheetSearch()"></button>
           <button type="button" id="btnShFmt" class="sh-ico-btn" onclick="enterSheetEditMode(null)"></button>
           <button type="button" id="btnShMenu" class="sh-ico-btn" onclick="openSheetMenu()"></button>
@@ -913,7 +924,7 @@
     const TALLY_STATE_PREFIX = 'erp_tally_state_v14_';
     const TALLY_CFG_KEY = 'erp_tally_cfg_v2';
     const FORM_CFG_KEY = 'erp_form_cfg_v14';
-    const SHEET_CFG_KEY = 'erp_sheet_cfg_v21';
+    const SHEET_CFG_KEY = 'erp_sheet_cfg_v22';
     const UI_CFG_KEY = 'erp_ui_cfg_v14';
     const PRESETS = [1, 2, 3, 5, 10, 15, 20];
 
@@ -999,16 +1010,16 @@
     const DEFAULT_SHEET_STOCK = {
       mode: 'MOBILE', widthMm: 210, heightMm: 386, fontSizePx: 11, bold: true, italic: false, wrap: false,
       stylePreset: 'classic', headerBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 5,
-      vAlign: 'middle', rowHeight: 22, borderStyle: 'thin', adjColMode: 'AUTO',
-      colPx: { item: 260, open: 105, inq: 105, outq: 105, adj: 90, bal: 105 },
+      vAlign: 'middle', rowHeight: 27, borderStyle: 'thin', adjColMode: 'AUTO',
+      colPx: { item: 185, open: 150, inq: 150, outq: 150, adj: 110, bal: 155 },
       headerSub: '', footerNote: '', showSign: false, showOpening: true, stockShowZero: false,
     };
 
     const DEFAULT_SHEET_DAILY = {
-      mode: 'MOBILE', widthMm: 210, heightMm: 386, fontSizePx: 10.5, bold: true, italic: false, wrap: false,
-      stylePreset: 'classic', headerBg: '', textAlign: 'left', textPadX: 6, numAlign: 'center', numPadX: 4,
-      vAlign: 'middle', rowHeight: 21, borderStyle: 'thin',
-      colPx: { doc: 66, item: 138, open: 66, inq: 50, outq: 50, bal: 62, party: 112, ref: 108, date: 88 },
+      mode: 'MOBILE', widthMm: 210, heightMm: 386, fontSizePx: 11, bold: true, italic: false, wrap: false,
+      stylePreset: 'classic', headerBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 4,
+      vAlign: 'middle', rowHeight: 27, borderStyle: 'thin',
+      colPx: { doc: 75, item: 145, open: 65, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 75 },
       headerSub: '', footerNote: '', showSign: false, showOpening: true, showParty: true, showRef: true, showDate: true, includeOpeningInDaily: false,
     };
 
@@ -1105,20 +1116,34 @@
         fillAvailBtn: (n) => `${n} አስገባ`,
         dPdfMap: { doc: 'የሰነድ ቁጥር', item: 'የዕቃው አይነት', open: 'ያለው ብዛት', inq: 'የገባ', outq: 'የወጣ', bal: 'ቀሪ', party: 'ደንበኛ / አቅራቢ', ref: 'ፓድ / ታርጋ', date: 'ቀን' },
         sPdfMap: { item: 'የዕቃ አይነት', open: 'መነሻ', inq: 'የገባ (+)', outq: 'የወጣ (-)', adj: 'ማስተካከያ', bal: 'ቀሪ' },
-        pdfDailySub: 'ዕለታዊ ሪፖርት', pdfTodaySub: 'የዛሬው ዕለታዊ ሪፖርት', pdfStockSub: 'ማስተር ስቶክ ሪፖርት',
+        pdfDailySub: 'ሙሉ የታሪክ ዕለታዊ ሪፖርት', pdfTodaySub: 'የዛሬው ዕለታዊ ሪፖርት', pdfStockSub: 'ሳምንታዊ ማስተር ስቶክ ሪፖርት',
         pdfStockWeekSub: 'ሳምንታዊ ማስተር ስቶክ ሪፖርት', pdfStockLastWeekSub: 'ያለፈው ሳምንት ማስተር ስቶክ ሪፖርት', pdfStockMonthSub: 'ወርሃዊ ማስተር ስቶክ ሪፖርት',
         pdfSelDailySub: (n) => `የተመረጡ (${n}) ረድፎች`, pdfSelStockSub: (n) => `የተመረጡ (${n}) የስቶክ ዕቃዎች`,
-        pdfChoiceTitle: 'ዕለታዊ ሪፖርት መላኪያ', pdfStockChoiceTitle: 'ስቶክ ሪፖርት መላኪያ',
+        docStudioTitle: 'የሰነድ ማዘጋጃ ስቱዲዮ',
+        docTplSharp: 'SHARP ኦሪጅናል', docTplSharpSub: '8.27×15.2 ረጅም',
+        docTplOffice: 'A4 ኦፊሴላዊ', docTplOfficeSub: 'ለማተም / ደንበኛ',
+        docTplWide: 'A4 አግድም', docTplWideSub: 'ሰፊ ኦዲት',
+        docPrevLbl: (p, n) => `ቀጥታ ቅድመ-እይታ (ገጽ 1 / ${p} · ${n} ረድፍ)`,
+        docTitlePh: 'የሰነድ ርዕስ (ባዶ ከሆነ በራሱ ይገባል)',
+        docNotePh: 'የሰነድ ማስታወሻ / መግለጫ (አማራጭ)',
+        docPrepPh: 'ያዘጋጀው ስም', docAppPh: 'ያረጋገጠው ስም',
+        docChkWeight: 'የክብደት አምድ (ኪ.ግ) ጨምር',
+        docChkRisk: 'ከሳምንታዊው ጋር የስጋት ኦዲት ላክ',
+        docWtCol: 'ክብደት', docSignRecv: 'የተረከበው፦ ___________________',
+        docPageLbl: (i, tot) => `ገጽ ${i} / ${tot}`,
+        docSendBot: 'ቴሌግራም (ቦት)', docAllChOpt: 'ሁሉም የቴሌግራም ቻናሎች',
         pdfTodayBtn: 'የዛሬው ብቻ', pdfFullBtn: 'ሙሉ ታሪክ',
-        csvExportBtn: 'ኤክሴል ሠንጠረዥ አውርድ', csvDone: 'ኤክሴል ሠንጠረዥ ወርዷል',
-        pdfDestTitle: 'መድረሻ ምረጥ', sendAllCh: 'ወደ ሁሉም ቻናሎች ላክ', sendViaPhone: 'በስልኬ አጋራ', downloadLocal: 'ስልኩ ላይ አውርድ',
-        pdfEndList: '——— ✦ የዝርዝር መጨረሻ ✦ ———', pdfSelEndList: '——— ✦ የተመረጠው ዝርዝር መጨረሻ ✦ ———',
-        pdfTotLabel: 'ጠቅላላ ድምር (ገቢ / ወጪ)', pdfSelTotLabel: 'የተመረጡ ድምር (ገቢ / ወጪ)',
-        pdfRowsCount: (n) => `የተመዘገቡ፦ ${n} ረድፍ`, pdfSelRowsCount: (n) => `የተመረጡ፦ ${n} ረድፍ`, pdfStockTot: (n) => `ድምር (${n} ዓይነት)`,
+        csvExportBtn: 'ኤክሴል (CSV)', csvDone: 'ኤክሴል ሠንጠረዥ ወርዷል',
+        sendViaPhone: 'በስልክ አጋራ', downloadLocal: 'PDF አውርድ',
+        pdfEndList: '─── ✦ የዝርዝር መጨረሻ ✦ ───', pdfSelEndList: '─── ✦ የተመረጠው ዝርዝር መጨረሻ ✦ ───',
+        pdfTotLabel: '📊 የሪፖርቱ አጠቃላይ ድምር (ገቢ / ወጪ)', pdfSelTotLabel: '📊 የተመረጡ ድምር (ገቢ / ወጪ)',
+        pdfRowsCount: (n) => `📦 የተመዘገቡ ዕቃዎች፦ ${n} ረድፍ`, pdfSelRowsCount: (n) => `📦 የተመረጡ፦ ${n} ረድፍ`,
+        pdfStockTot: (n) => `📊 ድምር (${n} ዓይነት)`, pdfSelStockTot: (n) => `📊 የተመረጡ ድምር (${n} ዓይነት)`,
+        pdfVoidFull: 'የተበላሸ ሰነድ (VOID)',
         pdfCapType: 'አይነት', pdfCapDate: 'ቀን',
         pdfCapStockClean: 'ዜሮ የሆኑ እቃዎች ተጣርተው እንቅስቃሴ ያላቸው ብቻ ተዘጋጅተዋል!',
-        pdfCapStockAll: 'ሁሉም እቃዎች (ዜሮ የሆኑትን ጨምሮ) ተካተዋል!',
-        pdfSignPrep: 'ያዘጋጀው፦ ___________________', pdfSignApp: 'ያረጋገጠው፦ ___________________',
+        pdfCapDailyDone: 'ሪፖርቱ በተሟላ ሁኔታ ተዘጋጅቶ ቀርቧል!',
+        pdfSignPrep: 'ያዘጋጀው፦', pdfSignApp: 'ያረጋገጠው፦',
         pdfProgress: (i, tot) => `ፒዲኤፍ በመዘጋጀት ላይ (${i}/${tot})...`,
         mOrgHub: 'ድርጅት', mOrgBrandTab: 'ስም እና መግለጫ', mOrgListTab: 'ድርጅቶች',
         mBranches: 'ቅርንጫፎች', mStaff: 'ሰራተኞች', mChannels: 'መልዕክቶች',
@@ -1320,20 +1345,34 @@
         fillAvailBtn: (n) => `Use ${n}`,
         dPdfMap: { doc: 'Doc No.', item: 'Item Name', open: 'Opening', inq: 'In', outq: 'Out', bal: 'Bal', party: 'Party', ref: 'Pad / Plate', date: 'Date' },
         sPdfMap: { item: 'Item Name', open: 'Open', inq: 'In (+)', outq: 'Out (-)', adj: 'Adj', bal: 'Bal' },
-        pdfDailySub: 'Daily Report', pdfTodaySub: "Today's Daily Report", pdfStockSub: 'Master Stock Report',
+        pdfDailySub: 'Full History Daily Report', pdfTodaySub: "Today's Daily Report", pdfStockSub: 'Weekly Master Stock Report',
         pdfStockWeekSub: 'Weekly Master Stock Report', pdfStockLastWeekSub: 'Last Week Master Stock Report', pdfStockMonthSub: 'Monthly Master Stock Report',
         pdfSelDailySub: (n) => `Selected (${n}) Rows`, pdfSelStockSub: (n) => `Selected (${n}) Stock Items`,
-        pdfChoiceTitle: 'Daily Report Export', pdfStockChoiceTitle: 'Stock Report Export',
+        docStudioTitle: 'Document Authoring Studio',
+        docTplSharp: 'SHARP Original', docTplSharpSub: '8.27×15.2 Tall',
+        docTplOffice: 'Official A4', docTplOfficeSub: 'Print / Client',
+        docTplWide: 'Wide A4', docTplWideSub: 'Landscape Audit',
+        docPrevLbl: (p, n) => `Live Preview (Page 1 / ${p} · ${n} rows)`,
+        docTitlePh: 'Custom Document Title (auto if blank)',
+        docNotePh: 'Document Notes / Remarks (optional)',
+        docPrepPh: 'Prepared by name', docAppPh: 'Approved by name',
+        docChkWeight: 'Add Weight Column (kg)',
+        docChkRisk: 'Send Stock Risk Audit with Weekly PDF',
+        docWtCol: 'Weight', docSignRecv: 'Received by: ___________________',
+        docPageLbl: (i, tot) => `Page ${i} / ${tot}`,
+        docSendBot: 'Telegram (Bot)', docAllChOpt: 'All Telegram Channels',
         pdfTodayBtn: 'Today Only', pdfFullBtn: 'Full History',
-        csvExportBtn: 'Download Excel (CSV)', csvDone: 'Excel (CSV) downloaded',
-        pdfDestTitle: 'Choose Destination', sendAllCh: 'Send to All Channels', sendViaPhone: 'Share via Phone', downloadLocal: 'Download PDF',
-        pdfEndList: '——— ✦ End of List ✦ ———', pdfSelEndList: '——— ✦ End of Selected List ✦ ———',
-        pdfTotLabel: 'Report Totals (In / Out)', pdfSelTotLabel: 'Selected Totals (In / Out)',
-        pdfRowsCount: (n) => `Recorded Lines: ${n}`, pdfSelRowsCount: (n) => `Selected: ${n} rows`, pdfStockTot: (n) => `Total (${n} items)`,
+        csvExportBtn: 'Excel (CSV)', csvDone: 'Excel (CSV) downloaded',
+        sendViaPhone: 'Share via Phone', downloadLocal: 'Download PDF',
+        pdfEndList: '─── ✦ End of List ✦ ───', pdfSelEndList: '─── ✦ End of Selected List ✦ ───',
+        pdfTotLabel: '📊 Report Totals (In / Out)', pdfSelTotLabel: '📊 Selected Totals (In / Out)',
+        pdfRowsCount: (n) => `📦 Recorded Lines: ${n}`, pdfSelRowsCount: (n) => `📦 Selected: ${n} rows`,
+        pdfStockTot: (n) => `📊 Total (${n} items)`, pdfSelStockTot: (n) => `📊 Selected (${n} items)`,
+        pdfVoidFull: 'Voided Document (VOID)',
         pdfCapType: 'Type', pdfCapDate: 'Date',
         pdfCapStockClean: 'Zero-stock inactive items filtered out — active stock only!',
-        pdfCapStockAll: 'All items included (including zero-stock items)!',
-        pdfSignPrep: 'Prepared by: ___________________', pdfSignApp: 'Approved by: ___________________',
+        pdfCapDailyDone: 'Report generated and ready!',
+        pdfSignPrep: 'Prepared by:', pdfSignApp: 'Approved by:',
         pdfProgress: (i, tot) => `Rendering PDF (${i}/${tot})...`,
         mOrgHub: 'Organization', mOrgBrandTab: 'Name & Tagline', mOrgListTab: 'Organizations',
         mBranches: 'Branches', mStaff: 'Staff', mChannels: 'Messages',
@@ -1457,7 +1496,7 @@
     let tallyCfg = { ...DEFAULT_TALLY_CFG, ...loadJson('erp_tally_cfg_v1', {}), ...loadJson(TALLY_CFG_KEY, {}) };
 
     const savedSheetsV21 = loadJson(SHEET_CFG_KEY, null);
-    const prevSheets = !savedSheetsV21 ? (loadJson('erp_sheet_cfg_v18', null) || loadJson('erp_sheet_cfg_v14', null)) : null;
+    const prevSheets = !savedSheetsV21 ? (loadJson('erp_sheet_cfg_v21', null) || loadJson('erp_sheet_cfg_v18', null) || loadJson('erp_sheet_cfg_v14', null)) : null;
     const migratePrev = (def, old) => {
       if (!old) return { ...def, colPx: { ...def.colPx } };
       return {
@@ -5713,11 +5752,11 @@
       const fontStyle = c.italic ? 'italic' : 'normal', baseWt = c.bold ? 800 : 500, keyWt = c.bold ? 900 : 700;
       const wrapCss = c.wrap ? 'white-space:normal;word-break:break-word;' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
       const isDark = c.stylePreset === 'dark';
-      const brdColor = c.borderStyle === 'bold' ? (isDark ? '#64748b' : '#0f172a') : (c.borderStyle === 'medium' ? (isDark ? '#374151' : '#64748b') : (isDark ? '#1f2937' : '#cbd5e1'));
+      const brdColor = c.borderStyle === 'bold' ? (isDark ? '#64748b' : '#0f172a') : (c.borderStyle === 'medium' ? (isDark ? '#374151' : '#64748b') : (isDark ? '#1f2937' : '#94a3b8'));
       const brdW = c.borderStyle === 'bold' ? '1.6px' : (c.borderStyle === 'medium' ? '1.2px' : '1px'), border = `${brdW} solid ${brdColor}`;
 
       const presets = {
-        classic: { pageBg:'#ffffff', textClr:'#0f172a', bannerBg:'#090e17', bannerClr:'#38bdf8', bannerBorder:'none', thBg:'#0f172a', thClr:'#ffffff', thBorder:'1px solid #334155', catBg:'#1c4532', catClr:'#ffffff', footBg:'#0f172a', footClr:'#38bdf8', footOpenClr:'#ffffff', footInClr:'#86efac', footOutClr:'#fca5a5', footAdjClr:'#7dd3fc', footBalClr:'#fde047', rowNormalBg:'#ffffff', rowNormalClr:'#0f172a', rowZeroBg:'#f8d7da', rowZeroClr:'#991b1b', rowLowBg:'#fff3cd', rowLowClr:'#92400e', rowInBg:'#d1fae5', rowAdjBg:'#dbeafe', spacerBg:'#ffffff', mutedClr:'#64748b' },
+        classic: { pageBg:'#ffffff', textClr:'#000000', bannerBg:'#090e17', bannerClr:'#38bdf8', bannerBorder:'1px solid #94a3b8', thBg:'#0f172a', thClr:'#ffffff', thBorder:'1px solid #94a3b8', catBg:'#1e3a29', catClr:'#ffffff', footBg:'#0f172a', footClr:'#38bdf8', footOpenClr:'#ffffff', footInClr:'#86efac', footOutClr:'#fca5a5', footAdjClr:'#cbd5e1', footBalClr:'#38bdf8', rowNormalBg:'#ffffff', rowNormalClr:'#000000', rowZeroBg:'#f4cccc', rowZeroClr:'#990000', rowLowBg:'#fff2cc', rowLowClr:'#b45309', rowDailyZeroBg:'#ffe599', rowDailyZeroClr:'#000000', rowInBg:'#d9ead3', rowAdjBg:'#dbeafe', spacerBg:'#ffffff', dailySpacerBg:'#f1f5f9', mutedClr:'#94a3b8' },
         dark: { pageBg:'#05070c', textClr:'#f1f5f9', bannerBg:'#0f172a', bannerClr:'#93c5fd', bannerBorder:'1px solid #334155', thBg:'#1e293b', thClr:'#f8fafc', thBorder:'1px solid #334155', catBg:'#b7e1cd', catClr:'#052e16', footBg:'#1e293b', footClr:'#93c5fd', footOpenClr:'#f8fafc', footInClr:'#86efac', footOutClr:'#fca5a5', footAdjClr:'#7dd3fc', footBalClr:'#fde047', rowNormalBg:'#05070c', rowNormalClr:'#f1f5f9', rowZeroBg:'#351114', rowZeroClr:'#f87171', rowLowBg:'#2a1215', rowLowClr:'#fca5a5', rowInBg:'#0c2918', rowAdjBg:'#112442', spacerBg:'#05070c', mutedClr:'#94a3b8' },
         bw: { pageBg:'#ffffff', textClr:'#000000', bannerBg:'#ffffff', bannerClr:'#000000', bannerBorder:'2px solid #000000', thBg:'#e2e8f0', thClr:'#000000', thBorder:'1.4px solid #000000', catBg:'#f1f5f9', catClr:'#000000', footBg:'#e2e8f0', footClr:'#000000', footOpenClr:'#000000', footInClr:'#000000', footOutClr:'#000000', footAdjClr:'#000000', footBalClr:'#000000', rowNormalBg:'#ffffff', rowNormalClr:'#000000', rowZeroBg:'#ffffff', rowZeroClr:'#000000', rowLowBg:'#ffffff', rowLowClr:'#000000', rowInBg:'#ffffff', rowAdjBg:'#ffffff', spacerBg:'#ffffff', mutedClr:'#334155' },
         minimal: { pageBg:'#ffffff', textClr:'#0f172a', bannerBg:'#f8fafc', bannerClr:'#0f172a', bannerBorder:'2px solid #0f172a', thBg:'#f1f5f9', thClr:'#0f172a', thBorder:border, catBg:'#ecfdf5', catClr:'#065f46', footBg:'#f8fafc', footClr:'#0f172a', footOpenClr:'#0f172a', footInClr:'#047857', footOutClr:'#b91c1c', footAdjClr:'#0369a1', footBalClr:'#0f172a', rowNormalBg:'#ffffff', rowNormalClr:'#0f172a', rowZeroBg:'#fef2f2', rowZeroClr:'#991b1b', rowLowBg:'#fffbeb', rowLowClr:'#92400e', rowInBg:'#ecfdf5', rowAdjBg:'#eff6ff', spacerBg:'#ffffff', mutedClr:'#64748b' },
@@ -5797,227 +5836,594 @@
       showToast(t('csvDone'), 'ok');
     }
 
-    function openDestinationPicker(title, onSelect, csvCb = null) {
-      vib(18);
-      const chBtns = (cachedChannels || []).map((c) => `
-        <button type="button" class="btn muted" style="justify-content:flex-start;border:1px solid var(--border-strong);" onclick="closeMainModal();window.__pdfPickCb('bot','${escJs(c.id)}')">
-          ${ico('send', 'ic-sm')}<span>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}</span>
-        </button>`).join('');
-      window.__pdfPickCb = onSelect; window.__csvPickCb = csvCb;
-      openMainModal(title || t('pdfDestTitle'), `
-        <div class="sub-card">
-          ${cachedChannels.length ? `<button type="button" class="btn teal" onclick="closeMainModal();window.__pdfPickCb('bot','')">${ico('send', 'ic-sm')}<span>${esc(t('sendAllCh'))}</span></button>` : ''}
-          ${chBtns}
-          <button type="button" class="btn primary" onclick="closeMainModal();window.__pdfPickCb('share','')">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>
-          <button type="button" class="btn muted" onclick="closeMainModal();window.__pdfPickCb('download','')">${ico('download', 'ic-sm')}<span>${esc(t('downloadLocal'))}</span></button>
-          ${csvCb ? `<button type="button" class="btn muted" style="border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();window.__csvPickCb()">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>` : ''}
-        </div>`,
-        `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('cancel'))}</button>`);
+    // ==================== ዘመናዊ የሰነድ ስቱዲዮ + SHARP ኦሪጅናል PDF ሞተር ====================
+    let docStudioState = {
+      isStock: false,
+      onlyIds: null,
+      todayOnly: true,
+      template: 'SHARP', // 'SHARP' | 'OFFICE_A4' | 'WIDE_A4'
+      customTitle: '',
+      footerNote: '',
+      includeWeight: false,
+      showSign: false,
+      preparedBy: '',
+      approvedBy: '',
+      sendRiskAudit: true,
+      showZeroStock: false,
+      channelId: '',
+    };
+    let docPrevDebounce = null;
+
+    function openActiveDocStudio() {
+      const selIds = Object.keys(selectedPdfIds);
+      if (selIds.length > 0) {
+        openDocStudioModal(pdfSelectType === 'stock', selIds, false);
+      } else {
+        openDocStudioModal(sheetTab !== 'DAILY', null, sheetTab === 'DAILY');
+      }
     }
 
-    function openDailyPdfChoice() {
+    function openDailyPdfChoice() { openDocStudioModal(false, null, true); }
+    function openStockPdfChoice() { openDocStudioModal(true, null, false); }
+    function openSelectedSendPicker() {
+      const ids = Object.keys(selectedPdfIds);
+      if (!ids.length) return;
+      openDocStudioModal(pdfSelectType === 'stock', ids, false);
+    }
+
+    function openDocStudioModal(isStock, onlyIds = null, todayOnly = true) {
       vib(18);
-      openMainModal(t('pdfChoiceTitle'), `
-        <div class="grid-2">
-          <button type="button" class="btn teal" onclick="closeMainModal(true);openDestinationPicker('${escJs(t('pdfTodayBtn'))}',(m,c)=>generateAndDeliverPdf(false,null,m,true,null,c),()=>exportSheetCsv(false,true))">${esc(t('pdfTodayBtn'))}</button>
-          <button type="button" class="btn primary" onclick="closeMainModal(true);openDestinationPicker('${escJs(t('pdfFullBtn'))}',(m,c)=>generateAndDeliverPdf(false,null,m,false,null,c),()=>exportSheetCsv(false,false))">${esc(t('pdfFullBtn'))}</button>
+      const cfg = isStock ? sheetCfgs.stock : sheetCfgs.daily;
+      docStudioState = {
+        isStock: Boolean(isStock),
+        onlyIds: Array.isArray(onlyIds) && onlyIds.length ? onlyIds.slice() : null,
+        todayOnly: Boolean(!isStock && !onlyIds && todayOnly),
+        template: docStudioState.template || 'SHARP',
+        customTitle: (cfg.headerSub || '').trim(),
+        footerNote: (cfg.footerNote || '').trim(),
+        includeWeight: Boolean(docStudioState.includeWeight),
+        showSign: Boolean(cfg.showSign || docStudioState.template !== 'SHARP'),
+        preparedBy: docStudioState.preparedBy || session?.user?.full_name || '',
+        approvedBy: docStudioState.approvedBy || '',
+        sendRiskAudit: Boolean(isStock && !onlyIds && (sheetTab === 'WEEK' || sheetTab === 'LAST_WEEK')),
+        showZeroStock: Boolean(cfg.stockShowZero),
+        channelId: docStudioState.channelId || '',
+      };
+      renderDocStudioModalBody();
+    }
+
+    function renderDocStudioModalBody() {
+      const s = docStudioState;
+      const isSel = Boolean(s.onlyIds && s.onlyIds.length);
+      const chOpts = `<option value="">${esc(t('docAllChOpt'))}</option>` +
+        (cachedChannels || []).map((c) => `<option value="${esc(c.id)}" ${s.channelId === c.id ? 'selected' : ''}>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}</option>`).join('');
+
+      const scopeHtml = isSel
+        ? `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--seg-teal-bg);border:1px solid var(--teal);border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:900;color:var(--teal-ink);">
+             <span>${ico('checkSq', 'ic-xs')} ${esc(s.isStock ? t('pdfSelStockSub')(s.onlyIds.length) : t('pdfSelDailySub')(s.onlyIds.length))}</span>
+             <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="docStudioState.onlyIds=null;renderDocStudioModalBody();">${esc(t('fltAll'))}</button>
+           </div>`
+        : (!s.isStock
+          ? `<div class="seg" style="margin-bottom:0;">
+               <button type="button" class="seg-btn ${s.todayOnly ? 'teal' : ''}" style="height:32px;" onclick="setDocStudioField('todayOnly',true)">${esc(t('pdfTodayBtn'))}</button>
+               <button type="button" class="seg-btn ${!s.todayOnly ? 'adj' : ''}" style="height:32px;" onclick="setDocStudioField('todayOnly',false)">${esc(t('pdfFullBtn'))}</button>
+             </div>`
+          : '');
+
+      const bodyHtml = `
+        <div class="doc-tpl-grid">
+          <button type="button" class="doc-tpl-btn ${s.template === 'SHARP' ? 'on' : ''}" onclick="setDocStudioTemplate('SHARP')">
+            <span>${esc(t('docTplSharp'))}</span><small>${esc(t('docTplSharpSub'))}</small>
+          </button>
+          <button type="button" class="doc-tpl-btn ${s.template === 'OFFICE_A4' ? 'on' : ''}" onclick="setDocStudioTemplate('OFFICE_A4')">
+            <span>${esc(t('docTplOffice'))}</span><small>${esc(t('docTplOfficeSub'))}</small>
+          </button>
+          <button type="button" class="doc-tpl-btn ${s.template === 'WIDE_A4' ? 'on' : ''}" onclick="setDocStudioTemplate('WIDE_A4')">
+            <span>${esc(t('docTplWide'))}</span><small>${esc(t('docTplWideSub'))}</small>
+          </button>
         </div>
-        <button type="button" class="btn muted" style="border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(false,false)">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>`,
-        `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('cancel'))}</button>`);
+
+        ${scopeHtml}
+
+        <div class="doc-prev-shell">
+          <span id="docPrevMeta" class="lbl-sm" style="color:#cbd5e1;">...</span>
+          <div id="docPrevViewport" class="doc-prev-viewport">
+            <div id="docPrevFrame" class="doc-prev-frame"></div>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <input type="text" class="inp sm" value="${esc(s.customTitle)}" placeholder="${esc(t('docTitlePh'))}" oninput="setDocStudioText('customTitle',this.value)">
+          <input type="text" class="inp sm" value="${esc(s.footerNote)}" placeholder="${esc(t('docNotePh'))}" oninput="setDocStudioText('footerNote',this.value)">
+          <div class="ev-grid">
+            <label class="chk-row"><input type="checkbox" ${s.includeWeight ? 'checked' : ''} onchange="setDocStudioField('includeWeight',this.checked)"><span>${esc(t('docChkWeight'))}</span></label>
+            <label class="chk-row"><input type="checkbox" ${s.showSign ? 'checked' : ''} onchange="setDocStudioField('showSign',this.checked)"><span>${esc(t('pdfChkSign'))}</span></label>
+            ${s.isStock && !isSel ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.sendRiskAudit ? 'checked' : ''} onchange="docStudioState.sendRiskAudit=this.checked"><span>${esc(t('docChkRisk'))}</span></label>` : ''}
+            ${s.isStock && !isSel ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.showZeroStock ? 'checked' : ''} onchange="setDocStudioField('showZeroStock',this.checked)"><span>${esc(t('pdfChkZero'))}</span></label>` : ''}
+          </div>
+          ${s.showSign ? `
+            <div class="grid-2" style="margin-top:2px;">
+              <input type="text" class="inp sm" value="${esc(s.preparedBy)}" placeholder="${esc(t('docPrepPh'))}" oninput="setDocStudioText('preparedBy',this.value)">
+              <input type="text" class="inp sm" value="${esc(s.approvedBy)}" placeholder="${esc(t('docAppPh'))}" oninput="setDocStudioText('approvedBy',this.value)">
+            </div>` : ''}
+          ${cachedChannels.length ? `<select class="sel sm" onchange="docStudioState.channelId=this.value">${chOpts}</select>` : ''}
+        </div>
+
+        <div class="doc-deliv-grid">
+          ${cachedChannels.length ? `<button type="button" class="btn teal" onclick="runDocStudioDelivery('bot',this)">${ico('send', 'ic-sm')}<span>${esc(t('docSendBot'))}</span></button>` : ''}
+          <button type="button" class="btn primary" onclick="runDocStudioDelivery('share',this)">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>
+          <button type="button" class="btn muted" onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(t('downloadLocal'))}</span></button>
+          <button type="button" class="btn muted" style="border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
+        </div>`;
+
+      openMainModal(t('docStudioTitle'), bodyHtml, `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+      requestAnimationFrame(() => updateDocStudioLivePreview());
     }
 
-    function openStockPdfChoice() { openDestinationPicker(t('pdfStockChoiceTitle'), (m, c) => generateAndDeliverPdf(true, null, m, false, null, c), () => exportSheetCsv(true, false)); }
-    function openSelectedSendPicker() { const ids = Object.keys(selectedPdfIds); if (!ids.length) return; openDestinationPicker(t('pdfDestTitle'), async (m, c) => { const ok = await generateAndDeliverPdf(pdfSelectType === 'stock', ids, m, false, null, c); if (ok) clearPdfSelection(); }); }
-    async function runSelectedPdf(deliveryMode, btnEl) { const ids = Object.keys(selectedPdfIds); if (!ids.length) return; const ok = await generateAndDeliverPdf(pdfSelectType === 'stock', ids, deliveryMode, false, btnEl, ''); if (ok) clearPdfSelection(); }
+    function setDocStudioTemplate(tpl) {
+      vib(14);
+      docStudioState.template = tpl;
+      docStudioState.showSign = tpl !== 'SHARP';
+      renderDocStudioModalBody();
+    }
 
-    async function generateAndDeliverPdf(isStock, onlyIds, deliveryMode, todayOnly = false, btnEl = null, channelId = '') {
+    function setDocStudioField(k, v) {
+      vib(12);
+      docStudioState[k] = v;
+      if (k === 'showZeroStock') { sheetCfgs.stock.stockShowZero = Boolean(v); saveSheetCfgs(); }
+      renderDocStudioModalBody();
+    }
+
+    function setDocStudioText(k, v) {
+      docStudioState[k] = v;
+      if (docPrevDebounce) clearTimeout(docPrevDebounce);
+      docPrevDebounce = setTimeout(() => updateDocStudioLivePreview(), 180);
+    }
+
+    function updateDocStudioLivePreview() {
+      const vp = document.getElementById('docPrevViewport');
+      const frame = document.getElementById('docPrevFrame');
+      const meta = document.getElementById('docPrevMeta');
+      if (!vp || !frame) return;
+      try {
+        const plan = buildDocumentRenderPlan(docStudioState, null);
+        if (meta) meta.textContent = t('docPrevLbl')(plan.totalPages, plan.recordCount);
+        frame.innerHTML = plan.renderPageHtml(0);
+        const vpW = Math.max(240, vp.clientWidth - 4);
+        const scale = Math.min(vpW / plan.stagePx, 210 / plan.pagePxH, 0.52);
+        frame.style.width = `${plan.stagePx}px`;
+        frame.style.height = `${plan.pagePxH}px`;
+        frame.style.transform = `scale(${scale.toFixed(4)})`;
+        vp.style.height = `${Math.max(130, Math.min(230, Math.round(plan.pagePxH * scale) + 6))}px`;
+      } catch {}
+    }
+
+    async function runDocStudioDelivery(deliveryMode, btnEl) {
+      const s = { ...docStudioState };
+      const ok = await generateAndDeliverPdf(s.isStock, s.onlyIds, deliveryMode, s.todayOnly, btnEl, s.channelId, s);
+      if (ok) {
+        closeMainModal();
+        if (s.onlyIds && s.onlyIds.length) clearPdfSelection();
+      }
+    }
+
+    async function runSelectedPdf(deliveryMode, btnEl) {
+      const ids = Object.keys(selectedPdfIds);
+      if (!ids.length) return;
+      const ok = await generateAndDeliverPdf(pdfSelectType === 'stock', ids, deliveryMode, false, btnEl, '', { template: 'SHARP' });
+      if (ok) clearPdfSelection();
+    }
+
+    function buildDocumentRenderPlan(opts, movedThisWeekSet = null) {
+      const isStock = Boolean(opts.isStock);
+      const onlyIds = Array.isArray(opts.onlyIds) && opts.onlyIds.length ? opts.onlyIds : null;
+      const todayOnly = Boolean(!isStock && !onlyIds && opts.todayOnly);
+      const template = opts.template || 'SHARP';
+      const isSharp = template === 'SHARP';
+      const includeWeight = Boolean(opts.includeWeight);
+      const showSign = opts.showSign !== undefined ? Boolean(opts.showSign) : !isSharp;
+      const customTitle = String(opts.customTitle || '').trim();
+      const footerNote = String(opts.footerNote || '').trim();
+      const preparedBy = String(opts.preparedBy || session?.user?.full_name || '').trim();
+      const approvedBy = String(opts.approvedBy || '').trim();
+
+      const baseCfg = isStock ? sheetCfgs.stock : sheetCfgs.daily;
+      const cfg = isSharp
+        ? { ...baseCfg, mode: 'MOBILE', stylePreset: 'classic', fontSizePx: 11, rowHeight: 27, bold: true, italic: false, wrap: false, borderStyle: 'thin', headerBg: '' }
+        : { ...baseCfg, mode: template === 'WIDE_A4' ? 'A4_L' : 'A4_P', stylePreset: 'classic', fontSizePx: template === 'WIDE_A4' ? 10 : 10.5, rowHeight: 24, bold: true, italic: false, wrap: false, borderStyle: 'thin', headerBg: '' };
+      if (opts.showZeroStock !== undefined && isStock) cfg.stockShowZero = Boolean(opts.showZeroStock);
+
+      const st = getPdfStyleTokens(cfg);
+      const brand = getActiveBrand(), whName = whData.warehouse?.name || '', dateStr = getAddisDateStr();
+      const sz = isSharp ? { w: 210.06, h: 386.08 } : (template === 'WIDE_A4' ? { w: 297, h: 210 } : { w: 210, h: 297 });
+      const pw = sz.w * 2.83465, ph = sz.h * 2.83465, orient = pw > ph ? 'l' : 'p';
+      const stagePx = isSharp ? 794 : (template === 'WIDE_A4' ? 1122 : 794);
+      const pagePxH = Math.round(stagePx * (sz.h / sz.w));
+      const padX = isSharp ? 6 : 20, padY = isSharp ? 14 : 20, innerW = stagePx - padX * 2;
+      const brd = '1px solid #94a3b8';
+
+      let cols = [], colWidths = [], headHtml = '', footTableHtml = '', endDividerTxt = '', recordCount = 0;
+      let bannerTitle = '', tgTypeLine = '', tgFooterLine = '', reportType = 'STOCK', fileName = '';
+      let totalWeightKg = 0;
+      const units = [];
+
+      if (isStock) {
+        const baseList = onlyIds
+          ? stockRows.filter((r) => onlyIds.includes(r.item_id))
+          : stockRows.filter((r) => cfg.stockShowZero || Number(r.closing_qty || 0) > 0 || (movedThisWeekSet ? movedThisWeekSet.has(r.item_id) : (Number(r.in_qty || 0) > 0 || Number(r.out_qty || 0) > 0 || Number(r.adj_net_qty || 0) !== 0)));
+        const groups = buildOrderedStockGroups(baseList, '');
+        cols = getActiveStockCols(cfg, baseList, false);
+        if (includeWeight) cols.push({ k: 'wt', lbl: t('docWtCol') });
+
+        const wMap = { item: 185, open: 150, inq: 150, outq: 150, adj: 110, bal: 155, wt: 105 };
+        colWidths = cols.map((c) => wMap[c.k] || 110);
+        const wSum = colWidths.reduce((a, b) => a + b, 0) || 100;
+        const colgroupHtml = `<colgroup>${colWidths.map((w) => `<col style="width:${((w / wSum) * 100).toFixed(2)}%;">`).join('')}</colgroup>`;
+
+        const stockSub = customTitle || (onlyIds
+          ? t('pdfSelStockSub')(baseList.length)
+          : (sheetTab === 'WEEK' ? t('pdfStockWeekSub') : (sheetTab === 'LAST_WEEK' ? t('pdfStockLastWeekSub') : (sheetTab === 'MONTH' ? t('pdfStockMonthSub') : t('pdfStockSub')))));
+        bannerTitle = `📊 ${brand} — ${stockSub} (${dateStr})`;
+        tgTypeLine = onlyIds
+          ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የስቶክ ዕቃዎች PDF`
+          : (sheetTab === 'MONTH' ? 'ወርሃዊ ማስተር ስቶክ (Monthly Master PDF)' : 'ሳምንታዊ ማስተር ስቶክ (Weekly Master PDF)');
+        tgFooterLine = `✅ ${t('pdfCapStockClean')}`;
+        reportType = onlyIds ? 'SELECTED_STOCK' : (sheetTab === 'MONTH' ? 'MONTHLY_MASTER' : 'WEEKLY_MASTER');
+        const dateFile = dateStr.replace(/\//g, '-');
+        fileName = `${onlyIds ? 'Weekly_Selected' : (sheetTab === 'MONTH' ? 'Monthly_Master' : 'Weekly_Master')}_${dateFile}.pdf`;
+        endDividerTxt = onlyIds ? t('pdfSelEndList') : t('pdfEndList');
+
+        const thStyle = `height:29px;padding:3px 4px;border:${brd};background:#0f172a;color:#ffffff;font-weight:900;font-size:${st.fSize};text-align:center;vertical-align:middle;white-space:nowrap;`;
+        headHtml = `<thead><tr>${cols.map((c) => `<th style="${thStyle}">${esc(c.lbl)}</th>`).join('')}</tr></thead>`;
+
+        let opT = 0, inT = 0, outT = 0, adjT = 0, clT = 0, totalItems = 0;
+        const lowLim = Number(whData.warehouse?.low_limit || 20);
+        const rowH = cfg.rowHeight;
+        const itemTdBase = `height:${rowH}px;padding:2px 8px;border:${brd};text-align:left;vertical-align:middle;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
+        const numTdBase = `height:${rowH}px;padding:2px 5px;border:${brd};text-align:center;vertical-align:middle;font-weight:900;white-space:nowrap;`;
+
+        const makeItemTr = (r) => {
+          const opV = Number(r.opening_qty || 0), inV = Number(r.in_qty || 0), outV = Number(r.out_qty || 0), adjV = Number(r.adj_net_qty || 0), clV = Number(r.closing_qty || 0);
+          totalItems++; opT += opV; inT += inV; outT += outV; adjT += adjV; clT += clV;
+          const itObj = (whData.items || []).find((x) => x.id === r.item_id);
+          const rowKg = itObj ? getItemUnitWeightKg(itObj) * Math.max(0, clV) : 0;
+          if (rowKg > 0) totalWeightKg += rowKg;
+
+          const bg = clV === 0 ? '#f4cccc' : (clV <= lowLim ? '#fff2cc' : '#ffffff');
+          const clr = clV === 0 ? '#990000' : (clV <= lowLim ? '#b45309' : '#000000');
+          const tds = cols.map((c) => {
+            if (c.k === 'item') return `<td style="${itemTdBase}">${esc(r.item_name)}</td>`;
+            if (c.k === 'open') return `<td style="${numTdBase}">${opV.toLocaleString()}</td>`;
+            if (c.k === 'inq') return `<td style="${numTdBase}">${inV.toLocaleString()}</td>`;
+            if (c.k === 'outq') return `<td style="${numTdBase}">${outV.toLocaleString()}</td>`;
+            if (c.k === 'adj') return `<td style="${numTdBase}">${adjV.toLocaleString()}</td>`;
+            if (c.k === 'wt') return `<td style="${numTdBase}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
+            return `<td style="${numTdBase}">${clV.toLocaleString()}</td>`;
+          }).join('');
+          return `<tr style="background:${bg};color:${clr};">${tds}</tr>`;
+        };
+
+        groups.forEach((grp, gIdx) => {
+          const catTr = `<tr><td colspan="${cols.length}" style="height:${rowH}px;padding:2px 8px;border:${brd};background:#1e3a29;color:#ffffff;text-align:left;vertical-align:middle;font-weight:900;">📁 ${esc(grp.cat)}</td></tr>`;
+          const spTr = gIdx > 0 ? `<tr style="background:#ffffff;"><td colspan="${cols.length}" style="height:14px;border:${brd};padding:0;"></td></tr>` : '';
+          let prevLtzKey = null;
+          grp.items.forEach((r, idx) => {
+            const ltz = parseLtzInfo(r.item_name);
+            const ltzSp = (ltz && prevLtzKey && ltz.groupKey !== prevLtzKey)
+              ? `<tr style="background:#ffffff;"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
+            prevLtzKey = ltz ? ltz.groupKey : null;
+            const itemTr = makeItemTr(r);
+            if (idx === 0) {
+              const bundle = [];
+              if (spTr) bundle.push(spTr);
+              bundle.push(catTr, itemTr);
+              units.push({ rows: bundle, noLeadSpacer: catTr + itemTr });
+            } else {
+              units.push({ rows: ltzSp ? [ltzSp, itemTr] : [itemTr], noLeadSpacer: itemTr });
+            }
+          });
+        });
+
+        recordCount = totalItems;
+        if (!units.length) {
+          units.push({ rows: [`<tr><td colspan="${cols.length}" style="height:${rowH}px;text-align:center;padding:8px;color:#64748b;border:${brd};font-weight:900;">${esc(t('noItems'))}</td></tr>`] });
+        }
+
+        const totLabel = onlyIds ? t('pdfSelStockTot')(totalItems) : t('pdfStockTot')(totalItems);
+        const footTds = cols.map((c) => {
+          const baseF = `height:31px;padding:3px 6px;border:${brd};vertical-align:middle;font-weight:900;white-space:nowrap;`;
+          if (c.k === 'item') return `<td style="${baseF}text-align:left;color:#38bdf8;font-size:10.5px;">${esc(totLabel)}</td>`;
+          if (c.k === 'open') return `<td style="${baseF}text-align:center;color:#ffffff;">${opT.toLocaleString()}</td>`;
+          if (c.k === 'inq') return `<td style="${baseF}text-align:center;color:#86efac;">${inT.toLocaleString()}</td>`;
+          if (c.k === 'outq') return `<td style="${baseF}text-align:center;color:#fca5a5;">${outT.toLocaleString()}</td>`;
+          if (c.k === 'adj') return `<td style="${baseF}text-align:center;color:#cbd5e1;">${adjT.toLocaleString()}</td>`;
+          if (c.k === 'wt') return `<td style="${baseF}text-align:center;color:#fde68a;">${totalWeightKg > 0 ? esc(formatWeightShort(totalWeightKg)) : '-'}</td>`;
+          return `<td style="${baseF}text-align:center;color:#38bdf8;">${clT.toLocaleString()}</td>`;
+        }).join('');
+        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:#0f172a;">${footTds}</tr></tbody></table>`;
+
+        var sharedColgroup = colgroupHtml;
+      } else {
+        let rawList = onlyIds ? dailyRows.filter((r) => onlyIds.includes(String(r.ledger_id || r.document_id))) : dailyRows;
+        if (todayOnly) rawList = rawList.filter((r) => isRowToday(r.date_str, r.occurred_at));
+        const list = getSortedDailyRows(rawList, true, Boolean(onlyIds || cfg.includeOpeningInDaily));
+        cols = getActiveDailyCols(cfg, false);
+        if (includeWeight) cols.push({ k: 'wt', lbl: t('docWtCol') });
+
+        const wMap = { doc: 75, item: 145, open: 65, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 75, wt: 78 };
+        colWidths = cols.map((c) => wMap[c.k] || 70);
+        const wSum = colWidths.reduce((a, b) => a + b, 0) || 100;
+        const colgroupHtml = `<colgroup>${colWidths.map((w) => `<col style="width:${((w / wSum) * 100).toFixed(2)}%;">`).join('')}</colgroup>`;
+
+        const dailySub = customTitle || (onlyIds ? t('pdfSelDailySub')(list.length) : (todayOnly ? t('pdfTodaySub') : t('pdfDailySub')));
+        const banIco = onlyIds ? '📋' : (todayOnly ? '📋' : '📚');
+        bannerTitle = `${banIco} ${brand} — ${dailySub} (${dateStr})`;
+        tgTypeLine = onlyIds
+          ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የዕለታዊ ኦዲት PDF`
+          : (todayOnly ? "የዛሬው ዕለታዊ ሪፖርት (Today's Daily PDF)" : 'ሙሉ የታሪክ ዴይሊ ሪፖርት (Full History Daily PDF)');
+        tgFooterLine = `✅ ${t('pdfCapDailyDone')}`;
+        reportType = onlyIds ? 'SELECTED_DAILY' : (todayOnly ? 'TODAY_DAILY' : 'FULL_DAILY');
+        const dateFile = dateStr.replace(/\//g, '-');
+        fileName = `${onlyIds ? 'Daily_Selected' : (todayOnly ? 'Daily_Report_Today' : 'Full_History_Daily')}_${dateFile}.pdf`;
+        endDividerTxt = onlyIds ? t('pdfSelEndList') : t('pdfEndList');
+
+        const thStyle = `height:29px;padding:3px 3px;border:${brd};background:#0f172a;color:#ffffff;font-weight:900;font-size:${st.fSize};text-align:center;vertical-align:middle;white-space:nowrap;`;
+        headHtml = `<thead><tr>${cols.map((c) => `<th style="${thStyle}">${esc(c.lbl)}</th>`).join('')}</tr></thead>`;
+
+        const docGroups = [], gMap = new Map();
+        let inT = 0, outT = 0, activeRowsCnt = 0;
+        list.forEach((r) => {
+          const dk = String(r.document_id || r.ledger_id);
+          if (!gMap.has(dk)) { const g = []; gMap.set(dk, g); docGroups.push(g); }
+          gMap.get(dk).push(r);
+        });
+
+        const rowH = cfg.rowHeight;
+        const tdLeft = `height:${rowH}px;padding:2px 7px;border:${brd};text-align:left;vertical-align:middle;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
+        const tdCtr = `height:${rowH}px;padding:2px 4px;border:${brd};text-align:center;vertical-align:middle;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
+
+        docGroups.forEach((gLines, gIdx) => {
+          const spTr = gIdx > 0 ? `<tr style="background:#f1f5f9;"><td colspan="${cols.length}" style="height:14px;border:${brd};padding:0;"></td></tr>` : '';
+          const trs = gLines.map((r, idx) => {
+            const same = idx > 0;
+            const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
+            const isIn = !isV && (r.doc_type === 'IN' || Number(r.qty_in || 0) > 0);
+            const isAdj = !isV && r.doc_type === 'ADJ';
+            const isZeroOut = !isV && !isIn && (r.is_zero_stock || Number(r.closing_bal) === 0);
+            if (!isV) {
+              inT += Number(r.qty_in || 0);
+              outT += Number(r.qty_out || 0);
+              activeRowsCnt++;
+            }
+            const itObj = !isV ? (whData.items || []).find((x) => x.id === r.item_id) : null;
+            const moveQty = isIn ? Number(r.qty_in || 0) : Number(r.qty_out || 0);
+            const rowKg = itObj ? getItemUnitWeightKg(itObj) * moveQty : 0;
+            if (rowKg > 0) totalWeightKg += rowKg;
+
+            const bg = isV ? '#f4cccc' : (isIn ? '#d9ead3' : (isAdj ? '#dbeafe' : (isZeroOut ? '#ffe599' : '#ffffff')));
+            const clr = isV ? '#990000' : '#000000';
+            const docDisp = same ? '↳' : (isIn && (!r.doc_no || r.doc_no === '-' || /^GRN/i.test(r.doc_no)) ? 'ገ' : (r.doc_no || (isIn ? 'ገ' : '-')));
+            const partyDisp = same ? '↳' : (isV ? (r.party_name && r.party_name !== t('voidLabel') ? r.party_name : t('pdfVoidFull')) : (r.party_name || '-'));
+            const refRaw = same ? '↳' : (isV ? '-' : (isSharp && r.doc_type === 'OUT' && !String(r.ref_no || '').includes('|') && !String(r.ref_no || '').includes(':') ? (stripPadPrefix(r.ref_no) || '-') : displayRef(r.ref_no, r.doc_type)));
+
+            const tds = cols.map((c) => {
+              if (c.k === 'doc') return `<td style="${tdCtr}">${esc(docDisp)}</td>`;
+              if (c.k === 'item') return `<td style="${isV ? tdCtr : tdLeft}">${esc(isV ? 'VOID' : r.item_name)}</td>`;
+              if (c.k === 'open') return `<td style="${tdCtr}">${isV ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
+              if (c.k === 'inq') return `<td style="${tdCtr}">${!isV && r.qty_in ? Number(r.qty_in).toLocaleString() : (isV ? '-' : '')}</td>`;
+              if (c.k === 'outq') return `<td style="${tdCtr}">${!isV && r.qty_out ? Number(r.qty_out).toLocaleString() : (isV ? '-' : '')}</td>`;
+              if (c.k === 'bal') return `<td style="${tdCtr}">${isV ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>`;
+              if (c.k === 'party') return `<td style="${(same || partyDisp === '-' || isV) ? tdCtr : tdLeft}">${esc(partyDisp)}</td>`;
+              if (c.k === 'ref') return `<td style="${tdCtr}">${esc(refRaw)}</td>`;
+              if (c.k === 'wt') return `<td style="${tdCtr}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
+              return `<td style="${tdCtr}">${esc(same ? '↳' : (r.date_str || dateStr))}</td>`;
+            }).join('');
+            return `<tr style="background:${bg};color:${clr};">${tds}</tr>`;
+          });
+
+          if (trs.length <= 8) units.push({ rows: spTr ? [spTr, ...trs] : trs, noLeadSpacer: trs.join('') });
+          else trs.forEach((tr, i) => units.push({ rows: (i === 0 && spTr) ? [spTr, tr] : [tr], noLeadSpacer: tr }));
+        });
+
+        recordCount = activeRowsCnt;
+        if (!units.length) {
+          units.push({ rows: [`<tr><td colspan="${cols.length}" style="height:${rowH}px;text-align:center;padding:8px;color:#64748b;border:${brd};font-weight:900;">${esc(t('noItems'))}</td></tr>`] });
+        }
+
+        const inIdx = cols.findIndex((c) => c.k === 'inq');
+        const outIdx = cols.findIndex((c) => c.k === 'outq');
+        const rightSpan = cols.length - outIdx - 1;
+        const totLbl = onlyIds ? t('pdfSelTotLabel') : t('pdfTotLabel');
+        const rowsLbl = (onlyIds ? t('pdfSelRowsCount')(activeRowsCnt) : t('pdfRowsCount')(activeRowsCnt)) + (includeWeight && totalWeightKg > 0 ? ` · ${formatWeightShort(totalWeightKg)}` : '');
+        const fBase = `height:31px;padding:3px 5px;border:${brd};vertical-align:middle;font-weight:900;white-space:nowrap;`;
+        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:#0f172a;">
+          <td colspan="${inIdx}" style="${fBase}text-align:center;color:#38bdf8;">${esc(totLbl)}</td>
+          <td style="${fBase}text-align:center;color:#86efac;">${inT.toLocaleString()}</td>
+          <td style="${fBase}text-align:center;color:#fca5a5;">${outT.toLocaleString()}</td>
+          ${rightSpan > 1 ? `<td colspan="${rightSpan - 1}" style="${fBase}text-align:center;color:#cbd5e1;">${esc(rowsLbl)}</td><td style="${fBase}text-align:center;color:#38bdf8;">${dateStr}</td>` : `<td style="${fBase}text-align:center;color:#38bdf8;">${dateStr}</td>`}
+        </tr></tbody></table>`;
+
+        var sharedColgroup = colgroupHtml;
+      }
+
+      const headerBlockHtml = isSharp
+        ? `<div style="background:#090e17;color:#38bdf8;height:34px;line-height:34px;padding:0 10px;text-align:center;font-size:13px;font-weight:900;border:${brd};border-bottom:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(bannerTitle)}</div>`
+        : `<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #0284c7;padding-bottom:7px;margin-bottom:8px;">
+             <div>
+               <div style="font-size:17px;font-weight:900;color:#0f172a;letter-spacing:0.3px;">${esc(brand)}</div>
+               <div style="font-size:9.5px;font-weight:800;color:#0284c7;">${esc(getActiveTagline())}</div>
+             </div>
+             <div style="text-align:right;line-height:1.35;">
+               <div style="font-size:12px;font-weight:900;color:#0f172a;">${esc(bannerTitle.replace(/^[^\w\u1200-\u137F]+\s*/, ''))}</div>
+               <div style="font-size:9.5px;font-weight:800;color:#475569;">${esc(whName)} · ${dateStr}</div>
+             </div>
+           </div>`;
+
+      const noteHtml = footerNote
+        ? `<div style="margin-top:6px;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;font-size:10px;font-weight:800;color:#334155;">📝 ${esc(footerNote)}</div>`
+        : '';
+
+      const signHtml = showSign
+        ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;padding:6px 4px 2px;font-size:10px;font-weight:800;color:#0f172a;">
+             <div><div style="border-bottom:1px solid #475569;padding-bottom:14px;margin-bottom:3px;">${esc(t('pdfSignPrep'))} <b>${esc(preparedBy)}</b></div></div>
+             <div><div style="border-bottom:1px solid #475569;padding-bottom:14px;margin-bottom:3px;">${esc(t('pdfSignApp'))} <b>${esc(approvedBy)}</b></div></div>
+             <div><div style="border-bottom:1px solid #475569;padding-bottom:14px;margin-bottom:3px;">${esc(t('docSignRecv'))}</div></div>
+           </div>`
+        : '';
+
+      const stage = document.getElementById('pdfStage');
+      stage.style.width = `${innerW}px`;
+      stage.innerHTML = `<div id="mHead">${headerBlockHtml}<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${headHtml}</table></div>
+        <div id="mFoot">${footTableHtml}${noteHtml}${signHtml}</div>
+        <table id="mProbe" style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}<tbody></tbody></table>`;
+
+      const headH = document.getElementById('mHead').offsetHeight;
+      const footH = document.getElementById('mFoot').offsetHeight + (isSharp ? 28 : 34);
+      const maxBodyNormal = Math.max(160, pagePxH - padY * 2 - headH - (isSharp ? 10 : 24));
+      const maxBodyLast = Math.max(100, maxBodyNormal - footH);
+      const probeBody = document.querySelector('#mProbe tbody');
+      const measured = units.map((u) => {
+        probeBody.innerHTML = u.rows.join('');
+        return { html: u.rows.join(''), cleanTop: u.noLeadSpacer || u.rows.join(''), h: probeBody.offsetHeight || cfg.rowHeight };
+      });
+      stage.innerHTML = '';
+
+      const pages = [];
+      let curRows = [], curH = 0;
+      measured.forEach((m) => {
+        if (curRows.length > 0 && curH + m.h > maxBodyNormal) {
+          pages.push({ rows: curRows, usedH: curH });
+          curRows = [m.cleanTop];
+          curH = m.h;
+        } else {
+          curRows.push(curRows.length === 0 ? m.cleanTop : m.html);
+          curH += m.h;
+        }
+      });
+      if (curRows.length) pages.push({ rows: curRows, usedH: curH });
+      if (!pages.length) pages.push({ rows: [], usedH: 0 });
+      if (pages[pages.length - 1].usedH > maxBodyLast) pages.push({ rows: [], usedH: 0 });
+
+      const totalPages = pages.length;
+      const renderPageHtml = (pageIdx) => {
+        const isLast = pageIdx === totalPages - 1;
+        const pRows = pages[pageIdx].rows.join('');
+        const cushionHtml = isLast
+          ? `<div style="flex:1;min-height:24px;background:#ffffff;border-left:${brd};border-right:${brd};border-bottom:none;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;color:#94a3b8;font-size:10px;font-weight:800;">${esc(endDividerTxt)}</div>`
+          : '';
+        const pageNumHtml = !isSharp
+          ? `<div style="text-align:right;font-size:9.5px;font-weight:800;color:#64748b;margin-top:4px;">${esc(t('docPageLbl')(pageIdx + 1, totalPages))}</div>`
+          : '';
+        return `
+          <div class="pdf-page-box" style="width:${stagePx}px;height:${pagePxH}px;padding:${padY}px ${padX}px;background:#ffffff;color:#000000;display:flex;flex-direction:column;">
+            <div>${headerBlockHtml}</div>
+            <div style="display:flex;flex-direction:column;${isLast ? 'flex:1;' : ''}overflow:hidden;">
+              <table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${headHtml}<tbody>${pRows}</tbody></table>
+              ${cushionHtml}
+              ${isLast ? footTableHtml : ''}
+            </div>
+            ${isLast ? noteHtml + signHtml : ''}
+            ${pageNumHtml}
+          </div>`;
+      };
+
+      const tgHeader = whName && whName.toLowerCase() !== brand.toLowerCase() ? `📊 [${brand}] — ${whName}` : `📊 [${brand}]`;
+      const tgCaption = `${tgHeader}\n📋 ${t('pdfCapType')}: ${tgTypeLine}\n──────────────────────\n📅 ${t('pdfCapDate')}: ${dateStr}\n${tgFooterLine}`;
+
+      return {
+        pw, ph, orient, stagePx, pagePxH, totalPages, recordCount,
+        bannerTitle, tgTypeLine, tgFooterLine, tgCaption, reportType, fileName, brand,
+        renderPageHtml,
+      };
+    }
+
+    async function generateAndDeliverPdf(isStock, onlyIds, deliveryMode, todayOnly = false, btnEl = null, channelId = '', extraOpts = {}) {
       if (!window.html2canvas || !window.jspdf) { showToast(t('pdfLibNotReady'), 'err'); return false; }
       return Boolean(await withBusy(btnEl, async () => {
         showToast(t('pdfLoading'));
         const stage = document.getElementById('pdfStage');
         try {
-          const cfg = isStock ? sheetCfgs.stock : sheetCfgs.daily;
-          const brand = getActiveBrand(), whName = whData.warehouse?.name || '', dateStr = getAddisDateStr();
-          const st = getPdfStyleTokens(cfg);
-          const sz = getLockedPageSizeMm(cfg), pw = sz.w * 2.83465, ph = sz.h * 2.83465, orient = pw > ph ? 'l' : 'p';
-          const stagePx = Math.max(760, Math.min(1150, Math.round(sz.w * 3.7795))), pagePxH = Math.round(stagePx * (sz.h / sz.w));
-          const padPx = 14, innerW = stagePx - padPx * 2, renderScale = 1.4;
-          let colgroupHtml = '', headHtml = '', footTableHtml = '', endListRow = '';
-          let subTitle = (cfg.headerSub || '').trim(), tgTypeLine = '', tgSummaryLine = '';
-          const tableStyleExtra = 'table-layout:fixed;', units = [];
-
-          if (isStock) {
-            let movedThisWeek = null;
-            if (!onlyIds && !cfg.stockShowZero && sheetTab === 'ALL' && session?.token) {
-              try {
-                const wb = getPeriodBounds('WEEK');
-                const wr = await callRpc('rpc_get_period_stock_report', { p_token: session.token, p_warehouse_id: currentWhId, p_start: wb.start, p_end: wb.end, p_active_only: false });
-                if (wr?.success) { movedThisWeek = new Set(); (wr.rows || []).forEach((w) => { if (Number(w.in_qty || 0) > 0 || Number(w.out_qty || 0) > 0 || Number(w.adj_net_qty || 0) !== 0) movedThisWeek.add(w.item_id); }); }
-              } catch {}
-            }
-            const baseList = onlyIds ? stockRows.filter((r) => onlyIds.includes(r.item_id)) : stockRows.filter((r) => cfg.stockShowZero || Number(r.closing_qty || 0) > 0 || (movedThisWeek ? movedThisWeek.has(r.item_id) : (Number(r.in_qty || 0) > 0 || Number(r.out_qty || 0) > 0 || Number(r.adj_net_qty || 0) !== 0)));
-            const groups = buildOrderedStockGroups(baseList, ''), cols = getActiveStockCols(cfg, baseList, false);
-            const stockPeriodSub = onlyIds ? t('pdfSelStockSub')(baseList.length)
-              : (sheetTab === 'WEEK' ? t('pdfStockWeekSub') : (sheetTab === 'LAST_WEEK' ? t('pdfStockLastWeekSub') : (sheetTab === 'MONTH' ? t('pdfStockMonthSub') : t('pdfStockSub'))));
-            if (!subTitle) subTitle = stockPeriodSub;
-            tgTypeLine = onlyIds ? `${stockPeriodSub} (Selected Stock PDF)`
-              : (sheetTab === 'WEEK' || sheetTab === 'LAST_WEEK' ? `${stockPeriodSub} (Weekly Master PDF)` : (sheetTab === 'MONTH' ? `${stockPeriodSub} (Monthly Master PDF)` : `${stockPeriodSub} (Master Stock PDF)`));
-            tgSummaryLine = cfg.stockShowZero ? `✅ ${t('pdfCapStockAll')}` : `✅ ${t('pdfCapStockClean')}`;
-            colgroupHtml = buildColgroupHtmlFromPx(cols, cfg, DEFAULT_SHEET_STOCK.colPx);
-            headHtml = `<thead><tr>${cols.map((c) => `<th style="${st.thCss}">${esc(c.lbl)}</th>`).join('')}</tr></thead>`;
-            endListRow = `<tr><td colspan="${cols.length}" style="text-align:center;padding:6px;color:${st.theme.mutedClr};font-size:9.5px;font-weight:700;border:none;">${esc(onlyIds ? t('pdfSelEndList') : t('pdfEndList'))}</td></tr>`;
-
-            let opT = 0, inT = 0, outT = 0, adjT = 0, clT = 0, totalItems = 0;
-            const makeItemTr = (r) => {
-              const opV = Number(r.opening_qty || 0), inV = Number(r.in_qty || 0), outV = Number(r.out_qty || 0), adjV = Number(r.adj_net_qty || 0), clV = Number(r.closing_qty || 0);
-              totalItems++; opT += opV; inT += inV; outT += outV; adjT += adjV; clT += clV;
-              const lowLim = whData.warehouse?.low_limit || 20;
-              const bg = clV === 0 ? st.theme.rowZeroBg : (clV <= lowLim ? st.theme.rowLowBg : st.theme.rowNormalBg);
-              const txtClr = clV === 0 ? st.theme.rowZeroClr : (clV <= lowLim ? st.theme.rowLowClr : st.theme.rowNormalClr);
-              const tds = cols.map((c) => c.k === 'item' ? `<td style="${st.tdTextCss(true)}">${esc(r.item_name)}</td>` : c.k === 'open' ? `<td style="${st.tdNumCss(false)}">${opV.toLocaleString()}</td>` : c.k === 'inq' ? `<td style="${st.tdNumCss(false)}">${inV.toLocaleString()}</td>` : c.k === 'outq' ? `<td style="${st.tdNumCss(false)}">${outV.toLocaleString()}</td>` : c.k === 'adj' ? `<td style="${st.tdNumCss(false)}">${adjV.toLocaleString()}</td>` : `<td style="${st.tdNumCss(true)}">${clV.toLocaleString()}</td>`).join('');
-              return `<tr style="background:${bg};color:${txtClr};">${tds}</tr>`;
-            };
-
-            groups.forEach((grp, gIdx) => {
-              const catTr = `<tr><td colspan="${cols.length}" style="${st.catCss}">${esc(grp.cat)}</td></tr>`;
-              const spTr = gIdx > 0 ? `<tr style="background:${st.theme.spacerBg};"><td colspan="${cols.length}" style="height:6px;border:none;"></td></tr>` : '';
-              let prevLtzKey = null;
-              grp.items.forEach((r, idx) => {
-                const ltz = parseLtzInfo(r.item_name);
-                const ltzSp = (ltz && prevLtzKey && ltz.groupKey !== prevLtzKey) ? `<tr style="background:${st.theme.spacerBg};"><td colspan="${cols.length}" style="height:4px;border-left:${st.border};border-right:${st.border};"></td></tr>` : '';
-                prevLtzKey = ltz ? ltz.groupKey : null;
-                const itemTr = makeItemTr(r);
-                if (idx === 0) { const bundle = []; if (spTr) bundle.push(spTr); bundle.push(catTr, itemTr); units.push({ rows: bundle, noLeadSpacer: gIdx > 0 ? catTr + itemTr : null }); }
-                else units.push({ rows: ltzSp ? [ltzSp, itemTr] : [itemTr] });
-              });
-            });
-            if (!units.length) units.push({ rows: [`<tr><td colspan="${cols.length}" style="text-align:center;padding:24px;color:${st.theme.mutedClr};border:${st.border};">${esc(t('noItems'))}</td></tr>`] });
-            const footTds = cols.map((c) => c.k === 'item' ? `<td style="padding:6px ${st.txtPadX};text-align:${st.txtAlign};white-space:nowrap;">${esc(t('pdfStockTot')(totalItems))}</td>` : c.k === 'open' ? `<td style="padding:6px ${st.numPadX};text-align:${st.numAlign};color:${st.theme.footOpenClr};white-space:nowrap;">${opT.toLocaleString()}</td>` : c.k === 'inq' ? `<td style="padding:6px ${st.numPadX};text-align:${st.numAlign};color:${st.theme.footInClr};white-space:nowrap;">${inT.toLocaleString()}</td>` : c.k === 'outq' ? `<td style="padding:6px ${st.numPadX};text-align:${st.numAlign};color:${st.theme.footOutClr};white-space:nowrap;">${outT.toLocaleString()}</td>` : c.k === 'adj' ? `<td style="padding:6px ${st.numPadX};text-align:${st.numAlign};color:${st.theme.footAdjClr};white-space:nowrap;">${adjT.toLocaleString()}</td>` : `<td style="padding:6px ${st.numPadX};text-align:${st.numAlign};color:${st.theme.footBalClr};white-space:nowrap;">${clT.toLocaleString()}</td>`).join('');
-            footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};${tableStyleExtra}">${colgroupHtml}<tbody><tr style="background:${st.theme.footBg};color:${st.theme.footClr};font-weight:900;border:${st.theme.thBorder};">${footTds}</tr></tbody></table>`;
-          } else {
-            let rawList = onlyIds ? dailyRows.filter((r) => onlyIds.includes(String(r.ledger_id || r.document_id))) : dailyRows;
-            if (todayOnly) rawList = rawList.filter((r) => isRowToday(r.date_str, r.occurred_at));
-            const list = getSortedDailyRows(rawList, true, Boolean(onlyIds || cfg.includeOpeningInDaily)), cols = getActiveDailyCols(cfg, false);
-            const dailyAutoSub = onlyIds ? t('pdfSelDailySub')(list.length) : (todayOnly ? t('pdfTodaySub') : t('pdfDailySub'));
-            if (!subTitle) subTitle = dailyAutoSub;
-            tgTypeLine = onlyIds ? `${dailyAutoSub} (Selected Daily PDF)` : (todayOnly ? `${t('pdfTodaySub')} (Today's Daily PDF)` : `${t('pdfDailySub')} (Full History PDF)`);
-            colgroupHtml = buildColgroupHtmlFromPx(cols, cfg, DEFAULT_SHEET_DAILY.colPx);
-            headHtml = `<thead><tr>${cols.map((c) => `<th style="${st.thCss}">${esc(c.lbl)}</th>`).join('')}</tr></thead>`;
-            endListRow = `<tr><td colspan="${cols.length}" style="text-align:center;padding:6px;color:${st.theme.mutedClr};font-size:9.5px;font-weight:700;border:none;">${esc(onlyIds ? t('pdfSelEndList') : t('pdfEndList'))}</td></tr>`;
-
-            const docGroups = [], gMap = new Map(); let inT = 0, outT = 0;
-            list.forEach((r) => { const dk = String(r.document_id || r.ledger_id); if (!gMap.has(dk)) { const g = []; gMap.set(dk, g); docGroups.push(g); } gMap.get(dk).push(r); });
-            docGroups.forEach((gLines, gIdx) => {
-              const spTr = gIdx > 0 ? `<tr style="background:${st.theme.spacerBg};"><td colspan="${cols.length}" style="height:4px;border-left:${st.border};border-right:${st.border};"></td></tr>` : '';
-              const trs = gLines.map((r, idx) => {
-                const same = idx > 0, isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
-                if (!isV) { inT += Number(r.qty_in || 0); outT += Number(r.qty_out || 0); }
-                const bg = isV ? st.theme.rowZeroBg : (r.doc_type === 'IN' ? st.theme.rowInBg : (r.doc_type === 'ADJ' ? st.theme.rowAdjBg : (r.is_zero_stock ? st.theme.rowLowBg : st.theme.rowNormalBg)));
-                const clr = isV ? st.theme.rowZeroClr : (r.is_zero_stock ? st.theme.rowLowClr : st.theme.rowNormalClr);
-                const tds = cols.map((c) => c.k === 'doc' ? `<td style="${st.tdNumCss(false)}">${esc(same ? '↳' : r.doc_no)}</td>` : c.k === 'item' ? `<td style="${st.tdTextCss(true)}">${esc(isV ? t('voidLabel') : r.item_name)}</td>` : c.k === 'open' ? `<td style="${st.tdNumCss(false)}">${isV ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>` : c.k === 'inq' ? `<td style="${st.tdNumCss(false)}">${!isV && r.qty_in ? Number(r.qty_in).toLocaleString() : ''}</td>` : c.k === 'outq' ? `<td style="${st.tdNumCss(false)}">${!isV && r.qty_out ? Number(r.qty_out).toLocaleString() : ''}</td>` : c.k === 'bal' ? `<td style="${st.tdNumCss(true)}">${isV ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>` : c.k === 'party' ? `<td style="${st.tdTextCss(false)}">${esc(same ? '↳' : r.party_name)}</td>` : c.k === 'ref' ? `<td style="${st.tdNumCss(false)}">${esc(same ? '↳' : displayRef(r.ref_no, r.doc_type))}</td>` : `<td style="${st.tdNumCss(false)}">${esc(same ? '↳' : r.date_str)}</td>`).join('');
-                return `<tr style="background:${bg};color:${clr};">${tds}</tr>`;
-              });
-              if (trs.length <= 8) units.push({ rows: spTr ? [spTr, ...trs] : trs, noLeadSpacer: trs.join('') });
-              else trs.forEach((tr, i) => units.push({ rows: (i === 0 && spTr) ? [spTr, tr] : [tr], noLeadSpacer: tr }));
-            });
-            if (!units.length) units.push({ rows: [`<tr><td colspan="${cols.length}" style="text-align:center;padding:24px;color:${st.theme.mutedClr};border:${st.border};">${esc(t('noItems'))}</td></tr>`] });
-            tgSummaryLine = `📦 ${onlyIds ? t('pdfSelRowsCount')(list.length) : t('pdfRowsCount')(list.length)} | +${inT.toLocaleString()} / -${outT.toLocaleString()}`;
-            const inIdx = cols.findIndex((c) => c.k === 'inq'), outIdx = cols.findIndex((c) => c.k === 'outq'), rightSpan = cols.length - outIdx - 1;
-            const totLbl = onlyIds ? t('pdfSelTotLabel') : t('pdfTotLabel');
-            const rowsLbl = onlyIds ? t('pdfSelRowsCount')(list.length) : t('pdfRowsCount')(list.length);
-            footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};${tableStyleExtra}">${colgroupHtml}<tbody><tr style="background:${st.theme.footBg};color:${st.theme.footClr};font-weight:900;border:${st.theme.thBorder};">
-              <td colspan="${inIdx}" style="padding:6px 8px;text-align:left;white-space:nowrap;">${esc(totLbl)}</td>
-              <td style="padding:6px 4px;text-align:${st.numAlign};color:${st.theme.footInClr};white-space:nowrap;">${inT.toLocaleString()}</td>
-              <td style="padding:6px 4px;text-align:${st.numAlign};color:${st.theme.footOutClr};white-space:nowrap;">${outT.toLocaleString()}</td>
-              ${rightSpan > 1 ? `<td colspan="${rightSpan - 1}" style="padding:6px 4px;text-align:center;color:${st.theme.footOpenClr};white-space:nowrap;">${esc(rowsLbl)}</td><td style="padding:6px 4px;text-align:center;color:${st.theme.footClr};white-space:nowrap;">${dateStr}</td>` : `<td style="padding:6px 4px;text-align:center;color:${st.theme.footClr};white-space:nowrap;">${dateStr}</td>`}
-            </tr></tbody></table>`;
+          let movedThisWeek = null;
+          const showZero = extraOpts.showZeroStock !== undefined ? Boolean(extraOpts.showZeroStock) : Boolean(sheetCfgs.stock.stockShowZero);
+          if (isStock && !onlyIds && !showZero && sheetTab === 'ALL' && session?.token) {
+            try {
+              const wb = getPeriodBounds('WEEK');
+              const wr = await callRpc('rpc_get_period_stock_report', { p_token: session.token, p_warehouse_id: currentWhId, p_start: wb.start, p_end: wb.end, p_active_only: false });
+              if (wr?.success) {
+                movedThisWeek = new Set();
+                (wr.rows || []).forEach((w) => {
+                  if (Number(w.in_qty || 0) > 0 || Number(w.out_qty || 0) > 0 || Number(w.adj_net_qty || 0) !== 0) movedThisWeek.add(w.item_id);
+                });
+              }
+            } catch {}
           }
 
-          const title = `${brand} — ${subTitle} (${dateStr})`;
-          const tgHeader = whName && whName.toLowerCase() !== brand.toLowerCase() ? `📊 [${brand}] — ${whName}` : `📊 [${brand}]`;
-          const tgCaption = `${tgHeader}\n📋 ${t('pdfCapType')}: ${tgTypeLine}\n──────────────────────\n📅 ${t('pdfCapDate')}: ${dateStr}\n${tgSummaryLine}`;
-          const bannerFont = 13.5;
-          const titleBannerHtml = `<div style="${st.bannerCss}padding:7px 8px;text-align:center;font-size:${bannerFont}px;font-weight:900;margin-bottom:2px;">${esc(title)}</div>`;
-          const noteHtml = (cfg.footerNote || '').trim() ? `<div style="margin-top:6px;font-size:10px;font-weight:700;color:${st.theme.mutedClr};text-align:center;">${esc(cfg.footerNote.trim())}</div>` : '';
-          const signHtml = cfg.showSign ? `<div style="display:flex;justify-content:space-between;margin-top:14px;padding:0 10px;font-size:10px;font-weight:800;color:${st.theme.textClr};"><span>${esc(t('pdfSignPrep'))}</span><span>${esc(t('pdfSignApp'))}</span></div>` : '';
-          const finalFooterBlock = `${footTableHtml}${noteHtml}${signHtml}`;
-
-          stage.style.width = `${innerW}px`;
-          stage.innerHTML = `<div id="mHead">${titleBannerHtml}<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};${tableStyleExtra}">${colgroupHtml}${headHtml}</table></div>
-            <div id="mFoot">${finalFooterBlock}</div>
-            <table id="mProbe" style="width:100%;border-collapse:collapse;font-size:${st.fSize};${tableStyleExtra}">${colgroupHtml}<tbody></tbody></table>`;
-
-          const headH = document.getElementById('mHead').offsetHeight, footH = document.getElementById('mFoot').offsetHeight + 22;
-          const maxBodyNormal = Math.max(120, pagePxH - padPx * 2 - headH - 24), maxBodyLast = Math.max(80, maxBodyNormal - footH);
-          const probeBody = document.querySelector('#mProbe tbody');
-          const measured = units.map((u) => { probeBody.innerHTML = u.rows.join(''); return { html: u.rows.join(''), cleanTop: u.noLeadSpacer || u.rows.join(''), h: probeBody.offsetHeight || st.rowH }; });
-
-          const pages = []; let curRows = [], curH = 0;
-          measured.forEach((m) => {
-            if (curRows.length > 0 && curH + m.h > maxBodyNormal) { pages.push({ rows: curRows, usedH: curH }); curRows = [m.cleanTop]; curH = m.h; }
-            else { curRows.push(curRows.length === 0 ? m.cleanTop : m.html); curH += m.h; }
-          });
-          if (curRows.length) pages.push({ rows: curRows, usedH: curH });
-          if (!pages.length) pages.push({ rows: [], usedH: 0 });
-          if (pages[pages.length - 1].usedH > maxBodyLast) pages.push({ rows: [], usedH: 0 });
-
+          const plan = buildDocumentRenderPlan({ ...extraOpts, isStock, onlyIds, todayOnly }, movedThisWeek);
           const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: orient, unit: 'pt', format: [pw, ph], compress: true });
-          const actualW = pdf.internal.pageSize.getWidth(), actualH = pdf.internal.pageSize.getHeight(), totalPages = pages.length;
+          const pdf = new jsPDF({ orientation: plan.orient, unit: 'pt', format: [plan.pw, plan.ph], compress: true });
+          const actualW = pdf.internal.pageSize.getWidth(), actualH = pdf.internal.pageSize.getHeight();
+          const renderScale = plan.stagePx > 950 ? 1.25 : 1.35;
 
-          stage.style.width = `${stagePx}px`;
-          for (let i = 0; i < totalPages; i++) {
-            if (totalPages > 1) showToast(t('pdfProgress')(i + 1, totalPages));
+          stage.style.width = `${plan.stagePx}px`;
+          for (let i = 0; i < plan.totalPages; i++) {
+            if (plan.totalPages > 1) showToast(t('pdfProgress')(i + 1, plan.totalPages));
             await new Promise((r) => setTimeout(r, 15));
-            const isLast = i === totalPages - 1, pRows = pages[i].rows.join('') + (isLast ? endListRow : '');
-            stage.innerHTML = `
-              <div class="pdf-page-box" style="width:${stagePx}px;height:${pagePxH}px;padding:${padPx}px;background:${st.theme.pageBg};color:${st.theme.textClr};">
-                <div>${titleBannerHtml}</div>
-                <div class="pdf-page-body"><table style="width:100%;border-collapse:collapse;font-size:${st.fSize};${tableStyleExtra}">${colgroupHtml}${headHtml}<tbody>${pRows}</tbody></table></div>
-                <div class="pdf-page-foot">${isLast ? finalFooterBlock : ''}<div style="text-align:right;font-size:10px;font-weight:800;color:${st.theme.mutedClr};margin-top:4px;">${i + 1} / ${totalPages}</div></div>
-              </div>`;
-            const canvas = await window.html2canvas(stage.firstElementChild, { scale: renderScale, backgroundColor: st.theme.pageBg, width: stagePx, height: pagePxH, windowWidth: stagePx, windowHeight: pagePxH, scrollX: 0, scrollY: 0 });
-            if (i > 0) pdf.addPage([pw, ph], orient);
-            pdf.addImage(canvas.toDataURL('image/jpeg', 0.78), 'JPEG', 0, 0, actualW, actualH, undefined, 'FAST');
+            stage.innerHTML = plan.renderPageHtml(i);
+            const canvas = await window.html2canvas(stage.firstElementChild, {
+              scale: renderScale, backgroundColor: '#ffffff',
+              width: plan.stagePx, height: plan.pagePxH,
+              windowWidth: plan.stagePx, windowHeight: plan.pagePxH, scrollX: 0, scrollY: 0,
+            });
+            if (i > 0) pdf.addPage([plan.pw, plan.ph], plan.orient);
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.68), 'JPEG', 0, 0, actualW, actualH, undefined, 'FAST');
             canvas.width = 0; canvas.height = 0;
           }
 
-          const dateFile = dateStr.replace(/\//g, '-');
-          const reportType = isStock ? 'STOCK' : (todayOnly ? 'TODAY_DAILY' : 'FULL_DAILY');
-          const fileName = isStock
-            ? `${onlyIds ? 'Selected_Stock' : (sheetTab === 'WEEK' || sheetTab === 'LAST_WEEK' ? 'Weekly_Master' : (sheetTab === 'MONTH' ? 'Monthly_Master' : 'Master_Stock'))}_${dateFile}.pdf`
-            : `${onlyIds ? 'Selected_Daily' : (todayOnly ? 'Daily_Today' : 'Full_History_Daily')}_${dateFile}.pdf`;
           const blob = pdf.output('blob');
 
-          if (deliveryMode === 'download') { pdf.save(fileName); vib([25, 25, 35]); showToast(t('pdfLocal'), 'ok'); return true; }
+          if (deliveryMode === 'download') { pdf.save(plan.fileName); vib([25, 25, 35]); showToast(t('pdfLocal'), 'ok'); return true; }
           if (deliveryMode === 'share') {
             try {
-              const fileObj = new File([blob], fileName, { type: 'application/pdf' });
+              const fileObj = new File([blob], plan.fileName, { type: 'application/pdf' });
               if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-                await navigator.share({ files: [fileObj], title: fileName, text: tgCaption });
+                await navigator.share({ files: [fileObj], title: plan.fileName, text: plan.tgCaption });
                 vib([25, 25, 35]);
                 return true;
               }
             } catch (shErr) {
               if (shErr && shErr.name === 'AbortError') return false;
             }
-            pdf.save(fileName); showToast(t('pdfLocal'), 'ok'); return true;
+            pdf.save(plan.fileName); showToast(t('pdfLocal'), 'ok'); return true;
           }
 
-          if (!session?.token) { pdf.save(fileName); showToast(t('pdfLocal'), 'warn'); return true; }
+          if (!session?.token) { pdf.save(plan.fileName); showToast(t('pdfLocal'), 'warn'); return true; }
+
+          if (isStock && !onlyIds && extraOpts.sendRiskAudit) {
+            try { await callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }); } catch {}
+          }
+
           const ctrl = new AbortController(), upTimer = setTimeout(() => ctrl.abort(), 30000);
           try {
             const fd = new FormData();
-            fd.append('token', session.token); fd.append('warehouse_id', currentWhId);
-            fd.append('report_title', tgCaption); fd.append('caption', tgCaption); fd.append('report_type', reportType);
+            fd.append('token', session.token);
+            fd.append('warehouse_id', currentWhId);
+            fd.append('report_title', plan.bannerTitle);
+            fd.append('report_type', plan.reportType);
+            fd.append('type_label', plan.tgTypeLine);
+            fd.append('footer_note', plan.tgFooterLine);
+            fd.append('brand_label', plan.brand);
             if (channelId) fd.append('channel_id', channelId);
-            fd.append('file', blob, fileName);
-            const rawRes = await fetch(`${SUPABASE_URL}/functions/v1/${BOT_FUNCTION}`, { method: 'POST', signal: ctrl.signal, headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'x-session-token': session.token }, body: fd });
+            fd.append('file', blob, plan.fileName);
+            const rawRes = await fetch(`${SUPABASE_URL}/functions/v1/${BOT_FUNCTION}`, {
+              method: 'POST', signal: ctrl.signal,
+              headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'x-session-token': session.token },
+              body: fd,
+            });
             if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
             const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
             if (res.success) { vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true; }
-            else { pdf.save(fileName); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('pdfLocal')), 'warn'); return true; }
-          } catch { pdf.save(fileName); showToast(t('pdfLocal'), 'warn'); return true; }
+            else { pdf.save(plan.fileName); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('pdfLocal')), 'warn'); return true; }
+          } catch { pdf.save(plan.fileName); showToast(t('pdfLocal'), 'warn'); return true; }
           finally { clearTimeout(upTimer); }
         } catch {
           showToast(t('errGeneric'), 'err');
@@ -7630,6 +8036,7 @@
       document.getElementById('btnClrBasket').innerHTML = ico('trash', 'ic-xs');
       document.getElementById('btnShBack').innerHTML = ico('back');
       document.getElementById('btnShSearch').innerHTML = ico('search');
+      document.getElementById('btnShDocStudio').innerHTML = ico('form');
       document.getElementById('btnShFmt').innerHTML = ico('palette');
       document.getElementById('btnShMenu').innerHTML = ico('more');
       document.getElementById('btnShDone').innerHTML = ico('check');
