@@ -5494,8 +5494,7 @@
       });
       lines.push(`━━━━━━━━━━━━━━━`);
       if (totalKg > 0) lines.push(`⚖️ ${t('mcTotalKg')}: ${formatWeightShort(totalKg)}`);
-      return lines.join('
-');
+      return lines.join('\n');
     }
 
     function buildStockTextReport(rows) {
@@ -5511,8 +5510,7 @@
       });
       lines.push(`━━━━━━━━━━━━━━━`);
       lines.push(`📦 ${t('pdfStockTot')(rows.length)}: ${totBal.toLocaleString()}`);
-      return lines.join('
-');
+      return lines.join('\n');
     }
 
     function openTextShareModal(title, text) {
