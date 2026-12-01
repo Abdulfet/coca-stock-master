@@ -261,10 +261,17 @@
 
     .basket-wrap { display: none; flex: 0 0 auto; max-height: 29vh; flex-direction: column; padding-top: 5px; border-top: 1px solid var(--border); }
     .basket-list { overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; padding-bottom: 2px; }
-    .b-row { height: 42px; background: var(--surface-glass); border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 21px; padding: 4px 8px 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
+    .b-row { min-height: 42px; background: var(--surface-glass); border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 21px; padding: 4px 8px 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
     .b-row.dragging { border-color: var(--teal); background: var(--seg-teal-bg); transform: scale(1.02); }
     .b-drag { min-width: 28px; height: 28px; border-radius: 14px; background: var(--primary); color: #fff; font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; touch-action: none; cursor: grab; }
     .b-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-wt-pill { height: 24px; padding: 0 7px; border-radius: 12px; border: 1px solid rgba(20,184,166,0.38); background: var(--seg-teal-bg); color: var(--teal-ink); font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; white-space: nowrap; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; }
+    .bin-hist-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 11px; font-weight: 800; }
+    .bin-hist-row:last-child { border-bottom: none; }
+    .bin-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 20px; padding: 0 5px; border-radius: 6px; font-size: 10px; font-weight: 900; flex-shrink: 0; }
+    .bin-tag.in { background: var(--seg-in-bg); color: var(--emerald-ink); border: 1px solid var(--emerald); }
+    .bin-tag.out { background: var(--seg-out-bg); color: var(--rose-ink); border: 1px solid var(--rose); }
+    .bin-tag.adj { background: var(--seg-adj-bg); color: var(--primary-ink); border: 1px solid var(--primary); }
     .b-qty { width: 62px; height: 29px; border-radius: 14px; border: 1.5px solid var(--primary); background: var(--surface-deep); color: var(--text); text-align: center; font-size: 12.5px; font-weight: 900; outline: none; }
     .b-qty.over-stock { border-color: var(--rose) !important; background: var(--alert-err-bg) !important; color: var(--alert-err-clr) !important; }
     .b-del { width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--seg-out-bg); color: var(--rose-ink); cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
@@ -286,7 +293,9 @@
     .t-cap-main.dir-in, .t-cap-main.dir-free { border-color: rgba(16,185,129,0.55); }
     .t-cap-main.dir-audit { border-color: rgba(14,165,233,0.55); }
     .t-cap-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+    .t-cap-badges { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .t-cap-badge { font-family: ui-monospace, monospace; font-size: 11px; color: var(--teal-ink); background: var(--seg-teal-bg); padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+    .t-cap-tk-pill { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; color: var(--amber-ink); background: var(--alert-warn-bg); border: 1px solid var(--alert-warn-brd); padding: 1px 6px; border-radius: 9px; display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
     .t-cap-mult { height: 36px; min-width: 58px; padding: 0 10px; border-radius: 18px; border: 1.5px solid var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); font-family: ui-monospace, monospace; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 
     .t-top-actions { display: grid; grid-template-columns: 0.78fr 0.78fr 0.8fr 1.64fr; gap: 5px; margin-bottom: 6px; flex-shrink: 0; transition: opacity 0.16s ease; }
@@ -728,12 +737,6 @@
 
     <!-- ገጽ 2: ዘመናዊ ቆጠራ -->
     <section id="viewTally" class="view">
-      <div class="seg">
-        <button type="button" id="btnTTicket" class="seg-btn teal" onclick="setTallyTab('TICKET')"></button>
-        <button type="button" id="btnTFree" class="seg-btn" onclick="setTallyTab('FREE')"></button>
-        <button type="button" id="btnTAudit" class="seg-btn" onclick="setTallyTab('AUDIT')"></button>
-      </div>
-
       <div id="tallyCapsuleBar" class="t-cap-bar"></div>
 
       <div id="tallyTopActions" class="t-top-actions">
@@ -846,6 +849,7 @@
     <div id="pdfBar" class="pdf-bar">
       <button type="button" class="pdf-pill" id="btnPdfClear" onclick="clearPdfSelection()"></button>
       <div style="display:flex;gap:4px;">
+        <button type="button" class="pdf-pill" id="btnPdfText" onclick="shareSelectedAsText()"></button>
         <button type="button" class="pdf-pill" id="btnPdfDownload" onclick="runSelectedPdf('download', this)"></button>
         <button type="button" class="pdf-pill" id="btnPdfShare" onclick="runSelectedPdf('share', this)"></button>
         <button type="button" class="pdf-send" id="btnPdfSend" onclick="openSelectedSendPicker()"></button>
@@ -1030,10 +1034,21 @@
         swUpdateMsg: 'አዲስ እትም (v21) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
-        tkShort: 'ቲኬት', tkNew: 'አዲስ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
-        tkManageTitle: 'የቲኬት እና የዕቃ ማስተካከያ', freeManageTitle: 'የነጻ ቆጠራ ቅንብር', auditManageTitle: 'የስቶክ ቆጠራ ዕቃ ምርጫ',
+        tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
+        tkManageTitle: 'የቆጠራ ዘዴ እና ቲኬት', freeManageTitle: 'የቆጠራ ዘዴ እና ነጻ ቆጠራ', auditManageTitle: 'የቆጠራ ዘዴ እና ስቶክ ማስተካከያ',
         tkAddModalTitle: 'ወደ ቲኬት ዕቃዎች ጨምር', tkTargetPh: 'ዒላማ ብዛት (0 = ክፍት)',
-        tkNoItems: 'በዚህ ቲኬት ውስጥ ገና ዕቃ አልተመረጠም',
+        unitPc: 'ፍሬ',
+        mLockTab: 'ጊዜ መቆለፊያ',
+        lockStatusLocked: (d) => `እስከ ${d} ድረስ ተቆልፏል`,
+        lockStatusOpen: 'ክፍት ነው — ምንም የሂሳብ ጊዜ አልተቆለፈም',
+        lockDateLbl: 'እስከዚህ ቀን ድረስ ቆልፍ',
+        lockHint: 'ከተመረጠው ቀን እና ከዚያ በፊት ያሉ ሰነዶች እንዳይሰረዙ ወይም እንዳይቀየሩ ይከላከላል።',
+        lockPeriodBtn: 'ጊዜውን ቆልፍ', unlockPeriodBtn: 'መቆለፊያ ክፈት',
+        auditLockTitle: 'የሂሳብ ጊዜ ተቆልፏል', auditUnlockTitle: 'የሂሳብ ጊዜ መቆለፊያ ተከፍቷል',
+        binCardTitle: 'የዕቃ ታሪክ ካርድ', binCardNoMoves: 'ለዚህ ዕቃ ገና እንቅስቃሴ አልተመዘገበም',
+        binCardMovesHead: 'የቅርብ ጊዜ እንቅስቃሴዎች',
+        txtShareBtn: 'ጽሑፍ', txtShareTitle: 'በጽሑፍ አጋራ',
+        tgAppShareBtn: 'ቴሌግራም አፕ', copyTextBtn: 'ኮፒ አድርግ',
         tkUncountedTitle: 'ያልተቆጠሩ ዕቃዎች አሉ',
         tkUncountedAsk: (n) => `በዚህ ቲኬት ውስጥ ገና ያልተቆጠሩ ${n} ዕቃዎች አሉ። የተቆጠሩትን ብቻ መዝግቤ የቀሩትን ቲኬት ውስጥ ላስቀምጥ?`,
         freeLabelPh: 'ማስታወሻ (አማራጭ)', freeTargetPh: 'ዒላማ ብዛት (0 = ክፍት)', freeLockLbl: 'ግቡ ሲሞላ በራሱ ይቆም',
@@ -1228,10 +1243,21 @@
         swUpdateMsg: 'New update (v21) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
-        tkShort: 'Ticket', tkNew: 'New', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
-        tkManageTitle: 'Ticket & Items Setup', freeManageTitle: 'Free Count Setup', auditManageTitle: 'Select Audit Item',
+        tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
+        tkManageTitle: 'Tally Mode & Ticket', freeManageTitle: 'Tally Mode & Free Count', auditManageTitle: 'Tally Mode & Stock Audit',
         tkAddModalTitle: 'Add Items to Ticket', tkTargetPh: 'Target Qty (0 = Open)',
-        tkNoItems: 'No items added to this ticket yet',
+        unitPc: 'pc',
+        mLockTab: 'Period Lock',
+        lockStatusLocked: (d) => `Locked through ${d}`,
+        lockStatusOpen: 'Open — No accounting period locked',
+        lockDateLbl: 'Lock records up to date',
+        lockHint: 'Prevents editing, voiding, or deleting any document on or before the selected date.',
+        lockPeriodBtn: 'Lock Period', unlockPeriodBtn: 'Unlock Period',
+        auditLockTitle: 'Accounting Period Locked', auditUnlockTitle: 'Accounting Period Unlocked',
+        binCardTitle: 'Item Bin Card', binCardNoMoves: 'No ledger movements recorded for this item yet',
+        binCardMovesHead: 'Recent Movements',
+        txtShareBtn: 'Text', txtShareTitle: 'Share Text Report',
+        tgAppShareBtn: 'Telegram App', copyTextBtn: 'Copy Text',
         tkUncountedTitle: 'Uncounted Items Remaining',
         tkUncountedAsk: (n) => `${n} item(s) in this ticket are still uncounted. Post only counted items and keep the remaining items in this ticket?`,
         freeLabelPh: 'Note (optional)', freeTargetPh: 'Target Qty (0 = Open)', freeLockLbl: 'Stop automatically at target',
@@ -1449,7 +1475,7 @@
     function getBasket() { return baskets[entryMode] || (baskets[entryMode] = []); }
     function clearActiveBasket() { baskets[entryMode] = []; }
 
-    let tallyTab = 'TICKET';
+    let tallyTab = 'FREE';
     let carryMult = 5;
     let tickets = [];
     let activeTicketId = '';
@@ -2474,8 +2500,7 @@
         saveTallyState();
       }
       if (racksList.length && !racksList.some((r) => r.code === activeRack)) activeRack = racksList[0].code;
-      ensureDefaultTicket();
-      syncEmptyTicketDocNo();
+      sanitizeTicketsState();
 
       renderDrawerMenu(); renderEntryFilterChips(); renderTiles(); renderBasket(); renderTally(false); renderMap(); updateNavBadges();
     }
@@ -2847,17 +2872,37 @@
       list.innerHTML = '';
       curBasket.forEach((b, i) => {
         const itemObj = (whData.items || []).find((x) => x.id === b.item_id);
+        const unitKg = itemObj ? getItemUnitWeightKg(itemObj) : 0;
+        const lineKg = unitKg > 0 ? unitKg * Math.max(0, Number(b.qty || 0)) : 0;
+        const wtHtml = unitKg > 0
+          ? `<button type="button" class="b-wt-pill">${esc(formatWeightShort(lineKg))}</button>`
+          : '';
         const isOver = entryMode === 'OUT' && itemObj && Number(b.qty || 0) > Number(itemObj.stock || 0);
         const row = document.createElement('div');
         row.className = 'b-row';
         row.innerHTML = `
           <span class="b-drag">${i + 1}</span>
           <span class="b-name">${esc(b.name)} ${b.tally_proof ? `<small style="color:var(--teal);">(${b.tally_proof.strokes.length})</small>` : ''}</span>
+          ${wtHtml}
           <input type="number" class="b-qty ${isOver ? 'over-stock' : ''}" value="${b.qty}" min="1">
           <button type="button" class="b-del">${ico('close', 'ic-xs')}</button>`;
 
         row.querySelector('.b-drag').addEventListener('pointerdown', (e) => startBasketDrag(row, e));
         const qtyEl = row.querySelector('.b-qty');
+        const wtPillEl = row.querySelector('.b-wt-pill');
+        if (wtPillEl) {
+          wtPillEl.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            vib(14);
+            const curIdx = Array.from(list.children).indexOf(row);
+            const curRow = curIdx >= 0 ? curBasket[curIdx] : b;
+            const itO = (whData.items || []).find((x) => x.id === curRow.item_id);
+            const uKg = itO ? getItemUnitWeightKg(itO) : unitKg;
+            const qNow = Math.max(0, Number(curRow.qty || 0));
+            const uFmt = uKg >= 10 ? uKg.toFixed(2) : uKg.toFixed(3);
+            showToast(`${curRow.name} · 1 ${t('unitPc')} = ${uFmt} ${t('kgUnit')} (×${qNow} = ${formatWeightShort(uKg * qNow)})`);
+          });
+        }
         qtyEl.addEventListener('input', (e) => {
           const curIdx = Array.from(list.children).indexOf(row);
           if (curIdx < 0) return;
@@ -2865,6 +2910,8 @@
           const v = raw === '' ? 0 : Math.floor(Number(raw) || 0);
           curBasket[curIdx].qty = v;
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
+          const uKg = itO ? getItemUnitWeightKg(itO) : 0;
+          if (wtPillEl && uKg > 0) wtPillEl.textContent = formatWeightShort(uKg * Math.max(0, v));
           const over = entryMode === 'OUT' && itO && v > Number(itO.stock || 0);
           e.target.classList.toggle('over-stock', Boolean(over || v <= 0));
           if (over) showToast(t('errStockExceed')(itO.name, Number(itO.stock || 0).toLocaleString()), 'err');
@@ -2876,6 +2923,8 @@
           if (Number(curBasket[curIdx].qty || 0) <= 0) curBasket[curIdx].qty = 1;
           e.target.value = String(curBasket[curIdx].qty);
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
+          const uKg = itO ? getItemUnitWeightKg(itO) : 0;
+          if (wtPillEl && uKg > 0) wtPillEl.textContent = formatWeightShort(uKg * Math.max(0, curBasket[curIdx].qty));
           const stillOver = entryMode === 'OUT' && itO && Number(curBasket[curIdx].qty) > Number(itO.stock || 0);
           e.target.classList.toggle('over-stock', Boolean(stillOver));
           updateDockTot();
@@ -2996,9 +3045,11 @@
         driver: raw.driver, plate: raw.plate, kg: raw.kg, note: raw.note,
         custom: { ...(raw.custom || {}) }, items: tkItems, activeItemId: tkItems[0]?.item_id || '',
       };
-      if (tickets.length === 1 && !(tickets[0].items || []).length && !tickets[0].party && !tickets[0].pad) tickets[0] = newTk;
-      else tickets.push(newTk);
-      activeTicketId = id; tallyTab = 'TICKET'; saveTallyState();
+      tickets = (tickets || []).filter((x) => (x.items || []).length > 0);
+      tickets.push(newTk);
+      activeTicketId = id; tallyTab = 'TICKET';
+      if (newTk.activeItemId) applyBundleMultForItem(newTk.activeItemId);
+      saveTallyState();
 
       const prevNum = docNumInt(raw.docNo);
       clearEntryInputs();
@@ -3246,17 +3297,17 @@
     function loadTallyState() {
       const st = loadJson(getTallyStorageKey(), null);
       if (st) {
-        tallyTab = st.tallyTab || 'TICKET'; carryMult = st.carryMult || 5;
+        tallyTab = st.tallyTab || 'FREE'; carryMult = st.carryMult || 5;
         tickets = Array.isArray(st.tickets) ? st.tickets.map(normalizeTicket) : [];
         activeTicketId = st.activeTicketId || '';
         freeTally = { label: '', target: 0, lockTarget: true, strokes: [], ...(st.freeTally || {}) };
         auditTally = st.auditTally || { itemId: '', strokes: [] };
       } else {
-        tallyTab = 'TICKET'; carryMult = 5; tickets = []; activeTicketId = '';
+        tallyTab = 'FREE'; carryMult = 5; tickets = []; activeTicketId = '';
         freeTally = { label: '', target: 0, lockTarget: true, strokes: [] };
         auditTally = { itemId: '', strokes: [] };
       }
-      ensureDefaultTicket();
+      sanitizeTicketsState();
     }
 
     function saveTallyState() {
@@ -3264,22 +3315,25 @@
       updateNavBadges();
     }
 
-    function ensureDefaultTicket() {
+    function sanitizeTicketsState() {
+      const beforeLen = tickets.length;
+      tickets = (tickets || []).filter((x) => Array.isArray(x.items) && x.items.length > 0);
+      let changed = tickets.length !== beforeLen;
       if (!tickets.length) {
-        const id = 'tk_' + Date.now();
-        tickets.push(normalizeTicket({ id, dir: 'OUT', docNo: String(whData.next_doc_num || '') }));
-        activeTicketId = id; saveTallyState();
-      } else if (!tickets.some((x) => x.id === activeTicketId)) activeTicketId = tickets[0].id;
-    }
-
-    function syncEmptyTicketDocNo() {
-      if (tickets.length === 1 && tickets[0].dir === 'OUT' && !tickets[0].items.length && !tickets[0].party && whData.next_doc_num) {
-        tickets[0].docNo = String(whData.next_doc_num);
-        saveTallyState();
+        if (activeTicketId !== '') { activeTicketId = ''; changed = true; }
+        if (tallyTab === 'TICKET') { tallyTab = 'FREE'; changed = true; }
+      } else if (!tickets.some((x) => x.id === activeTicketId)) {
+        activeTicketId = tickets[0].id;
+        changed = true;
       }
+      if (changed) saveTallyState();
     }
 
-    function getActiveTicket() { ensureDefaultTicket(); return tickets.find((x) => x.id === activeTicketId) || tickets[0]; }
+    function getActiveTicket() {
+      if (!tickets.length) return null;
+      return tickets.find((x) => x.id === activeTicketId) || tickets[0];
+    }
+
     function getActiveTicketItem() {
       const tk = getActiveTicket();
       if (!tk || !tk.items.length) return null;
@@ -3288,19 +3342,15 @@
       return it;
     }
 
-    function addNewTicket() {
-      vib(20);
-      const maxDoc = tickets.reduce((m, tk) => Math.max(m, docNumInt(tk.docNo)), Number(whData.last_doc_num || 0));
-      const id = 'tk_' + Date.now() + '_' + Math.floor(Math.random() * 99);
-      tickets.push(normalizeTicket({ id, dir: 'OUT', docNo: maxDoc > 0 ? String(maxDoc + 1) : '' }));
-      activeTicketId = id; saveTallyState(); renderTally(true);
+    function selectTicket(id) {
+      vib(15); workerLastTap = [0, 0, 0, 0];
+      activeTicketId = id; tallyTab = 'TICKET';
+      saveTallyState(); renderTally(true);
       if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal();
     }
 
-    function selectTicket(id) { vib(15); workerLastTap = [0, 0, 0, 0]; activeTicketId = id; saveTallyState(); renderTally(true); if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal(); }
-
     function confirmDeleteActiveTicket() {
-      const tk = getActiveTicket();
+      const tk = getActiveTicket(); if (!tk) return;
       const hasStrokes = (tk.items || []).some((x) => (x.strokes || []).length > 0);
       if (!hasStrokes) { deleteActiveTicketNow(); return; }
       openMainModal(t('del'), `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('confirmDelAsk'))}</div>`,
@@ -3308,10 +3358,23 @@
          <button type="button" class="btn danger" onclick="deleteActiveTicketNow()">${esc(t('del'))}</button>`);
     }
 
-    function deleteActiveTicketNow() { vib(22); undoTallyBuf = null; tickets = tickets.filter((x) => x.id !== activeTicketId); ensureDefaultTicket(); saveTallyState(); renderTally(true); openTallyCapsuleModal(); }
-    function toggleTicketDir() { const tk = getActiveTicket(); tk.dir = tk.dir === 'OUT' ? 'IN' : 'OUT'; vib(16); saveTallyState(); renderTally(true); if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal(); }
-    function updateTicketField(field, val) { const tk = getActiveTicket(); tk[field] = val; saveTallyState(); renderTallyCapsule(); }
-    function updateTicketCustomField(cfId, val) { const tk = getActiveTicket(); if (!tk.custom) tk.custom = {}; tk.custom[cfId] = val; saveTallyState(); }
+    function deleteActiveTicketNow() {
+      vib(22); undoTallyBuf = null;
+      tickets = tickets.filter((x) => x.id !== activeTicketId);
+      sanitizeTicketsState();
+      saveTallyState(); renderTally(true);
+      if (tickets.length) openTallyCapsuleModal();
+      else closeMainModal();
+    }
+
+    function toggleTicketDir() {
+      const tk = getActiveTicket(); if (!tk) return;
+      tk.dir = tk.dir === 'OUT' ? 'IN' : 'OUT'; vib(16);
+      saveTallyState(); renderTally(true);
+      if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal();
+    }
+    function updateTicketField(field, val) { const tk = getActiveTicket(); if (!tk) return; tk[field] = val; saveTallyState(); renderTallyCapsule(); }
+    function updateTicketCustomField(cfId, val) { const tk = getActiveTicket(); if (!tk) return; if (!tk.custom) tk.custom = {}; tk.custom[cfId] = val; saveTallyState(); }
 
     function cycleTicketItem(delta) {
       const tk = getActiveTicket(); if (!tk || tk.items.length <= 1) return;
@@ -3321,18 +3384,35 @@
       saveTallyState(); renderTally(true);
     }
 
+    function applyBundleMultForItem(itemId) {
+      const it = (whData.items || []).find((x) => x.id === itemId);
+      const bdl = it ? Math.floor(Number(it.pieces_per_bundle || 0)) : 0;
+      if (bdl > 1) carryMult = bdl;
+    }
+
     function selectTicketItem(itemId, keepModal = false) {
-      const tk = getActiveTicket(); tk.activeItemId = itemId; workerLastTap = [0, 0, 0, 0]; vib(15); saveTallyState(); renderTally(true);
+      const tk = getActiveTicket(); if (!tk) return;
+      tk.activeItemId = itemId; workerLastTap = [0, 0, 0, 0]; vib(15);
+      applyBundleMultForItem(itemId);
+      saveTallyState(); renderTally(true);
       if (!keepModal) closeMainModal(); else openTallyCapsuleModal();
     }
 
-    function setTallyTab(tab) { tallyTab = tab; workerLastTap = [0, 0, 0, 0]; undoTallyBuf = null; vib(16); saveTallyState(); renderTally(true); }
+    function setTallyTab(tab, reopenModal = false) {
+      if (tab === 'TICKET' && !tickets.length) tab = 'FREE';
+      tallyTab = tab; workerLastTap = [0, 0, 0, 0]; undoTallyBuf = null; vib(16);
+      saveTallyState(); renderTally(true);
+      if (reopenModal) openTallyCapsuleModal();
+    }
 
     function renderTallyCapsule() {
       const bar = document.getElementById('tallyCapsuleBar'); if (!bar) return;
       const multBtn = `<button type="button" class="t-cap-mult" onclick="openCarryMultModal()">×${carryMult} ▾</button>`;
+      const pendingTkBadge = tickets.length > 0
+        ? `<span class="t-cap-tk-pill">${ico('truck', 'ic-xs')}<span>${tickets.length}</span></span>`
+        : '';
 
-      if (tallyTab === 'TICKET') {
+      if (tallyTab === 'TICKET' && tickets.length > 0) {
         const tk = getActiveTicket();
         const tkIdx = Math.max(0, tickets.findIndex((x) => x.id === tk.id));
         const tkName = (tk.dir === 'OUT' && tk.docNo) ? tk.docNo : `${t('tkShort')} ${tkIdx + 1}`;
@@ -3348,46 +3428,59 @@
           ${hasMulti ? `<button type="button" class="t-cap-nav" onclick="cycleTicketItem(-1)">◀</button>` : ''}
           <button type="button" class="t-cap-main ${dirCls}" onclick="openTallyCapsuleModal()">
             <span class="t-cap-txt">${ico('truck', 'ic-xs')}<span>${esc(tkName)}</span><span style="opacity:0.45;">·</span><span style="color:var(--muted);font-size:10px;">${esc(dirTag)}</span>${itemPart}</span>
-            <span class="t-cap-badge">${esc(stat)} ▾</span>
+            <span class="t-cap-badges"><span class="t-cap-badge">${esc(stat)} ▾</span></span>
           </button>
           ${hasMulti ? `<button type="button" class="t-cap-nav" onclick="cycleTicketItem(1)">▶</button>` : ''}
           ${multBtn}`;
         return;
       }
 
-      if (tallyTab === 'FREE') {
-        const cnt = sumStrokes(freeTally.strokes), hasTrg = freeTally.target > 0;
-        const stat = hasTrg ? `${cnt}/${freeTally.target}` : String(cnt);
-        const lbl = (freeTally.label || '').trim() || t('tFree');
+      if (tallyTab === 'AUDIT') {
+        const it = (whData.items || []).find((x) => x.id === auditTally.itemId);
+        const itName = it ? it.name : t('tAudit');
+        const sysBal = it ? `${t('tSysBal')}: ${Number(it.stock).toLocaleString()}` : '-';
         bar.innerHTML = `
-          <button type="button" class="t-cap-main dir-free" onclick="openTallyCapsuleModal()">
-            <span class="t-cap-txt">${ico('tally', 'ic-xs')}<span>${esc(lbl)}</span></span>
-            <span class="t-cap-badge">${esc(stat)} ▾</span>
+          <button type="button" class="t-cap-main dir-audit" onclick="openTallyCapsuleModal()">
+            <span class="t-cap-txt">${ico('search', 'ic-xs')}<span>${esc(itName)}</span></span>
+            <span class="t-cap-badges">${pendingTkBadge}<span class="t-cap-badge">${esc(sysBal)} ▾</span></span>
           </button>
           ${multBtn}`;
         return;
       }
 
-      const it = (whData.items || []).find((x) => x.id === auditTally.itemId);
-      const itName = it ? it.name : t('auditManageTitle');
-      const sysBal = it ? `${t('tSysBal')}: ${Number(it.stock).toLocaleString()}` : '-';
+      const cnt = sumStrokes(freeTally.strokes), hasTrg = freeTally.target > 0;
+      const stat = hasTrg ? `${cnt}/${freeTally.target}` : String(cnt);
+      const lbl = (freeTally.label || '').trim() || t('tFree');
       bar.innerHTML = `
-        <button type="button" class="t-cap-main dir-audit" onclick="openTallyCapsuleModal()">
-          <span class="t-cap-txt">${ico('search', 'ic-xs')}<span>${esc(itName)}</span></span>
-          <span class="t-cap-badge">${esc(sysBal)} ▾</span>
+        <button type="button" class="t-cap-main dir-free" onclick="openTallyCapsuleModal()">
+          <span class="t-cap-txt">${ico('tally', 'ic-xs')}<span>${esc(lbl)}</span></span>
+          <span class="t-cap-badges">${pendingTkBadge}<span class="t-cap-badge">${esc(stat)} ▾</span></span>
         </button>
         ${multBtn}`;
     }
 
+    function buildTallyModeSwitcherHtml() {
+      const hasTk = tickets.length > 0;
+      return `
+        <div class="seg" style="margin-bottom:2px;">
+          ${hasTk ? `<button type="button" class="seg-btn ${tallyTab === 'TICKET' ? 'teal' : ''}" onclick="setTallyTab('TICKET',true)">${ico('truck', 'ic-xs')}<span>${esc(t('tTicket'))}</span><span class="mode-badge">${tickets.length}</span></button>` : ''}
+          <button type="button" class="seg-btn ${tallyTab === 'FREE' ? 'in' : ''}" onclick="setTallyTab('FREE',true)">${esc(t('tFree'))}</button>
+          <button type="button" class="seg-btn ${tallyTab === 'AUDIT' ? 'adj' : ''}" onclick="setTallyTab('AUDIT',true)">${esc(t('tAudit'))}</button>
+        </div>`;
+    }
+
     function openTallyCapsuleModal() {
       vib(16);
-      if (tallyTab === 'TICKET') {
+      sanitizeTicketsState();
+      const modeSwitchHtml = buildTallyModeSwitcherHtml();
+
+      if (tallyTab === 'TICKET' && tickets.length > 0) {
         const tk = getActiveTicket();
         const tkTabsHtml = tickets.map((x, i) => {
           const label = (x.dir === 'OUT' && x.docNo) ? x.docNo : `${t('tkShort')} ${i + 1}`;
           const sub = x.party ? ` · ${x.party.slice(0, 8)}` : '';
           return `<button type="button" class="tk-tab ${x.id === activeTicketId ? 'active' : ''}" onclick="selectTicket('${escJs(x.id)}')">${ico('truck', 'ic-xs')}<span>${esc(label + sub)}</span></button>`;
-        }).join('') + `<button type="button" class="tk-tab add" onclick="addNewTicket()">+ ${esc(t('tkNew'))}</button>`;
+        }).join('');
 
         const customHtml = renderCustomFieldsHtml(tk.dir, '', tk.custom || {}, "updateTicketCustomField('__ID__',this.value)");
         let formInputsHtml = '';
@@ -3428,7 +3521,8 @@
         }).join('') + `<button type="button" class="tk-pill add" onclick="openTicketAddItemModal()">+ ${esc(t('tkAddItem'))}</button>`;
 
         openMainModal(t('tkManageTitle'), `
-          <div class="sub-card"><div class="ticket-bar">${tkTabsHtml}</div></div>
+          ${modeSwitchHtml}
+          ${tickets.length > 1 ? `<div class="sub-card"><div class="ticket-bar">${tkTabsHtml}</div></div>` : ''}
           <div class="sub-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <button type="button" class="seg-btn ${tk.dir === 'OUT' ? 'out' : 'in'}" style="max-width:110px;height:30px;" onclick="toggleTicketDir()">${esc(tk.dir === 'OUT' ? t('tkDirOut') : t('tkDirIn'))} ⇄</button>
@@ -3441,26 +3535,28 @@
         return;
       }
 
-      if (tallyTab === 'FREE') {
-        openMainModal(t('freeManageTitle'), `
+      if (tallyTab === 'AUDIT') {
+        const sorted = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
+        openMainModal(t('auditManageTitle'), `
+          ${modeSwitchHtml}
           <div class="sub-card">
-            <input type="text" id="modFreeLbl" class="inp" value="${esc(freeTally.label || '')}" placeholder="${esc(t('freeLabelPh'))}">
-            <input type="number" id="modFreeTrg" class="inp mono" min="0" inputmode="numeric" value="${freeTally.target > 0 ? freeTally.target : ''}" placeholder="${esc(t('freeTargetPh'))}">
-            <label class="chk-row"><input type="checkbox" id="modFreeLk" ${freeTally.lockTarget ? 'checked' : ''}><span>${esc(t('freeLockLbl'))}</span></label>
+            <input type="text" id="audModFilter" class="inp" placeholder="${esc(t('searchPh'))}" oninput="onSmartDimInput(this); filterAuditItemSel(this.value)">
+            <select id="audModSel" class="sel">${sorted.map((it) => `<option value="${esc(it.id)}" ${it.id === auditTally.itemId ? 'selected' : ''}>${esc(it.name)} (${it.stock})</option>`).join('')}</select>
           </div>`,
           `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
-           <button type="button" class="btn teal" onclick="saveFreeModal()">${esc(t('save'))}</button>`);
+           <button type="button" class="btn teal" onclick="applyAuditItemPick()">${esc(t('ok'))}</button>`);
         return;
       }
 
-      const sorted = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
-      openMainModal(t('auditManageTitle'), `
+      openMainModal(t('freeManageTitle'), `
+        ${modeSwitchHtml}
         <div class="sub-card">
-          <input type="text" id="audModFilter" class="inp" placeholder="${esc(t('searchPh'))}" oninput="onSmartDimInput(this); filterAuditItemSel(this.value)">
-          <select id="audModSel" class="sel">${sorted.map((it) => `<option value="${esc(it.id)}" ${it.id === auditTally.itemId ? 'selected' : ''}>${esc(it.name)} (${it.stock})</option>`).join('')}</select>
+          <input type="text" id="modFreeLbl" class="inp" value="${esc(freeTally.label || '')}" placeholder="${esc(t('freeLabelPh'))}">
+          <input type="number" id="modFreeTrg" class="inp mono" min="0" inputmode="numeric" value="${freeTally.target > 0 ? freeTally.target : ''}" placeholder="${esc(t('freeTargetPh'))}">
+          <label class="chk-row"><input type="checkbox" id="modFreeLk" ${freeTally.lockTarget ? 'checked' : ''}><span>${esc(t('freeLockLbl'))}</span></label>
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
-         <button type="button" class="btn teal" onclick="applyAuditItemPick()">${esc(t('ok'))}</button>`);
+         <button type="button" class="btn teal" onclick="saveFreeModal()">${esc(t('save'))}</button>`);
     }
 
     function saveFreeModal() {
@@ -3501,16 +3597,30 @@
     function openInTally(itemId) {
       vib(18);
       const it = (whData.items || []).find((x) => x.id === itemId); if (!it) return;
+      let tk = getActiveTicket();
+      if (!tk || tk.dir !== entryMode) {
+        const raw = readEntryRawFields();
+        const maxDoc = tickets.reduce((m, x) => Math.max(m, docNumInt(x.docNo)), Number(whData.last_doc_num || 0));
+        const defDoc = entryMode === 'OUT' ? (raw.docNo || (maxDoc > 0 ? String(maxDoc + 1) : String(whData.next_doc_num || ''))) : raw.docNo;
+        const id = 'tk_' + Date.now() + '_' + Math.floor(Math.random() * 99);
+        tk = normalizeTicket({
+          id, dir: entryMode, docNo: defDoc, party: raw.party, pad: raw.pad,
+          driver: raw.driver, plate: raw.plate, kg: raw.kg, note: raw.note,
+          custom: { ...(raw.custom || {}) }, items: [], activeItemId: itemId,
+        });
+        tickets.push(tk);
+        activeTicketId = id;
+      }
       tallyTab = 'TICKET';
-      const tk = getActiveTicket();
-      if (!tk.items.length) tk.dir = entryMode;
       if (!tk.items.some((x) => x.item_id === itemId)) tk.items.push({ item_id: it.id, name: it.name, target: 0, strokes: [] });
-      tk.activeItemId = itemId; saveTallyState(); switchView('tally');
+      tk.activeItemId = itemId;
+      applyBundleMultForItem(itemId);
+      saveTallyState(); switchView('tally');
     }
 
     function openTicketAddItemModal() {
       vib(16);
-      const tk = getActiveTicket();
+      const tk = getActiveTicket(); if (!tk) { closeMainModal(); return; }
       const sorted = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
       const itemOpts = sorted.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.stock})</option>`).join('');
       const listHtml = tk.items.map((x) => `
@@ -3544,7 +3654,7 @@
       const itemId = document.getElementById('tkModSel')?.value;
       const it = (whData.items || []).find((x) => x.id === itemId); if (!it) return;
       const target = Math.max(0, Math.floor(Number(document.getElementById('tkModTarget').value || 0)));
-      const tk = getActiveTicket();
+      const tk = getActiveTicket(); if (!tk) return;
       const ex = tk.items.find((x) => x.item_id === itemId);
       if (ex) ex.target = target; else tk.items.push({ item_id: it.id, name: it.name, target, strokes: [] });
       tk.activeItemId = itemId; vib(20); saveTallyState(); renderTally(true); openTicketAddItemModal();
@@ -3552,9 +3662,15 @@
 
     function removeTicketItem(itemId) {
       vib(16); undoTallyBuf = null;
-      const tk = getActiveTicket();
+      const tk = getActiveTicket(); if (!tk) return;
       tk.items = tk.items.filter((x) => x.item_id !== itemId);
       if (tk.activeItemId === itemId) tk.activeItemId = tk.items[0]?.item_id || '';
+      if (!tk.items.length) {
+        tickets = tickets.filter((x) => x.id !== tk.id);
+        sanitizeTicketsState();
+        saveTallyState(); closeMainModal(); renderTally(true);
+        return;
+      }
       saveTallyState(); renderTally(true); openTicketAddItemModal();
     }
 
@@ -3565,7 +3681,7 @@
         return { strokes: auditTally.strokes, target: it ? Number(it.stock) : 0, stockCap: null, itemName: it?.name || '', hardStop: false, isAudit: true, dir: 'AUDIT', enabled: Boolean(it) };
       }
       const tk = getActiveTicket(), item = getActiveTicketItem();
-      if (!item) return { strokes: [], target: 0, stockCap: null, itemName: '', hardStop: false, isAudit: false, dir: tk.dir, enabled: false };
+      if (!tk || !item) return { strokes: [], target: 0, stockCap: null, itemName: '', hardStop: false, isAudit: false, dir: 'OUT', enabled: false };
       const whItem = (whData.items || []).find((x) => x.id === item.item_id);
       const stockCap = tk.dir === 'OUT' && whItem ? Math.max(0, Number(whItem.stock || 0)) : null;
       return { strokes: item.strokes, target: Number(item.target || 0), stockCap, itemName: item.name, hardStop: tk.dir === 'OUT', isAudit: false, dir: tk.dir, enabled: true };
@@ -3614,7 +3730,7 @@
     function addTallyStroke(customQty = null, workerIdx = null) {
       if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return false; }
       const ctx = getActiveStrokeContext();
-      if (!ctx.enabled) { openTicketAddItemModal(); return false; }
+      if (!ctx.enabled) { openTallyCapsuleModal(); return false; }
 
       const now = Date.now();
       if (customQty === null) {
@@ -3766,6 +3882,7 @@
       }
 
       const tk = getActiveTicket();
+      if (!tk) return;
       const countedItems = tk.items
         .map((x) => ({ item_id: x.item_id, qty: sumStrokes(x.strokes), tally_proof: { mode: tk.dir, strokes: x.strokes } }))
         .filter((x) => x.qty > 0);
@@ -3783,7 +3900,7 @@
             if (tk.dir === 'OUT' && prevN > 0) tk.docNo = String(prevN + 1);
           } else {
             tickets = tickets.filter((x) => x.id !== tk.id);
-            ensureDefaultTicket();
+            sanitizeTicketsState();
           }
           saveTallyState(); renderTally(true);
         }, btnEl);
@@ -3818,9 +3935,7 @@
     }
 
     function renderTally(forceTrigger = false) {
-      document.getElementById('btnTTicket').className = 'seg-btn' + (tallyTab === 'TICKET' ? ' teal' : '');
-      document.getElementById('btnTFree').className = 'seg-btn' + (tallyTab === 'FREE' ? ' in' : '');
-      document.getElementById('btnTAudit').className = 'seg-btn' + (tallyTab === 'AUDIT' ? ' adj' : '');
+      sanitizeTicketsState();
       updateQuickVoiceBtn();
 
       document.getElementById('btnTCommit').innerHTML = tallyTab === 'TICKET'
@@ -3865,8 +3980,8 @@
         box.className = 't-visual';
         box.innerHTML = `
           <div class="t-empty-cta">
-            <div style="color:var(--muted);font-size:12px;font-weight:800;">${esc(t('tkNoItems'))}</div>
-            <button type="button" class="t-empty-btn" onclick="openTicketAddItemModal()">${ico('plus', 'ic-sm')}<span>${esc(t('tkAddItem'))}</span></button>
+            <div style="color:var(--muted);font-size:12px;font-weight:800;">${esc(t('noItems'))}</div>
+            <button type="button" class="t-empty-btn" onclick="openTallyCapsuleModal()">${ico('search', 'ic-sm')}<span>${esc(t('auditManageTitle'))}</span></button>
           </div>`;
         return;
       }
@@ -4015,9 +4130,15 @@
       const isTargetDoneLock = Boolean(ctx.enabled && ctx.hardStop && ctx.target > 0 && sumStrokes(ctx.strokes) >= ctx.target);
       const effMult = pendingOddFinishQty > 0 ? pendingOddFinishQty : carryMult;
       const isOddFin = pendingOddFinishQty > 0;
-      const sig = `${tallyCfg.carriers}|${tallyCfg.triggerMode}|${effMult}|${isOddFin}|${isTargetDoneLock}|${lang}`;
-      if (!force && sig === lastTriggerSig) { if (tallyCfg.carriers >= 2 && !isTargetDoneLock) updateMultiCarrierCounts(); return; }
+      const isDisabled = !ctx.enabled;
+      const sig = `${tallyCfg.carriers}|${tallyCfg.triggerMode}|${effMult}|${isOddFin}|${isTargetDoneLock}|${isDisabled}|${lang}`;
+      if (!force && sig === lastTriggerSig) { if (tallyCfg.carriers >= 2 && !isTargetDoneLock && !isDisabled) updateMultiCarrierCounts(); return; }
       lastTriggerSig = sig;
+
+      if (isDisabled) {
+        area.innerHTML = `<button type="button" class="tap-btn" disabled>${ico('search', 'ic-sm')}<span>${esc(t('noItems'))}</span></button>`;
+        return;
+      }
 
       if (isTargetDoneLock) {
         area.innerHTML = `<button type="button" class="tap-btn done-lock" disabled>${ico('check', 'ic-sm')}<span>${esc(t('stopAlert'))}</span></button>`;
@@ -4729,7 +4850,9 @@
               if (c.k === 'outq') return `<td class="c-num${cSel}">${Number(r.out_qty || 0).toLocaleString()}</td>`;
               if (c.k === 'adj') return `<td class="c-num${cSel}">${Number(r.adj_net_qty || 0).toLocaleString()}</td>`;
               if (c.k === 'bal') return `<td class="c-num c-bold${cSel}">${Number(r.closing_qty || 0).toLocaleString()}</td>`;
-              return `<td style="text-align:center;">${isBrAdm ? `<button type="button" class="icon-btn" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditStockItemModal('${escJs(r.item_id)}')">${ico('edit', 'ic-xs')}</button>` : ''}</td>`;
+              const histBtn = `<button type="button" class="icon-btn accent" style="width:24px;height:22px;" onclick="event.stopPropagation();openItemBinCardModal('${escJs(r.item_id)}')">${ico('clock', 'ic-xs')}</button>`;
+              const editBtn = isBrAdm ? `<button type="button" class="icon-btn" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditStockItemModal('${escJs(r.item_id)}')">${ico('edit', 'ic-xs')}</button>` : '';
+              return `<td style="text-align:center;"><div class="act-pair">${histBtn}${editBtn}</div></td>`;
             }).join('');
 
             bodyRows.push(`<tr class="${cls}" onclick="togglePdfRow('stock','${escJs(r.item_id)}',this)"><td class="sh-rn">${rn++}</td>${tds}</tr>`);
@@ -5125,6 +5248,7 @@
           </div>
           <div id="edAppendedWrap" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
+        <button type="button" class="btn primary" style="height:36px;" onclick="openDocTextShareModal(['${escJs(docId)}'])">${ico('send', 'ic-sm')}<span>${esc(t('txtShareTitle'))}</span></button>
         <button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(head.doc_no)}','${escJs(head.party_name)}')">${esc(t('voidDocBtn'))}</button>
         ${isBrAdm ? `<button type="button" class="btn hard-del" onclick="promptHardDeleteDoc('${escJs(docId)}','${escJs(head.doc_no)}')">${ico('trash', 'ic-sm')}<span>${esc(t('hardDelBtn'))}</span></button>` : ''}`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
@@ -5269,9 +5393,179 @@
           </div>
           <span class="lbl-sm" style="color:var(--teal);">${esc(t('itemAdjHint'))}</span>
         </div>
+        <button type="button" class="btn primary" style="height:36px;" onclick="openItemBinCardModal('${escJs(itemId)}')">${ico('clock', 'ic-sm')}<span>${esc(t('binCardTitle'))}</span></button>
         <button type="button" class="btn danger" onclick="verifyDeleteStockItem('${escJs(itemId)}','${escJs(it.name)}')">${ico('trash', 'ic-sm')}<span>${esc(t('itemDelBtn'))}</span></button>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" onclick="verifySaveStockItem('${escJs(itemId)}','${escJs(it.name)}')">${esc(t('save'))}</button>`);
+    }
+
+    // ==================== የዕቃ ታሪክ ካርድ (Item Bin Card) ====================
+    async function openItemBinCardModal(itemId) {
+      vib(18);
+      const it = (whData.items || []).find((x) => x.id === itemId);
+      if (!it) return;
+      if (!dailyRows.length && navigator.onLine && session?.token && currentWhId) {
+        try {
+          const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId });
+          if (res?.success) dailyRows = res.rows || [];
+        } catch {}
+      }
+      const moves = (dailyRows || [])
+        .filter((r) => r.item_id === itemId && !r.is_voided && r.status !== 'VOIDED' && r.doc_type !== 'VOID')
+        .slice()
+        .reverse();
+      const inTot = moves.reduce((s, r) => s + Number(r.qty_in || 0), 0);
+      const outTot = moves.reduce((s, r) => s + Number(r.qty_out || 0), 0);
+      const curStock = Number(it.stock || 0);
+      const unitKg = getItemUnitWeightKg(it);
+      const totKg = unitKg > 0 ? unitKg * curStock : 0;
+      const slots = (it.slots || []).filter(Boolean);
+
+      const listHtml = moves.length ? moves.slice(0, 60).map((r) => {
+        const isIn = Number(r.qty_in || 0) > 0;
+        const isAdj = r.doc_type === 'ADJ';
+        const tagCls = isAdj ? 'adj' : (isIn ? 'in' : 'out');
+        const tagTxt = isAdj ? 'ማስ' : (isIn ? 'ገ' : 'መ');
+        const qty = isIn ? `+${Number(r.qty_in).toLocaleString()}` : `-${Number(r.qty_out || 0).toLocaleString()}`;
+        const balStr = `${Number(r.opening_bal || 0).toLocaleString()} ➔ ${Number(r.closing_bal || 0).toLocaleString()}`;
+        return `
+          <div class="bin-hist-row">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="bin-tag ${tagCls}">${tagTxt}</span>
+              <div style="display:flex;flex-direction:column;min-width:0;">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.doc_no)} · ${esc(r.party_name || '-')}</span>
+                <span class="lbl-sm">${esc(r.date_str || '')}</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;font-family:ui-monospace,monospace;">
+              <span style="color:${isIn ? 'var(--emerald)' : 'var(--rose-ink)'};font-weight:900;">${esc(qty)}</span>
+              <span class="lbl-sm">${esc(balStr)}</span>
+            </div>
+          </div>`;
+      }).join('') : `<div style="text-align:center;color:var(--muted);font-size:11.5px;padding:12px 0;">${esc(t('binCardNoMoves'))}</div>`;
+
+      openMainModal(`${t('binCardTitle')} — ${it.name}`, `
+        <div class="sub-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="lbl-sm">${esc(it.category_name || '')}${slots.length ? ` · 📍 ${esc(slots.join(', '))}` : ''}</span>
+            ${unitKg > 0 ? `<span class="lbl-sm" style="color:var(--teal);">${unitKg.toFixed(2)} ${esc(t('kgUnit'))} · ${esc(formatWeightShort(totKg))}</span>` : ''}
+          </div>
+          <div class="calc-res-grid">
+            <div class="calc-kpi"><span class="calc-kpi-lbl">+ ${esc(t('tkDirIn'))}</span><span class="calc-kpi-val" style="color:var(--emerald);">${inTot.toLocaleString()}</span></div>
+            <div class="calc-kpi"><span class="calc-kpi-lbl">- ${esc(t('tkDirOut'))}</span><span class="calc-kpi-val" style="color:var(--rose-ink);">${outTot.toLocaleString()}</span></div>
+            <div class="calc-kpi"><span class="calc-kpi-lbl">${esc(t('sPdfMap').bal)}</span><span class="calc-kpi-val hi">${curStock.toLocaleString()}</span></div>
+          </div>
+        </div>
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(t('binCardMovesHead'))} (${moves.length})</span>
+          ${listHtml}
+        </div>`,
+        `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
+         <button type="button" class="btn teal" onclick="closeMainModal();openInTally('${escJs(itemId)}')">${ico('tally', 'ic-sm')}<span>${esc(t('countBtn'))}</span></button>`);
+    }
+
+    // ==================== ፈጣን የቴሌግራም አፕ ጽሑፍ ማጋሪያ / ኮፒ ====================
+    let lastShareTextBuf = '';
+
+    function buildDailyTextReport(rows) {
+      const brand = whData.warehouse?.name || getActiveBrand();
+      const dateStr = getAddisDateStr();
+      const ordered = getSortedDailyRows(rows, true, true);
+      if (!ordered.length) return '';
+      const lines = [`📦 ${brand} — ${dateStr}`, `━━━━━━━━━━━━━━━`];
+      let idx = 0, totalKg = 0;
+      ordered.forEach((r) => {
+        const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
+        idx++;
+        if (isV) {
+          lines.push(`${idx}. ❌ ${r.doc_no} — ${t('voidLabel')}`);
+          return;
+        }
+        const isIn = Number(r.qty_in || 0) > 0;
+        const pfx = r.doc_type === 'ADJ' ? '⚖️' : (isIn ? 'ገ' : 'መ');
+        const qty = isIn ? Number(r.qty_in) : Number(r.qty_out || 0);
+        const it = (whData.items || []).find((x) => x.id === r.item_id);
+        const uKg = it ? getItemUnitWeightKg(it) : 0;
+        if (uKg > 0) totalKg += uKg * qty;
+        const balFlow = `${Number(r.opening_bal || 0).toLocaleString()} ➔ ${Number(r.closing_bal || 0).toLocaleString()}`;
+        const partyPart = r.party_name && r.party_name !== '-' ? ` | ${r.party_name}` : '';
+        lines.push(`${idx}. ${pfx} ${r.doc_no} | ${r.item_name} (${isIn ? '+' : '-'}${qty.toLocaleString()})`);
+        lines.push(`   ${balFlow}${partyPart}`);
+      });
+      lines.push(`━━━━━━━━━━━━━━━`);
+      if (totalKg > 0) lines.push(`⚖️ ${t('mcTotalKg')}: ${formatWeightShort(totalKg)}`);
+      return lines.join('
+');
+    }
+
+    function buildStockTextReport(rows) {
+      const brand = whData.warehouse?.name || getActiveBrand();
+      const dateStr = getAddisDateStr();
+      if (!rows.length) return '';
+      const lines = [`📊 ${brand} — ${dateStr}`, `━━━━━━━━━━━━━━━`];
+      let totBal = 0;
+      rows.forEach((r, i) => {
+        const cl = Number(r.closing_qty || 0);
+        totBal += cl;
+        lines.push(`${i + 1}. ${r.item_name} — ${cl.toLocaleString()}`);
+      });
+      lines.push(`━━━━━━━━━━━━━━━`);
+      lines.push(`📦 ${t('pdfStockTot')(rows.length)}: ${totBal.toLocaleString()}`);
+      return lines.join('
+');
+    }
+
+    function openTextShareModal(title, text) {
+      if (!text) { showToast(t('noItems'), 'warn'); return; }
+      lastShareTextBuf = text;
+      vib(18);
+      openMainModal(title || t('txtShareTitle'), `
+        <textarea id="txtSharePreview" class="txtarea" style="height:210px;" readonly>${esc(text)}</textarea>
+        ${navigator.share ? `<button type="button" class="btn primary" style="height:36px;" onclick="shareViaSystemText()">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>` : ''}`,
+        `<button type="button" class="btn muted" onclick="copyShareTextNow()">${esc(t('copyTextBtn'))}</button>
+         <button type="button" class="btn teal" onclick="openNativeTelegramShare()">${ico('send', 'ic-sm')}<span>${esc(t('tgAppShareBtn'))}</span></button>`);
+    }
+
+    function openDocTextShareModal(docIds) {
+      const rows = (dailyRows || []).filter((r) => docIds.includes(r.document_id));
+      openTextShareModal(t('txtShareTitle'), buildDailyTextReport(rows));
+    }
+
+    function shareSelectedAsText() {
+      const ids = Object.keys(selectedPdfIds);
+      if (!ids.length) return;
+      if (pdfSelectType === 'stock') {
+        const rows = (stockRows || []).filter((r) => ids.includes(r.item_id));
+        openTextShareModal(t('txtShareTitle'), buildStockTextReport(rows));
+      } else {
+        const rows = (dailyRows || []).filter((r) => ids.includes(String(r.ledger_id || r.document_id)));
+        openTextShareModal(t('txtShareTitle'), buildDailyTextReport(rows));
+      }
+    }
+
+    async function copyShareTextNow() {
+      if (!lastShareTextBuf) return;
+      vib(16);
+      try {
+        await navigator.clipboard.writeText(lastShareTextBuf);
+        showToast(t('mcCopied'), 'ok');
+      } catch {
+        const ta = document.getElementById('txtSharePreview');
+        if (ta) { ta.select(); try { document.execCommand('copy'); showToast(t('mcCopied'), 'ok'); } catch {} }
+      }
+    }
+
+    function openNativeTelegramShare() {
+      if (!lastShareTextBuf) return;
+      vib(20);
+      const url = `tg://msg?text=${encodeURIComponent(lastShareTextBuf)}`;
+      window.location.href = url;
+    }
+
+    async function shareViaSystemText() {
+      if (!lastShareTextBuf || !navigator.share) return;
+      vib(18);
+      try { await navigator.share({ text: lastShareTextBuf }); } catch {}
     }
 
     function verifySaveStockItem(itemId, oldName) {
@@ -6005,11 +6299,34 @@
 
     async function openAuditHubModal(tab = 'RISK') {
       const pendCnt = Number(whData.pending_adjustments_count || 0);
+      const isOrgAdm = whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
       const tabsHtml = `
         <div class="seg" style="margin-bottom:2px;">
           <button type="button" class="seg-btn ${tab === 'RISK' ? 'teal' : ''}" onclick="openAuditHubModal('RISK')">${esc(t('mRiskTab'))}</button>
           <button type="button" class="seg-btn ${tab === 'APPROVALS' ? 'teal' : ''}" onclick="openAuditHubModal('APPROVALS')"><span>${esc(t('mApprovalsTab'))}</span>${pendCnt ? `<span class="mode-badge">${pendCnt}</span>` : ''}</button>
+          ${isOrgAdm ? `<button type="button" class="seg-btn ${tab === 'LOCK' ? 'teal' : ''}" onclick="openAuditHubModal('LOCK')">${ico('lock', 'ic-xs')}<span>${esc(t('mLockTab'))}</span></button>` : ''}
         </div>`;
+
+      if (tab === 'LOCK' && isOrgAdm) {
+        const lockedUntil = whData.warehouse?.locked_until || '';
+        const [dd, mm, yyyy] = getAddisDateStr().split('/');
+        const todayIso = `${yyyy}-${mm}-${dd}`;
+        openMainModal(t('mAuditHub'), `
+          ${tabsHtml}
+          <div class="sub-card">
+            <div style="font-size:12px;font-weight:900;color:${lockedUntil ? 'var(--amber)' : 'var(--emerald)'};">
+              ${ico('lock', 'ic-xs')} ${esc(lockedUntil ? t('lockStatusLocked')(lockedUntil) : t('lockStatusOpen'))}
+            </div>
+            <span class="lbl-sm">${esc(t('lockDateLbl'))}</span>
+            <input type="date" id="inpLockUntil" class="inp mono" value="${esc(lockedUntil || todayIso)}">
+            <span class="lbl-sm">${esc(t('lockHint'))}</span>
+          </div>`,
+          `${lockedUntil
+            ? `<button type="button" class="btn danger" onclick="verifyUnlockPeriod()">${esc(t('unlockPeriodBtn'))}</button>`
+            : `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>`}
+           <button type="button" class="btn teal" onclick="verifyLockPeriod()">${ico('lock', 'ic-sm')}<span>${esc(t('lockPeriodBtn'))}</span></button>`);
+        return;
+      }
 
       if (tab === 'APPROVALS') {
         try {
@@ -6042,14 +6359,14 @@
       const lowHtml = lows.length ? `
         <div class="sub-card">
           <b style="font-size:11.5px;color:var(--amber);">${esc(t('riskLowHead'))} (${lows.length})</b>
-          ${lows.slice(0, 15).map((x) => `<div class="risk-row"><span>${esc(x.name)}</span><span style="color:var(--amber);font-family:ui-monospace,monospace;">${Number(x.stock || 0).toLocaleString()}</span></div>`).join('')}
+          ${lows.slice(0, 15).map((x) => `<div class="risk-row" style="cursor:pointer;" onclick="openItemBinCardModal('${escJs(x.id)}')"><span>${esc(x.name)}</span><span style="color:var(--amber);font-family:ui-monospace,monospace;">${Number(x.stock || 0).toLocaleString()}</span></div>`).join('')}
           ${lows.length > 15 ? `<div class="lbl-sm" style="text-align:center;padding-top:3px;">+${lows.length - 15} ...</div>` : ''}
         </div>` : '';
 
       const zeroHtml = zeros.length ? `
         <div class="sub-card">
           <b style="font-size:11.5px;color:var(--rose);">${esc(t('riskZeroHead'))} (${zeros.length})</b>
-          ${zeros.slice(0, 15).map((x) => `<div class="risk-row"><span>${esc(x.name)}</span><span style="color:var(--rose);font-family:ui-monospace,monospace;">0</span></div>`).join('')}
+          ${zeros.slice(0, 15).map((x) => `<div class="risk-row" style="cursor:pointer;" onclick="openItemBinCardModal('${escJs(x.id)}')"><span>${esc(x.name)}</span><span style="color:var(--rose);font-family:ui-monospace,monospace;">0</span></div>`).join('')}
           ${zeros.length > 15 ? `<div class="lbl-sm" style="text-align:center;padding-top:3px;">+${zeros.length - 15} ...</div>` : ''}
         </div>` : '';
 
@@ -6066,6 +6383,40 @@
           const res = await callRpc('rpc_review_adjustment', { p_token: session.token, p_adjustment_id: id, p_approve: approve });
           if (res.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); await openAuditHubModal('APPROVALS'); }
           else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
+    function verifyLockPeriod() {
+      const dt = document.getElementById('inpLockUntil')?.value?.trim();
+      if (!dt) return;
+      promptSecurityVerify(true, async (actor) => {
+        try {
+          const res = await callRpc('rpc_manage_warehouse', {
+            p_token: session.token, p_action: 'LOCK_PERIOD',
+            p_payload: { warehouse_id: currentWhId, locked_until: dt },
+          });
+          if (!res?.success) { showToast(mapRpcError(res?.error), 'err'); return; }
+          sendAuditLog(t('auditLockTitle'), dt, t('lockStatusLocked')(dt), actor.full_name);
+          showToast(t('savedOk'), 'ok');
+          await loadWarehouseData(currentWhId);
+          openAuditHubModal('LOCK');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
+    function verifyUnlockPeriod() {
+      promptSecurityVerify(true, async (actor) => {
+        try {
+          const res = await callRpc('rpc_manage_warehouse', {
+            p_token: session.token, p_action: 'UNLOCK_PERIOD',
+            p_payload: { warehouse_id: currentWhId },
+          });
+          if (!res?.success) { showToast(mapRpcError(res?.error), 'err'); return; }
+          sendAuditLog(t('auditUnlockTitle'), '', t('lockStatusOpen'), actor.full_name);
+          showToast(t('savedOk'), 'ok');
+          await loadWarehouseData(currentWhId);
+          openAuditHubModal('LOCK');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
@@ -7252,9 +7603,6 @@
       document.getElementById('btnSendToTally').innerHTML = `${ico('tally', 'ic-xs')}<span>${esc(t('btnToTally'))}</span>`;
       updateSearchClearBtn();
 
-      document.getElementById('btnTTicket').textContent = t('tTicket');
-      document.getElementById('btnTFree').textContent = t('tFree');
-      document.getElementById('btnTAudit').textContent = t('tAudit');
       document.getElementById('lblTCounted').textContent = t('counted');
       document.getElementById('lblTStrokes').textContent = t('tLoads');
       document.getElementById('lblTRemQty').textContent = t('tRemQty');
@@ -7266,6 +7614,7 @@
       document.getElementById('inpShSearch').placeholder = sheetTab === 'DAILY' ? t('dailySearchPh') : t('stockSearchPh');
       document.getElementById('inpMapSearch').placeholder = t('mapSearchPh');
       document.getElementById('btnPdfClear').textContent = t('pdfClear');
+      document.getElementById('btnPdfText').textContent = t('txtShareBtn');
       document.getElementById('btnPdfDownload').textContent = t('pdfDown');
       document.getElementById('btnPdfShare').textContent = t('pdfShare');
     }
