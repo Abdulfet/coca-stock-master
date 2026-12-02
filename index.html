@@ -671,7 +671,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v22.2</span>
+          <span class="ver-pill">v22.3</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1060,7 +1060,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v22.2) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v22.3) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1151,6 +1151,7 @@
         docPageLbl: (i, tot) => `ገጽ ${i} / ${tot}`,
         docSendBot: 'ቴሌግራም (ቦት)', docAllChOpt: 'ሁሉም የቴሌግራም ቻናሎች',
         docDownPhoto: 'ፎቶ አውርድ', docPhotoLoading: 'HD ፎቶ በመዘጋጀት ላይ...', docPhotoSaved: 'ፎቶው ስልኩ ላይ ወርዷል',
+        photoCapCopied: 'መግለጫው ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ማድረግ ይችላሉ', photoCapBtn: 'መግለጫ ላክ',
         docColTxtClr: 'የተመረጠው አምድ ጽሑፍ ቀለም', docResetColFmt: 'የአምድ ቅርጸት አጽዳ',
         pdfPhotoBtn: 'ፎቶ',
         pdfTodayBtn: 'የዛሬው ብቻ', pdfFullBtn: 'ሙሉ ታሪክ',
@@ -1330,7 +1331,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v22.2) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v22.3) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1421,6 +1422,7 @@
         docPageLbl: (i, tot) => `Page ${i} / ${tot}`,
         docSendBot: 'Telegram (Bot)', docAllChOpt: 'All Telegram Channels',
         docDownPhoto: 'Download Photo', docPhotoLoading: 'Rendering HD Photo...', docPhotoSaved: 'Photo saved locally',
+        photoCapCopied: 'Caption copied — Paste in Telegram if multi-photo drops it', photoCapBtn: 'Send Caption',
         docColTxtClr: 'Selected Column Text Color', docResetColFmt: 'Clear Column Style',
         pdfPhotoBtn: 'Photo',
         pdfTodayBtn: 'Today Only', pdfFullBtn: 'Full History',
@@ -2263,22 +2265,26 @@
     }
 
     function showToast(msg, typeOrUndo = null, maybeUndo = null) {
-      let kind = '', undoCb = null;
-      if (typeof typeOrUndo === 'function') undoCb = typeOrUndo;
-      else if (typeof typeOrUndo === 'string') { kind = typeOrUndo; undoCb = maybeUndo; }
+      let kind = '', actCb = null, actLabel = t('undo');
+      if (typeof typeOrUndo === 'function') actCb = typeOrUndo;
+      else if (typeof typeOrUndo === 'string') {
+        kind = typeOrUndo;
+        if (typeof maybeUndo === 'function') actCb = maybeUndo;
+        else if (maybeUndo && typeof maybeUndo.fn === 'function') { actCb = maybeUndo.fn; actLabel = maybeUndo.label || t('undo'); }
+      }
 
       document.querySelectorAll('.toast').forEach((e) => e.remove());
       const el = document.createElement('div');
       el.className = 'toast' + (kind === 'err' ? ' t-err' : (kind === 'warn' ? ' t-warn' : (kind === 'ok' ? ' t-ok' : '')));
       el.innerHTML = `<span>${esc(msg)}</span>`;
-      if (undoCb) {
+      if (actCb) {
         const b = document.createElement('button');
-        b.className = 'toast-btn'; b.textContent = t('undo');
-        b.onclick = () => { vib(18); el.remove(); undoCb(); };
+        b.className = 'toast-btn'; b.textContent = actLabel;
+        b.onclick = () => { vib(18); el.remove(); actCb(); };
         el.appendChild(b);
       }
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), undoCb ? 4500 : (kind === 'err' ? 3200 : 2400));
+      setTimeout(() => el.remove(), actCb ? 5500 : (kind === 'err' ? 3200 : 2400));
     }
 
     function updateNavBadges() {
@@ -2767,6 +2773,19 @@
         const activeWhs = res.org_warehouses.filter((w) => w.is_active !== false);
         populateWarehouseSelector(activeWhs);
         if (session) { session.warehouses = activeWhs; saveJson(SESSION_KEY, session); }
+      } else if (res.warehouse?.id && res.warehouse?.name && session?.warehouses?.length) {
+        let whRenamed = false;
+        session.warehouses = session.warehouses.map((w) => {
+          if (w.id === res.warehouse.id && w.name !== res.warehouse.name) {
+            whRenamed = true;
+            return { ...w, name: res.warehouse.name, brand_title: res.warehouse.brand_title || w.brand_title, tagline: res.warehouse.tagline || w.tagline };
+          }
+          return w;
+        });
+        if (whRenamed) {
+          saveJson(SESSION_KEY, session);
+          populateWarehouseSelector(session.warehouses);
+        }
       }
       applyBrandDisplay();
       renderRecentPartiesDatalist();
@@ -6591,6 +6610,8 @@
       const st = getPdfStyleTokens(cfg);
       const thm = st.theme;
       const brand = getActiveBrand(), whName = whData.warehouse?.name || '', dateStr = getAddisDateStr();
+      const isDarkExport = cfg.stylePreset === 'dark';
+      const brandWithWh = whName && whName.toLowerCase() !== brand.toLowerCase() ? `${brand} — ${whName}` : brand;
       const sz = useCustomPage ? getLockedPageSizeMm(cfg) : (isSharp ? { w: 210, h: 315 } : (template === 'WIDE_A4' ? { w: 297, h: 210 } : { w: 210, h: 297 }));
       const pw = sz.w * 2.83465, ph = sz.h * 2.83465;
       const stagePx = useCustomPage ? Math.max(560, Math.min(1200, Math.round(sz.w * 3.78))) : (isSharp ? 794 : (template === 'WIDE_A4' ? 1122 : 794));
@@ -6630,7 +6651,7 @@
         const stockSub = customTitle || (onlyIds
           ? t('pdfSelStockSub')(baseList.length)
           : (sheetTab === 'WEEK' ? t('pdfStockWeekSub') : (sheetTab === 'LAST_WEEK' ? t('pdfStockLastWeekSub') : (sheetTab === 'MONTH' ? t('pdfStockMonthSub') : t('pdfStockAllSub')))));
-        bannerTitle = `📊 ${brand} — ${stockSub} (${dateStr})`;
+        bannerTitle = `📊 ${brandWithWh} · ${stockSub} (${dateStr})`;
         tgTypeLine = onlyIds
           ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የስቶክ ዕቃዎች${isPhoto ? ' (ፎቶ)' : ' PDF'}`
           : (sheetTab === 'MONTH'
@@ -6728,7 +6749,7 @@
 
         const dailySub = customTitle || (onlyIds ? t('pdfSelDailySub')(list.length) : (todayOnly ? t('pdfTodaySub') : t('pdfDailySub')));
         const banIco = onlyIds ? '📋' : (todayOnly ? '📋' : '📚');
-        bannerTitle = `${banIco} ${brand} — ${dailySub} (${dateStr})`;
+        bannerTitle = `${banIco} ${brandWithWh} · ${dailySub} (${dateStr})`;
         tgTypeLine = onlyIds
           ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የዕለታዊ ኦዲት${isPhoto ? ' (ፎቶ)' : ' PDF'}`
           : (todayOnly
@@ -6824,34 +6845,52 @@
         var sharedColgroup = colgroupHtml;
       }
 
-      const headerBlockHtml = isSharp
-        ? `<div style="background:${bannerBg};color:${bannerClr};height:34px;line-height:34px;padding:0 10px;text-align:center;font-size:13px;font-weight:900;border:${brd};border-bottom:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(bannerTitle)}</div>`
-        : `<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #0284c7;padding-bottom:7px;margin-bottom:8px;">
+      const hdrInk = isDarkExport ? '#f8fafc' : '#0f172a';
+      const hdrSubInk = isDarkExport ? '#94a3b8' : '#475569';
+      const hdrAccent = isDarkExport ? '#38bdf8' : '#0284c7';
+      const noteBg = isDarkExport ? '#131c2e' : '#f8fafc';
+      const noteBrd = isDarkExport ? '#334155' : '#cbd5e1';
+      const noteClr = isDarkExport ? '#e2e8f0' : '#334155';
+      const signLineClr = isDarkExport ? '#64748b' : '#475569';
+
+      const buildHeaderBlock = (pageIdx, pageCount) => {
+        const pgTag = pageCount > 1 ? ` · ${t('docPageLbl')(pageIdx + 1, pageCount)}` : '';
+        if (isSharp && isPhoto && pageIdx === 0) {
+          return `<div style="background:${bannerBg};color:${bannerClr};padding:8px 12px;border:${brd};border-bottom:none;display:flex;flex-direction:column;gap:3px;text-align:center;">
+            <div style="font-size:15px;font-weight:900;letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📊 ${esc(brandWithWh)}</div>
+            <div style="font-size:11.5px;font-weight:800;color:${thm.thClr};opacity:0.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📋 ${esc(tgTypeLine)} · 📅 ${dateStr}${esc(pgTag)}</div>
+          </div>`;
+        }
+        if (isSharp) {
+          return `<div style="background:${bannerBg};color:${bannerClr};height:34px;line-height:34px;padding:0 10px;text-align:center;font-size:12.5px;font-weight:900;border:${brd};border-bottom:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(bannerTitle + pgTag)}</div>`;
+        }
+        return `<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid ${hdrAccent};padding-bottom:7px;margin-bottom:8px;">
              <div>
-               <div style="font-size:17px;font-weight:900;color:#0f172a;letter-spacing:0.3px;">${esc(brand)}</div>
-               <div style="font-size:9.5px;font-weight:800;color:#0284c7;">${esc(getActiveTagline())}</div>
+               <div style="font-size:17px;font-weight:900;color:${hdrInk};letter-spacing:0.3px;">${esc(brand)}</div>
+               <div style="font-size:9.5px;font-weight:800;color:${hdrAccent};">${esc(getActiveTagline())}</div>
              </div>
              <div style="text-align:right;line-height:1.35;">
-               <div style="font-size:12px;font-weight:900;color:#0f172a;">${esc(bannerTitle.replace(/^[^\w\u1200-\u137F]+\s*/, ''))}</div>
-               <div style="font-size:9.5px;font-weight:800;color:#475569;">${esc(whName)} · ${dateStr}</div>
+               <div style="font-size:12px;font-weight:900;color:${hdrInk};">${esc(tgTypeLine)}</div>
+               <div style="font-size:9.5px;font-weight:800;color:${hdrSubInk};">${esc(whName)} · ${dateStr}${esc(pgTag)}</div>
              </div>
            </div>`;
+      };
 
       const noteHtml = footerNote
-        ? `<div style="margin-top:6px;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;font-size:10px;font-weight:800;color:#334155;">📝 ${esc(footerNote)}</div>`
+        ? `<div style="margin-top:6px;padding:5px 8px;background:${noteBg};border:1px solid ${noteBrd};border-radius:4px;font-size:10px;font-weight:800;color:${noteClr};">📝 ${esc(footerNote)}</div>`
         : '';
 
       const signHtml = showSign
-        ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;padding:6px 4px 2px;font-size:10px;font-weight:800;color:#0f172a;">
-             <div><div style="border-bottom:1px solid #475569;padding-bottom:14px;margin-bottom:3px;">${esc(t('pdfSignPrep'))} <b>${esc(preparedBy)}</b></div></div>
-             <div><div style="border-bottom:1px solid #475569;padding-bottom:14px;margin-bottom:3px;">${esc(t('pdfSignApp'))} <b>${esc(approvedBy)}</b></div></div>
-             <div><div style="border-bottom:1px solid #475569;padding-bottom:14px;margin-bottom:3px;">${esc(t('docSignRecv'))}</div></div>
+        ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;padding:6px 4px 2px;font-size:10px;font-weight:800;color:${hdrInk};">
+             <div><div style="border-bottom:1px solid ${signLineClr};padding-bottom:14px;margin-bottom:3px;">${esc(t('pdfSignPrep'))} <b>${esc(preparedBy)}</b></div></div>
+             <div><div style="border-bottom:1px solid ${signLineClr};padding-bottom:14px;margin-bottom:3px;">${esc(t('pdfSignApp'))} <b>${esc(approvedBy)}</b></div></div>
+             <div><div style="border-bottom:1px solid ${signLineClr};padding-bottom:14px;margin-bottom:3px;">${esc(t('docSignRecv'))}</div></div>
            </div>`
         : '';
 
       const stage = document.getElementById('pdfStage');
       stage.style.width = `${innerW}px`;
-      stage.innerHTML = `<div id="mHead">${headerBlockHtml}<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${headHtml}</table></div>
+      stage.innerHTML = `<div id="mHead">${buildHeaderBlock(0, 2)}<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${headHtml}</table></div>
         <div id="mFoot">${footTableHtml}${noteHtml}${signHtml}</div>
         <table id="mProbe" style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}<tbody></tbody></table>`;
 
@@ -6859,7 +6898,7 @@
       const footH = document.getElementById('mFoot').offsetHeight + 36;
       // Smart height ceiling: Photo mode allows slightly taller single shot (~1320px), SHARP PDF uses 315mm (1191px) so non-fullscreen phones NEVER crop the footer!
       const pageCapH = isPhoto && isSharp ? 1320 : maxPagePxH;
-      const maxBodyNormal = Math.max(180, pageCapH - padY * 2 - headH - (isSharp ? 8 : 22));
+      const maxBodyNormal = Math.max(180, pageCapH - padY * 2 - headH - 22);
       const maxBodyLast = Math.max(120, maxBodyNormal - footH);
       const probeBody = document.querySelector('#mProbe tbody');
       const measured = units.map((u) => {
@@ -6916,12 +6955,12 @@
         const cushionHtml = isLast
           ? `<div style="flex:1;min-height:28px;background:${thm.pageBg};border-left:${brd};border-right:${brd};border-bottom:none;display:flex;align-items:center;justify-content:center;padding:4px 0;color:${thm.mutedClr};font-size:10px;font-weight:800;">${esc(endDividerTxt)}</div>`
           : '';
-        const pageNumHtml = !isSharp
-          ? `<div style="text-align:right;font-size:9.5px;font-weight:800;color:${thm.mutedClr};margin-top:4px;">${esc(t('docPageLbl')(pageIdx + 1, totalPages))}</div>`
+        const pageNumHtml = (!isSharp || totalPages > 1)
+          ? `<div style="text-align:right;font-size:9.5px;font-weight:800;color:${thm.mutedClr};margin-top:4px;">${esc(whName ? `${whName} · ` : '')}${esc(t('docPageLbl')(pageIdx + 1, totalPages))}</div>`
           : '';
         return `
           <div class="pdf-page-box" style="width:${stagePx}px;height:${thisPageH}px;padding:${padY}px ${padX}px;background:${thm.pageBg};color:${thm.textClr};display:flex;flex-direction:column;">
-            <div>${headerBlockHtml}</div>
+            <div>${buildHeaderBlock(pageIdx, totalPages)}</div>
             <div style="display:flex;flex-direction:column;${isLast ? 'flex:1;' : ''}overflow:hidden;">
               <table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${headHtml}<tbody>${pRows}</tbody></table>
               ${cushionHtml}
@@ -7018,10 +7057,21 @@
               vib([25, 25, 35]); showToast(t('docPhotoSaved'), 'ok'); return true;
             }
             if (deliveryMode === 'share') {
+              const isMultiPhoto = imgFiles.length > 1;
+              if (isMultiPhoto) {
+                try { await navigator.clipboard.writeText(plan.tgCaption); } catch {}
+              }
               try {
                 if (navigator.canShare && navigator.canShare({ files: imgFiles })) {
                   await navigator.share({ files: imgFiles, title: imgFiles[0].name, text: plan.tgCaption });
-                  vib([25, 25, 35]); return true;
+                  vib([25, 25, 35]);
+                  if (isMultiPhoto) {
+                    const capCopy = plan.tgCaption;
+                    setTimeout(() => {
+                      showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), capCopy) });
+                    }, 350);
+                  }
+                  return true;
                 }
               } catch (shErr) {
                 if (shErr && shErr.name === 'AbortError') return false;

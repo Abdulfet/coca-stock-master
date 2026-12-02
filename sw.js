@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v22-2';
+const CACHE = 'erp-shell-v22-3';
 const FAST_FALLBACK_MS = 4500;
 const CDN_TIMEOUT_MS = 12000;
 
@@ -40,7 +40,6 @@ function fetchWithTimeout(req, init, timeoutMs) {
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE).then(async (cache) => {
-      // ዋናው የመተግበሪያ ቅርፊት ሙሉ በሙሉ ካልወረደ አሮጌውን የሚሠራ ካሽ እንዳያጠፋ ግዴታ ያደርጋል
       await Promise.all(
         SHELL_ASSETS.map(async (u) => {
           const res = await fetch(u, { cache: 'no-store' });
@@ -48,7 +47,6 @@ self.addEventListener('install', (e) => {
           await cache.put(u, res);
         })
       );
-      // የፒዲኤፍ ላይብረሪዎች ኔትወርክ ቢዘገይም መጫኑን አያስቆሙም
       await Promise.all(
         CDN_ASSETS.map((u) =>
           fetchWithTimeout(u, {}, CDN_TIMEOUT_MS)
@@ -86,12 +84,10 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Supabase API እና የአማርኛ ድምፅ ፋይሎች በቀጥታ እንዲያልፉ (በ IndexedDB ስለሚቀመጡ)
   if (url.hostname.includes('supabase.co') || url.pathname.includes('/voice/')) {
     return;
   }
 
-  // html2canvas እና jsPDF — Cache-First
   if (url.hostname === 'cdnjs.cloudflare.com') {
     e.respondWith(
       caches.match(req).then((hit) =>
@@ -110,10 +106,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // ከራሱ ዶሜይን ውጭ ያሉ ማንኛውንም ጥያቄዎች ካሽ አታድርግ
   if (url.origin !== self.location.origin) return;
 
-  // Network-First with Non-Aborting Fallback: በዝግተኛ 3G ላይ ካሽ ፈጥኖ ያሳያል፤ ከበስተጀርባ አዲሱን እትም ያድሳል
   e.respondWith(
     (async () => {
       const netPromise = fetch(req, { cache: 'no-store' }).then((res) => {
