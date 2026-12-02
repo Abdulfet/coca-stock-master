@@ -696,7 +696,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.1</span>
+          <span class="ver-pill">v23.2</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1061,9 +1061,9 @@
       mode: 'MOBILE', widthMm: 210, heightMm: 315, fontSizePx: 11, bold: true, italic: false, wrap: false,
       stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 4,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin',
-      colPx: { doc: 75, item: 150, open: 78, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 82 },
+      colPx: { doc: 75, item: 150, open: 78, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 82, rec: 96 },
       colStyles: {},
-      headerSub: '', footerNote: '', showSign: false, showOpening: true, showParty: true, showRef: true, showDate: true, includeOpeningInDaily: false,
+      headerSub: '', footerNote: '', showSign: false, showOpening: true, showParty: true, showRef: true, showDate: true, showRecorder: true, includeOpeningInDaily: false,
     };
 
     const DEFAULT_UI_CFG = { showDailyActions: false, showStockActions: false, alwaysHideBottomNav: false };
@@ -1086,7 +1086,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.1) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.2) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1111,7 +1111,7 @@
         btnToTally: 'ቆጠራ', sentToTally: 'ወደ ቆጠራ ገጽ ተልኳል',
         docPh: 'ሰነድ ቁ.', partyOutPh: 'ደንበኛ', partyInPh: 'አቅራቢ', driverPh: 'ሹፌር', platePh: 'ታርጋ ቁጥር',
         refOutPh: 'ፓድ ቁ.', padPrefix: 'ፓድ ቁ.', kgUnit: 'ኪ.ግ', kgPh: 'ክብደት (ኪ.ግ)', notePh: 'ማስታወሻ',
-        searchPh: 'ዕቃ ፈልግ... (32rx0.8 ➔ 32Ø×0.8)', qtyPh: 'ብዛት', dailySearchPh: 'ሰነድ፣ ዕቃ፣ ደንበኛ ወይም ቀን ፈልግ...',
+        searchPh: 'ዕቃ ፈልግ... (32rx0.8 ➔ 32Ø×0.8)', qtyPh: 'ብዛት', dailySearchPh: 'ሰነድ፣ ዕቃ፣ ደንበኛ፣ መዝጋቢ ወይም ቀን ፈልግ...',
         stockSearchPh: 'ዕቃ ወይም ካቴጎሪ ፈልግ...', mapSearchPh: 'በካርታው ላይ ዕቃ ፈልግ...',
         countBtn: 'ቁጠር', perCarry: 'በአንድ ሸክም ብዛት', other: 'ሌላ',
         counted: 'የተቆጠረ', tLoaded: 'የተጫነ', tUnloaded: 'የተራገፈ', tLoads: 'ሸክም',
@@ -1157,7 +1157,7 @@
         errStockExceed: (n, s) => `«${n}» በመጋዘን ያለው ${s} ፍሬ ብቻ ነው`,
         errNeedQty: 'ብዛት ያስገቡ',
         fillAvailBtn: (n) => `${n} አስገባ`,
-        dPdfMap: { doc: 'የሰነድ ቁጥር', item: 'የዕቃው አይነት', open: 'ያለው ብዛት', inq: 'የገባ', outq: 'የወጣ', bal: 'ቀሪ', party: 'ደንበኛ / አቅራቢ', ref: 'ፓድ / ታርጋ', date: 'ቀን' },
+        dPdfMap: { doc: 'የሰነድ ቁጥር', item: 'የዕቃው አይነት', open: 'ያለው ብዛት', inq: 'የገባ', outq: 'የወጣ', bal: 'ቀሪ', party: 'ደንበኛ / አቅራቢ', ref: 'ፓድ / ታርጋ', date: 'ቀን', rec: 'መዝጋቢ' },
         sPdfMap: { item: 'የዕቃ አይነት', open: 'መነሻ', inq: 'የገባ (+)', outq: 'የወጣ (-)', adj: 'ማስተካከያ', bal: 'ቀሪ' },
         pdfDailySub: 'ሙሉ የታሪክ ዕለታዊ ሪፖርት', pdfTodaySub: 'የዛሬው ዕለታዊ ሪፖርት', pdfStockSub: 'ሳምንታዊ ማስተር ስቶክ ሪፖርት',
         pdfStockWeekSub: 'ሳምንታዊ ማስተር ስቶክ ሪፖርት', pdfStockLastWeekSub: 'ያለፈው ሳምንት ማስተር ስቶክ ሪፖርት', pdfStockMonthSub: 'ወርሃዊ ማስተር ስቶክ ሪፖርት',
@@ -1244,7 +1244,7 @@
         pdfBrdThin: 'ቀጭን', pdfBrdMed: 'መካከለኛ', pdfBrdBold: 'ደማቅ',
         pdfHeaderSubPh: 'ተጨማሪ የራስጌ መግለጫ (አማራጭ)', pdfFooterNotePh: 'የግርጌ ማስታወሻ (አማራጭ)',
         pdfChkSign: 'የፊርማ መስመር አሳይ', pdfChkOpen: 'መነሻ ብዛት አሳይ', pdfChkParty: 'ደንበኛ / አቅራቢ አሳይ',
-        pdfChkRef: 'ፓድ / ታርጋ አሳይ', pdfChkDate: 'ቀን አሳይ', pdfChkZero: 'ቀድሞ ዜሮ የቆዩትንም በስቶክ አሳይ',
+        pdfChkRef: 'ፓድ / ታርጋ አሳይ', pdfChkDate: 'ቀን አሳይ', pdfChkRec: 'መዝጋቢ አሳይ', docRecordedBy: 'መዝጋቢ', pdfChkZero: 'ቀድሞ ዜሮ የቆዩትንም በስቶክ አሳይ',
         pdfChkIncOpen: 'በዕለታዊ ላይ መነሻን አሳይ',
         quickNewTitle: 'አዲስ ዕቃ መዝግብ', quickNewAsk: (n) => `«${n}» በዝርዝር ውስጥ የለም። መነሻ ብዛቱን አስገብተው ይመዝግቡት፦`,
         quickMultiHint: (n) => `${n} ተመሳሳይ ዕቃዎች አሉ — ትክክለኛውን ከዝርዝሩ ይንኩ`,
@@ -1379,7 +1379,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.1) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.2) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1404,7 +1404,7 @@
         btnToTally: 'Tally', sentToTally: 'Queued in Tally screen',
         docPh: 'Doc No.', partyOutPh: 'Customer', partyInPh: 'Supplier', driverPh: 'Driver', platePh: 'Plate No.',
         refOutPh: 'Pad No.', padPrefix: 'Pad No.', kgUnit: 'kg', kgPh: 'Weight (kg)', notePh: 'Note',
-        searchPh: 'Search item... (32rx0.8 ➔ 32Ø×0.8)', qtyPh: 'Qty', dailySearchPh: 'Search doc, item, party, date...',
+        searchPh: 'Search item... (32rx0.8 ➔ 32Ø×0.8)', qtyPh: 'Qty', dailySearchPh: 'Search doc, item, party, staff, date...',
         stockSearchPh: 'Search item or category...', mapSearchPh: 'Find item on map...',
         countBtn: 'Count', perCarry: 'Qty Per Load', other: 'Other',
         counted: 'Counted', tLoaded: 'Loaded', tUnloaded: 'Unloaded', tLoads: 'Loads',
@@ -1450,7 +1450,7 @@
         errStockExceed: (n, s) => `Only ${s} in stock for "${n}"`,
         errNeedQty: 'Enter quantity',
         fillAvailBtn: (n) => `Use ${n}`,
-        dPdfMap: { doc: 'Doc No.', item: 'Item Name', open: 'Opening', inq: 'In', outq: 'Out', bal: 'Bal', party: 'Party', ref: 'Pad / Plate', date: 'Date' },
+        dPdfMap: { doc: 'Doc No.', item: 'Item Name', open: 'Opening', inq: 'In', outq: 'Out', bal: 'Bal', party: 'Party', ref: 'Pad / Plate', date: 'Date', rec: 'Recorded By' },
         sPdfMap: { item: 'Item Name', open: 'Open', inq: 'In (+)', outq: 'Out (-)', adj: 'Adj', bal: 'Bal' },
         pdfDailySub: 'Full History Daily Report', pdfTodaySub: "Today's Daily Report", pdfStockSub: 'Weekly Master Stock Report',
         pdfStockWeekSub: 'Weekly Master Stock Report', pdfStockLastWeekSub: 'Last Week Master Stock Report', pdfStockMonthSub: 'Monthly Master Stock Report',
@@ -1537,7 +1537,7 @@
         pdfBrdThin: 'Thin', pdfBrdMed: 'Medium', pdfBrdBold: 'Bold',
         pdfHeaderSubPh: 'Custom Header Subtitle (optional)', pdfFooterNotePh: 'Custom Footer Note (optional)',
         pdfChkSign: 'Show Signature Line', pdfChkOpen: 'Show Opening Qty', pdfChkParty: 'Show Party / Customer',
-        pdfChkRef: 'Show Pad / Plate', pdfChkDate: 'Show Date', pdfChkZero: 'Include Old Zero-Stock Items',
+        pdfChkRef: 'Show Pad / Plate', pdfChkDate: 'Show Date', pdfChkRec: 'Show Recorded By', docRecordedBy: 'Recorded By', pdfChkZero: 'Include Old Zero-Stock Items',
         pdfChkIncOpen: 'Include OPENING rows in Daily',
         quickNewTitle: 'Register New Item', quickNewAsk: (n) => `"${n}" is not in catalog. Enter opening stock to register it:`,
         quickMultiHint: (n) => `${n} matching items — tap the exact one from the list`,
@@ -1688,7 +1688,7 @@
     };
     let sheetCfgs = savedSheetsV23 ? {
       stock: { ...DEFAULT_SHEET_STOCK, ...(savedSheetsV23.stock || {}), colPx: { ...DEFAULT_SHEET_STOCK.colPx, ...(savedSheetsV23.stock?.colPx || {}) }, colStyles: { ...(savedSheetsV23.stock?.colStyles || {}) } },
-      daily: { ...DEFAULT_SHEET_DAILY, ...(savedSheetsV23.daily || {}), colPx: { ...DEFAULT_SHEET_DAILY.colPx, ...(savedSheetsV23.daily?.colPx || {}) }, colStyles: { ...(savedSheetsV23.daily?.colStyles || {}) } },
+      daily: { ...DEFAULT_SHEET_DAILY, ...(savedSheetsV23.daily || {}), showRecorder: savedSheetsV23.daily?.showRecorder !== undefined ? Boolean(savedSheetsV23.daily.showRecorder) : true, colPx: { ...DEFAULT_SHEET_DAILY.colPx, ...(savedSheetsV23.daily?.colPx || {}) }, colStyles: { ...(savedSheetsV23.daily?.colStyles || {}) } },
     } : {
       stock: migratePrev(DEFAULT_SHEET_STOCK, prevSheets?.stock),
       daily: migratePrev(DEFAULT_SHEET_DAILY, prevSheets?.daily),
@@ -2574,9 +2574,16 @@
       if (bVoid) bVoid.style.display = canVoid ? 'inline-flex' : 'none';
       if (entryMode === 'OUT' && !canOut && canIn) setEntryMode('IN');
       else if (entryMode === 'IN' && !canIn && canOut) setEntryMode('OUT');
+      const canTally = hasPerm('can_tally'), canViewRep = hasPerm('can_view_reports');
       const navT = document.getElementById('navTally'), navS = document.getElementById('navSheet');
-      if (navT) navT.style.display = hasPerm('can_tally') ? '' : 'none';
-      if (navS) navS.style.display = hasPerm('can_view_reports') ? '' : 'none';
+      if (navT) navT.style.display = canTally ? '' : 'none';
+      if (navS) navS.style.display = canViewRep ? '' : 'none';
+      const btnT = document.getElementById('btnSendToTally');
+      if (btnT) btnT.style.display = canTally ? 'inline-flex' : 'none';
+      const btnQa = document.getElementById('btnQuickAdd');
+      if (btnQa) btnQa.disabled = !canOut && !canIn;
+      if (currentView === 'tally' && !canTally) switchView('entry', false);
+      if (currentView === 'sheet' && !canViewRep) switchView('entry', false);
     }
 
     function isNetworkError(e) {
@@ -3291,7 +3298,7 @@
             </div>
             <div class="tile-bot">
               <span class="tile-sub">${subHtml}</span>
-              <button type="button" class="tile-cnt-btn" onclick="event.stopPropagation(); openInTally('${escJs(it.id)}')">${ico('tally', 'ic-xs')}<span>${esc(t('countBtn'))}</span></button>
+              ${hasPerm('can_tally') ? `<button type="button" class="tile-cnt-btn" onclick="event.stopPropagation(); openInTally('${escJs(it.id)}')">${ico('tally', 'ic-xs')}<span>${esc(t('countBtn'))}</span></button>` : ''}
             </div>
           </div>`;
       }).join('');
@@ -3306,6 +3313,7 @@
     }
 
     function quickAdd() {
+      if (!hasPerm(entryMode === 'OUT' ? 'can_out' : 'can_in')) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(18);
       const rawName = formatSmartDim(document.getElementById('inpSearch').value.trim());
       const q = normalizeForSort(rawName);
@@ -3578,6 +3586,7 @@
     }
 
     function sendBasketToTally() {
+      if (!hasPerm('can_tally')) { showToast(t('errPermDenied'), 'warn'); return; }
       const curBasket = getBasket(); if (!curBasket.length) return;
       for (const b of curBasket) {
         if (Math.floor(Number(b.qty || 0)) <= 0) { showToast(t('errNeedQty'), 'warn'); return; }
@@ -3681,6 +3690,7 @@
     }
 
     function handleDocumentSubmit(btnEl) {
+      if (!hasPerm(entryMode === 'OUT' ? 'can_out' : 'can_in')) { showToast(t('errPermDenied'), 'warn'); return; }
       const curBasket = getBasket();
       if (curBasket.some((b) => Math.floor(Number(b.qty || 0)) <= 0)) {
         vib(40); showToast(t('errNeedQty'), 'warn'); return;
@@ -4468,6 +4478,7 @@
     function pickCarryMult(n) { carryMult = n; saveCurrentSessionMult(); vib(18); saveTallyState(); closeMainModal(); renderTally(true); }
 
     function openInTally(itemId) {
+      if (!hasPerm('can_tally')) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(18);
       const it = (whData.items || []).find((x) => x.id === itemId); if (!it) return;
       let tk = getActiveTicket();
@@ -5598,6 +5609,10 @@
         .map((cat) => ({ cat, items: byCat[cat].slice().sort((a, b) => compareItemsSmart(a.item_name, b.item_name, cat)) }));
     }
 
+    function isTextSheetCol(colKey) {
+      return colKey === 'item' || colKey === 'party' || colKey === 'rec';
+    }
+
     function getActiveDailyCols(cfg, includeAct = false) {
       const dm = t('dPdfMap');
       const cols = [{ k: 'doc', lbl: dm.doc }, { k: 'item', lbl: dm.item }];
@@ -5606,6 +5621,7 @@
       if (cfg.showParty) cols.push({ k: 'party', lbl: dm.party });
       if (cfg.showRef) cols.push({ k: 'ref', lbl: dm.ref });
       if (cfg.showDate) cols.push({ k: 'date', lbl: dm.date });
+      if (cfg.showRecorder !== false) cols.push({ k: 'rec', lbl: dm.rec });
       if (includeAct) cols.push({ k: 'act', lbl: '' });
       return cols;
     }
@@ -5749,7 +5765,7 @@
 
         ordered.forEach((r) => {
           if (zeroFilter && !r.is_zero_stock) return;
-          const txt = normalizeForSort(`${r.doc_no} ${r.item_name} ${r.party_name} ${r.ref_no} ${r.date_str}`);
+          const txt = normalizeForSort(`${r.doc_no} ${r.item_name} ${r.party_name} ${r.ref_no} ${r.date_str} ${r.recorder_name || ''}`);
           if (q && !txt.includes(q)) return;
 
           const docKey = r.document_id || r.ledger_id;
@@ -5768,7 +5784,7 @@
 
           const tds = cols.map((c) => {
             const cSel = selectedColKey === c.k ? ' col-sel-cell' : '';
-            const isNum = c.k !== 'item' && c.k !== 'party';
+            const isNum = !isTextSheetCol(c.k);
             const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isVoid || isSel);
             if (c.k === 'doc') return `<td class="c-num${cSel}"${stAttr}>${esc(same ? '↳' : r.doc_no)}</td>`;
             if (c.k === 'item') return `<td class="c-txt${cSel}"${stAttr}>${esc(isVoid ? t('voidLabel') : r.item_name)}</td>`;
@@ -5779,15 +5795,17 @@
             if (c.k === 'party') return `<td class="c-txt${cSel}"${stAttr}>${esc(same ? '↳' : r.party_name)}</td>`;
             if (c.k === 'ref') return `<td class="c-num${cSel}"${stAttr}>${esc(same ? '↳' : displayRef(r.ref_no, r.doc_type))}</td>`;
             if (c.k === 'date') return `<td class="c-num${cSel}"${stAttr}>${esc(same ? '↳' : r.date_str)}</td>`;
+            if (c.k === 'rec') return `<td class="c-txt${cSel}"${stAttr}>${esc(same ? '↳' : (r.recorder_name || '-'))}</td>`;
 
             let actionBtns = '';
             if (!same) {
+              const canEditRow = isBrAdm || (r.can_edit && hasPerm('can_edit_own'));
               if (isVoid && isBrAdm) {
                 const unv = r.doc_type !== 'VOID'
                   ? `<button type="button" class="icon-btn" style="width:24px;height:22px;color:var(--emerald);border-color:var(--emerald);" onclick="event.stopPropagation();promptUnvoidDoc('${escJs(r.document_id)}','${escJs(r.doc_no)}')">${ico('undo', 'ic-xs')}</button>` : '';
                 const del = `<button type="button" class="icon-btn" style="width:24px;height:22px;color:var(--rose);border-color:var(--rose);" onclick="event.stopPropagation();promptHardDeleteDoc('${escJs(r.document_id)}','${escJs(r.doc_no)}')">${ico('trash', 'ic-xs')}</button>`;
                 actionBtns = `<div class="act-pair">${unv}${del}</div>`;
-              } else if ((r.can_edit || isBrAdm) && !isVoid && r.doc_type !== 'ADJ' && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING') {
+              } else if (canEditRow && !isVoid && r.doc_type !== 'ADJ' && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING') {
                 actionBtns = `<button type="button" class="icon-btn" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditDocModal('${escJs(r.document_id)}')">${ico('edit', 'ic-xs')}</button>`;
               } else if (isBrAdm && !isVoid && r.doc_type === 'ADJ' && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING') {
                 actionBtns = `<button type="button" class="icon-btn" style="width:24px;height:22px;color:var(--rose);border-color:var(--rose);" onclick="event.stopPropagation();promptAdjDocAction('${escJs(r.document_id)}','${escJs(r.doc_no)}','${escJs(r.item_name)}')">${ico('trash', 'ic-xs')}</button>`;
@@ -5968,7 +5986,7 @@
       if (!cfg.colStyles) cfg.colStyles = {};
       const nextWeight = (w) => (w < 700 ? 700 : (w < 900 ? 950 : 400));
       if (selectedColKey) {
-        const curW = getResolvedColStyle(cfg, selectedColKey, selectedColKey !== 'item' && selectedColKey !== 'party').weight;
+        const curW = getResolvedColStyle(cfg, selectedColKey, !isTextSheetCol(selectedColKey)).weight;
         const nw = nextWeight(curW);
         cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), weight: nw, bold: nw >= 700 };
       } else {
@@ -5988,7 +6006,7 @@
       const cfg = getActiveSheetCfg();
       if (!cfg.colStyles) cfg.colStyles = {};
       if (selectedColKey) {
-        const cur = getResolvedColStyle(cfg, selectedColKey, selectedColKey !== 'item' && selectedColKey !== 'party').fontSize;
+        const cur = getResolvedColStyle(cfg, selectedColKey, !isTextSheetCol(selectedColKey)).fontSize;
         const next = Math.max(7, Math.min(24, cur + delta));
         cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), fontSize: next };
         if (next > Number(cfg.rowHeight || 27) - 9) cfg.rowHeight = Math.min(44, Math.max(Number(cfg.rowHeight || 27), Math.ceil(next * 1.55) + 4));
@@ -6007,7 +6025,7 @@
       const cfg = getActiveSheetCfg();
       if (!cfg.colStyles) cfg.colStyles = {};
       if (selectedColKey) {
-        const cur = getResolvedColStyle(cfg, selectedColKey, selectedColKey !== 'item' && selectedColKey !== 'party').italic;
+        const cur = getResolvedColStyle(cfg, selectedColKey, !isTextSheetCol(selectedColKey)).italic;
         cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), italic: !cur };
       } else {
         cfg.italic = !cfg.italic;
@@ -6021,7 +6039,7 @@
       const cfg = getActiveSheetCfg();
       if (!cfg.colStyles) cfg.colStyles = {};
       if (selectedColKey) {
-        const isNum = selectedColKey !== 'item' && selectedColKey !== 'party';
+        const isNum = !isTextSheetCol(selectedColKey);
         const cur = getResolvedColStyle(cfg, selectedColKey, isNum).align;
         const nxt = cur === 'left' ? 'center' : (cur === 'center' ? 'right' : 'left');
         cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), align: nxt };
@@ -6061,7 +6079,7 @@
     function renderSheetFmtBar() {
       const bar = document.getElementById('shFmtBar'); if (!bar || !sheetEditMode) return;
       const cfg = getActiveSheetCfg();
-      const isNum = selectedColKey ? (selectedColKey !== 'item' && selectedColKey !== 'party') : false;
+      const isNum = selectedColKey ? (!isTextSheetCol(selectedColKey)) : false;
       const baseW = cfg.fontWeight ? Number(cfg.fontWeight) : (cfg.bold ? 700 : 400);
       const eff = selectedColKey
         ? getResolvedColStyle(cfg, selectedColKey, isNum)
@@ -6199,7 +6217,8 @@
             <label class="chk-row"><input type="checkbox" ${cfg.showParty?'checked':''} onchange="updateSheetProp('showParty',this.checked)"><span>${esc(t('pdfChkParty'))}</span></label>
             <label class="chk-row"><input type="checkbox" ${cfg.showRef?'checked':''} onchange="updateSheetProp('showRef',this.checked)"><span>${esc(t('pdfChkRef'))}</span></label>
             <label class="chk-row"><input type="checkbox" ${cfg.showDate?'checked':''} onchange="updateSheetProp('showDate',this.checked)"><span>${esc(t('pdfChkDate'))}</span></label>
-            <label class="chk-row"><input type="checkbox" ${cfg.includeOpeningInDaily?'checked':''} onchange="updateSheetProp('includeOpeningInDaily',this.checked)"><span>${esc(t('pdfChkIncOpen'))}</span></label>` : `
+            <label class="chk-row"><input type="checkbox" ${cfg.showRecorder!==false?'checked':''} onchange="updateSheetProp('showRecorder',this.checked)"><span>${esc(t('pdfChkRec'))}</span></label>
+            <label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${cfg.includeOpeningInDaily?'checked':''} onchange="updateSheetProp('includeOpeningInDaily',this.checked)"><span>${esc(t('pdfChkIncOpen'))}</span></label>` : `
             <label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${cfg.stockShowZero?'checked':''} onchange="updateSheetProp('stockShowZero',this.checked)"><span>${esc(t('pdfChkZero'))}</span></label>`}
         </div>`;
     }
@@ -6326,6 +6345,7 @@
       if (head.doc_type !== 'IN' && head.doc_type !== 'OUT') return;
       editVoidIds = []; editAppendList = [];
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
+      if (!isBrAdm && !hasPerm('can_edit_own')) { showToast(t('errPermDenied'), 'warn'); return; }
       const sortedItems = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
 
       const allOpts = (selId, fallbackName = '') => {
@@ -6335,16 +6355,22 @@
       };
 
       const rowsHtml = lines.map((l) => `
-        <div class="ed-line-row" data-lid="${l.ledger_id}" data-orig-id="${esc(l.item_id)}" data-orig-name="${esc(l.item_name)}" data-orig-qty="${l.qty_in || l.qty_out}" style="display:grid;grid-template-columns:1fr 64px 28px;gap:4px;align-items:center;">
+        <div class="ed-line-row" data-lid="${l.ledger_id}" data-orig-id="${esc(l.item_id)}" data-orig-name="${esc(l.item_name)}" data-orig-qty="${l.qty_in || l.qty_out}" style="display:grid;grid-template-columns:${isBrAdm ? '1fr 64px 28px' : '1fr 68px'};gap:4px;align-items:center;">
           <select class="sel ed-item-sel">${allOpts(l.item_id, l.item_name)}</select>
           <input type="number" class="inp mono ed-qty-inp" value="${l.qty_in || l.qty_out}" min="1">
-          <button type="button" class="icon-btn" style="width:28px;height:32px;color:var(--rose);" onclick="markLineVoid(this,${l.ledger_id})">${ico('trash', 'ic-xs')}</button>
+          ${isBrAdm ? `<button type="button" class="icon-btn" style="width:28px;height:32px;color:var(--rose);" onclick="markLineVoid(this,${l.ledger_id})">${ico('trash', 'ic-xs')}</button>` : ''}
         </div>`).join('');
 
       const rawRefVal = head.doc_type === 'OUT' && !String(head.ref_no || '').includes('|') && !String(head.ref_no || '').includes(':')
         ? stripPadPrefix(head.ref_no) : (head.ref_no || '');
+      const recTime = head.time_str ? ` ${head.time_str}` : '';
+      const recMetaHtml = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;background:var(--seg-teal-bg);border:1px solid rgba(20,184,166,0.35);font-size:11px;font-weight:900;color:var(--teal-ink);">
+        <span>✍️ ${esc(t('docRecordedBy'))}: ${esc(head.recorder_name || '-')}</span>
+        <span style="font-family:ui-monospace,monospace;font-size:10px;opacity:0.9;">${esc((head.date_str || '') + recTime)}</span>
+      </div>`;
 
       openMainModal(t('editDocTitle'), `
+        ${recMetaHtml}
         <div class="sub-card">
           <div class="grid-3">
             <input type="text" id="edDocNo" class="inp mono" value="${esc(head.doc_no)}">
@@ -6363,7 +6389,7 @@
           <div id="edAppendedWrap" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
         <button type="button" class="btn primary" style="height:36px;" onclick="openDocTextShareModal(['${escJs(docId)}'])">${ico('send', 'ic-sm')}<span>${esc(t('txtShareTitle'))}</span></button>
-        <button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(head.doc_no)}','${escJs(head.party_name)}')">${esc(t('voidDocBtn'))}</button>
+        ${(isBrAdm || hasPerm('can_void')) ? `<button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(head.doc_no)}','${escJs(head.party_name)}')">${esc(t('voidDocBtn'))}</button>` : ''}
         ${isBrAdm ? `<button type="button" class="btn hard-del" onclick="promptHardDeleteDoc('${escJs(docId)}','${escJs(head.doc_no)}')">${ico('trash', 'ic-sm')}<span>${esc(t('hardDelBtn'))}</span></button>` : ''}`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" onclick="prepareSaveEditDoc('${escJs(docId)}','${escJs(head.doc_type)}','${escJs(head.doc_no)}')">${esc(t('save'))}</button>`);
@@ -6562,7 +6588,7 @@
               <span class="bin-tag ${tagCls}">${tagTxt}</span>
               <div style="display:flex;flex-direction:column;min-width:0;">
                 <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.doc_no)} · ${esc(r.party_name || '-')}</span>
-                <span class="lbl-sm">${esc(r.date_str || '')}</span>
+                <span class="lbl-sm">${esc((r.date_str || '') + (r.time_str ? ' ' + r.time_str : '') + (r.recorder_name && r.recorder_name !== '-' ? ' · ' + r.recorder_name : ''))}</span>
               </div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;font-family:ui-monospace,monospace;">
@@ -6589,8 +6615,10 @@
           ${listHtml}
           ${moves.length > 60 ? `<div class="lbl-sm" style="text-align:center;padding-top:4px;color:var(--teal);">${esc(t('binMoreCount')(moves.length - 60))}</div>` : ''}
         </div>`,
-        `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
-         <button type="button" class="btn teal" onclick="closeMainModal();openInTally('${escJs(itemId)}')">${ico('tally', 'ic-sm')}<span>${esc(t('countBtn'))}</span></button>`);
+        hasPerm('can_tally')
+          ? `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
+             <button type="button" class="btn teal" onclick="closeMainModal();openInTally('${escJs(itemId)}')">${ico('tally', 'ic-sm')}<span>${esc(t('countBtn'))}</span></button>`
+          : `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
     // ==================== ፈጣን የቴሌግራም አፕ ጽሑፍ ማጋሪያ / ኮፒ ====================
@@ -6618,8 +6646,9 @@
         if (uKg > 0) { if (isIn) inKg += uKg * qty; else outKg += uKg * qty; }
         const balFlow = `${Number(r.opening_bal || 0).toLocaleString()} ➔ ${Number(r.closing_bal || 0).toLocaleString()}`;
         const partyPart = r.party_name && r.party_name !== '-' ? ` | ${r.party_name}` : '';
+        const recPart = r.recorder_name && r.recorder_name !== '-' ? ` · ✍️ ${r.recorder_name}` : '';
         lines.push(`${idx}. ${pfx} ${r.doc_no} | ${r.item_name} (${isIn ? '+' : '-'}${qty.toLocaleString()})`);
-        lines.push(`   ${balFlow}${partyPart}`);
+        lines.push(`   ${balFlow}${partyPart}${recPart}`);
       });
       lines.push(`━━━━━━━━━━━━━━━`);
       if (inKg > 0 || outKg > 0) {
@@ -6900,7 +6929,7 @@
         lines.push(cols.map((c) => csvCell(c.lbl)).join(','));
         list.forEach((r) => {
           const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
-          lines.push(cols.map((c) => c.k === 'doc' ? r.doc_no : c.k === 'item' ? (isV ? t('voidLabel') : r.item_name) : c.k === 'open' ? (isV ? '' : (r.opening_bal || 0)) : c.k === 'inq' ? (isV ? '' : (r.qty_in || 0)) : c.k === 'outq' ? (isV ? '' : (r.qty_out || 0)) : c.k === 'bal' ? (isV ? '' : (r.closing_bal || 0)) : c.k === 'party' ? r.party_name : c.k === 'ref' ? displayRef(r.ref_no, r.doc_type) : r.date_str).map(csvCell).join(','));
+          lines.push(cols.map((c) => c.k === 'doc' ? r.doc_no : c.k === 'item' ? (isV ? t('voidLabel') : r.item_name) : c.k === 'open' ? (isV ? '' : (r.opening_bal || 0)) : c.k === 'inq' ? (isV ? '' : (r.qty_in || 0)) : c.k === 'outq' ? (isV ? '' : (r.qty_out || 0)) : c.k === 'bal' ? (isV ? '' : (r.closing_bal || 0)) : c.k === 'party' ? r.party_name : c.k === 'ref' ? displayRef(r.ref_no, r.doc_type) : c.k === 'rec' ? (r.recorder_name || '-') : r.date_str).map(csvCell).join(','));
         });
       }
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -7574,8 +7603,8 @@
             const refRaw = same ? '↳' : (isV ? '-' : (isSharp && r.doc_type === 'OUT' && !String(r.ref_no || '').includes('|') && !String(r.ref_no || '').includes(':') ? (stripPadPrefix(r.ref_no) || '-') : displayRef(r.ref_no, r.doc_type)));
 
             const tds = cols.map((c) => {
-              const isNum = c.k !== 'item' && c.k !== 'party';
-              const css = makeCellCss(c.k, isNum || isV || (c.k === 'party' && (same || partyDisp === '-')), isV, isNum ? 4 : 7);
+              const isNum = !isTextSheetCol(c.k);
+              const css = makeCellCss(c.k, isNum || isV || (c.k === 'party' && (same || partyDisp === '-')) || (c.k === 'rec' && same), isV, isNum ? 4 : 7);
               if (c.k === 'doc') return `<td style="${css}">${esc(docDisp)}</td>`;
               if (c.k === 'item') return `<td style="${css}">${esc(isV ? 'VOID' : r.item_name)}</td>`;
               if (c.k === 'open') return `<td style="${css}">${isV ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
@@ -7584,6 +7613,7 @@
               if (c.k === 'bal') return `<td style="${css}">${isV ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>`;
               if (c.k === 'party') return `<td style="${css}">${esc(partyDisp)}</td>`;
               if (c.k === 'ref') return `<td style="${css}">${esc(refRaw)}</td>`;
+              if (c.k === 'rec') return `<td style="${css}">${esc(same ? '↳' : (r.recorder_name || '-'))}</td>`;
               if (c.k === 'wt') return `<td style="${css}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
               return `<td style="${css}">${esc(same ? '↳' : (r.date_str || dateStr))}</td>`;
             }).join('');
@@ -8246,8 +8276,8 @@
       if (!show) { box.innerHTML = ''; return; }
       const cards = [
         { k: 'entry', ic: 'boxPlus', lbl: t('navEntry') },
-        { k: 'tally', ic: 'tally', lbl: t('navTally') },
-        { k: 'sheet', ic: 'table', lbl: t('navSheet') },
+        ...(hasPerm('can_tally') ? [{ k: 'tally', ic: 'tally', lbl: t('navTally') }] : []),
+        ...(hasPerm('can_view_reports') ? [{ k: 'sheet', ic: 'table', lbl: t('navSheet') }] : []),
         { k: 'map',   ic: 'map', lbl: t('navMap') },
       ];
       box.innerHTML = cards.map((c) => `
@@ -8276,6 +8306,9 @@
         items.push({ ic: 'box', lbl: t('mCatalog'), fn: 'openCatalogManager()' });
         items.push({ ic: 'grid', lbl: t('mRacks'), fn: 'openRacksManager()' });
         items.push({ ic: 'shield', lbl: t('mAuditHub'), fn: `openAuditHubModal('${pendCnt > 0 ? 'APPROVALS' : 'RISK'}')`, badge: pendCnt });
+      } else if (hasPerm('send_risk_audit', false)) {
+        items.push({ sep: true });
+        items.push({ ic: 'shield', lbl: t('mRiskTab'), fn: "openAuditHubModal('RISK')" });
       }
       items.push({ sep: true });
       items.push({ ic: 'calc', lbl: t('mMetalCalc'), fn: "openMetalCalcModal('')" });
@@ -8399,12 +8432,15 @@
     async function openAuditHubModal(tab = 'RISK') {
       const pendCnt = Number(whData.pending_adjustments_count || 0);
       const isOrgAdm = whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
-      const tabsHtml = `
+      const isBrAdm = isBranchAdminNow();
+      if (!isBrAdm && tab !== 'RISK') tab = 'RISK';
+      if (!isOrgAdm && tab === 'LOCK') tab = 'RISK';
+      const tabsHtml = isBrAdm ? `
         <div class="seg" style="margin-bottom:2px;">
           <button type="button" class="seg-btn ${tab === 'RISK' ? 'teal' : ''}" onclick="openAuditHubModal('RISK')">${esc(t('mRiskTab'))}</button>
           <button type="button" class="seg-btn ${tab === 'APPROVALS' ? 'teal' : ''}" onclick="openAuditHubModal('APPROVALS')"><span>${esc(t('mApprovalsTab'))}</span>${pendCnt ? `<span class="mode-badge">${pendCnt}</span>` : ''}</button>
           ${isOrgAdm ? `<button type="button" class="seg-btn ${tab === 'LOCK' ? 'teal' : ''}" onclick="openAuditHubModal('LOCK')">${ico('lock', 'ic-xs')}<span>${esc(t('mLockTab'))}</span></button>` : ''}
-        </div>`;
+        </div>` : '';
 
       if (tab === 'LOCK' && isOrgAdm) {
         const lockedUntil = whData.warehouse?.locked_until || '';
@@ -9293,12 +9329,21 @@
     let newStaffDraftPerms = null;
     let newStaffDraftBranchRole = 'STAFF';
     let newStaffDraftShowCustom = false;
+    let newStaffDraftChannels = [];
 
     function resetNewStaffDraft() {
       newStaffDraftPreset = 'STOREKEEPER';
       newStaffDraftBranchRole = 'STAFF';
       newStaffDraftPerms = { ...STAFF_ROLE_PRESETS.STOREKEEPER.permissions };
       newStaffDraftShowCustom = false;
+      newStaffDraftChannels = [];
+    }
+
+    function toggleNewStaffAllowedCh(chId, checked) {
+      vib(10);
+      const set = new Set(newStaffDraftChannels || []);
+      if (checked) set.add(chId); else set.delete(chId);
+      newStaffDraftChannels = Array.from(set);
     }
 
     function onNewStaffSysRoleChange() {
@@ -9314,6 +9359,7 @@
       newStaffDraftPreset = presetKey;
       newStaffDraftBranchRole = pre.branch_role;
       newStaffDraftPerms = { ...pre.permissions };
+      if (presetKey === 'BRANCH_ADMIN') newStaffDraftChannels = [];
       renderNewStaffPermBox();
     }
 
@@ -9368,6 +9414,15 @@
             <div class="ev-grid">
               ${sendList.map(([k, lbl]) => `<label class="chk-row"><input type="checkbox" ${p[k] ? 'checked' : ''} onchange="toggleNewStaffPermKey('${k}',this.checked)"><span>${esc(lbl)}</span></label>`).join('')}
             </div>
+            ${(() => {
+              const selWh = document.getElementById('stBranch')?.value || currentWhId;
+              const whChs = (cachedAllChannels || []).filter((c) => c.is_active !== false && (!c.warehouse_id || c.warehouse_id === selWh));
+              if (!whChs.length) return '';
+              return `<span class="ev-sec-lbl">${esc(t('permSecCh'))}</span>
+                <div class="ev-grid">
+                  ${whChs.map((c) => `<label class="chk-row"><input type="checkbox" ${newStaffDraftChannels.includes(String(c.id)) ? 'checked' : ''} onchange="toggleNewStaffAllowedCh('${escJs(c.id)}',this.checked)"><span>${esc(c.label)}</span></label>`).join('')}
+                </div>`;
+            })()}
           </div>` : ''}`;
     }
 
@@ -9377,6 +9432,15 @@
         if (!res?.success) {
           if (!document.getElementById('mainModal')?.classList.contains('open')) popOverlayHistorySafely();
           showToast(mapRpcError(res?.error), 'err'); return;
+        }
+        if (!cachedAllChannels.length && navigator.onLine && session?.token) {
+          try {
+            const chRes = await callRpc('rpc_manage_notification_channels', {
+              p_token: session.token, p_action: 'LIST',
+              p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id },
+            });
+            if (chRes?.success) cachedAllChannels = chRes.channels || [];
+          } catch {}
         }
         const staff = res.staff || [];
         const rawWhs = (whData.org_warehouses?.length ? whData.org_warehouses : (session?.warehouses || []));
@@ -9427,7 +9491,7 @@
             <div class="grid-2"><input id="stEmail" type="email" class="inp" placeholder="${esc(t('emailPh'))}"><input id="stPass" type="password" class="inp" placeholder="${esc(t('passPh'))}"></div>
             <div class="grid-2">
               <select id="stRole" class="sel" onchange="onNewStaffSysRoleChange()"><option value="STAFF">${esc(t('roleStaff'))}</option><option value="ORG_ADMIN">${esc(t('roleOrgAdm'))}</option></select>
-              ${whs.length > 1 ? `<select id="stBranch" class="sel">${whOpts}</select>` : `<input id="stBranch" type="hidden" value="${esc(currentWhId || whs[0]?.id || '')}">`}
+              ${whs.length > 1 ? `<select id="stBranch" class="sel" onchange="newStaffDraftChannels=[];renderNewStaffPermBox()">${whOpts}</select>` : `<input id="stBranch" type="hidden" value="${esc(currentWhId || whs[0]?.id || '')}">`}
             </div>
             <div id="stNewPermSection" style="display:flex;flex-direction:column;gap:6px;">
               <div id="stNewPermInner" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -9530,7 +9594,7 @@
             if (sysRole === 'STAFF' && res.staff_id && targetWh) {
               const grantPerms = newStaffDraftBranchRole === 'BRANCH_ADMIN'
                 ? { ...STAFF_ROLE_PRESETS.BRANCH_ADMIN.permissions, allowed_channels: [] }
-                : { ...(newStaffDraftPerms || STAFF_ROLE_PRESETS.STOREKEEPER.permissions), preset: newStaffDraftPreset || 'CUSTOM', all: false, allowed_channels: [] };
+                : { ...(newStaffDraftPerms || STAFF_ROLE_PRESETS.STOREKEEPER.permissions), preset: newStaffDraftPreset || 'CUSTOM', all: false, allowed_channels: (newStaffDraftChannels || []).slice() };
               await callRpc('rpc_manage_branch_access', {
                 p_token: session.token, p_action: 'GRANT',
                 p_payload: { user_id: res.staff_id, warehouse_id: targetWh, branch_role: newStaffDraftBranchRole, permissions: grantPerms },
@@ -10099,6 +10163,8 @@
     }
 
     function switchView(name, pushHist = true) {
+      if (name === 'tally' && !hasPerm('can_tally')) { showToast(t('errPermDenied'), 'warn'); return; }
+      if (name === 'sheet' && !hasPerm('can_view_reports')) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(16); closeSheetMenu();
       if (sheetEditMode && name !== 'sheet') exitSheetEditMode();
       if (currentView === 'tally' && name !== 'tally') { releaseWakeLock(); stopAllVoiceNow(); }
