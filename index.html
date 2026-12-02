@@ -519,8 +519,13 @@
     .gs-stepper button { width: 26px; height: 100%; border: none; background: transparent; color: var(--teal); font-size: 15px; font-weight: 900; cursor: pointer; }
     .gs-stepper span { min-width: 30px; text-align: center; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 900; color: var(--text); }
     .gs-swatches { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
-    .gs-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; }
+    .gs-swatch { width: 25px; height: 25px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; flex-shrink: 0; }
     .gs-swatch.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--teal); transform: scale(1.1); }
+    .gs-color-wheel { position: relative; width: 27px; height: 27px; border-radius: 50%; border: 2px solid var(--text); background: conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; overflow: hidden; box-shadow: 0 0 0 1px var(--border-strong); }
+    .gs-color-wheel input[type="color"] { position: absolute; inset: -6px; width: 42px; height: 42px; opacity: 0; cursor: pointer; border: none; padding: 0; }
+    .gs-color-wheel::after { content: '+'; font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.85); pointer-events: none; }
+    .gs-swatch-rst { width: 25px; height: 25px; border-radius: 50%; border: 1.5px dashed var(--border-strong); background: var(--surface-deep); color: var(--muted); font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .gs-btn.extra-bold { background: var(--amber); border-color: var(--amber); color: #000; }
 
     .pdf-bar { position: fixed; bottom: calc(52px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 16px); max-width: 600px; height: 44px; background: rgba(6,78,59,0.96); border: 1.5px solid var(--emerald); border-radius: 22px; padding: 4px 8px; display: none; align-items: center; justify-content: space-between; gap: 5px; overflow-x: auto; scrollbar-width: none; z-index: 68; backdrop-filter: blur(8px); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
     .pdf-bar::-webkit-scrollbar { display: none; }
@@ -681,7 +686,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v22.5</span>
+          <span class="ver-pill">v22.6</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1035,7 +1040,7 @@
 
     const DEFAULT_SHEET_STOCK = {
       mode: 'MOBILE', widthMm: 210, heightMm: 315, fontSizePx: 11, bold: true, italic: false, wrap: false,
-      stylePreset: 'classic', headerBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 5,
+      stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 5,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin', adjColMode: 'AUTO',
       colPx: { item: 185, open: 150, inq: 150, outq: 150, adj: 110, bal: 155 },
       colStyles: {},
@@ -1044,7 +1049,7 @@
 
     const DEFAULT_SHEET_DAILY = {
       mode: 'MOBILE', widthMm: 210, heightMm: 315, fontSizePx: 11, bold: true, italic: false, wrap: false,
-      stylePreset: 'classic', headerBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 4,
+      stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 4,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin',
       colPx: { doc: 75, item: 150, open: 78, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 82 },
       colStyles: {},
@@ -1071,7 +1076,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v22.5) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v22.6) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1164,7 +1169,7 @@
         docDownPhoto: 'ፎቶ አውርድ', docPhotoLoading: 'HD ፎቶ በመዘጋጀት ላይ...', docPhotoSaved: 'ፎቶው ስልኩ ላይ ወርዷል',
         photoCapCopied: 'መግለጫው ኮፒ ሆኗል — ቴሌግራም ላይ Paste ያድርጉ (Copy image አይንኩ)', photoCapBtn: 'መግለጫ ላክ', copyCapBtn: 'መግለጫ ኮፒ',
         tNewCountTitle: 'አዲስ ቆጠራ ጀምር (ያሁኑ ሳይጠፋ)', tNewFreeBtn: 'ፈጣን ነጻ ቆጠራ ጀምር', tNewTicketBtn: 'አዲስ የጭነት ቲኬት ጀምር', tParkedToast: 'ያሁኑ ቆጠራ ተቀምጧል — አዲስ ተጀምሯል', tFreeShort: 'ነጻ',
-        docColTxtClr: 'የተመረጠው አምድ ጽሑፍ ቀለም', docResetColFmt: 'የአምድ ቅርጸት አጽዳ',
+        docColTxtClr: 'የተመረጠው አምድ ጽሑፍ ቀለም', docResetColFmt: 'የአምድ ቅርጸት አጽዳ', pdfCatClrLbl: 'የካቴጎሪ ቀለም', pdfBrdLbl: 'የመስመር ውፍረት',
         pdfPhotoBtn: 'ፎቶ',
         pdfTodayBtn: 'የዛሬው ብቻ', pdfFullBtn: 'ሙሉ ታሪክ',
         csvExportBtn: 'ኤክሴል (CSV)', csvDone: 'ኤክሴል ሠንጠረዥ ወርዷል',
@@ -1343,7 +1348,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v22.5) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v22.6) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1436,7 +1441,7 @@
         docDownPhoto: 'Download Photo', docPhotoLoading: 'Rendering HD Photo...', docPhotoSaved: 'Photo saved locally',
         photoCapCopied: 'Caption copied — Tap Telegram & Paste (do not tap Copy image)', photoCapBtn: 'Send Caption', copyCapBtn: 'Copy Caption',
         tNewCountTitle: 'Start New Count (Keep Current)', tNewFreeBtn: 'Quick Free Count', tNewTicketBtn: 'New Loading Ticket', tParkedToast: 'Previous count parked — New count ready', tFreeShort: 'Free',
-        docColTxtClr: 'Selected Column Text Color', docResetColFmt: 'Clear Column Style',
+        docColTxtClr: 'Selected Column Text Color', docResetColFmt: 'Clear Column Style', pdfCatClrLbl: 'Category Row Color', pdfBrdLbl: 'Grid Borders',
         pdfPhotoBtn: 'Photo',
         pdfTodayBtn: 'Today Only', pdfFullBtn: 'Full History',
         csvExportBtn: 'Excel (CSV)', csvDone: 'Excel (CSV) downloaded',
@@ -5431,23 +5436,36 @@
         </button>`).join('');
     }
 
+    function getContrastInk(hex) {
+      const clean = String(hex || '').replace('#', '').trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#ffffff';
+      const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 158 ? '#0f172a' : '#ffffff';
+    }
+
     function getResolvedColStyle(cfg, colKey, isNumCol = false) {
       const ov = (cfg.colStyles && cfg.colStyles[colKey]) || {};
-      const bold = ov.bold !== undefined ? Boolean(ov.bold) : Boolean(cfg.bold);
+      const baseWeight = cfg.fontWeight ? Number(cfg.fontWeight) : (cfg.bold ? 700 : 400);
+      const weight = ov.weight !== undefined ? Number(ov.weight) : (ov.bold !== undefined ? (ov.bold ? 700 : 400) : baseWeight);
+      const bold = weight >= 700;
+      const extraBold = weight >= 900;
       const italic = ov.italic !== undefined ? Boolean(ov.italic) : Boolean(cfg.italic);
       const align = ov.align || (isNumCol ? (cfg.numAlign || 'center') : (cfg.textAlign || 'left'));
       const color = ov.color || '';
-      return { bold, italic, align, color };
+      const fontSize = Math.max(7, Math.min(24, Number(ov.fontSize || cfg.fontSizePx || 11)));
+      return { bold, extraBold, weight, italic, align, color, fontSize };
     }
 
-    function buildCellInlineStyle(cfg, colKey, isNumCol, isSemanticRow) {
+    function buildCellInlineStyle(cfg, colKey, isNumCol, isVoidRow) {
       const cs = getResolvedColStyle(cfg, colKey, isNumCol);
       const parts = [
-        `font-weight:${cs.bold ? 900 : 400}`,
+        `font-size:${cs.fontSize}px`,
+        `font-weight:${cs.extraBold ? 900 : (cs.bold ? 700 : 400)}`,
         `font-style:${cs.italic ? 'italic' : 'normal'}`,
         `text-align:${cs.align}`,
       ];
-      if (cs.color && !isSemanticRow) parts.push(`color:${cs.color}`);
+      if (cs.extraBold) parts.push('text-shadow:0 0 0.45px currentColor');
+      if (cs.color && !isVoidRow) parts.push(`color:${cs.color}!important`);
       return ` style="${parts.join(';')};"`;
     }
 
@@ -5544,7 +5562,7 @@
           const tds = cols.map((c) => {
             const cSel = selectedColKey === c.k ? ' col-sel-cell' : '';
             const isNum = c.k !== 'item' && c.k !== 'party';
-            const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isSem);
+            const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isVoid || isSel);
             if (c.k === 'doc') return `<td class="c-num${cSel}"${stAttr}>${esc(same ? '↳' : r.doc_no)}</td>`;
             if (c.k === 'item') return `<td class="c-txt${cSel}"${stAttr}>${esc(isVoid ? t('voidLabel') : r.item_name)}</td>`;
             if (c.k === 'open') return `<td class="c-num${cSel}"${stAttr}>${isVoid ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
@@ -5606,7 +5624,7 @@
             const tds = cols.map((c) => {
               const cSel = selectedColKey === c.k ? ' col-sel-cell' : '';
               const isNum = c.k !== 'item';
-              const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isSem);
+              const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isSel);
               if (c.k === 'item') return `<td class="c-txt${cSel}"${stAttr}>${esc(r.item_name)}</td>`;
               if (c.k === 'open') return `<td class="c-num${cSel}"${stAttr}>${Number(r.opening_qty || 0).toLocaleString()}</td>`;
               if (c.k === 'inq') return `<td class="c-num${cSel}"${stAttr}>${Number(r.in_qty || 0).toLocaleString()}</td>`;
@@ -5719,7 +5737,7 @@
       vib(12); pushSheetUndo();
       const cfg = getActiveSheetCfg();
       cfg[key] = val;
-      if (key === 'stylePreset') cfg.headerBg = '';
+      if (key === 'stylePreset') { cfg.headerBg = ''; cfg.catBg = ''; }
       saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
       if (rerenderSub && activeFmtSub) renderSheetFmtPanel();
     }
@@ -5741,14 +5759,40 @@
       vib(14); pushSheetUndo();
       const cfg = getActiveSheetCfg();
       if (!cfg.colStyles) cfg.colStyles = {};
+      const nextWeight = (w) => (w < 700 ? 700 : (w < 900 ? 950 : 400));
       if (selectedColKey) {
-        const cur = getResolvedColStyle(cfg, selectedColKey, selectedColKey !== 'item' && selectedColKey !== 'party').bold;
-        cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), bold: !cur };
+        const curW = getResolvedColStyle(cfg, selectedColKey, selectedColKey !== 'item' && selectedColKey !== 'party').weight;
+        const nw = nextWeight(curW);
+        cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), weight: nw, bold: nw >= 700 };
       } else {
-        cfg.bold = !cfg.bold;
-        Object.keys(cfg.colStyles).forEach((k) => { if (cfg.colStyles[k]) delete cfg.colStyles[k].bold; });
+        const curW = cfg.fontWeight ? Number(cfg.fontWeight) : (cfg.bold ? 700 : 400);
+        const nw = nextWeight(curW);
+        cfg.fontWeight = nw;
+        cfg.bold = nw >= 700;
+        Object.keys(cfg.colStyles).forEach((k) => {
+          if (cfg.colStyles[k]) { delete cfg.colStyles[k].bold; delete cfg.colStyles[k].weight; }
+        });
       }
       saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
+    }
+
+    function stepSheetFontSize(delta) {
+      vib(12); pushSheetUndo();
+      const cfg = getActiveSheetCfg();
+      if (!cfg.colStyles) cfg.colStyles = {};
+      if (selectedColKey) {
+        const cur = getResolvedColStyle(cfg, selectedColKey, selectedColKey !== 'item' && selectedColKey !== 'party').fontSize;
+        const next = Math.max(7, Math.min(24, cur + delta));
+        cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), fontSize: next };
+        if (next > Number(cfg.rowHeight || 27) - 9) cfg.rowHeight = Math.min(44, Math.max(Number(cfg.rowHeight || 27), Math.ceil(next * 1.55) + 4));
+      } else {
+        const next = Math.max(7, Math.min(24, Number(cfg.fontSizePx || 11) + delta));
+        cfg.fontSizePx = next;
+        Object.keys(cfg.colStyles).forEach((k) => { if (cfg.colStyles[k]) delete cfg.colStyles[k].fontSize; });
+        if (next > Number(cfg.rowHeight || 27) - 9) cfg.rowHeight = Math.min(44, Math.max(Number(cfg.rowHeight || 27), Math.ceil(next * 1.55) + 4));
+      }
+      saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
+      if (activeFmtSub) renderSheetFmtPanel();
     }
 
     function toggleSheetItalic() {
@@ -5811,19 +5855,22 @@
       const bar = document.getElementById('shFmtBar'); if (!bar || !sheetEditMode) return;
       const cfg = getActiveSheetCfg();
       const isNum = selectedColKey ? (selectedColKey !== 'item' && selectedColKey !== 'party') : false;
+      const baseW = cfg.fontWeight ? Number(cfg.fontWeight) : (cfg.bold ? 700 : 400);
       const eff = selectedColKey
         ? getResolvedColStyle(cfg, selectedColKey, isNum)
-        : { bold: Boolean(cfg.bold), italic: Boolean(cfg.italic), align: cfg.textAlign || 'left' };
+        : { bold: baseW >= 700, extraBold: baseW >= 900, weight: baseW, italic: Boolean(cfg.italic), align: cfg.textAlign || 'left', fontSize: Number(cfg.fontSizePx || 11) };
       const alIc = eff.align === 'center' ? 'alignC' : (eff.align === 'right' ? 'alignR' : 'alignL');
       const expFn = sheetTab === 'DAILY' ? 'openDailyPdfChoice()' : 'openStockPdfChoice()';
+      const bCls = eff.extraBold ? 'extra-bold' : (eff.bold ? 'on' : '');
+      const bLbl = eff.extraBold ? 'B+' : 'B';
 
       bar.innerHTML = `
-        <button type="button" class="gs-btn ${eff.bold?'on':''}" onclick="toggleSheetBold()"><b>B</b></button>
+        <button type="button" class="gs-btn ${bCls}" onclick="toggleSheetBold()"><b>${bLbl}</b></button>
         <button type="button" class="gs-btn ${eff.italic?'on':''}" onclick="toggleSheetItalic()"><i>I</i></button>
         <div class="gs-stepper">
-          <button type="button" onclick="stepSheetProp('fontSizePx',-1,7,20)">−</button>
-          <span>${cfg.fontSizePx}</span>
-          <button type="button" onclick="stepSheetProp('fontSizePx',1,7,20)">+</button>
+          <button type="button" onclick="stepSheetFontSize(-1)">−</button>
+          <span>${eff.fontSize}</span>
+          <button type="button" onclick="stepSheetFontSize(1)">+</button>
         </div>
         <button type="button" class="gs-btn" onclick="cycleSheetAlign()">${ico(alIc, 'ic-sm')}</button>
         <button type="button" class="gs-btn ${cfg.wrap?'on':''}" onclick="updateSheetProp('wrap',!getActiveSheetCfg().wrap)">${ico('wrap', 'ic-sm')}</button>
@@ -5839,16 +5886,30 @@
       panel.classList.add('open');
 
       if (activeFmtSub === 'color') {
-        const swatches = ['', '#0f172a', '#14532d', '#1e3a8a', '#7f1d1d', '#334155', '#000000'];
-        const txtSwatches = ['', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#0f172a'];
+        const hdrSwatches = ['#0f172a', '#14532d', '#1e3a8a', '#7f1d1d', '#334155', '#000000'];
+        const catSwatches = ['#1e3a29', '#0f766e', '#1e3a8a', '#7c2d12', '#581c87', '#ecfdf5'];
+        const txtSwatches = ['#0ea5e9', '#10b981', '#d97706', '#dc2626', '#7c3aed', '#0f172a'];
         const curColClr = selectedColKey ? (cfg.colStyles?.[selectedColKey]?.color || '') : '';
         const colColorHtml = selectedColKey ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--surface-deep);border:1px solid var(--teal);border-radius:10px;">
-            <span class="lbl-sm" style="color:var(--teal);">${esc(t('docColTxtClr'))}</span>
-            <div class="gs-swatches">
-              ${txtSwatches.map((hex) => `<button type="button" class="gs-swatch ${curColClr===hex?'on':''}" style="background:${hex||'conic-gradient(#94a3b8,#e2e8f0,#64748b)'};" onclick="setSelectedColColor('${hex}')"></button>`).join('')}
+          <div style="display:flex;flex-direction:column;gap:6px;padding:7px 8px;background:var(--surface-deep);border:1px solid var(--teal);border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="lbl-sm" style="color:var(--teal);">${esc(t('docColTxtClr'))}</span>
+              <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="clearSelectedColStyle()">${esc(t('docResetColFmt'))}</button>
             </div>
-            <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="clearSelectedColStyle()">${esc(t('docResetColFmt'))}</button>
+            <div class="gs-swatches">
+              <label class="gs-color-wheel" title="Custom color"><input type="color" value="${curColClr || '#0ea5e9'}" onchange="setSelectedColColor(this.value)"></label>
+              ${txtSwatches.map((hex) => `<button type="button" class="gs-swatch ${curColClr===hex?'on':''}" style="background:${hex};" onclick="setSelectedColColor('${hex}')"></button>`).join('')}
+              <button type="button" class="gs-swatch-rst" onclick="setSelectedColColor('')">↺</button>
+            </div>
+          </div>` : '';
+        const catColorHtml = !isDaily ? `
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <span class="lbl-sm">${esc(t('pdfCatClrLbl'))}</span>
+            <div class="gs-swatches">
+              <label class="gs-color-wheel" title="Custom category color"><input type="color" value="${cfg.catBg || '#1e3a29'}" onchange="updateSheetProp('catBg',this.value)"></label>
+              ${catSwatches.map((hex) => `<button type="button" class="gs-swatch ${cfg.catBg===hex?'on':''}" style="background:${hex};" onclick="updateSheetProp('catBg','${hex}')"></button>`).join('')}
+              <button type="button" class="gs-swatch-rst" onclick="updateSheetProp('catBg','')">↺</button>
+            </div>
           </div>` : '';
         panel.innerHTML = `
           ${colColorHtml}
@@ -5866,10 +5927,14 @@
             <button type="button" class="gs-btn ${cfg.stylePreset==='bw'?'on':''}" style="font-size:10.5px;" onclick="updateSheetProp('stylePreset','bw')">${esc(t('pdfStBw'))}</button>
             <button type="button" class="gs-btn ${cfg.stylePreset==='minimal'?'on':''}" style="font-size:10.5px;" onclick="updateSheetProp('stylePreset','minimal')">${esc(t('pdfStMin'))}</button>
           </div>
+          <div class="gs-swatches">
+            <label class="gs-color-wheel" title="Custom header color"><input type="color" value="${cfg.headerBg || '#0f172a'}" onchange="updateSheetProp('headerBg',this.value)"></label>
+            ${hdrSwatches.map((hex) => `<button type="button" class="gs-swatch ${cfg.headerBg===hex?'on':''}" style="background:${hex};" onclick="updateSheetProp('headerBg','${hex}')"></button>`).join('')}
+            <button type="button" class="gs-swatch-rst" onclick="updateSheetProp('headerBg','')">↺</button>
+          </div>
+          ${catColorHtml}
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <div class="gs-swatches">
-              ${swatches.map((hex) => `<button type="button" class="gs-swatch ${cfg.headerBg===hex?'on':''}" style="background:${hex||'conic-gradient(#0ea5e9,#10b981,#f59e0b,#ef4444)'};" onclick="updateSheetProp('headerBg','${hex}')"></button>`).join('')}
-            </div>
+            <span class="lbl-sm">${esc(t('pdfBrdLbl'))}</span>
             <div class="gs-bar">
               <button type="button" class="gs-btn ${cfg.borderStyle==='thin'?'on':''}" style="font-size:10px;height:28px;" onclick="updateSheetProp('borderStyle','thin')">${esc(t('pdfBrdThin'))}</button>
               <button type="button" class="gs-btn ${cfg.borderStyle==='medium'?'on':''}" style="font-size:10px;height:28px;" onclick="updateSheetProp('borderStyle','medium')">${esc(t('pdfBrdMed'))}</button>
@@ -6520,7 +6585,7 @@
 
     function getPdfStyleTokens(cfg) {
       const c = cfg || DEFAULT_SHEET_STOCK;
-      const fPx = Math.max(7, Math.min(20, Number(c.fontSizePx) || 11)), fSize = `${fPx}px`;
+      const fPx = Math.max(7, Math.min(24, Number(c.fontSizePx) || 11)), fSize = `${fPx}px`;
       const rowH = Math.max(18, Math.min(44, Number(c.rowHeight) || 24)), padY = Math.max(2, Math.round((rowH - fPx * 1.25) / 2));
       const vAlign = c.vAlign === 'top' || c.vAlign === 'bottom' ? c.vAlign : 'middle';
       const txtAlign = c.textAlign === 'center' || c.textAlign === 'right' ? c.textAlign : 'left';
@@ -6539,7 +6604,19 @@
         minimal: { pageBg:'#ffffff', textClr:'#0f172a', bannerBg:'#f8fafc', bannerClr:'#0f172a', bannerBorder:'2px solid #0f172a', thBg:'#f1f5f9', thClr:'#0f172a', thBorder:border, catBg:'#ecfdf5', catClr:'#065f46', footBg:'#f8fafc', footClr:'#0f172a', footOpenClr:'#0f172a', footInClr:'#047857', footOutClr:'#b91c1c', footAdjClr:'#0369a1', footBalClr:'#0f172a', rowNormalBg:'#ffffff', rowAltBg:'#f8fafc', rowNormalClr:'#0f172a', rowZeroBg:'#fef2f2', rowZeroClr:'#991b1b', rowVoidBg:'#fef2f2', rowVoidClr:'#991b1b', rowLowBg:'#fffbeb', rowLowClr:'#92400e', rowDailyZeroBg:'#fef9c3', rowDailyZeroClr:'#0f172a', rowInBg:'#ecfdf5', rowInClr:'#065f46', rowAdjBg:'#eff6ff', rowAdjClr:'#1e40af', spacerBg:'#f8fafc', dailySpacerBg:'#f8fafc', mutedClr:'#64748b' },
       };
       const theme = { ...(presets[c.stylePreset] || presets.dark) };
-      if (c.headerBg) { theme.thBg = c.headerBg; theme.thClr = '#ffffff'; theme.bannerBg = c.headerBg; theme.bannerClr = '#ffffff'; theme.footBg = c.headerBg; theme.footClr = '#ffffff'; theme.footOpenClr = '#ffffff'; theme.footInClr = '#86efac'; theme.footOutClr = '#fca5a5'; theme.footAdjClr = '#e2e8f0'; theme.footBalClr = '#fde047'; }
+      if (c.headerBg) {
+        const hInk = getContrastInk(c.headerBg), hDarkInk = hInk === '#0f172a';
+        theme.thBg = c.headerBg; theme.thClr = hInk; theme.bannerBg = c.headerBg; theme.bannerClr = hInk;
+        theme.footBg = c.headerBg; theme.footClr = hInk; theme.footOpenClr = hInk;
+        theme.footInClr = hDarkInk ? '#047857' : '#86efac';
+        theme.footOutClr = hDarkInk ? '#b91c1c' : '#fca5a5';
+        theme.footAdjClr = hDarkInk ? '#334155' : '#e2e8f0';
+        theme.footBalClr = hDarkInk ? '#0369a1' : '#fde047';
+      }
+      if (c.catBg) {
+        theme.catBg = c.catBg;
+        theme.catClr = getContrastInk(c.catBg);
+      }
       const bannerCss = `background:${theme.bannerBg};color:${theme.bannerClr};border:${theme.bannerBorder};`;
       const noWrapCss = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
       const tdTextCss = (isItem = false) => `height:${rowH}px;padding:${padY}px ${txtPadX};border:${border};text-align:${txtAlign};vertical-align:${vAlign};font-weight:${isItem ? keyWt : baseWt};font-style:${fontStyle};${wrapCss}`;
@@ -6820,12 +6897,8 @@
       vib(16);
       try {
         const plan = buildDocumentRenderPlan(docStudioState, docStudioMovedThisWeek);
-        const ok = await copyTextSilent(plan.tgCaption);
-        if (ok) {
-          showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), plan.tgCaption) });
-        } else {
-          openTextShareModal(t('txtShareTitle'), plan.tgCaption);
-        }
+        await copyTextSilent(plan.tgCaption);
+        showToast(t('photoCapCopied'), 'ok');
       } catch { showToast(t('errGeneric'), 'err'); }
     }
 
@@ -6923,7 +6996,7 @@
         try { copyTextSilent(buildDocumentRenderPlan(s, docStudioMovedThisWeek).tgCaption); } catch {}
       }
       const ok = await generateAndDeliverPdf(s.isStock, s.onlyIds, deliveryMode, s.todayOnly, btnEl, s.channelId, s);
-      if (ok) {
+      if (ok && deliveryMode !== 'share') {
         closeMainModal();
         if (s.onlyIds && s.onlyIds.length) clearPdfSelection();
       }
@@ -6992,12 +7065,19 @@
       const bannerBg = thm.bannerBg;
       const bannerClr = thm.bannerClr;
       const wrapCss = cfg.wrap ? 'white-space:normal;word-break:break-word;' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-      const rowH = Math.max(20, Math.min(44, Number(cfg.rowHeight) || 27));
+      const pdfFontScale = isSharp ? 1.15 : 1.0;
+      const colFontSizes = Object.values(cfg.colStyles || {}).map((x) => Number(x?.fontSize || 0)).filter(Boolean);
+      const maxColFPx = Math.max(st.fPx, ...colFontSizes);
+      const rowH = Math.max(20, Math.min(54, Math.max(Number(cfg.rowHeight) || 27, Math.ceil(maxColFPx * pdfFontScale * 1.52) + 5)));
       const fallbackPx = isStock ? DEFAULT_SHEET_STOCK.colPx : DEFAULT_SHEET_DAILY.colPx;
 
-      const makeCellCss = (colKey, isNumCol, isSemRow, padPx) => {
+      const makeCellCss = (colKey, isNumCol, isVoidRow, padPx) => {
         const cs = getResolvedColStyle(cfg, colKey, isNumCol);
-        return `height:${rowH}px;padding:2px ${padPx}px;border:${brd};text-align:${cs.align};vertical-align:middle;font-weight:${cs.bold ? 900 : 400};font-style:${cs.italic ? 'italic' : 'normal'};${cs.color && !isSemRow ? `color:${cs.color};` : ''}${wrapCss}`;
+        const effPx = (cs.fontSize * pdfFontScale).toFixed(1);
+        const fw = cs.extraBold ? 900 : (cs.bold ? 700 : 400);
+        const strokeCss = cs.extraBold ? 'text-shadow:0 0 0.55px currentColor;' : '';
+        const clrCss = cs.color && !isVoidRow ? `color:${cs.color};` : '';
+        return `height:${rowH}px;padding:2px ${padPx}px;border:${brd};text-align:${cs.align};vertical-align:middle;font-size:${effPx}px;font-weight:${fw};font-style:${cs.italic ? 'italic' : 'normal'};${strokeCss}${clrCss}${wrapCss}`;
       };
 
       let cols = [], headHtml = '', footTableHtml = '', endDividerTxt = '', recordCount = 0;
@@ -7053,7 +7133,7 @@
           const bg = clV <= 0 ? thm.rowZeroBg : (clV <= lowLim ? thm.rowLowBg : thm.rowNormalBg);
           const clr = clV <= 0 ? thm.rowZeroClr : (clV <= lowLim ? thm.rowLowClr : thm.rowNormalClr);
           const tds = cols.map((c) => {
-            const css = makeCellCss(c.k, c.k !== 'item', isSem, c.k === 'item' ? 8 : 5);
+            const css = makeCellCss(c.k, c.k !== 'item', false, c.k === 'item' ? 8 : 5);
             if (c.k === 'item') return `<td style="${css}">${esc(r.item_name)}</td>`;
             if (c.k === 'open') return `<td style="${css}">${opV.toLocaleString()}</td>`;
             if (c.k === 'inq') return `<td style="${css}">${inV.toLocaleString()}</td>`;
@@ -7066,7 +7146,7 @@
         };
 
         groups.forEach((grp, gIdx) => {
-          const catTr = `<tr><td colspan="${cols.length}" style="height:${rowH}px;padding:2px 8px;border:${brd};background:${thm.catBg};color:${thm.catClr};text-align:left;vertical-align:middle;font-weight:900;">📁 ${esc(grp.cat)}</td></tr>`;
+          const catTr = `<tr><td colspan="${cols.length}" style="height:${rowH}px;padding:2px 8px;border:${brd};background:${thm.catBg};color:${thm.catClr};text-align:left;vertical-align:middle;font-size:${(st.fPx * pdfFontScale).toFixed(1)}px;font-weight:900;">📁 ${esc(grp.cat)}</td></tr>`;
           const spTr = gIdx > 0 ? `<tr style="background:${thm.spacerBg};"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
           let prevLtzKey = null;
           grp.items.forEach((r, idx) => {
@@ -7168,7 +7248,7 @@
 
             const tds = cols.map((c) => {
               const isNum = c.k !== 'item' && c.k !== 'party';
-              const css = makeCellCss(c.k, isNum || isV || (c.k === 'party' && (same || partyDisp === '-')), isSem, isNum ? 4 : 7);
+              const css = makeCellCss(c.k, isNum || isV || (c.k === 'party' && (same || partyDisp === '-')), isV, isNum ? 4 : 7);
               if (c.k === 'doc') return `<td style="${css}">${esc(docDisp)}</td>`;
               if (c.k === 'item') return `<td style="${css}">${esc(isV ? 'VOID' : r.item_name)}</td>`;
               if (c.k === 'open') return `<td style="${css}">${isV ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
