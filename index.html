@@ -6,7 +6,7 @@
   <title>መጋዘን</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-maskable-512.png">
   <meta name="theme-color" id="metaThemeColor" content="#060a12">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -512,7 +512,9 @@
     .gs-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; }
     .gs-swatch.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--teal); transform: scale(1.1); }
 
-    .pdf-bar { position: fixed; bottom: calc(52px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 16px); max-width: 600px; height: 44px; background: rgba(6,78,59,0.96); border: 1.5px solid var(--emerald); border-radius: 22px; padding: 4px 8px; display: none; align-items: center; justify-content: space-between; gap: 5px; z-index: 68; backdrop-filter: blur(8px); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
+    .pdf-bar { position: fixed; bottom: calc(52px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 16px); max-width: 600px; height: 44px; background: rgba(6,78,59,0.96); border: 1.5px solid var(--emerald); border-radius: 22px; padding: 4px 8px; display: none; align-items: center; justify-content: space-between; gap: 5px; overflow-x: auto; scrollbar-width: none; z-index: 68; backdrop-filter: blur(8px); box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
+    .pdf-bar::-webkit-scrollbar { display: none; }
+    .pdf-bar > * { flex-shrink: 0; }
     .pdf-pill { height: 30px; padding: 0 9px; border-radius: 15px; border: 1px solid var(--border-strong); background: var(--surface-deep); color: var(--text); font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
     .pdf-bar .pdf-pill { border-color: rgba(255,255,255,0.28); background: rgba(15,23,42,0.84); color: #fff; }
     .pdf-send { height: 32px; padding: 0 11px; border-radius: 16px; border: none; background: #10b981; color: #052e16; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; }
@@ -669,7 +671,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v22.1</span>
+          <span class="ver-pill">v22.2</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1058,7 +1060,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v22) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v22.2) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1328,7 +1330,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v22) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v22.2) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -2364,7 +2366,8 @@
       if (c === 'NO_VARIANCE') return t('exactMatch');
       if (c === 'PIN_ALREADY_IN_USE') return t('errPinInUse');
       if (c === 'WRONG_OLD_PIN') return t('errWrongOldPin');
-      if (c === 'PIN_TOO_SHORT') return t('errPinShort');
+      if (c === 'PIN_TOO_SHORT' || c === 'PASSWORD_TOO_SHORT') return t('errPinShort');
+      if (c === 'INVALID_SLOT') return t('errInvalidSlot');
       if (c === 'EMAIL_ALREADY_EXISTS') return t('errEmailExists');
       if (c === 'ITEM_ALREADY_EXISTS') return t('errItemExists');
       if (c === 'BRANCH_CODE_EXISTS') return t('errBranchExists');
@@ -2520,6 +2523,7 @@
       }
     }
     window.addEventListener('online', () => syncOfflineQueue());
+    setInterval(() => { if (navigator.onLine && session?.token && !isSyncingQueue && getMyOfflineQueue().length > 0) syncOfflineQueue(); }, 60000);
 
     function openOfflineQueueModal() {
       vib(18);
@@ -2687,6 +2691,7 @@
       bulkMapMode = false; bulkMapSlots = {}; activeRack = ''; zeroFilter = false; dailySort = 'DOC';
       editVoidIds = []; editAppendList = []; pendingStockFix = null;
       mcState.itemId = ''; mcState.ltzWarn = false; mcState.loadList = [];
+      docStudioState.channelId = ''; docStudioState.preparedBy = ''; docStudioState.approvedBy = ''; docStudioState.onlyIds = null; docStudioState.previewPage = 0; docStudioMovedThisWeek = null;
       localStorage.removeItem(SESSION_KEY);
       try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -2849,6 +2854,7 @@
       bulkMapMode = false; bulkMapSlots = {}; activeRack = '';
       tallyPaused = false; undoTallyBuf = null; lastTriggerSig = '';
       mcState.itemId = ''; mcState.ltzWarn = false; mcState.loadList = [];
+      docStudioState.channelId = ''; docStudioState.onlyIds = null; docStudioState.previewPage = 0; docStudioMovedThisWeek = null;
       resetAllWorkspaceInputs(false);
       document.getElementById('btnBulkMap')?.classList.remove('on');
       const bAssign = document.getElementById('btnBulkAssign'); if (bAssign) bAssign.style.display = 'none';
@@ -3414,7 +3420,7 @@
             );
             return;
           }
-          const nVal = Number(docNo);
+          const nVal = docNumInt(docNo);
           if (whData.last_doc_num > 0 && nVal > whData.next_doc_num && !/^\d+-\d+$/.test(docNo)) {
             openSeqJumpModal(docNo, whData.next_doc_num, (voidRange, confirmBtn) =>
               withBusy(confirmBtn, () => executePostDocument(docType, docNo, party, ref, validItems, voidRange, null, onSuccess, idemKey))
@@ -3502,7 +3508,11 @@
       if ((docType === 'OUT' || docType === 'VOID') && nextN > 0) {
         whData.last_doc_num = nextN;
         whData.next_doc_num = nextN + 1;
-        saveWhCache(currentWhId, whData);
+        // ኦፍላይን ላይ የካሹን ስቶክ በድጋሚ እንዳይቀንስ የሰነድ ቁጥሩን ብቻ እናድሳለን
+        const rawCache = loadWhCache(currentWhId);
+        if (rawCache && rawCache.success) {
+          saveWhCache(currentWhId, { ...rawCache, last_doc_num: nextN, next_doc_num: nextN + 1 });
+        }
       }
       if (syncInput && (docType === 'OUT' || docType === 'VOID')) {
         const inp = document.getElementById('inpDocNo');
@@ -3608,7 +3618,7 @@
     }
 
     // ==================== ገጽ 2: ዘመናዊ ቆጠራ ሞተር ====================
-    function getTallyStorageKey() { return TALLY_STATE_PREFIX + (currentWhId || 'default'); }
+    function getTallyStorageKey() { return TALLY_STATE_PREFIX + (session?.user?.id || 'anon') + '_' + (currentWhId || 'default'); }
 
     function normalizeTicket(tk) {
       return {
@@ -3690,6 +3700,11 @@
       vib(22); undoTallyBuf = null;
       tickets = tickets.filter((x) => x.id !== activeTicketId);
       sanitizeTicketsState();
+      if (!tickets.length && whData.next_doc_num) {
+        docNoDirty = false;
+        const inp = document.getElementById('inpDocNo');
+        if (inp) inp.value = String(whData.next_doc_num);
+      }
       saveTallyState(); renderTally(true);
       if (tickets.length) openTallyCapsuleModal();
       else closeMainModal();
@@ -4921,7 +4936,7 @@
         groups.forEach((g, idx) => {
           if (g.isOpen) { g.epoch = -1; g.sortKey = -1; return; }
           if (g.docNum > 0) {
-            if (lastNumInEpoch > 0 && g.docNum < lastNumInEpoch - 150) {
+            if (lastNumInEpoch > 0 && g.docNum < lastNumInEpoch - 30) {
               padEpoch++;
               lastNumInEpoch = g.docNum;
             } else if (g.docNum > lastNumInEpoch) {
@@ -5986,7 +6001,7 @@
       const ordered = getSortedDailyRows(rows, true, true);
       if (!ordered.length) return '';
       const lines = [`📦 ${brand} — ${dateStr}`, `━━━━━━━━━━━━━━━`];
-      let idx = 0, totalKg = 0;
+      let idx = 0, inKg = 0, outKg = 0;
       ordered.forEach((r) => {
         const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
         idx++;
@@ -5999,14 +6014,19 @@
         const qty = isIn ? Number(r.qty_in) : Number(r.qty_out || 0);
         const it = (whData.items || []).find((x) => x.id === r.item_id);
         const uKg = it ? getItemUnitWeightKg(it) : 0;
-        if (uKg > 0) totalKg += uKg * qty;
+        if (uKg > 0) { if (isIn) inKg += uKg * qty; else outKg += uKg * qty; }
         const balFlow = `${Number(r.opening_bal || 0).toLocaleString()} ➔ ${Number(r.closing_bal || 0).toLocaleString()}`;
         const partyPart = r.party_name && r.party_name !== '-' ? ` | ${r.party_name}` : '';
         lines.push(`${idx}. ${pfx} ${r.doc_no} | ${r.item_name} (${isIn ? '+' : '-'}${qty.toLocaleString()})`);
         lines.push(`   ${balFlow}${partyPart}`);
       });
       lines.push(`━━━━━━━━━━━━━━━`);
-      if (totalKg > 0) lines.push(`⚖️ ${t('mcTotalKg')}: ${formatWeightShort(totalKg)}`);
+      if (inKg > 0 || outKg > 0) {
+        const wParts = [];
+        if (inKg > 0) wParts.push(`+${formatWeightShort(inKg)}`);
+        if (outKg > 0) wParts.push(`-${formatWeightShort(outKg)}`);
+        lines.push(`⚖️ ${t('mcTotalKg')}: ${wParts.join(' | ')}`);
+      }
       return lines.join('\n');
     }
 
@@ -6014,15 +6034,20 @@
       const brand = whData.warehouse?.name || getActiveBrand();
       const dateStr = getAddisDateStr();
       if (!rows.length) return '';
+      const groups = buildOrderedStockGroups(rows, '');
       const lines = [`📊 ${brand} — ${dateStr}`, `━━━━━━━━━━━━━━━`];
-      let totBal = 0;
-      rows.forEach((r, i) => {
-        const cl = Number(r.closing_qty || 0);
-        totBal += cl;
-        lines.push(`${i + 1}. ${r.item_name} — ${cl.toLocaleString()}`);
+      let totBal = 0, idx = 0;
+      groups.forEach((g) => {
+        lines.push(`📁 ${g.cat}`);
+        g.items.forEach((r) => {
+          idx++;
+          const cl = Number(r.closing_qty || 0);
+          totBal += cl;
+          lines.push(`  ${idx}. ${r.item_name} — ${cl.toLocaleString()}`);
+        });
       });
       lines.push(`━━━━━━━━━━━━━━━`);
-      lines.push(`📦 ${t('pdfStockTot')(rows.length)}: ${totBal.toLocaleString()}`);
+      lines.push(`📦 ${t('pdfStockTot')(idx)}: ${totBal.toLocaleString()}`);
       return lines.join('\n');
     }
 
@@ -6292,6 +6317,7 @@
       previewPage: 0,
     };
     let docPrevDebounce = null;
+    let docStudioMovedThisWeek = null;
 
     function openActiveDocStudio() {
       const selIds = Object.keys(selectedPdfIds);
@@ -6335,8 +6361,10 @@
         channelId: docStudioState.channelId || '',
         previewPage: 0,
       };
+      docStudioMovedThisWeek = null;
       renderDocStudioModalBody();
       ensureDocStudioFullDailyPreview();
+      ensureDocStudioMovedThisWeek();
       if (!cachedChannels.length && navigator.onLine && session?.token) {
         refreshCachedChannels().then(() => {
           if (cachedChannels.length && document.getElementById('docPrevViewport')) renderDocStudioModalBody();
@@ -6430,6 +6458,25 @@
       renderDocStudioModalBody();
     }
 
+    function ensureDocStudioMovedThisWeek() {
+      if (!docStudioState.isStock || docStudioState.onlyIds || docStudioState.showZeroStock || sheetTab !== 'ALL' || !navigator.onLine || !session?.token || !currentWhId) return;
+      const reqWh = currentWhId;
+      const wb = getPeriodBounds('WEEK');
+      callRpc('rpc_get_period_stock_report', { p_token: session.token, p_warehouse_id: reqWh, p_start: wb.start, p_end: wb.end, p_active_only: false })
+        .then((wr) => {
+          if (reqWh !== currentWhId || !wr?.success) return;
+          const s = new Set();
+          (wr.rows || []).forEach((w) => {
+            if (Number(w.in_qty || 0) > 0 || Number(w.out_qty || 0) > 0 || Number(w.adj_net_qty || 0) !== 0) s.add(w.item_id);
+          });
+          docStudioMovedThisWeek = s;
+          if (document.getElementById('mainModal')?.classList.contains('open') && document.getElementById('docPrevFrame')) {
+            updateDocStudioLivePreview();
+          }
+        })
+        .catch(() => {});
+    }
+
     function ensureDocStudioFullDailyPreview() {
       if (docStudioState.isStock || docStudioState.onlyIds || docStudioState.todayOnly || dailyLoadAll || !navigator.onLine || !session?.token || !currentWhId) return;
       const reqWh = currentWhId;
@@ -6474,7 +6521,7 @@
       const btnL = document.getElementById('btnDocPrevL'), btnR = document.getElementById('btnDocPrevR');
       if (!vp || !frame) return;
       try {
-        const plan = buildDocumentRenderPlan(docStudioState, null);
+        const plan = buildDocumentRenderPlan(docStudioState, docStudioMovedThisWeek);
         const pIdx = Math.max(0, Math.min(plan.totalPages - 1, docStudioState.previewPage || 0));
         docStudioState.previewPage = pIdx;
         if (meta) meta.textContent = t('docPrevLbl')(pIdx + 1, plan.totalPages, plan.recordCount);
@@ -6530,7 +6577,7 @@
       const approvedBy = String(opts.approvedBy || '').trim();
 
       const baseCfg = isStock ? sheetCfgs.stock : sheetCfgs.daily;
-      const exportPreset = baseCfg.stylePreset === 'dark' ? 'classic' : (baseCfg.stylePreset || 'classic');
+      const exportPreset = baseCfg.stylePreset || 'classic';
       const useCustomPage = template === 'OFFICE_A4' && (baseCfg.mode === 'A5_P' || baseCfg.mode === 'LETTER_P' || baseCfg.mode === 'CUSTOM');
       const cfg = {
         ...baseCfg,
@@ -6697,7 +6744,7 @@
         headHtml = `<thead><tr>${cols.map((c) => `<th style="${thStyle}">${esc(c.lbl)}</th>`).join('')}</tr></thead>`;
 
         const docGroups = [], gMap = new Map();
-        let inT = 0, outT = 0, activeRowsCnt = 0;
+        let inT = 0, outT = 0, activeRowsCnt = 0, dailyInKg = 0, dailyOutKg = 0;
         list.forEach((r) => {
           const dk = String(r.document_id || r.ledger_id);
           if (!gMap.has(dk)) { const g = []; gMap.set(dk, g); docGroups.push(g); }
@@ -6720,7 +6767,7 @@
             const itObj = !isV ? (whData.items || []).find((x) => x.id === r.item_id) : null;
             const moveQty = isIn ? Number(r.qty_in || 0) : Number(r.qty_out || 0);
             const rowKg = itObj ? getItemUnitWeightKg(itObj) * moveQty : 0;
-            if (rowKg > 0) totalWeightKg += rowKg;
+            if (rowKg > 0) { if (isIn) dailyInKg += rowKg; else dailyOutKg += rowKg; }
 
             const isSem = isV || isIn || isAdj || isZeroOut;
             const bg = isV ? (thm.rowVoidBg || thm.rowZeroBg) : (isIn ? thm.rowInBg : (isAdj ? thm.rowAdjBg : (isZeroOut ? (thm.rowDailyZeroBg || '#ffe599') : thm.rowNormalBg)));
@@ -6759,13 +6806,19 @@
         const outIdx = cols.findIndex((c) => c.k === 'outq');
         const rightSpan = cols.length - outIdx - 1;
         const totLbl = onlyIds ? t('pdfSelTotLabel') : t('pdfTotLabel');
-        const rowsLbl = (onlyIds ? t('pdfSelRowsCount')(activeRowsCnt) : t('pdfRowsCount')(activeRowsCnt)) + (includeWeight && totalWeightKg > 0 ? ` · ${formatWeightShort(totalWeightKg)}` : '');
-        const fBase = `height:31px;padding:3px 5px;border:${brd};vertical-align:middle;font-weight:900;white-space:nowrap;`;
+        const wtBits = [];
+        if (includeWeight && dailyInKg > 0) wtBits.push(`+${formatWeightShort(dailyInKg)}`);
+        if (includeWeight && dailyOutKg > 0) wtBits.push(`-${formatWeightShort(dailyOutKg)}`);
+        const rowsLbl = (onlyIds ? t('pdfSelRowsCount')(activeRowsCnt) : t('pdfRowsCount')(activeRowsCnt)) + (wtBits.length ? ` · ${wtBits.join(' / ')}` : '');
+        const fBase = `height:31px;padding:3px 5px;border:${brd};vertical-align:middle;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
+        const rightCellsHtml = rightSpan >= 3
+          ? `<td colspan="${rightSpan - 1}" style="${fBase}text-align:center;color:${thm.footAdjClr};">${esc(rowsLbl)}</td><td style="${fBase}text-align:center;color:${thm.footBalClr};">${dateStr}</td>`
+          : (rightSpan > 0 ? `<td colspan="${rightSpan}" style="${fBase}text-align:center;color:${thm.footBalClr};">${esc(rightSpan === 2 ? `${rowsLbl} · ${dateStr}` : dateStr)}</td>` : '');
         footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thm.footBg};">
           <td colspan="${inIdx}" style="${fBase}text-align:center;color:${thm.footClr};">${esc(totLbl)}</td>
           <td style="${fBase}text-align:center;color:${thm.footInClr};">${inT.toLocaleString()}</td>
           <td style="${fBase}text-align:center;color:${thm.footOutClr};">${outT.toLocaleString()}</td>
-          ${rightSpan > 1 ? `<td colspan="${rightSpan - 1}" style="${fBase}text-align:center;color:${thm.footAdjClr};">${esc(rowsLbl)}</td><td style="${fBase}text-align:center;color:${thm.footBalClr};">${dateStr}</td>` : `<td style="${fBase}text-align:center;color:${thm.footBalClr};">${dateStr}</td>`}
+          ${rightCellsHtml}
         </tr></tbody></table>`;
 
         var sharedColgroup = colgroupHtml;
@@ -6816,20 +6869,32 @@
       stage.innerHTML = '';
 
       const pages = [];
-      let curRows = [], curH = 0;
+      let curRows = [], curH = 0, curUnits = [];
       measured.forEach((m) => {
         if (curRows.length > 0 && curH + m.h > maxBodyNormal) {
-          pages.push({ rows: curRows, usedH: curH });
+          pages.push({ rows: curRows, usedH: curH, units: curUnits });
           curRows = [m.cleanTop];
+          curUnits = [m];
           curH = m.h;
         } else {
           curRows.push(curRows.length === 0 ? m.cleanTop : m.html);
+          curUnits.push(m);
           curH += m.h;
         }
       });
-      if (curRows.length) pages.push({ rows: curRows, usedH: curH });
-      if (!pages.length) pages.push({ rows: [], usedH: 0 });
-      if (pages[pages.length - 1].usedH > maxBodyLast) pages.push({ rows: [], usedH: 0 });
+      if (curRows.length) pages.push({ rows: curRows, usedH: curH, units: curUnits });
+      if (!pages.length) pages.push({ rows: [], usedH: 0, units: [] });
+      if (pages[pages.length - 1].usedH > maxBodyLast) {
+        const lastP = pages[pages.length - 1];
+        if (lastP.units && lastP.units.length > 1) {
+          const carry = lastP.units.pop();
+          lastP.rows.pop();
+          lastP.usedH = Math.max(0, lastP.usedH - carry.h);
+          pages.push({ rows: [carry.cleanTop], usedH: carry.h, units: [carry] });
+        } else {
+          pages.push({ rows: [], usedH: 0, units: [] });
+        }
+      }
 
       const totalPages = pages.length;
 
@@ -6965,10 +7030,7 @@
               showToast(t('docPhotoSaved'), 'ok'); return true;
             }
 
-            if (!session?.token) { downloadMany(imgFiles); showToast(t('docPhotoSaved'), 'warn'); return true; }
-            if (isStock && !onlyIds && extraOpts.sendRiskAudit) {
-              try { await callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }); } catch {}
-            }
+            if (!session?.token) { if (imgFiles.length <= 4) downloadMany(imgFiles); showToast(t('docPhotoSaved'), 'warn'); return true; }
 
             const ctrl = new AbortController(), upTimer = setTimeout(() => ctrl.abort(), 60000);
             try {
@@ -6990,10 +7052,21 @@
               });
               if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
               const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
-              if (res.success) { vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true; }
-              else { downloadMany(imgFiles); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('docPhotoSaved')), 'warn'); return false; }
-            } catch { downloadMany(imgFiles); showToast(t('docPhotoSaved'), 'warn'); return false; }
-            finally { clearTimeout(upTimer); }
+              if (res.success) {
+                if (isStock && !onlyIds && extraOpts.sendRiskAudit) {
+                  callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }).catch(() => {});
+                }
+                vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true;
+              } else {
+                if (imgFiles.length <= 4) downloadMany(imgFiles);
+                showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('errGeneric')), 'warn');
+                return false;
+              }
+            } catch {
+              if (imgFiles.length <= 4) downloadMany(imgFiles);
+              showToast(imgFiles.length <= 4 ? t('docPhotoSaved') : t('errOfflineOnly'), 'warn');
+              return false;
+            } finally { clearTimeout(upTimer); }
           }
 
           // ========== SMART PDF EXPORT ==========
@@ -7041,10 +7114,6 @@
 
           if (!session?.token) { pdf.save(plan.fileName); showToast(t('pdfLocal'), 'warn'); return true; }
 
-          if (isStock && !onlyIds && extraOpts.sendRiskAudit) {
-            try { await callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }); } catch {}
-          }
-
           const ctrl = new AbortController(), upTimer = setTimeout(() => ctrl.abort(), 60000);
           try {
             const fd = new FormData();
@@ -7065,7 +7134,12 @@
             });
             if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
             const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
-            if (res.success) { vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true; }
+            if (res.success) {
+              if (isStock && !onlyIds && extraOpts.sendRiskAudit) {
+                callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }).catch(() => {});
+              }
+              vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true;
+            }
             else { pdf.save(plan.fileName); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('pdfLocal')), 'warn'); return false; }
           } catch { pdf.save(plan.fileName); showToast(t('pdfLocal'), 'warn'); return false; }
           finally { clearTimeout(upTimer); }
@@ -7193,7 +7267,7 @@
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
          <button type="button" class="btn teal" onclick="jumpToScannedSlot(document.getElementById('inpQrManual').value)">${esc(t('ok'))}</button>`);
       try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('NO_CAM');
+        if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('NO_CAM');
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         const vid = document.getElementById('qrVideo');
         if (mySeq !== qrScanSeq || !vid || !document.getElementById('mainModal')?.classList.contains('open')) {
@@ -7203,14 +7277,9 @@
         qrStream = stream;
         vid.srcObject = qrStream;
         vid.play?.().catch(() => {});
-        if ('BarcodeDetector' in window) {
-          const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128'] });
-          const scan = async () => { if (!qrStream || mySeq !== qrScanSeq) return; try { if (vid.readyState >= 2) { const codes = await detector.detect(vid); if (codes.length && codes[0].rawValue) { jumpToScannedSlot(codes[0].rawValue); return; } } } catch {} qrLoopId = requestAnimationFrame(scan); };
-          qrLoopId = requestAnimationFrame(scan);
-        } else {
-          const st = document.getElementById('qrCamStatus');
-          if (st) { st.style.display = 'block'; st.textContent = t('qrManualPh'); }
-        }
+        const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128'] });
+        const scan = async () => { if (!qrStream || mySeq !== qrScanSeq) return; try { if (vid.readyState >= 2) { const codes = await detector.detect(vid); if (codes.length && codes[0].rawValue) { jumpToScannedSlot(codes[0].rawValue); return; } } } catch {} qrLoopId = requestAnimationFrame(scan); };
+        qrLoopId = requestAnimationFrame(scan);
       } catch {
         if (mySeq !== qrScanSeq) return;
         const vid = document.getElementById('qrVideo'), st = document.getElementById('qrCamStatus');
@@ -7424,6 +7493,12 @@
               saveWhCache(currentWhId, whData);
             }
           }
+          if (session?.user?.role === 'SUPER_ADMIN' && whData.warehouse?.organization_id) {
+            await callRpc('rpc_manage_organization', {
+              p_token: session.token, p_action: 'UPDATE',
+              p_payload: { organization_id: whData.warehouse.organization_id, brand_title: amName || enName, tagline: enSub || amSub },
+            });
+          }
         } catch {}
         applyBrandDisplay(); closeMainModal(); showToast(t('savedOk'), 'ok');
       });
@@ -7491,7 +7566,7 @@
             ${tabsHtml}
             ${rows.length ? rows.map((a) => `
               <div class="sub-card">
-                <b>${esc(a.item_name)} (${a.system_bal} ➔ ${a.counted_qty} | ${a.diff_qty > 0 ? '+' : ''}${a.diff_qty})</b>
+                <b>${esc(a.item_name)} (${a.system_bal} ➔ ${a.counted_qty} | ${a.diff_qty > 0 ? '+' : ''}${a.diff_qty})</b>${a.current_bal !== undefined && Number(a.current_bal) !== Number(a.system_bal) ? `<div style="font-size:10.5px;color:var(--amber);font-weight:900;">⚠️ ${esc(t('tSysBal'))}: ${Number(a.current_bal).toLocaleString()}</div>` : ''}
                 <span class="lbl-sm">${esc(a.requested_by)} — ${esc(a.reason)}</span>
                 <div class="grid-2"><button type="button" class="btn teal" onclick="reviewAdj('${escJs(a.id)}',true,this)">${esc(t('approve'))}</button><button type="button" class="btn danger" onclick="reviewAdj('${escJs(a.id)}',false,this)">${esc(t('reject'))}</button></div>
               </div>`).join('') : `<div class="sub-card" style="text-align:center;color:var(--muted);">${esc(t('noItems'))}</div>`}`,
@@ -7797,11 +7872,18 @@
       const m3 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
       const m2 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
 
-      // 1. LTZ (28 -> 30×30, 38 -> 40×40, 48 -> 50×50; 6m; last number = thickness)
-      const mLtz = s.match(/(\d+(?:\.\d+)?)\s*(?:ltz|[ltz])\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/);
+      // 0. T-Bar checked BEFORE LTZ so '30×30 T 5' or '30×30 T Bar' is never misclassified as LTZ
+      if (/\bt\s*bar\b/.test(s) || /\bt\s*bar\b/.test(c)) {
+        if (m3) return { shape: 'T_BAR', dims: { b: parseFloat(m3[1]), h: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
+        if (m2) return { shape: 'T_BAR', dims: { b: parseFloat(m2[1]), h: parseFloat(m2[2]), t: 5 }, lengthM: 6 };
+      }
+
+      // 1. LTZ (28 -> 30×30, 38 -> 40×40, 48 -> 50×50; 6m; last number = thickness; avoid matching '30×30 T 5')
+      const mLtz = !m2 ? s.match(/(\d+(?:\.\d+)?)\s*(?:ltz|[ltz])\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/) : s.match(/(\d+(?:\.\d+)?)\s*ltz\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/);
       if (mLtz || /\bltz\b/.test(c)) {
-        if (mLtz) {
-          const sz = parseFloat(mLtz[1]), th = parseFloat(mLtz[2]);
+        const lm = mLtz || s.match(/(\d+(?:\.\d+)?)\s*(?:ltz|[ltz])\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/);
+        if (lm) {
+          const sz = parseFloat(lm[1]), th = parseFloat(lm[2]);
           const eq = (sz === 28 || sz === 38 || sz === 48 || Math.round(sz) % 10 === 8) ? sz + 2 : sz;
           return { shape: 'SQ_TUBE', dims: { a: eq, b: eq, t: th }, lengthM: 6, ltzEq: true };
         }
@@ -7833,7 +7915,9 @@
       if (m3) {
         const n1 = parseFloat(m3[1]), n2 = parseFloat(m3[2]), n3 = parseFloat(m3[3]);
         if (isSheet || (n1 <= 2.5 && n2 <= 6 && n3 <= 30 && (n1 <= 2 || n2 <= 3))) {
-          return { shape: 'SHEET', dims: { w: Math.round(n1 * 1000), lmm: Math.round(n2 * 1000), t: n3 }, lengthM: 1 };
+          const wMm = n1 <= 10 ? Math.round(n1 * 1000) : Math.round(n1);
+          const lMm = n2 <= 20 ? Math.round(n2 * 1000) : Math.round(n2);
+          return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: n3 }, lengthM: 1 };
         }
       }
       if (isSheet) {
@@ -8152,6 +8236,8 @@
     }
 
     function renderMetalCalcModal() {
+      const prevScroll = document.getElementById('modalBody')?.scrollTop || 0;
+      const isBrAdmCalc = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
       const shDef = MC_SHAPES.find((x) => x.id === mcState.shape) || MC_SHAPES[0];
       const curDims = getMcDims();
       const sortedItems = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
@@ -8241,10 +8327,12 @@
           </div>
         </div>
         <div id="mcResWrap">${buildMcResultHtml()}</div>
-        ${linkedIt ? `<button type="button" class="btn primary" style="height:36px;" onclick="saveMcWeightToItem(this)">${ico('check', 'ic-sm')}<span>${esc(t('mcSaveItemW'))} (${esc(linkedIt.name)})</span></button>` : ''}
+        ${linkedIt && isBrAdmCalc ? `<button type="button" class="btn primary" style="height:36px;" onclick="saveMcWeightToItem(this)">${ico('check', 'ic-sm')}<span>${esc(t('mcSaveItemW'))} (${esc(linkedIt.name)})</span></button>` : ''}
         ${loadHtml}`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
          <button type="button" class="btn teal" onclick="addMcToLoadList()">${ico('plus', 'ic-sm')}<span>${esc(t('mcAddLoad'))}</span></button>`);
+      const mb = document.getElementById('modalBody');
+      if (mb && prevScroll > 0) mb.scrollTop = prevScroll;
     }
 
     function openFormCfgModal() {
@@ -8407,6 +8495,7 @@
           const password = document.getElementById('edStPass').value || '';
           if (!fullName) { showToast(t('errGeneric'), 'warn'); return; }
           if (pin && !/^\d{4,6}$/.test(pin)) { showToast(t('errPinShort'), 'warn'); return; }
+          if (password && password.length < 4) { showToast(t('errPinShort'), 'warn'); return; }
           if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast(t('errInvalidEmail'), 'warn'); return; }
           const payload = { organization_id: whData.warehouse?.organization_id || session?.organization?.id, staff_id: staffId, full_name: fullName };
           if (email) payload.email = email;
@@ -8426,8 +8515,10 @@
             p_token: session.token, p_action: makeActive ? 'UPDATE' : 'DEACTIVATE',
             p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id, staff_id: staffId, is_active: Boolean(makeActive) },
           });
-          if (res?.success) { showToast(t('savedOk'), 'ok'); await openStaffManager(); }
-          else showToast(mapRpcError(res?.error), 'err');
+          if (res?.success) {
+            showToast(res.generated_pin ? t('errPinAutoGen')(res.generated_pin) : t('savedOk'), 'ok');
+            await openStaffManager();
+          } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
@@ -8583,6 +8674,7 @@
           if (!target) { showToast(t('errGeneric'), 'err'); return; }
           if (tp === 'WEBHOOK' && !/^https?:\/\//i.test(target)) { showToast('https://...', 'err'); return; }
           const c1 = document.getElementById('chCred1').value.trim(), c2 = document.getElementById('chCred2').value.trim(), c3 = document.getElementById('chCred3').value.trim();
+          if (!editId && tp !== 'WEBHOOK' && !c1) { showToast(t('phChCred1'), 'warn'); document.getElementById('chCred1')?.focus(); return; }
           const events = Array.from(document.querySelectorAll('.ch-ev:checked')).map((el) => el.value);
           const rawCreds = tp === 'TELEGRAM' ? { bot_token: c1 } : tp === 'WHATSAPP' ? { access_token: c1, phone_number_id: c2 } : tp === 'EMAIL' ? { api_key: c1, from_email: c2 } : tp === 'SMS' ? { api_key: c1, sender_id: c2, api_url: c3 } : { api_key: c1 };
           const creds = {};
@@ -8593,8 +8685,14 @@
             p_token: session.token, p_action: 'UPSERT', p_payload: payload,
           });
           if (res?.success) {
-            if (tp === 'TELEGRAM' && res.channel_id) await linkTelegramWebhook(res.channel_id, true);
-            showToast(t('savedOk'), 'ok'); await openChannelsManager();
+            let warnMsg = '';
+            if (tp === 'TELEGRAM' && res.channel_id) {
+              try {
+                const whRes = await callBot({ action: 'register_telegram_webhook', channel_id: res.channel_id });
+                if (!whRes?.success) warnMsg = mapRpcError(whRes?.error || 'TG_TOKEN_INVALID');
+              } catch {}
+            }
+            showToast(warnMsg || t('savedOk'), warnMsg ? 'warn' : 'ok'); await openChannelsManager();
           } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
@@ -8695,6 +8793,8 @@
             else if (parts.length >= 2 && c1 !== '') {
               if (isNumStr(c1)) { if (c0) rows.push({ category: curCat, name: formatSmartDim(c0), opening_qty: parseQtySafe(c1) }); }
               else { if (c0) curCat = c0; if (c1) rows.push({ category: curCat, name: formatSmartDim(c1), opening_qty: 0 }); }
+            } else if (parts.length >= 2 && c0 && !isNumStr(c0)) {
+              rows.push({ category: curCat, name: formatSmartDim(c0), opening_qty: 0 });
             } else if (c0 && !isNumStr(c0)) curCat = c0;
           });
           if (!rows.length) { showToast(t('noItems'), 'warn'); return; }
@@ -8708,6 +8808,7 @@
       const rks = whData.racks || [];
       openMainModal(t('mRacks'), `
         <div class="sub-card">
+          <input id="rkOrigCode" type="hidden" value="">
           <div class="grid-2"><input id="rkCode" class="inp mono" placeholder="${esc(t('phRackCode'))}" style="text-transform:uppercase;"><input id="rkName" class="inp" placeholder="${esc(t('phRackName'))}"></div>
           <div class="grid-2"><input id="rkCols" type="number" class="inp mono" value="6" min="1" placeholder="${esc(t('phRackCols'))}"><input id="rkRows" type="number" class="inp mono" value="5" min="1" placeholder="${esc(t('phRackRows'))}"></div>
           <button type="button" class="btn teal" onclick="saveRackNow(this)">${ico('plus', 'ic-sm')}<span>${esc(t('save'))}</span></button>
@@ -8725,6 +8826,7 @@
 
     function fillRackEdit(idx) {
       vib(15); const r = (whData.racks || [])[idx]; if (!r) return;
+      const origEl = document.getElementById('rkOrigCode'); if (origEl) origEl.value = r.code;
       document.getElementById('rkCode').value = r.code; document.getElementById('rkName').value = r.name;
       document.getElementById('rkCols').value = r.cols; document.getElementById('rkRows').value = r.rows;
     }
@@ -8739,10 +8841,12 @@
     async function saveRackNow(btnEl) {
       await withBusy(btnEl, async () => {
         try {
+          const origCode = (document.getElementById('rkOrigCode')?.value || '').trim().toUpperCase();
           const code = document.getElementById('rkCode').value.replace(/\s+/g, '').toUpperCase(), name = document.getElementById('rkName').value.trim() || code;
           const cols = Math.min(40, Math.max(1, Math.floor(Number(document.getElementById('rkCols').value || 6)))), rows = Math.min(40, Math.max(1, Math.floor(Number(document.getElementById('rkRows').value || 5))));
           if (!code) return;
-          const list = (whData.racks || []).slice(), ex = list.findIndex((r) => r.code === code);
+          const list = (whData.racks || []).slice();
+          const ex = list.findIndex((r) => r.code === (origCode || code));
           if (ex >= 0) list[ex] = { code, name, cols, rows }; else list.push({ code, name, cols, rows });
           const res = await callRpc('rpc_manage_racks', { p_token: session.token, p_warehouse_id: currentWhId, p_racks: list });
           if (res?.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); openRacksManager(); }
@@ -8781,7 +8885,8 @@
       await withBusy(btnEl, async () => {
         try {
           const oldPin = document.getElementById('pOld').value.trim(), newPin = document.getElementById('pNew').value.trim();
-          if (!oldPin || !/^\d{4,6}$/.test(newPin)) { showToast(t('errEmptyPin'), 'warn'); return; }
+          if (!oldPin) { showToast(t('errEmptyPin'), 'warn'); return; }
+          if (!/^\d{4,6}$/.test(newPin)) { showToast(t('errPinShort'), 'warn'); return; }
           const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'CHANGE_OWN_PIN', p_payload: { old_pin: oldPin, new_pin: newPin } });
           if (res?.success) { closeMainModal(); showToast(t('savedOk'), 'ok'); } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
