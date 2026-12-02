@@ -620,6 +620,16 @@
     .doc-prev-viewport { width: 100%; height: 215px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; position: relative; }
     .doc-prev-frame { transform-origin: top center; box-shadow: 0 8px 22px rgba(0,0,0,0.45); border-radius: 3px; overflow: hidden; flex-shrink: 0; pointer-events: none; }
     .doc-deliv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .doc-ready-box { background: var(--alert-ok-bg); border: 1.5px solid var(--emerald); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .doc-ready-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 900; color: var(--alert-ok-clr); }
+    .doc-ready-meta { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 800; color: var(--muted); }
+    .ev-tag-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .ev-tag { font-size: 9.5px; font-weight: 900; padding: 2px 7px; border-radius: 8px; background: var(--seg-teal-bg); color: var(--teal-ink); border: 1px solid rgba(20,184,166,0.3); }
+    .ev-sec-lbl { font-size: 10px; font-weight: 900; color: var(--teal); margin-top: 4px; padding-bottom: 2px; border-bottom: 1px dashed var(--border); }
+    .perm-preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .perm-preset-btn { height: 34px; border-radius: 9px; border: 1.5px solid var(--border-strong); background: var(--surface-deep); color: var(--text); font-size: 11px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .perm-preset-btn.on { border-color: var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); }
+    .perm-denied-note { background: var(--alert-warn-bg); border: 1px solid var(--alert-warn-brd); color: var(--alert-warn-clr); border-radius: 9px; padding: 7px 9px; font-size: 11px; font-weight: 800; text-align: center; }
     #pdfStage { position: fixed; left: -14000px; top: 0; background: #fff; color: #000; font-family: system-ui, Arial, sans-serif; }
     .pdf-page-box { background: #ffffff; color: #0f172a; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; position: relative; }
     .pdf-page-body { flex: 1; overflow: hidden; }
@@ -686,7 +696,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v22.6</span>
+          <span class="ver-pill">v23.0</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1076,7 +1086,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v22.6) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.0) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1274,7 +1284,28 @@
         chTg: 'ቴሌግራም', chWa: 'ዋትሳፕ', chEmail: 'ኢሜል', chSms: 'ኤስኤምኤስ', chWh: 'ዌብሁክ', chAllBranches: 'ለሁሉም ቅርንጫፎች',
         phChLabel: 'መለያ ስም', phChTarget: 'የቻት መለያ / ስልክ / ኢሜል / አድራሻ',
         phChCred1: 'ሚስጥራዊ ቁልፍ / ቶከን', phChCred2: 'የስልክ መለያ / ላኪ ስም', phChCred3: 'የኤስኤምኤስ አድራሻ',
-        evLbl: 'የሚላኩ መልዕክቶች', evGrn: 'ገቢ', evAudit: 'ኦዲት', evRisk: 'የስጋት ኦዲት', evPdf: 'ፒዲኤፍ',
+        evLbl: 'የሚላኩ መልዕክቶች (ሁሉም)', evSelAll: 'ሁሉንም', evClrAll: 'አጽዳ', evNeedOne: 'ቢያንስ አንድ የመልዕክት ዓይነት ይምረጡ',
+        evGrpDaily: 'የዕለት ሥራ', evGrpStock: 'የስቶክ ሪፖርቶች', evGrpCtrl: 'ቁጥጥር እና አመራር',
+        evGrn: 'ገቢ ሪፖርት (GRN)', evDailyToday: 'የዛሬው ዕለታዊ', evDailyFull: 'ሙሉ ታሪክ ዕለታዊ', evDailySel: 'የተመረጡ ዕለታዊ',
+        evStockWeek: 'ሳምንታዊ ስቶክ', evStockLastWk: 'ያለፈው ሳምንት', evStockMonth: 'ወርሃዊ ስቶክ', evStockAll: 'አጠቃላይ / የተመረጡ ስቶክ',
+        evAdjApp: 'የማስተካከያ ማጽደቂያ', evRisk: 'የስጋት ኦዲት', evAudit: 'የኦዲት ምዝገባ', evPdf: 'ፒዲኤፍ',
+        errPermDenied: 'ለዚህ ተግባር ፈቃድ የለዎትም — አድሚንን ያነጋግሩ',
+        permModalTitle: 'የቅርንጫፍ ድርሻ እና ፈቃድ', permAccessOn: 'የዚህ ቅርንጫፍ ፈቃድ ክፍት ነው', permRevokeBtn: 'ፈቃድ ሰርዝ',
+        permPresetsLbl: 'ፈጣን የሥራ ድርሻ (በ1 ንክኪ)',
+        permPreRecv: 'የገቢ ተቀባይ', permPreStore: 'ዕለታዊ መዝጋቢ', permPreAud: 'ስቶክ ተቆጣጣሪ', permPreAdm: 'ቅርንጫፍ አድሚን',
+        permShortRecv: 'ተቀባይ', permShortStore: 'መዝጋቢ', permShortAud: 'ተቆጣጣሪ', permShortCustom: 'ብጁ',
+        permSecOps: 'የዕለት ሥራ ፈቃዶች', permSecSend: 'ወደ ጉሩፕ መላክ የሚችላቸው', permSecCh: 'የተፈቀዱ የቴሌግራም ጉሩፖች (ባዶ = ሁሉም)',
+        pCanOut: 'ወጪ መመዝገብ', pCanIn: 'ገቢ መመዝገብ', pCanVoid: 'የተበላሸ (Void)', pCanEditOwn: 'የራስ ሰነድ ማረም',
+        pCanTally: 'ቆጠራ መጠቀም', pCanMap: 'ካርታ ማስተካከል', pCanAdjReq: 'ማስተካከያ መጠየቅ', pCanViewRep: 'ሪፖርት ማየት',
+        pSendGrn: 'የገቡ ዕቃዎች (GRN)', pSendDailyToday: 'የዛሬው ዕለታዊ', pSendDailyFull: 'ሙሉ ታሪክ ዕለታዊ', pSendDailySel: 'የተመረጡ ዕለታዊ',
+        pSendStockBalOnly: 'ሳምንታዊ ቀሪ ብቻ', pSendStockWeek: 'ሳምንታዊ ሙሉ (ገቢ/ወጪ)', pSendStockLastWk: 'ያለፈው ሳምንት',
+        pSendStockMonth: 'ወርሃዊ ስቶክ', pSendStockAll: 'አጠቃላይ / የተመረጡ', pSendRisk: 'የስጋት ኦዲት',
+        docChkBalOnly: 'ቀሪ ብዛት ብቻ አሳይ (መነሻ/ገቢ/ወጪ ደብቅ)', docBalOnlyLocked: 'የሥራ ድርሻዎ ሳምንታዊ ቀሪ ብቻ እንዲልኩ ይፈቅዳል',
+        docNoBotPerm: 'ይህን ሪፖርት በቦት ወደ ጉሩፕ የመላክ ፈቃድ የለዎትም',
+        docPhotoMulti: 'ባለ ገጽ ፎቶዎች', docPhotoSingle: '1 ረጅም ፎቶ (ከመግለጫ ጋር)',
+        docReadyTitle: 'ለማጋራት ዝግጁ ነው!', docShareNowBtn: 'አሁን አጋራ (Telegram / WhatsApp)',
+        docShareUnsup: 'ይህ ብራውዘር ቀጥታ ፋይል ማጋራትን አይደግፍም — ከታች አውርደው ይላኩ',
+        docSendCapTgBtn: 'መግለጫ ወደ ቴሌግራም', docCopiedBtn: '✓ ተገልብጧል', pdfStockBalOnlySub: 'ሳምንታዊ ቀሪ ስቶክ',
         phCatName: 'አዲስ ካቴጎሪ ስም', phItemName: 'የዕቃ ስም (32rx0.8 ➔ 32Ø×0.8)', phOpening: 'መነሻ ብዛት',
         phRackCode: 'ኮድ', phRackName: 'የመደርደሪያ ስም', phRackCols: 'ወደ ጎን (አምድ)', phRackRows: 'ወደ ላይ (ረድፍ)',
         voidLabel: 'የተበላሸ', metricVoid: 'የተበላሸ', pdfLoading: 'ፒዲኤፍ በመዘጋጀት ላይ...', pdfLibNotReady: 'የፒዲኤፍ መሳሪያ አልተጫነም — ኢንተርኔት አረጋግጠው ገጹን ያድሱ', pdfLocal: 'ስልኩ ላይ ወርዷል', loadUnitShort: 'ሸ', errPeriodLocked: 'ይህ የሂሳብ ጊዜ ተዘግቷል', errInvalidQty: 'ትክክለኛ ሙሉ ቁጥር (>0) ያስገቡ',
@@ -1348,7 +1379,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v22.6) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.0) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1546,7 +1577,28 @@
         chTg: 'Telegram', chWa: 'WhatsApp', chEmail: 'Email', chSms: 'SMS', chWh: 'Webhook', chAllBranches: 'All Branches',
         phChLabel: 'Channel Label', phChTarget: 'Chat ID / Phone / Email / URL',
         phChCred1: 'Bot Token / Access Token / API Key', phChCred2: 'Phone ID / Sender ID / From Email', phChCred3: 'SMS Gateway URL',
-        evLbl: 'Events to Send', evGrn: 'Receive', evAudit: 'Audit', evRisk: 'Risk Audit', evPdf: 'PDF Reports',
+        evLbl: 'Events to Send (All)', evSelAll: 'Select All', evClrAll: 'Clear', evNeedOne: 'Select at least one event type',
+        evGrpDaily: 'Daily Operations', evGrpStock: 'Stock Reports', evGrpCtrl: 'Control & Management',
+        evGrn: 'Receive (GRN)', evDailyToday: "Today's Daily", evDailyFull: 'Full History Daily', evDailySel: 'Selected Daily Rows',
+        evStockWeek: 'Weekly Stock', evStockLastWk: 'Last Week Stock', evStockMonth: 'Monthly Stock', evStockAll: 'All / Selected Stock',
+        evAdjApp: 'Adjustment Approvals', evRisk: 'Risk Audit', evAudit: 'Audit Logs', evPdf: 'PDF Reports',
+        errPermDenied: 'You do not have permission for this action',
+        permModalTitle: 'Branch Role & Permissions', permAccessOn: 'Branch Access Active', permRevokeBtn: 'Revoke Access',
+        permPresetsLbl: 'Quick Role Preset (1-Tap)',
+        permPreRecv: 'Receiver', permPreStore: 'Storekeeper', permPreAud: 'Stock Auditor', permPreAdm: 'Branch Admin',
+        permShortRecv: 'Receiver', permShortStore: 'Clerk', permShortAud: 'Auditor', permShortCustom: 'Custom',
+        permSecOps: 'Operational Permissions', permSecSend: 'Allowed Group Reports', permSecCh: 'Allowed Telegram Groups (None = All)',
+        pCanOut: 'Issue Out', pCanIn: 'Receive In', pCanVoid: 'Void Doc', pCanEditOwn: 'Edit Own Doc',
+        pCanTally: 'Use Tally', pCanMap: 'Edit Map Bins', pCanAdjReq: 'Request Adjustment', pCanViewRep: 'View Ledger',
+        pSendGrn: 'Incoming Goods (GRN)', pSendDailyToday: "Today's Daily", pSendDailyFull: 'Full History Daily', pSendDailySel: 'Selected Daily',
+        pSendStockBalOnly: 'Weekly Balance Only', pSendStockWeek: 'Weekly Full (In/Out)', pSendStockLastWk: 'Last Week Stock',
+        pSendStockMonth: 'Monthly Stock', pSendStockAll: 'All / Selected Stock', pSendRisk: 'Risk Audit',
+        docChkBalOnly: 'Balance Only (Hide Open/In/Out)', docBalOnlyLocked: 'Your role allows Weekly Balance Only reports',
+        docNoBotPerm: 'You do not have permission to send this report via Bot',
+        docPhotoMulti: 'Multi-Page Photos', docPhotoSingle: '1 Long Photo (+ Caption)',
+        docReadyTitle: 'Ready to Share!', docShareNowBtn: 'Share Now (Telegram / WhatsApp)',
+        docShareUnsup: 'Direct file share is unsupported in this browser — use Download below',
+        docSendCapTgBtn: 'Send Caption to TG', docCopiedBtn: '✓ Copied', pdfStockBalOnlySub: 'Weekly Balance Only',
         phCatName: 'New Category Name', phItemName: 'Item Name (32rx0.8 ➔ 32Ø×0.8)', phOpening: 'Opening Qty',
         phRackCode: 'Code', phRackName: 'Rack Name', phRackCols: 'Columns', phRackRows: 'Rows',
         voidLabel: 'Void', metricVoid: 'Void', pdfLoading: 'Preparing PDF...', pdfLibNotReady: 'PDF library not loaded — check internet and refresh', pdfLocal: 'Downloaded locally', loadUnitShort: 'L', errPeriodLocked: 'This accounting period is locked', errInvalidQty: 'Enter a valid whole number (>0)',
@@ -1643,7 +1695,7 @@
     };
     let uiCfg = { ...DEFAULT_UI_CFG, ...loadJson('erp_ui_cfg_v1', {}), ...loadJson(UI_CFG_KEY, {}) };
 
-    const EMPTY_WH_DATA = () => ({ warehouse: {}, items: [], categories: [], racks: [], slot_map: {}, last_doc_num: 0, next_doc_num: 1, pending_adjustments_count: 0, is_branch_admin: false, is_org_admin: false, org_warehouses: [] });
+    const EMPTY_WH_DATA = () => ({ warehouse: {}, items: [], categories: [], racks: [], slot_map: {}, last_doc_num: 0, next_doc_num: 1, pending_adjustments_count: 0, is_branch_admin: false, is_org_admin: false, branch_role: 'STAFF', permissions: {}, org_warehouses: [] });
 
     let currentView = 'entry';
     let hasFocusHistory = false;
@@ -2376,6 +2428,157 @@
       setTimeout(() => { isHandlingUnauthorized = false; }, 1200);
     }
 
+
+    const ALL_CHANNEL_EVENTS = [
+      'GRN', 'DAILY_TODAY', 'DAILY_FULL', 'DAILY_SELECTED',
+      'STOCK_WEEK', 'STOCK_LAST_WEEK', 'STOCK_MONTH', 'STOCK_ALL',
+      'ADJ_APPROVAL', 'RISK', 'AUDIT'
+    ];
+    const REPORT_EVENTS_SET = new Set([
+      'DAILY_TODAY', 'DAILY_FULL', 'DAILY_SELECTED',
+      'STOCK_WEEK', 'STOCK_LAST_WEEK', 'STOCK_MONTH', 'STOCK_ALL', 'PDF'
+    ]);
+
+    const STAFF_ROLE_PRESETS = {
+      RECEIVER: {
+        branch_role: 'STAFF',
+        permissions: {
+          preset: 'RECEIVER',
+          can_out: false, can_in: true, can_void: false, can_edit_own: false,
+          can_tally: true, can_map: true, can_adjust_request: false, can_view_reports: true,
+          send_grn: true, send_daily_today: false, send_daily_full: false, send_daily_selected: false,
+          send_stock_bal_only: false, send_stock_week: false, send_stock_last_week: false,
+          send_stock_month: false, send_stock_all: false, send_risk_audit: false,
+        }
+      },
+      STOREKEEPER: {
+        branch_role: 'STAFF',
+        permissions: {
+          preset: 'STOREKEEPER',
+          can_out: true, can_in: true, can_void: true, can_edit_own: true,
+          can_tally: true, can_map: true, can_adjust_request: true, can_view_reports: true,
+          send_grn: true, send_daily_today: true, send_daily_full: false, send_daily_selected: true,
+          send_stock_bal_only: false, send_stock_week: false, send_stock_last_week: false,
+          send_stock_month: false, send_stock_all: false, send_risk_audit: false,
+        }
+      },
+      AUDITOR: {
+        branch_role: 'STAFF',
+        permissions: {
+          preset: 'AUDITOR',
+          can_out: false, can_in: false, can_void: false, can_edit_own: false,
+          can_tally: true, can_map: true, can_adjust_request: true, can_view_reports: true,
+          send_grn: false, send_daily_today: false, send_daily_full: false, send_daily_selected: false,
+          send_stock_bal_only: true, send_stock_week: true, send_stock_last_week: false,
+          send_stock_month: false, send_stock_all: false, send_risk_audit: true,
+        }
+      },
+      BRANCH_ADMIN: {
+        branch_role: 'BRANCH_ADMIN',
+        permissions: {
+          preset: 'BRANCH_ADMIN', all: true,
+          can_out: true, can_in: true, can_void: true, can_edit_own: true,
+          can_tally: true, can_map: true, can_adjust_request: true, can_view_reports: true,
+          send_grn: true, send_daily_today: true, send_daily_full: true, send_daily_selected: true,
+          send_stock_bal_only: true, send_stock_week: true, send_stock_last_week: true,
+          send_stock_month: true, send_stock_all: true, send_risk_audit: true,
+        }
+      }
+    };
+
+    function isBranchAdminNow() {
+      return Boolean(whData?.is_branch_admin || whData?.is_org_admin || session?.user?.role === 'SUPER_ADMIN');
+    }
+
+    function hasPerm(permKey, fallback = true) {
+      if (isBranchAdminNow()) return true;
+      const p = whData?.permissions;
+      if (!p || typeof p !== 'object') return fallback;
+      if (p.all === true) return true;
+      if (permKey in p) return Boolean(p[permKey]);
+      if (permKey === 'send_stock_bal_only' && 'send_stock_week' in p) return Boolean(p.send_stock_week);
+      if (permKey === 'send_risk_audit') return false;
+      if (permKey.startsWith('send_') && 'can_send_reports' in p) return Boolean(p.can_send_reports);
+      return fallback;
+    }
+
+    function getReportEventCodeUi(isStock, onlyIds, todayOnly, tabName) {
+      if (!isStock) {
+        if (onlyIds && onlyIds.length) return 'DAILY_SELECTED';
+        return todayOnly ? 'DAILY_TODAY' : 'DAILY_FULL';
+      }
+      if (onlyIds && onlyIds.length) return 'STOCK_ALL';
+      if (tabName === 'LAST_WEEK') return 'STOCK_LAST_WEEK';
+      if (tabName === 'MONTH') return 'STOCK_MONTH';
+      if (tabName === 'ALL') return 'STOCK_ALL';
+      return 'STOCK_WEEK';
+    }
+
+    function getReportPermKeyUi(isStock, onlyIds, todayOnly, tabName, balanceOnly) {
+      if (!isStock) {
+        if (onlyIds && onlyIds.length) return 'send_daily_selected';
+        return todayOnly ? 'send_daily_today' : 'send_daily_full';
+      }
+      if (onlyIds && onlyIds.length) return 'send_stock_all';
+      if (tabName === 'LAST_WEEK') return 'send_stock_last_week';
+      if (tabName === 'MONTH') return 'send_stock_month';
+      if (tabName === 'ALL') return 'send_stock_all';
+      return balanceOnly ? 'send_stock_bal_only' : 'send_stock_week';
+    }
+
+    function isWeeklyBalanceOnlyForced(s) {
+      if (!s || !s.isStock || (s.onlyIds && s.onlyIds.length) || sheetTab !== 'WEEK') return false;
+      return !hasPerm('send_stock_week') && hasPerm('send_stock_bal_only', false);
+    }
+
+    function canSendDocStudioToBot(s) {
+      const forcedBal = isWeeklyBalanceOnlyForced(s);
+      const permKey = getReportPermKeyUi(s.isStock, s.onlyIds, s.todayOnly, sheetTab, Boolean(s.balanceOnly || forcedBal));
+      return hasPerm(permKey) || (permKey === 'send_stock_bal_only' && hasPerm('send_stock_week'));
+    }
+
+    function channelAcceptsEventUi(ch, eventCode) {
+      const code = String(eventCode || '').trim().toUpperCase();
+      if (!code || code === 'ALL') return true;
+      const evs = Array.isArray(ch?.events) ? ch.events.map((x) => String(x).trim().toUpperCase()) : [];
+      if (evs.includes('NONE')) return false;
+      if (!evs.length || evs.includes('ALL')) return true;
+      if (evs.includes(code)) return true;
+      if (REPORT_EVENTS_SET.has(code) && evs.includes('PDF')) return true;
+      if (code === 'RISK' && evs.includes('LOW_STOCK')) return true;
+      return false;
+    }
+
+    function getChannelsForDocStudio(s) {
+      const evCode = getReportEventCodeUi(s.isStock, s.onlyIds, s.todayOnly, sheetTab);
+      const allowed = (!isBranchAdminNow() && Array.isArray(whData?.permissions?.allowed_channels) && whData.permissions.allowed_channels.length > 0)
+        ? new Set(whData.permissions.allowed_channels.map(String))
+        : null;
+      return (cachedChannels || []).filter((c) => (!allowed || allowed.has(String(c.id))) && channelAcceptsEventUi(c, evCode));
+    }
+
+    function eventShortLabel(code) {
+      const map = {
+        GRN: t('evGrn'), DAILY_TODAY: t('evDailyToday'), DAILY_FULL: t('evDailyFull'), DAILY_SELECTED: t('evDailySel'),
+        STOCK_WEEK: t('evStockWeek'), STOCK_LAST_WEEK: t('evStockLastWk'), STOCK_MONTH: t('evStockMonth'), STOCK_ALL: t('evStockAll'),
+        ADJ_APPROVAL: t('evAdjApp'), RISK: t('evRisk'), LOW_STOCK: t('evRisk'), AUDIT: t('evAudit'), PDF: t('evPdf'), ALL: t('fltAll'),
+      };
+      return map[String(code || '').toUpperCase()] || code;
+    }
+
+    function applyLivePermissionUi() {
+      const canOut = hasPerm('can_out'), canIn = hasPerm('can_in'), canVoid = hasPerm('can_void');
+      const bOut = document.getElementById('btnModeOut'), bIn = document.getElementById('btnModeIn'), bVoid = document.getElementById('btnVoidMini');
+      if (bOut) { bOut.disabled = !canOut; bOut.style.opacity = canOut ? '' : '0.4'; }
+      if (bIn) { bIn.disabled = !canIn; bIn.style.opacity = canIn ? '' : '0.4'; }
+      if (bVoid) bVoid.style.display = canVoid ? 'inline-flex' : 'none';
+      if (entryMode === 'OUT' && !canOut && canIn) setEntryMode('IN');
+      else if (entryMode === 'IN' && !canIn && canOut) setEntryMode('OUT');
+      const navT = document.getElementById('navTally'), navS = document.getElementById('navSheet');
+      if (navT) navT.style.display = hasPerm('can_tally') ? '' : 'none';
+      if (navS) navS.style.display = hasPerm('can_view_reports') ? '' : 'none';
+    }
+
     function isNetworkError(e) {
       if (!navigator.onLine) return true;
       if (!e) return false;
@@ -2422,6 +2625,7 @@
       if (c === 'PIN_OR_EMAIL_REQUIRED') return t('errEmptyPin');
       if (c === 'DUPLICATE_CONFLICT') return t('errDupDoc');
       if (c === 'INSUFFICIENT_STOCK_IN_CHAIN') return t('errStock');
+      if (c === 'PERMISSION_DENIED') return t('errPermDenied');
       if (c === 'ADMIN_ONLY' || c === 'ADMIN_ONLY_DELETE' || c === 'ADMIN_ONLY_UNVOID' || c === 'ADMIN_ONLY_VOID' || c === 'ORG_ADMIN_ONLY' || c === 'SUPER_ADMIN_ONLY' || c === 'FORBIDDEN') return t('authVerifyAdminMsg');
       return c || t('errGeneric');
     }
@@ -2530,7 +2734,7 @@
             if (r && r.success) {
               synced++;
               saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== job.id));
-              if (job.params.p_doc_type === 'IN' && r.document_id && !r.idempotent_replay) {
+              if (job.params.p_doc_type === 'IN' && r.document_id && !r.idempotent_replay && hasPerm('send_grn')) {
                 callBot({ action: 'send_grn', warehouse_id: job.params.p_warehouse_id, document_id: r.document_id }).catch(() => {});
               }
             } else {
@@ -2829,7 +3033,7 @@
       if (racksList.length && !racksList.some((r) => r.code === activeRack)) activeRack = racksList[0].code;
       sanitizeTicketsState();
 
-      renderDrawerMenu(); renderEntryFilterChips(); renderTiles(); renderBasket(); renderTally(false); renderMap(); updateNavBadges();
+      applyLivePermissionUi(); renderDrawerMenu(); renderEntryFilterChips(); renderTiles(); renderBasket(); renderTally(false); renderMap(); updateNavBadges();
     }
 
     async function loadWarehouseData(whId) {
@@ -2963,6 +3167,8 @@
     }
 
     function setEntryMode(m) {
+      if (m === 'OUT' && !hasPerm('can_out')) { showToast(t('errPermDenied'), 'warn'); return; }
+      if (m === 'IN' && !hasPerm('can_in')) { showToast(t('errPermDenied'), 'warn'); return; }
       entryMode = m; vib(18);
       hideStockInlineAlert();
       document.getElementById('entryOutForm').style.display = m === 'OUT' ? 'block' : 'none';
@@ -3582,7 +3788,7 @@
         const res = await callRpc('rpc_post_document', params);
         if (!res.success) { showToast(res.duplicate_blocked ? t('authVerifyWrong') : mapRpcError(res.error), 'err'); return; }
         vib([35, 30, 50]); playTone(680, 0.1, 'triangle');
-        if (docType === 'IN' && res.document_id && !res.idempotent_replay) callBot({ action: 'send_grn', warehouse_id: currentWhId, document_id: res.document_id }).catch(() => {});
+        if (docType === 'IN' && res.document_id && !res.idempotent_replay && hasPerm('send_grn')) callBot({ action: 'send_grn', warehouse_id: currentWhId, document_id: res.document_id }).catch(() => {});
         advanceLocalDocNumber(docType, docNo, false);
         if (onSuccess) onSuccess();
         advanceLocalDocNumber(docType, docNo, true);
@@ -3604,6 +3810,7 @@
     }
 
     function promptDirectVoid() {
+      if (!hasPerm('can_void')) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(18);
       const docNo = document.getElementById('inpDocNo').value.trim();
       if (!docNo) { showToast(t('errNeedDoc'), 'err'); return; }
@@ -4119,7 +4326,7 @@
         <div class="seg" style="margin-bottom:2px;">
           ${hasTk ? `<button type="button" class="seg-btn ${tallyTab === 'TICKET' ? 'teal' : ''}" onclick="setTallyTab('TICKET',true)">${ico('truck', 'ic-xs')}<span>${esc(t('tTicket'))}</span><span class="mode-badge">${tickets.length}</span></button>` : ''}
           <button type="button" class="seg-btn ${tallyTab === 'FREE' ? 'in' : ''}" onclick="setTallyTab('FREE',true)">${esc(t('tFree'))}</button>
-          <button type="button" class="seg-btn ${tallyTab === 'AUDIT' ? 'adj' : ''}" onclick="setTallyTab('AUDIT',true)">${esc(t('tAudit'))}</button>
+          ${hasPerm('can_adjust_request') ? `<button type="button" class="seg-btn ${tallyTab === 'AUDIT' ? 'adj' : ''}" onclick="setTallyTab('AUDIT',true)">${esc(t('tAudit'))}</button>` : ''}
         </div>`;
     }
 
@@ -6724,6 +6931,7 @@
     };
     let docPrevDebounce = null;
     let docStudioMovedThisWeek = null;
+    let docReadyShareCache = null;
 
     function openActiveDocStudio() {
       const selIds = Object.keys(selectedPdfIds);
@@ -6750,11 +6958,14 @@
         const hasTodayRows = dailyRows.some((r) => isRowToday(r.date_str, r.occurred_at) && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING');
         if (!hasTodayRows) autoToday = false;
       }
+      const forcedBal = Boolean(isStock && (!onlyIds || !onlyIds.length) && sheetTab === 'WEEK' && !hasPerm('send_stock_week') && hasPerm('send_stock_bal_only', false));
       docStudioState = {
         isStock: Boolean(isStock),
         onlyIds: Array.isArray(onlyIds) && onlyIds.length ? onlyIds.slice() : null,
         todayOnly: autoToday,
         outputFormat: docStudioState.outputFormat || 'PDF',
+        singleImage: Boolean(docStudioState.singleImage),
+        balanceOnly: forcedBal ? true : Boolean(docStudioState.balanceOnly),
         template: docStudioState.template || 'SHARP',
         customTitle: (cfg.headerSub || '').trim(),
         footerNote: (cfg.footerNote || '').trim(),
@@ -6762,12 +6973,13 @@
         showSign: Boolean(cfg.showSign || docStudioState.template !== 'SHARP'),
         preparedBy: docStudioState.preparedBy || session?.user?.full_name || '',
         approvedBy: docStudioState.approvedBy || '',
-        sendRiskAudit: Boolean(isStock && !onlyIds && sheetTab === 'WEEK' && (whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN')),
+        sendRiskAudit: Boolean(isStock && !onlyIds && sheetTab === 'WEEK' && hasPerm('send_risk_audit', false)),
         showZeroStock: Boolean(cfg.stockShowZero),
         channelId: docStudioState.channelId || '',
         previewPage: 0,
       };
       docStudioMovedThisWeek = null;
+      docReadyShareCache = null;
       renderDocStudioModalBody();
       ensureDocStudioFullDailyPreview();
       ensureDocStudioMovedThisWeek();
@@ -6778,12 +6990,38 @@
       }
     }
 
+    function renderDocReadyShareCardHtml() {
+      const c = docReadyShareCache;
+      if (!c || !c.files || !c.files.length) return '';
+      const canSysShare = Boolean(navigator.canShare && navigator.canShare({ files: c.files }));
+      return `
+        <div class="doc-ready-box" id="docReadyShareBox">
+          <div class="doc-ready-head">
+            <span>${ico('check', 'ic-sm')} ${esc(t('docReadyTitle'))}</span>
+            <span class="doc-ready-meta">${esc(c.summary)}</span>
+          </div>
+          ${canSysShare
+            ? `<button type="button" class="btn primary" style="height:42px;font-size:12.5px;" onclick="triggerCachedNativeShare(this)">${ico('share', 'ic-sm')}<span>${esc(t('docShareNowBtn'))}</span></button>`
+            : `<div class="lbl-sm" style="color:var(--amber-ink);">${esc(t('docShareUnsup'))}</div>`}
+          <div class="grid-2">
+            <button type="button" id="btnReadyCopyCap" class="btn muted" style="height:34px;font-size:11px;border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyCachedShareCaption(this)">${ico('form', 'ic-xs')}<span>${esc(t('copyCapBtn'))}</span></button>
+            <button type="button" class="btn muted" style="height:34px;font-size:11px;border:1px solid var(--primary);color:var(--primary-ink);" onclick="sendCachedCaptionToTelegram()">${ico('send', 'ic-xs')}<span>${esc(t('docSendCapTgBtn'))}</span></button>
+          </div>
+          <button type="button" class="btn muted" style="height:32px;font-size:11px;" onclick="downloadCachedShareFiles()">${ico('download', 'ic-xs')}<span>${esc(c.isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
+        </div>`;
+    }
+
     function renderDocStudioModalBody() {
       const s = docStudioState;
       const isSel = Boolean(s.onlyIds && s.onlyIds.length);
       const isPhoto = s.outputFormat === 'PHOTO';
+      const forcedBal = isWeeklyBalanceOnlyForced(s);
+      if (forcedBal) s.balanceOnly = true;
+      const canBotSend = canSendDocStudioToBot(s);
+      const availChs = getChannelsForDocStudio(s);
+      if (s.channelId && !availChs.some((c) => c.id === s.channelId)) s.channelId = '';
       const chOpts = `<option value="">${esc(t('docAllChOpt'))}</option>` +
-        (cachedChannels || []).map((c) => `<option value="${esc(c.id)}" ${s.channelId === c.id ? 'selected' : ''}>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}</option>`).join('');
+        availChs.map((c) => `<option value="${esc(c.id)}" ${s.channelId === c.id ? 'selected' : ''}>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}</option>`).join('');
 
       const scopeHtml = isSel
         ? `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--seg-teal-bg);border:1px solid var(--teal);border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:900;color:var(--teal-ink);">
@@ -6797,11 +7035,18 @@
              </div>`
           : '');
 
+      const photoModeHtml = isPhoto ? `
+        <div class="seg" style="margin-bottom:0;">
+          <button type="button" class="seg-btn ${!s.singleImage ? 'teal' : ''}" style="height:30px;font-size:10.5px;" onclick="setDocStudioField('singleImage',false)">${esc(t('docPhotoMulti'))}</button>
+          <button type="button" class="seg-btn ${s.singleImage ? 'in' : ''}" style="height:30px;font-size:10.5px;" onclick="setDocStudioField('singleImage',true)">${esc(t('docPhotoSingle'))}</button>
+        </div>` : '';
+
       const bodyHtml = `
         <div class="seg" style="margin-bottom:0;">
           <button type="button" class="seg-btn ${!isPhoto ? 'teal' : ''}" style="height:34px;" onclick="setDocStudioField('outputFormat','PDF')">${ico('form', 'ic-xs')}<span>${esc(t('docFmtPdf'))}</span></button>
           <button type="button" class="seg-btn ${isPhoto ? 'in' : ''}" style="height:34px;" onclick="setDocStudioField('outputFormat','PHOTO')">${ico('image', 'ic-xs')}<span>${esc(t('docFmtPhoto'))}</span></button>
         </div>
+        ${photoModeHtml}
 
         <div class="doc-tpl-grid">
           <button type="button" class="doc-tpl-btn ${s.template === 'SHARP' ? 'on' : ''}" onclick="setDocStudioTemplate('SHARP')">
@@ -6816,6 +7061,7 @@
         </div>
 
         ${scopeHtml}
+        ${renderDocReadyShareCardHtml()}
 
         <div class="doc-prev-shell">
           <div class="doc-prev-bar">
@@ -6834,7 +7080,9 @@
           <div class="ev-grid">
             <label class="chk-row"><input type="checkbox" ${s.includeWeight ? 'checked' : ''} onchange="setDocStudioField('includeWeight',this.checked)"><span>${esc(t('docChkWeight'))}</span></label>
             <label class="chk-row"><input type="checkbox" ${s.showSign ? 'checked' : ''} onchange="setDocStudioField('showSign',this.checked)"><span>${esc(t('pdfChkSign'))}</span></label>
-            ${s.isStock && !isSel && (whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN') ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.sendRiskAudit ? 'checked' : ''} onchange="docStudioState.sendRiskAudit=this.checked"><span>${esc(t('docChkRisk'))}</span></label>` : ''}
+            ${s.isStock ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.balanceOnly ? 'checked' : ''} ${forcedBal ? 'disabled' : ''} onchange="setDocStudioField('balanceOnly',this.checked)"><span>${esc(t('docChkBalOnly'))}</span></label>` : ''}
+            ${forcedBal ? `<div class="lbl-sm" style="grid-column:span 2;color:var(--amber);">${esc(t('docBalOnlyLocked'))}</div>` : ''}
+            ${s.isStock && !isSel && hasPerm('send_risk_audit', false) ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.sendRiskAudit ? 'checked' : ''} onchange="docStudioState.sendRiskAudit=this.checked"><span>${esc(t('docChkRisk'))}</span></label>` : ''}
             ${s.isStock && !isSel ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.showZeroStock ? 'checked' : ''} onchange="setDocStudioField('showZeroStock',this.checked)"><span>${esc(t('pdfChkZero'))}</span></label>` : ''}
           </div>
           ${s.showSign ? `
@@ -6842,14 +7090,15 @@
               <input type="text" class="inp sm" value="${esc(s.preparedBy)}" placeholder="${esc(t('docPrepPh'))}" oninput="setDocStudioText('preparedBy',this.value)">
               <input type="text" class="inp sm" value="${esc(s.approvedBy)}" placeholder="${esc(t('docAppPh'))}" oninput="setDocStudioText('approvedBy',this.value)">
             </div>` : ''}
-          ${cachedChannels.length ? `<select class="sel sm" onchange="docStudioState.channelId=this.value">${chOpts}</select>` : ''}
+          ${canBotSend && availChs.length ? `<select class="sel sm" onchange="docStudioState.channelId=this.value">${chOpts}</select>` : ''}
+          ${!canBotSend && cachedChannels.length ? `<div class="perm-denied-note">${esc(t('docNoBotPerm'))}</div>` : ''}
         </div>
 
         <div class="doc-deliv-grid">
-          ${cachedChannels.length ? `<button type="button" class="btn teal" onclick="runDocStudioDelivery('bot',this)">${ico('send', 'ic-sm')}<span>${esc(t('docSendBot'))}</span></button>` : ''}
+          ${canBotSend && availChs.length ? `<button type="button" class="btn teal" onclick="runDocStudioDelivery('bot',this)">${ico('send', 'ic-sm')}<span>${esc(t('docSendBot'))}</span></button>` : ''}
           <button type="button" class="btn primary" onclick="runDocStudioDelivery('share',this)">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>
           <button type="button" class="btn muted" onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
-          <button type="button" class="btn muted" style="border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyActiveDocStudioCaption()">${ico('form', 'ic-sm')}<span>${esc(t('copyCapBtn'))}</span></button>
+          <button type="button" class="btn muted" style="border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyActiveDocStudioCaption(this)">${ico('form', 'ic-sm')}<span>${esc(t('copyCapBtn'))}</span></button>
           <button type="button" class="btn muted" style="grid-column:span 2;height:34px;border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
         </div>`;
 
@@ -6893,17 +7142,86 @@
       return Promise.resolve(fallbackExecCopy(txt));
     }
 
-    async function copyActiveDocStudioCaption() {
+    async function copyActiveDocStudioCaption(btnEl = null) {
       vib(16);
       try {
         const plan = buildDocumentRenderPlan(docStudioState, docStudioMovedThisWeek);
         await copyTextSilent(plan.tgCaption);
+        if (btnEl) {
+          const orig = btnEl.innerHTML;
+          btnEl.innerHTML = `${ico('check', 'ic-xs')}<span>${esc(t('docCopiedBtn'))}</span>`;
+          setTimeout(() => { if (btnEl) btnEl.innerHTML = orig; }, 1600);
+        }
         showToast(t('photoCapCopied'), 'ok');
       } catch { showToast(t('errGeneric'), 'err'); }
     }
 
+    function formatBytesShort(bytes) {
+      if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    async function triggerCachedNativeShare(btnEl = null) {
+      const c = docReadyShareCache;
+      if (!c || !c.files || !c.files.length) return;
+      vib(18);
+      copyTextSilent(c.caption);
+      if (!navigator.canShare || !navigator.canShare({ files: c.files })) {
+        showToast(t('docShareUnsup'), 'warn');
+        return;
+      }
+      try {
+        await navigator.share({ files: c.files, title: c.title, text: c.caption });
+        vib([25, 25, 35]);
+        showToast(t('photoCapCopied'), 'ok');
+      } catch (shErr) {
+        if (shErr && shErr.name === 'AbortError') return;
+        showToast(t('docShareUnsup'), 'warn');
+      }
+    }
+
+    async function copyCachedShareCaption(btnEl = null) {
+      const c = docReadyShareCache;
+      if (!c?.caption) return;
+      vib(16);
+      await copyTextSilent(c.caption);
+      if (btnEl) {
+        const orig = btnEl.innerHTML;
+        btnEl.innerHTML = `${ico('check', 'ic-xs')}<span>${esc(t('docCopiedBtn'))}</span>`;
+        setTimeout(() => { if (btnEl) btnEl.innerHTML = orig; }, 1600);
+      }
+      showToast(t('photoCapCopied'), 'ok');
+    }
+
+    function sendCachedCaptionToTelegram() {
+      const c = docReadyShareCache;
+      if (!c?.caption) return;
+      vib(18);
+      copyTextSilent(c.caption);
+      const enc = encodeURIComponent(c.caption);
+      if (enc.length <= 1800) window.location.href = `tg://msg?text=${enc}`;
+      else { showToast(t('tgCopiedFallback'), 'warn'); window.location.href = 'tg://'; }
+    }
+
+    function downloadCachedShareFiles() {
+      const c = docReadyShareCache;
+      if (!c || !c.files || !c.files.length) return;
+      vib([20, 20, 30]);
+      c.files.forEach((f, idx) => setTimeout(() => downloadBlobLocally(f, f.name), idx * 350));
+      showToast(c.isPhoto ? t('docPhotoSaved') : t('pdfLocal'), 'ok');
+    }
+
+    function openStandaloneReadyShareModal() {
+      const c = docReadyShareCache;
+      if (!c || !c.files || !c.files.length) return;
+      openMainModal(t('docReadyTitle'), renderDocReadyShareCardHtml(),
+        `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+    }
+
     function setDocStudioTemplate(tpl) {
       vib(14);
+      docReadyShareCache = null;
       docStudioState.template = tpl;
       docStudioState.showSign = tpl !== 'SHARP';
       docStudioState.previewPage = 0;
@@ -6946,6 +7264,7 @@
 
     function setDocStudioField(k, v) {
       vib(12);
+      docReadyShareCache = null;
       docStudioState[k] = v;
       docStudioState.previewPage = 0;
       if (k === 'showZeroStock') { sheetCfgs.stock.stockShowZero = Boolean(v); saveSheetCfgs(); }
@@ -6954,6 +7273,7 @@
     }
 
     function setDocStudioText(k, v) {
+      docReadyShareCache = null;
       docStudioState[k] = v;
       if (docPrevDebounce) clearTimeout(docPrevDebounce);
       docPrevDebounce = setTimeout(() => updateDocStudioLivePreview(), 180);
@@ -7028,6 +7348,7 @@
       const todayOnly = Boolean(!isStock && !onlyIds && opts.todayOnly);
       const outputFormat = opts.outputFormat === 'PHOTO' ? 'PHOTO' : 'PDF';
       const isPhoto = outputFormat === 'PHOTO';
+      const balanceOnly = Boolean(isStock && (opts.balanceOnly || (!onlyIds && sheetTab === 'WEEK' && !hasPerm('send_stock_week') && hasPerm('send_stock_bal_only', false))));
       const template = opts.template || 'SHARP';
       const isSharp = template === 'SHARP';
       const includeWeight = Boolean(opts.includeWeight);
@@ -7090,7 +7411,9 @@
           ? stockRows.filter((r) => onlyIds.includes(r.item_id))
           : stockRows.filter((r) => cfg.stockShowZero || Number(r.closing_qty || 0) > 0 || (movedThisWeekSet ? movedThisWeekSet.has(r.item_id) : (Number(r.in_qty || 0) > 0 || Number(r.out_qty || 0) > 0 || Number(r.adj_net_qty || 0) !== 0)));
         const groups = buildOrderedStockGroups(baseList, '');
-        cols = getActiveStockCols(cfg, baseList, false);
+        cols = balanceOnly
+          ? [{ k: 'item', lbl: t('sPdfMap').item }, { k: 'bal', lbl: t('sPdfMap').bal }]
+          : getActiveStockCols(cfg, baseList, false);
         if (includeWeight) cols.push({ k: 'wt', lbl: t('docWtCol') });
 
         const colWidths = cols.map((c) => c.k === 'wt' ? 105 : getColPxVal(cfg, c.k, fallbackPx));
@@ -7099,19 +7422,23 @@
 
         const stockSub = customTitle || (onlyIds
           ? t('pdfSelStockSub')(baseList.length)
-          : (sheetTab === 'WEEK' ? t('pdfStockWeekSub') : (sheetTab === 'LAST_WEEK' ? t('pdfStockLastWeekSub') : (sheetTab === 'MONTH' ? t('pdfStockMonthSub') : t('pdfStockAllSub')))));
+          : (balanceOnly && sheetTab === 'WEEK'
+            ? t('pdfStockBalOnlySub')
+            : (sheetTab === 'WEEK' ? t('pdfStockWeekSub') : (sheetTab === 'LAST_WEEK' ? t('pdfStockLastWeekSub') : (sheetTab === 'MONTH' ? t('pdfStockMonthSub') : t('pdfStockAllSub'))))));
         bannerTitle = `📊 ${brandWithWh} · ${stockSub} (${dateStr})`;
         tgTypeLine = onlyIds
           ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የስቶክ ዕቃዎች${isPhoto ? ' (ፎቶ)' : ' PDF'}`
-          : (sheetTab === 'MONTH'
-            ? (isPhoto ? 'ወርሃዊ ማስተር ስቶክ (ፎቶ)' : 'ወርሃዊ ማስተር ስቶክ (Monthly Master PDF)')
-            : (sheetTab === 'LAST_WEEK'
-              ? (isPhoto ? 'ያለፈው ሳምንት ማስተር ስቶክ (ፎቶ)' : 'ያለፈው ሳምንት ማስተር ስቶክ (Last Week PDF)')
-              : (sheetTab === 'ALL'
-                ? (isPhoto ? 'አጠቃላይ ማስተር ስቶክ (ፎቶ)' : 'አጠቃላይ ማስተር ስቶክ (All Stock PDF)')
-                : (isPhoto ? 'ሳምንታዊ ማስተር ስቶክ (ፎቶ)' : 'ሳምንታዊ ማስተር ስቶክ (Weekly Master PDF)'))));
+          : (balanceOnly && sheetTab === 'WEEK'
+            ? (isPhoto ? 'ሳምንታዊ ቀሪ ስቶክ (ፎቶ)' : 'ሳምንታዊ ቀሪ ስቶክ (Weekly Balance PDF)')
+            : (sheetTab === 'MONTH'
+              ? (isPhoto ? 'ወርሃዊ ማስተር ስቶክ (ፎቶ)' : 'ወርሃዊ ማስተር ስቶክ (Monthly Master PDF)')
+              : (sheetTab === 'LAST_WEEK'
+                ? (isPhoto ? 'ያለፈው ሳምንት ማስተር ስቶክ (ፎቶ)' : 'ያለፈው ሳምንት ማስተር ስቶክ (Last Week PDF)')
+                : (sheetTab === 'ALL'
+                  ? (isPhoto ? 'አጠቃላይ ማስተር ስቶክ (ፎቶ)' : 'አጠቃላይ ማስተር ስቶክ (All Stock PDF)')
+                  : (isPhoto ? 'ሳምንታዊ ማስተር ስቶክ (ፎቶ)' : 'ሳምንታዊ ማስተር ስቶክ (Weekly Master PDF)')))));
         tgFooterLine = `✅ ${t('pdfCapStockClean')}`;
-        reportType = onlyIds ? 'SELECTED_STOCK' : (sheetTab === 'MONTH' ? 'MONTHLY_MASTER' : (sheetTab === 'LAST_WEEK' ? 'LAST_WEEK_MASTER' : (sheetTab === 'ALL' ? 'ALL_STOCK' : 'WEEKLY_MASTER')));
+        reportType = onlyIds ? 'SELECTED_STOCK' : (balanceOnly && sheetTab === 'WEEK' ? 'WEEKLY_BAL_ONLY' : (sheetTab === 'MONTH' ? 'MONTHLY_MASTER' : (sheetTab === 'LAST_WEEK' ? 'LAST_WEEK_MASTER' : (sheetTab === 'ALL' ? 'ALL_STOCK' : 'WEEKLY_MASTER'))));
         const dateFile = dateStr.replace(/\//g, '-');
         fileBaseName = `${onlyIds ? 'Weekly_Selected' : (sheetTab === 'MONTH' ? 'Monthly_Master' : (sheetTab === 'LAST_WEEK' ? 'Last_Week_Master' : (sheetTab === 'ALL' ? 'All_Stock' : 'Weekly_Master')))}_${dateFile}`;
         endDividerTxt = onlyIds ? t('pdfSelEndList') : t('pdfEndList');
@@ -7444,10 +7771,68 @@
       setTimeout(() => URL.revokeObjectURL(url), 1800);
     }
 
+    async function stitchCanvasesToSingleJpeg(canvases, bgColor, fileName) {
+      const width = Math.max(...canvases.map((c) => c.width));
+      const totalRawH = canvases.reduce((s, c) => s + c.height, 0);
+      const maxOutH = 7200;
+      const ratio = totalRawH > maxOutH ? (maxOutH / totalRawH) : 1;
+      const outW = Math.max(1, Math.round(width * ratio));
+      const outH = Math.max(1, Math.round(totalRawH * ratio));
+      const out = document.createElement('canvas');
+      out.width = outW; out.height = outH;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = bgColor || '#ffffff';
+      ctx.fillRect(0, 0, outW, outH);
+      let y = 0;
+      for (const c of canvases) {
+        const dh = Math.round(c.height * ratio);
+        ctx.drawImage(c, 0, y, outW, dh);
+        y += dh;
+        c.width = 0; c.height = 0;
+      }
+      const blob = await canvasToBlob(out, 'image/jpeg', 0.9);
+      out.width = 0; out.height = 0;
+      return blob ? new File([blob], fileName, { type: 'image/jpeg' }) : null;
+    }
+
+    async function handleModernPhoneShare(files, plan, startMs, isPhoto) {
+      const totalBytes = files.reduce((s, f) => s + (f.size || 0), 0);
+      const countLbl = isPhoto ? (files.length > 1 ? `${files.length} HD` : '1 HD') : 'PDF';
+      docReadyShareCache = {
+        files, caption: plan.tgCaption, title: files[0].name, isPhoto,
+        summary: `${countLbl} · ${formatBytesShort(totalBytes)}`,
+      };
+      copyTextSilent(plan.tgCaption);
+      const elapsed = Date.now() - startMs;
+      const inStudio = Boolean(document.getElementById('docPrevViewport'));
+
+      // Only attempt immediate navigator.share if render was fast (< 1200ms) so Android gesture hasn't expired
+      if (elapsed < 1200 && navigator.canShare && navigator.canShare({ files })) {
+        try {
+          await navigator.share({ files, title: files[0].name, text: plan.tgCaption });
+          vib([25, 25, 35]);
+          if (inStudio) renderDocStudioModalBody();
+          showToast(t('photoCapCopied'), 'ok');
+          return true;
+        } catch (shErr) {
+          if (shErr && shErr.name === 'AbortError') {
+            if (inStudio) renderDocStudioModalBody();
+            return false;
+          }
+        }
+      }
+      // Show modern 0ms Ready-to-Share card — NEVER silently auto-download!
+      vib([20, 20, 30]);
+      if (inStudio) renderDocStudioModalBody();
+      else openStandaloneReadyShareModal();
+      return true;
+    }
+
     async function generateAndDeliverPdf(isStock, onlyIds, deliveryMode, todayOnly = false, btnEl = null, channelId = '', extraOpts = {}) {
       const isPhoto = extraOpts.outputFormat === 'PHOTO';
       if (!window.html2canvas || (!isPhoto && !window.jspdf)) { showToast(t('pdfLibNotReady'), 'err'); return false; }
       return Boolean(await withBusy(btnEl, async () => {
+        const startMs = Date.now();
         if (docPrevDebounce) { clearTimeout(docPrevDebounce); docPrevDebounce = null; }
         isExportingDoc = true;
         showToast(isPhoto ? t('docPhotoLoading') : t('pdfLoading'));
@@ -7482,7 +7867,9 @@
           // ========== HD PHOTO (IMAGE) EXPORT ==========
           if (plan.isPhoto) {
             const imgFiles = [];
-            const photoScale = plan.stagePx > 950 ? 1.7 : 2.0;
+            const wantSingle = Boolean(extraOpts.singleImage && plan.totalPages > 1);
+            const photoScale = wantSingle ? (plan.totalPages >= 4 ? 1.35 : 1.55) : (plan.stagePx > 950 ? 1.7 : 2.0);
+            const stitchedCanvases = [];
             for (let i = 0; i < plan.totalPages; i++) {
               if (plan.totalPages > 1) showToast(t('pdfProgress')(i + 1, plan.totalPages));
               await new Promise((r) => setTimeout(r, 15));
@@ -7493,12 +7880,20 @@
                 width: plan.stagePx, height: pageH,
                 windowWidth: plan.stagePx, windowHeight: pageH, scrollX: 0, scrollY: 0,
               });
-              const imgBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-              canvas.width = 0; canvas.height = 0;
-              if (imgBlob) {
-                const fname = plan.totalPages > 1 ? `${plan.fileBaseName}_p${i + 1}.jpg` : `${plan.fileBaseName}.jpg`;
-                imgFiles.push(new File([imgBlob], fname, { type: 'image/jpeg' }));
+              if (wantSingle) {
+                stitchedCanvases.push(canvas);
+              } else {
+                const imgBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+                canvas.width = 0; canvas.height = 0;
+                if (imgBlob) {
+                  const fname = plan.totalPages > 1 ? `${plan.fileBaseName}_p${i + 1}.jpg` : `${plan.fileBaseName}.jpg`;
+                  imgFiles.push(new File([imgBlob], fname, { type: 'image/jpeg' }));
+                }
               }
+            }
+            if (wantSingle && stitchedCanvases.length) {
+              const singleFile = await stitchCanvasesToSingleJpeg(stitchedCanvases, plan.pageBg, `${plan.fileBaseName}.jpg`);
+              if (singleFile) imgFiles.push(singleFile);
             }
             if (!imgFiles.length) { showToast(t('errGeneric'), 'err'); return false; }
 
@@ -7507,22 +7902,7 @@
               vib([25, 25, 35]); showToast(t('docPhotoSaved'), 'ok'); return true;
             }
             if (deliveryMode === 'share') {
-              copyTextSilent(plan.tgCaption);
-              try {
-                if (navigator.canShare && navigator.canShare({ files: imgFiles })) {
-                  await navigator.share({ files: imgFiles, title: imgFiles[0].name, text: plan.tgCaption });
-                  vib([25, 25, 35]);
-                  const capCopy = plan.tgCaption;
-                  setTimeout(() => {
-                    showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), capCopy) });
-                  }, 350);
-                  return true;
-                }
-              } catch (shErr) {
-                if (shErr && shErr.name === 'AbortError') return false;
-              }
-              downloadMany(imgFiles);
-              showToast(t('docPhotoSaved'), 'ok'); return true;
+              return await handleModernPhoneShare(imgFiles, plan, startMs, true);
             }
 
             if (!session?.token) { if (imgFiles.length <= 4) downloadMany(imgFiles); showToast(t('docPhotoSaved'), 'warn'); return true; }
@@ -7548,7 +7928,7 @@
               if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
               const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
               if (res.success) {
-                if (isStock && !onlyIds && extraOpts.sendRiskAudit) {
+                if (isStock && !onlyIds && extraOpts.sendRiskAudit && hasPerm('send_risk_audit', false)) {
                   callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }).catch(() => {});
                 }
                 vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true;
@@ -7595,22 +7975,8 @@
 
           if (deliveryMode === 'download') { pdf.save(plan.fileName); vib([25, 25, 35]); showToast(t('pdfLocal'), 'ok'); return true; }
           if (deliveryMode === 'share') {
-            copyTextSilent(plan.tgCaption);
-            try {
-              const fileObj = new File([blob], plan.fileName, { type: 'application/pdf' });
-              if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-                await navigator.share({ files: [fileObj], title: plan.fileName, text: plan.tgCaption });
-                vib([25, 25, 35]);
-                const capCopy = plan.tgCaption;
-                setTimeout(() => {
-                  showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), capCopy) });
-                }, 350);
-                return true;
-              }
-            } catch (shErr) {
-              if (shErr && shErr.name === 'AbortError') return false;
-            }
-            pdf.save(plan.fileName); showToast(t('pdfLocal'), 'ok'); return true;
+            const fileObj = new File([blob], plan.fileName, { type: 'application/pdf' });
+            return await handleModernPhoneShare([fileObj], plan, startMs, false);
           }
 
           if (!session?.token) { pdf.save(plan.fileName); showToast(t('pdfLocal'), 'warn'); return true; }
@@ -7636,7 +8002,7 @@
             if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
             const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
             if (res.success) {
-              if (isStock && !onlyIds && extraOpts.sendRiskAudit) {
+              if (isStock && !onlyIds && extraOpts.sendRiskAudit && hasPerm('send_risk_audit', false)) {
                 callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }).catch(() => {});
               }
               vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true;
@@ -7706,6 +8072,12 @@
     function openBinModal(singleSlot) {
       activeModalSlots = singleSlot ? [singleSlot] : Object.keys(bulkMapSlots);
       if (!activeModalSlots.length) return;
+      if (!hasPerm('can_map')) {
+        const curList = singleSlot ? (whData.slot_map?.[singleSlot] || []) : [];
+        const rows = curList.length ? curList.map((x) => `<div class="sub-card"><b>• ${esc(x.item_name)}</b></div>`).join('') : `<div class="sub-card" style="text-align:center;color:var(--muted);">${esc(t('emptySlot'))}</div>`;
+        openMainModal(activeModalSlots.join(', '), rows, `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+        return;
+      }
       const curList = singleSlot ? (whData.slot_map?.[singleSlot] || []) : [];
       const curHtml = curList.map((x) => `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;">
@@ -8937,8 +9309,10 @@
                   const br = (s.branches || []).find((b) => b.warehouse_id === w.id);
                   const has = Boolean(br);
                   const isBrA = br?.branch_role === 'BRANCH_ADMIN';
+                  const presetCode = isBrA ? 'BRANCH_ADMIN' : (br?.permissions?.preset || '');
+                  const shortTag = isBrA ? '' : (presetCode === 'RECEIVER' ? ` · ${t('permShortRecv')}` : (presetCode === 'STOREKEEPER' ? ` · ${t('permShortStore')}` : (presetCode === 'AUDITOR' ? ` · ${t('permShortAud')}` : (has && br?.permissions && Object.keys(br.permissions).length ? ` · ${t('permShortCustom')}` : ''))));
                   const pillStyle = isBrA ? 'background:var(--amber);color:#000;border-color:var(--amber);' : (has ? 'background:var(--teal);color:var(--btn-teal-clr);border-color:var(--teal);' : '');
-                  return `<button type="button" class="pdf-pill" style="${pillStyle}" onclick="cycleStaffBranch('${escJs(s.id)}','${escJs(w.id)}','${has ? (isBrA ? 'BRANCH_ADMIN' : 'STAFF') : 'NONE'}',this)">${isBrA ? '★ ' : ''}${esc(w.name)}</button>`;
+                  return `<button type="button" class="pdf-pill" style="${pillStyle}" onclick="openStaffBranchPermModal(${sIdx},'${escJs(w.id)}')">${isBrA ? '★ ' : ''}${esc(w.name + shortTag)}</button>`;
                 }).join('')}
               </div>`;
           return `
@@ -9044,19 +9418,147 @@
       });
     }
 
-    async function cycleStaffBranch(userId, warehouseId, curState, btnEl = null) {
-      // Cycle: NONE -> STAFF -> BRANCH_ADMIN -> NONE
+    let permEditDraft = null;
+
+    async function openStaffBranchPermModal(staffIdx, warehouseId) {
+      const s = cachedOrgStaff[staffIdx];
+      const wh = (whData.org_warehouses || []).find((w) => w.id === warehouseId) || whData.warehouse;
+      if (!s || !wh) return;
+      vib(16);
+
+      if (!cachedAllChannels.length && navigator.onLine && session?.token) {
+        try {
+          const chRes = await callRpc('rpc_manage_notification_channels', {
+            p_token: session.token, p_action: 'LIST',
+            p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id },
+          });
+          if (chRes?.success) cachedAllChannels = chRes.channels || [];
+        } catch {}
+      }
+
+      const existing = (s.branches || []).find((b) => b.warehouse_id === warehouseId);
+      const isBrAdm = existing?.branch_role === 'BRANCH_ADMIN';
+      const baseP = existing ? (isBrAdm ? { ...STAFF_ROLE_PRESETS.BRANCH_ADMIN.permissions } : { ...STAFF_ROLE_PRESETS.STOREKEEPER.permissions, ...(existing.permissions || {}) }) : { ...STAFF_ROLE_PRESETS.STOREKEEPER.permissions };
+      if (existing && !isBrAdm && existing.permissions && !('send_daily_today' in existing.permissions) && existing.permissions.can_send_reports === true) {
+        ['send_grn','send_daily_today','send_daily_full','send_daily_selected','send_stock_bal_only','send_stock_week','send_stock_last_week','send_stock_month','send_stock_all'].forEach((k) => { baseP[k] = true; });
+      }
+      permEditDraft = {
+        staffId: s.id, staffName: s.full_name, warehouseId, whName: wh.name,
+        hasAccess: Boolean(existing),
+        branchRole: isBrAdm ? 'BRANCH_ADMIN' : 'STAFF',
+        preset: isBrAdm ? 'BRANCH_ADMIN' : (baseP.preset || 'CUSTOM'),
+        perms: { ...baseP },
+        allowedChannels: Array.isArray(existing?.permissions?.allowed_channels) ? existing.permissions.allowed_channels.map(String) : [],
+      };
+      renderStaffBranchPermModal();
+    }
+
+    function applyStaffPermPreset(presetKey) {
+      const pre = STAFF_ROLE_PRESETS[presetKey];
+      if (!pre || !permEditDraft) return;
+      vib(15);
+      permEditDraft.branchRole = pre.branch_role;
+      permEditDraft.preset = presetKey;
+      permEditDraft.perms = { ...pre.permissions };
+      if (presetKey === 'BRANCH_ADMIN') permEditDraft.allowedChannels = [];
+      renderStaffBranchPermModal();
+    }
+
+    function toggleStaffPermKey(key, val) {
+      if (!permEditDraft) return;
+      vib(10);
+      permEditDraft.perms[key] = Boolean(val);
+      permEditDraft.perms.all = false;
+      permEditDraft.branchRole = 'STAFF';
+      permEditDraft.preset = 'CUSTOM';
+      permEditDraft.perms.preset = 'CUSTOM';
+      document.querySelectorAll('.perm-preset-btn').forEach((b) => b.classList.remove('on'));
+    }
+
+    function toggleStaffAllowedCh(chId, checked) {
+      if (!permEditDraft) return;
+      vib(10);
+      const set = new Set(permEditDraft.allowedChannels || []);
+      if (checked) set.add(chId); else set.delete(chId);
+      permEditDraft.allowedChannels = Array.from(set);
+    }
+
+    function renderStaffBranchPermModal() {
+      const d = permEditDraft; if (!d) return;
+      const p = d.perms || {};
+      const opsList = [
+        ['can_out', t('pCanOut')], ['can_in', t('pCanIn')], ['can_void', t('pCanVoid')], ['can_edit_own', t('pCanEditOwn')],
+        ['can_tally', t('pCanTally')], ['can_map', t('pCanMap')], ['can_adjust_request', t('pCanAdjReq')], ['can_view_reports', t('pCanViewRep')],
+      ];
+      const sendList = [
+        ['send_grn', t('pSendGrn')], ['send_daily_today', t('pSendDailyToday')], ['send_daily_full', t('pSendDailyFull')], ['send_daily_selected', t('pSendDailySel')],
+        ['send_stock_bal_only', t('pSendStockBalOnly')], ['send_stock_week', t('pSendStockWeek')], ['send_stock_last_week', t('pSendStockLastWk')],
+        ['send_stock_month', t('pSendStockMonth')], ['send_stock_all', t('pSendStockAll')], ['send_risk_audit', t('pSendRisk')],
+      ];
+      const whChannels = (cachedAllChannels || []).filter((c) => c.is_active !== false && (!c.warehouse_id || c.warehouse_id === d.warehouseId));
+      const chHtml = whChannels.length ? `
+        <div class="sub-card">
+          <span class="ev-sec-lbl">${esc(t('permSecCh'))}</span>
+          <div class="ev-grid">
+            ${whChannels.map((c) => `<label class="chk-row"><input type="checkbox" ${d.allowedChannels.includes(String(c.id)) ? 'checked' : ''} onchange="toggleStaffAllowedCh('${escJs(c.id)}',this.checked)"><span>${esc(c.label)}</span></label>`).join('')}
+          </div>
+        </div>` : '';
+
+      openMainModal(`${d.staffName} · ${d.whName}`, `
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(t('permPresetsLbl'))}</span>
+          <div class="perm-preset-grid">
+            <button type="button" class="perm-preset-btn ${d.preset==='RECEIVER'?'on':''}" onclick="applyStaffPermPreset('RECEIVER')">${esc(t('permPreRecv'))}</button>
+            <button type="button" class="perm-preset-btn ${d.preset==='STOREKEEPER'?'on':''}" onclick="applyStaffPermPreset('STOREKEEPER')">${esc(t('permPreStore'))}</button>
+            <button type="button" class="perm-preset-btn ${d.preset==='AUDITOR'?'on':''}" onclick="applyStaffPermPreset('AUDITOR')">${esc(t('permPreAud'))}</button>
+            <button type="button" class="perm-preset-btn ${d.preset==='BRANCH_ADMIN'?'on':''}" style="${d.preset==='BRANCH_ADMIN'?'border-color:var(--amber);color:var(--amber-ink);':''}" onclick="applyStaffPermPreset('BRANCH_ADMIN')">★ ${esc(t('permPreAdm'))}</button>
+          </div>
+        </div>
+        <div class="sub-card">
+          <span class="ev-sec-lbl">${esc(t('permSecOps'))}</span>
+          <div class="ev-grid">
+            ${opsList.map(([k, lbl]) => `<label class="chk-row"><input type="checkbox" ${p[k] ? 'checked' : ''} onchange="toggleStaffPermKey('${k}',this.checked)"><span>${esc(lbl)}</span></label>`).join('')}
+          </div>
+        </div>
+        <div class="sub-card">
+          <span class="ev-sec-lbl">${esc(t('permSecSend'))}</span>
+          <div class="ev-grid">
+            ${sendList.map(([k, lbl]) => `<label class="chk-row"><input type="checkbox" ${p[k] ? 'checked' : ''} onchange="toggleStaffPermKey('${k}',this.checked)"><span>${esc(lbl)}</span></label>`).join('')}
+          </div>
+        </div>
+        ${chHtml}
+        ${d.hasAccess ? `<button type="button" class="btn hard-del" style="height:36px;" onclick="revokeStaffBranchAccessNow(this)">${ico('trash', 'ic-xs')}<span>${esc(t('permRevokeBtn'))}</span></button>` : ''}`,
+        `<button type="button" class="btn muted" onclick="openStaffManager()">${esc(t('cancel'))}</button>
+         <button type="button" class="btn teal" onclick="saveStaffBranchPermsNow(this)">${esc(t('save'))}</button>`);
+    }
+
+    async function saveStaffBranchPermsNow(btnEl) {
+      const d = permEditDraft; if (!d) return;
       await withBusy(btnEl, async () => {
         try {
-          let res;
-          if (curState === 'NONE') {
-            res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'GRANT', p_payload: { user_id: userId, warehouse_id: warehouseId, branch_role: 'STAFF' } });
-          } else if (curState === 'STAFF') {
-            res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'GRANT', p_payload: { user_id: userId, warehouse_id: warehouseId, branch_role: 'BRANCH_ADMIN' } });
-          } else {
-            res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'REVOKE', p_payload: { user_id: userId, warehouse_id: warehouseId } });
-          }
-          if (res?.success) await openStaffManager(); else showToast(mapRpcError(res?.error), 'err');
+          const finalPerms = d.branchRole === 'BRANCH_ADMIN'
+            ? { ...STAFF_ROLE_PRESETS.BRANCH_ADMIN.permissions, allowed_channels: [] }
+            : { ...d.perms, preset: d.preset || 'CUSTOM', all: false, allowed_channels: d.allowedChannels || [] };
+          const res = await callRpc('rpc_manage_branch_access', {
+            p_token: session.token, p_action: 'GRANT',
+            p_payload: { user_id: d.staffId, warehouse_id: d.warehouseId, branch_role: d.branchRole, permissions: finalPerms },
+          });
+          if (res?.success) { showToast(t('savedOk'), 'ok'); await openStaffManager(); }
+          else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
+    async function revokeStaffBranchAccessNow(btnEl) {
+      const d = permEditDraft; if (!d) return;
+      await withBusy(btnEl, async () => {
+        try {
+          const res = await callRpc('rpc_manage_branch_access', {
+            p_token: session.token, p_action: 'REVOKE',
+            p_payload: { user_id: d.staffId, warehouse_id: d.warehouseId },
+          });
+          if (res?.success) { showToast(t('savedOk'), 'ok'); await openStaffManager(); }
+          else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
@@ -9076,6 +9578,8 @@
 
         const cards = channels.map((c, cIdx) => {
           const isPaused = c.is_active === false;
+          const evList = Array.isArray(c.events) && c.events.length ? c.events : ['ALL'];
+          const evTagsHtml = `<div class="ev-tag-strip">${evList.slice(0, 6).map((e) => `<span class="ev-tag">${esc(eventShortLabel(e))}</span>`).join('')}${evList.length > 6 ? `<span class="ev-tag">+${evList.length - 6}</span>` : ''}</div>`;
           return `
           <div class="sub-card" style="opacity:${isPaused ? '0.58' : '1'};">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -9083,6 +9587,7 @@
               <span style="font-size:10px;color:var(--muted);">${esc(c.warehouse_name || t('chAllBranches'))}</span>
             </div>
             <div style="font-size:11px;color:var(--primary);word-break:break-all;">${esc(c.target_address)}</div>
+            ${evTagsHtml}
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button type="button" class="pdf-pill" onclick="fillChannelEdit(${cIdx})">${ico('edit', 'ic-xs')}</button>
               <button type="button" class="pdf-pill" style="color:${isPaused ? 'var(--emerald)' : 'var(--amber)'};" onclick="toggleNotifChannel('${escJs(c.id)}',this)">${esc(isPaused ? t('chResumeBtn') : t('chPauseBtn'))}</button>
@@ -9112,12 +9617,32 @@
             <input id="chCred2" class="inp" style="display:none;" placeholder="${esc(t('phChCred2'))}">
             <input id="chCred3" class="inp" style="display:none;" placeholder="${esc(t('phChCred3'))}">
             <span id="chCredHint" class="lbl-sm" style="display:none;color:var(--teal);">${esc(t('chCredKeepHint'))}</span>
-            <span class="lbl-sm">${esc(t('evLbl'))}</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="lbl-sm">${esc(t('evLbl'))}</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="pdf-pill" style="height:22px;font-size:10px;" onclick="setAllChannelEvents(true)">${esc(t('evSelAll'))}</button>
+                <button type="button" class="pdf-pill" style="height:22px;font-size:10px;" onclick="setAllChannelEvents(false)">${esc(t('evClrAll'))}</button>
+              </div>
+            </div>
+            <span class="ev-sec-lbl">${esc(t('evGrpDaily'))}</span>
             <div class="ev-grid">
               <label class="chk-row"><input type="checkbox" class="ch-ev" value="GRN" checked><span>${esc(t('evGrn'))}</span></label>
-              <label class="chk-row"><input type="checkbox" class="ch-ev" value="AUDIT" checked><span>${esc(t('evAudit'))}</span></label>
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="DAILY_TODAY" checked><span>${esc(t('evDailyToday'))}</span></label>
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="DAILY_FULL" checked><span>${esc(t('evDailyFull'))}</span></label>
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="DAILY_SELECTED" checked><span>${esc(t('evDailySel'))}</span></label>
+            </div>
+            <span class="ev-sec-lbl">${esc(t('evGrpStock'))}</span>
+            <div class="ev-grid">
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="STOCK_WEEK" checked><span>${esc(t('evStockWeek'))}</span></label>
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="STOCK_LAST_WEEK" checked><span>${esc(t('evStockLastWk'))}</span></label>
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="STOCK_MONTH" checked><span>${esc(t('evStockMonth'))}</span></label>
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="STOCK_ALL" checked><span>${esc(t('evStockAll'))}</span></label>
+            </div>
+            <span class="ev-sec-lbl">${esc(t('evGrpCtrl'))}</span>
+            <div class="ev-grid">
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="ADJ_APPROVAL" checked><span>${esc(t('evAdjApp'))}</span></label>
               <label class="chk-row"><input type="checkbox" class="ch-ev" value="RISK" checked><span>${esc(t('evRisk'))}</span></label>
-              <label class="chk-row"><input type="checkbox" class="ch-ev" value="PDF" checked><span>${esc(t('evPdf'))}</span></label>
+              <label class="chk-row"><input type="checkbox" class="ch-ev" value="AUDIT" checked><span>${esc(t('evAudit'))}</span></label>
             </div>
             <button type="button" class="btn teal" onclick="saveNotifChannel(this)">${ico('plus', 'ic-sm')}<span>${esc(t('save'))}</span></button>
           </div>${cards}`,
@@ -9144,9 +9669,10 @@
       onChTypeChange();
       const evs = Array.isArray(c.events) ? c.events.map((x) => String(x).toUpperCase()) : [];
       const hasAll = !evs.length || evs.includes('ALL');
+      const hasLegacyPdf = evs.includes('PDF');
       document.querySelectorAll('.ch-ev').forEach((el) => {
         const v = el.value.toUpperCase();
-        el.checked = hasAll || evs.includes(v) || (v === 'RISK' && evs.includes('LOW_STOCK')) || (v === 'AUDIT' && evs.includes('ADJ_APPROVAL'));
+        el.checked = hasAll || evs.includes(v) || (hasLegacyPdf && REPORT_EVENTS_SET.has(v)) || (v === 'RISK' && evs.includes('LOW_STOCK'));
       });
       document.getElementById('chLabel')?.focus();
     }
@@ -9160,6 +9686,8 @@
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
+
+    function setAllChannelEvents(checked) { vib(12); document.querySelectorAll('.ch-ev').forEach((el) => { el.checked = Boolean(checked); }); }
 
     function onChTypeChange() {
       const tp = document.getElementById('chType').value;
@@ -9177,10 +9705,11 @@
           const c1 = document.getElementById('chCred1').value.trim(), c2 = document.getElementById('chCred2').value.trim(), c3 = document.getElementById('chCred3').value.trim();
           if (!editId && tp !== 'WEBHOOK' && !c1) { showToast(t('phChCred1'), 'warn'); document.getElementById('chCred1')?.focus(); return; }
           const events = Array.from(document.querySelectorAll('.ch-ev:checked')).map((el) => el.value);
+          if (!events.length) { showToast(t('evNeedOne'), 'warn'); return; }
           const rawCreds = tp === 'TELEGRAM' ? { bot_token: c1 } : tp === 'WHATSAPP' ? { access_token: c1, phone_number_id: c2 } : tp === 'EMAIL' ? { api_key: c1, from_email: c2 } : tp === 'SMS' ? { api_key: c1, sender_id: c2, api_url: c3 } : { api_key: c1 };
           const creds = {};
           Object.entries(rawCreds).forEach(([k, v]) => { if (v) creds[k] = v; });
-          const payload = { organization_id: whData.warehouse?.organization_id || session?.organization?.id, warehouse_id: document.getElementById('chWh').value || null, channel_type: tp, label: document.getElementById('chLabel').value.trim() || chTypeLabel(tp), target_address: target, credentials: creds, events: events.length ? events : ['ALL'] };
+          const payload = { organization_id: whData.warehouse?.organization_id || session?.organization?.id, warehouse_id: document.getElementById('chWh').value || null, channel_type: tp, label: document.getElementById('chLabel').value.trim() || chTypeLabel(tp), target_address: target, credentials: creds, events };
           if (editId) payload.channel_id = editId;
           const res = await callRpc('rpc_manage_notification_channels', {
             p_token: session.token, p_action: 'UPSERT', p_payload: payload,
@@ -9406,6 +9935,7 @@
 
     function closeMainModal(silent = false) {
       stopQrCamera();
+      docReadyShareCache = null;
       const wasOpen = document.getElementById('mainModal')?.classList.contains('open');
       document.getElementById('mainModal')?.classList.remove('open');
       if (!silent && wasOpen && overlayHistPushed && !document.getElementById('drawer')?.classList.contains('open')) {
