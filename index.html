@@ -297,7 +297,17 @@
     .t-cap-badges { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .t-cap-badge { font-family: ui-monospace, monospace; font-size: 11px; color: var(--teal-ink); background: var(--seg-teal-bg); padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
     .t-cap-tk-pill { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; color: var(--amber-ink); background: var(--alert-warn-bg); border: 1px solid var(--alert-warn-brd); padding: 1px 6px; border-radius: 9px; display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
-    .t-cap-mult { height: 36px; min-width: 58px; padding: 0 10px; border-radius: 18px; border: 1.5px solid var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); font-family: ui-monospace, monospace; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+    .t-cap-add { width: 34px; height: 36px; border-radius: 18px; border: 1.5px dashed var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .t-cap-mult { height: 36px; min-width: 54px; padding: 0 9px; border-radius: 18px; border: 1.5px solid var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); font-family: ui-monospace, monospace; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+    .t-park-strip { display: none; gap: 5px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 5px; flex-shrink: 0; scrollbar-width: none; }
+    .t-park-strip::-webkit-scrollbar { display: none; }
+    .t-park-strip.show { display: flex; }
+    .t-park-chip { height: 28px; padding: 0 8px 0 9px; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; }
+    .t-park-chip.active { background: var(--seg-teal-bg); border-color: var(--teal); color: var(--teal-ink); }
+    .t-park-chip.dir-out.active { background: var(--seg-out-bg); border-color: var(--rose); color: var(--rose-ink); }
+    .t-park-chip.dir-in.active { background: var(--seg-in-bg); border-color: var(--emerald); color: var(--emerald-ink); }
+    .t-park-cnt { font-family: ui-monospace, monospace; font-size: 10px; padding: 1px 5px; border-radius: 8px; background: rgba(148,163,184,0.18); color: inherit; }
+    .t-park-x { width: 17px; height: 17px; border-radius: 50%; border: none; background: rgba(239,68,68,0.18); color: var(--rose-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-left: 1px; }
 
     .t-top-actions { display: grid; grid-template-columns: 0.78fr 0.78fr 0.8fr 1.64fr; gap: 5px; margin-bottom: 6px; flex-shrink: 0; transition: opacity 0.16s ease; }
     .t-top-actions.paused .t-lockable { opacity: 0.36; }
@@ -671,7 +681,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v22.3</span>
+          <span class="ver-pill">v22.4</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -761,6 +771,7 @@
     <!-- ገጽ 2: ዘመናዊ ቆጠራ -->
     <section id="viewTally" class="view">
       <div id="tallyCapsuleBar" class="t-cap-bar"></div>
+      <div id="tallyParkStrip" class="t-park-strip"></div>
 
       <div id="tallyTopActions" class="t-top-actions">
         <button type="button" class="t-act-btn t-lockable" style="color:var(--rose-ink);" onclick="undoTally()"><span id="btnTUndoWrap"></span></button>
@@ -1060,7 +1071,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v22.3) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v22.4) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1151,7 +1162,8 @@
         docPageLbl: (i, tot) => `ገጽ ${i} / ${tot}`,
         docSendBot: 'ቴሌግራም (ቦት)', docAllChOpt: 'ሁሉም የቴሌግራም ቻናሎች',
         docDownPhoto: 'ፎቶ አውርድ', docPhotoLoading: 'HD ፎቶ በመዘጋጀት ላይ...', docPhotoSaved: 'ፎቶው ስልኩ ላይ ወርዷል',
-        photoCapCopied: 'መግለጫው ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ማድረግ ይችላሉ', photoCapBtn: 'መግለጫ ላክ',
+        photoCapCopied: 'መግለጫው ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', photoCapBtn: 'መግለጫ ላክ', copyCapBtn: 'መግለጫ ኮፒ',
+        tNewCountTitle: 'አዲስ ቆጠራ ጀምር (ያሁኑ ሳይጠፋ)', tNewFreeBtn: 'ፈጣን ነጻ ቆጠራ ጀምር', tNewTicketBtn: 'አዲስ የጭነት ቲኬት ጀምር', tParkedToast: 'ያሁኑ ቆጠራ ተቀምጧል — አዲስ ተጀምሯል', tFreeShort: 'ነጻ',
         docColTxtClr: 'የተመረጠው አምድ ጽሑፍ ቀለም', docResetColFmt: 'የአምድ ቅርጸት አጽዳ',
         pdfPhotoBtn: 'ፎቶ',
         pdfTodayBtn: 'የዛሬው ብቻ', pdfFullBtn: 'ሙሉ ታሪክ',
@@ -1331,7 +1343,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v22.3) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v22.4) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1422,7 +1434,8 @@
         docPageLbl: (i, tot) => `Page ${i} / ${tot}`,
         docSendBot: 'Telegram (Bot)', docAllChOpt: 'All Telegram Channels',
         docDownPhoto: 'Download Photo', docPhotoLoading: 'Rendering HD Photo...', docPhotoSaved: 'Photo saved locally',
-        photoCapCopied: 'Caption copied — Paste in Telegram if multi-photo drops it', photoCapBtn: 'Send Caption',
+        photoCapCopied: 'Caption copied — Paste in Telegram caption box', photoCapBtn: 'Send Caption', copyCapBtn: 'Copy Caption',
+        tNewCountTitle: 'Start New Count (Keep Current)', tNewFreeBtn: 'Quick Free Count', tNewTicketBtn: 'New Loading Ticket', tParkedToast: 'Previous count parked — New count ready', tFreeShort: 'Free',
         docColTxtClr: 'Selected Column Text Color', docResetColFmt: 'Clear Column Style',
         pdfPhotoBtn: 'Photo',
         pdfTodayBtn: 'Today Only', pdfFullBtn: 'Full History',
@@ -1679,7 +1692,9 @@
     let stageGlowTimer = null;
     let pendingOddFinishQty = 0;
     let speakTimer = null;
-    let freeTally = { label: '', target: 0, lockTarget: true, strokes: [] };
+    let freeCounts = [{ id: 'fr_1', label: '', target: 0, lockTarget: true, mult: 5, strokes: [] }];
+    let activeFreeId = 'fr_1';
+    let freeTally = freeCounts[0];
     let auditTally = { itemId: '', strokes: [] };
 
     let dailyRows = [];
@@ -2292,7 +2307,8 @@
       const bTally = document.getElementById('badgeNavTally');
       const bSheet = document.getElementById('badgeNavSheet');
       const basketCnt = baskets.OUT.length + baskets.IN.length;
-      const tallyActiveCnt = (tickets || []).filter((tk) => (tk.items || []).length > 0).length;
+      const freeParkedCnt = (freeCounts || []).filter((f) => (f.strokes || []).length > 0).length;
+      const tallyActiveCnt = (tickets || []).filter((tk) => (tk.items || []).length > 0).length + freeParkedCnt;
       const pendCnt = Number(whData.pending_adjustments_count || 0);
 
       if (bEntry) { bEntry.textContent = String(basketCnt); bEntry.classList.toggle('show', basketCnt > 0); }
@@ -2690,7 +2706,7 @@
       dailyRows = []; stockRows = []; cachedChannels = []; cachedAllChannels = []; cachedOrgStaff = []; currentWhId = '';
       serverDateEt = ''; dailyLoadAll = false; ttsServerMissing = false;
       selectedPdfIds = {}; tickets = []; activeTicketId = '';
-      freeTally = { label: '', target: 0, lockTarget: true, strokes: [] };
+      freeCounts = [{ id: 'fr_1', label: '', target: 0, lockTarget: true, mult: 5, strokes: [] }]; activeFreeId = 'fr_1'; freeTally = freeCounts[0];
       auditTally = { itemId: '', strokes: [] };
       docNoDirty = false; entryFilter = 'ALL'; hasFocusHistory = false; overlayHistPushed = false; pendingHistPops = 0;
       workerLastTap = [0, 0, 0, 0]; undoTallyBuf = null; tallyPaused = false; lastTriggerSig = '';
@@ -3651,25 +3667,274 @@
       };
     }
 
+    function normalizeFreeCount(f, idx = 0) {
+      return {
+        id: f?.id || ('fr_' + (idx + 1) + '_' + Date.now()),
+        label: String(f?.label || ''),
+        target: Math.max(0, Math.floor(Number(f?.target || 0))),
+        lockTarget: f?.lockTarget !== false,
+        mult: Math.max(1, Math.floor(Number(f?.mult || carryMult || 5))),
+        strokes: Array.isArray(f?.strokes) ? f.strokes : [],
+      };
+    }
+
+    function syncActiveFreeRef() {
+      if (!Array.isArray(freeCounts) || !freeCounts.length) {
+        freeCounts = [normalizeFreeCount({ id: 'fr_1', mult: carryMult }, 0)];
+        activeFreeId = freeCounts[0].id;
+      }
+      let f = freeCounts.find((x) => x.id === activeFreeId);
+      if (!f) { f = freeCounts[0]; activeFreeId = f.id; }
+      freeTally = f;
+      return f;
+    }
+
     function loadTallyState() {
       const st = loadJson(getTallyStorageKey(), null);
       if (st) {
         tallyTab = st.tallyTab || 'FREE'; carryMult = st.carryMult || 5;
         tickets = Array.isArray(st.tickets) ? st.tickets.map(normalizeTicket) : [];
         activeTicketId = st.activeTicketId || '';
-        freeTally = { label: '', target: 0, lockTarget: true, strokes: [], ...(st.freeTally || {}) };
+        if (Array.isArray(st.freeCounts) && st.freeCounts.length) {
+          freeCounts = st.freeCounts.map((f, i) => normalizeFreeCount(f, i));
+          activeFreeId = st.activeFreeId || freeCounts[0].id;
+        } else {
+          freeCounts = [normalizeFreeCount({ id: 'fr_1', ...(st.freeTally || {}), mult: carryMult }, 0)];
+          activeFreeId = freeCounts[0].id;
+        }
         auditTally = st.auditTally || { itemId: '', strokes: [] };
       } else {
         tallyTab = 'FREE'; carryMult = 5; tickets = []; activeTicketId = '';
-        freeTally = { label: '', target: 0, lockTarget: true, strokes: [] };
+        freeCounts = [normalizeFreeCount({ id: 'fr_1', mult: 5 }, 0)];
+        activeFreeId = freeCounts[0].id;
         auditTally = { itemId: '', strokes: [] };
       }
+      syncActiveFreeRef();
       sanitizeTicketsState();
     }
 
     function saveTallyState() {
-      saveJson(getTallyStorageKey(), { tallyTab, carryMult, tickets, activeTicketId, freeTally, auditTally });
+      syncActiveFreeRef();
+      saveJson(getTallyStorageKey(), { tallyTab, carryMult, tickets, activeTicketId, freeCounts, activeFreeId, freeTally, auditTally });
       updateNavBadges();
+    }
+
+    function saveCurrentSessionMult() {
+      if (tallyTab === 'FREE') {
+        const f = syncActiveFreeRef();
+        f.mult = carryMult;
+      } else if (tallyTab === 'TICKET') {
+        const it = getActiveTicketItem();
+        if (it) it.mult = carryMult;
+      }
+    }
+
+    function restoreActiveSessionMult() {
+      if (tallyTab === 'FREE') {
+        const f = syncActiveFreeRef();
+        if (f.mult > 0) carryMult = f.mult;
+      } else if (tallyTab === 'TICKET') {
+        const it = getActiveTicketItem();
+        if (it && it.mult > 0) carryMult = it.mult;
+      }
+    }
+
+    function startNewParkedFreeCount(silent = false) {
+      vib(20);
+      saveCurrentSessionMult();
+      if (tallyPaused) setTallyPausedState(false);
+      const id = 'fr_' + Date.now() + '_' + Math.floor(Math.random() * 99);
+      const nf = normalizeFreeCount({ id, label: '', target: 0, lockTarget: true, mult: carryMult, strokes: [] }, freeCounts.length);
+      freeCounts.push(nf);
+      activeFreeId = id;
+      tallyTab = 'FREE';
+      undoTallyBuf = null;
+      workerLastTap = [0, 0, 0, 0];
+      syncActiveFreeRef();
+      saveTallyState();
+      closeMainModal();
+      renderTally(true);
+      if (!silent) showToast(t('tParkedToast'), 'ok');
+    }
+
+    function selectFreeCount(id, reopenModal = false) {
+      vib(15);
+      saveCurrentSessionMult();
+      if (tallyPaused) setTallyPausedState(false);
+      activeFreeId = id;
+      tallyTab = 'FREE';
+      undoTallyBuf = null;
+      workerLastTap = [0, 0, 0, 0];
+      syncActiveFreeRef();
+      restoreActiveSessionMult();
+      saveTallyState();
+      renderTally(true);
+      if (reopenModal) openTallyCapsuleModal();
+    }
+
+    function confirmCloseFreeCount(id) {
+      const f = freeCounts.find((x) => x.id === id);
+      if (!f) return;
+      if (!f.strokes.length) { removeFreeCountNow(id); return; }
+      vib(18);
+      openMainModal(t('del'), `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('confirmDelAsk'))}</div>`,
+        `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
+         <button type="button" class="btn danger" onclick="removeFreeCountNow('${escJs(id)}')">${esc(t('del'))}</button>`);
+    }
+
+    function removeFreeCountNow(id) {
+      vib(20);
+      undoTallyBuf = null;
+      if (freeCounts.length <= 1) {
+        freeCounts = [normalizeFreeCount({ id: 'fr_1', mult: carryMult }, 0)];
+        activeFreeId = freeCounts[0].id;
+      } else {
+        freeCounts = freeCounts.filter((x) => x.id !== id);
+        if (activeFreeId === id) activeFreeId = freeCounts[freeCounts.length - 1].id;
+      }
+      syncActiveFreeRef();
+      restoreActiveSessionMult();
+      saveTallyState();
+      closeMainModal();
+      renderTally(true);
+    }
+
+    function confirmCloseTicketById(tkId) {
+      const tk = tickets.find((x) => x.id === tkId);
+      if (!tk) return;
+      const hasStrokes = (tk.items || []).some((x) => (x.strokes || []).length > 0);
+      if (!hasStrokes) { deleteTicketByIdNow(tkId); return; }
+      vib(18);
+      openMainModal(t('del'), `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('confirmDelAsk'))}</div>`,
+        `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
+         <button type="button" class="btn danger" onclick="deleteTicketByIdNow('${escJs(tkId)}')">${esc(t('del'))}</button>`);
+    }
+
+    function deleteTicketByIdNow(tkId) {
+      vib(22); undoTallyBuf = null;
+      tickets = tickets.filter((x) => x.id !== tkId);
+      sanitizeTicketsState();
+      if (!tickets.length && whData.next_doc_num) {
+        docNoDirty = false;
+        const inp = document.getElementById('inpDocNo');
+        if (inp) inp.value = String(whData.next_doc_num);
+      }
+      saveTallyState(); closeMainModal(); renderTally(true);
+    }
+
+    function onTallyQuickPlus() {
+      vib(18);
+      if (tallyTab === 'FREE') {
+        startNewParkedFreeCount(false);
+        return;
+      }
+      openQuickNewTallyModal();
+    }
+
+    function openQuickNewTallyModal() {
+      vib(16);
+      const sorted = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
+      const itemOpts = sorted.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.stock})</option>`).join('');
+      const maxDoc = tickets.reduce((m, x) => Math.max(m, docNumInt(x.docNo)), Number(whData.last_doc_num || 0));
+      const nextDocSug = maxDoc > 0 ? String(maxDoc + 1) : String(whData.next_doc_num || '');
+      openMainModal(t('tNewCountTitle'), `
+        <button type="button" class="btn teal" style="height:44px;" onclick="startNewParkedFreeCount(false)">${ico('plus', 'ic-sm')}<span>${esc(t('tNewFreeBtn'))}</span></button>
+        ${sorted.length ? `
+          <div class="sub-card">
+            <b style="font-size:11.5px;color:var(--primary);">${ico('truck', 'ic-xs')} ${esc(t('tNewTicketBtn'))}</b>
+            <div class="grid-2">
+              <select id="qTkDir" class="sel sm"><option value="OUT">${esc(t('tkDirOut'))}</option><option value="IN">${esc(t('tkDirIn'))}</option></select>
+              <input id="qTkDoc" class="inp sm mono" value="${esc(nextDocSug)}" placeholder="${esc(t('docPh'))}">
+            </div>
+            <input type="text" class="inp sm" placeholder="${esc(t('searchPh'))}" oninput="onSmartDimInput(this); filterQuickNewTkSel(this.value)">
+            <select id="qTkItemSel" class="sel sm">${itemOpts}</select>
+            <div class="grid-2">
+              <input type="number" id="qTkTrg" class="inp sm mono" min="0" inputmode="numeric" placeholder="${esc(t('tkTargetPh'))}">
+              <button type="button" class="btn primary" style="height:34px;" onclick="createQuickUrgentTicket()">${ico('plus', 'ic-sm')}<span>${esc(t('add'))}</span></button>
+            </div>
+          </div>` : ''}`,
+        `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+    }
+
+    function filterQuickNewTkSel(q) {
+      const clean = normalizeForSort(q);
+      const sel = document.getElementById('qTkItemSel'); if (!sel) return;
+      sel.innerHTML = (whData.items || [])
+        .filter((it) => !clean || normalizeForSort(it.name).includes(clean))
+        .sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''))
+        .map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.stock})</option>`).join('');
+    }
+
+    function createQuickUrgentTicket() {
+      const dir = document.getElementById('qTkDir')?.value === 'IN' ? 'IN' : 'OUT';
+      const docNo = document.getElementById('qTkDoc')?.value.trim() || '';
+      const itemId = document.getElementById('qTkItemSel')?.value;
+      const it = (whData.items || []).find((x) => x.id === itemId);
+      if (!it) return;
+      const target = Math.max(0, Math.floor(Number(document.getElementById('qTkTrg')?.value || 0)));
+      saveCurrentSessionMult();
+      if (tallyPaused) setTallyPausedState(false);
+      const id = 'tk_' + Date.now() + '_' + Math.floor(Math.random() * 99);
+      const newTk = normalizeTicket({
+        id, dir, docNo: dir === 'OUT' ? docNo : '', party: '', pad: '', driver: '', plate: '', kg: '', note: '',
+        custom: {}, items: [{ item_id: it.id, name: it.name, target, strokes: [] }], activeItemId: it.id,
+      });
+      tickets.push(newTk);
+      activeTicketId = id;
+      tallyTab = 'TICKET';
+      applyBundleMultForItem(it.id);
+      undoTallyBuf = null;
+      workerLastTap = [0, 0, 0, 0];
+      saveTallyState();
+      closeMainModal();
+      renderTally(true);
+      showToast(t('tParkedToast'), 'ok');
+    }
+
+    function renderTallyParkStrip() {
+      const strip = document.getElementById('tallyParkStrip'); if (!strip) return;
+      syncActiveFreeRef();
+      const chips = [];
+
+      (tickets || []).forEach((tk, idx) => {
+        const isAct = tallyTab === 'TICKET' && tk.id === activeTicketId;
+        const totCnt = (tk.items || []).reduce((s, it) => s + sumStrokes(it.strokes), 0);
+        const totTrg = (tk.items || []).reduce((s, it) => s + Number(it.target || 0), 0);
+        const lbl = (tk.dir === 'OUT' && tk.docNo) ? tk.docNo : `${t('tkShort')} ${idx + 1}`;
+        const stat = totTrg > 0 ? `${totCnt}/${totTrg}` : String(totCnt);
+        const dirCls = tk.dir === 'OUT' ? 'dir-out' : 'dir-in';
+        chips.push({
+          html: `<div class="t-park-chip ${dirCls} ${isAct ? 'active' : ''}" onclick="selectTicket('${escJs(tk.id)}')">
+            ${ico('truck', 'ic-xs')}<span>${esc(lbl)}</span><span class="t-park-cnt">${esc(stat)}</span>
+            <button type="button" class="t-park-x" onclick="event.stopPropagation();confirmCloseTicketById('${escJs(tk.id)}')">${ico('close', 'ic-xs')}</button>
+          </div>`
+        });
+      });
+
+      const showFreeChips = freeCounts.length > 1 || (tallyTab !== 'FREE' && freeCounts.some((f) => f.strokes.length > 0));
+      if (showFreeChips) {
+        freeCounts.forEach((f, idx) => {
+          const isAct = tallyTab === 'FREE' && f.id === activeFreeId;
+          const cnt = sumStrokes(f.strokes);
+          const stat = f.target > 0 ? `${cnt}/${f.target}` : String(cnt);
+          const lbl = (f.label || '').trim() || `${t('tFreeShort')} ${idx + 1}`;
+          const canClose = freeCounts.length > 1 || cnt > 0;
+          chips.push({
+            html: `<div class="t-park-chip ${isAct ? 'active' : ''}" onclick="selectFreeCount('${escJs(f.id)}',false)">
+              ${ico('tally', 'ic-xs')}<span>${esc(lbl)}</span><span class="t-park-cnt">${esc(stat)}</span>
+              ${canClose ? `<button type="button" class="t-park-x" onclick="event.stopPropagation();confirmCloseFreeCount('${escJs(f.id)}')">${ico('close', 'ic-xs')}</button>` : ''}
+            </div>`
+          });
+        });
+      }
+
+      if (chips.length >= 2) {
+        strip.innerHTML = chips.map((c) => c.html).join('');
+        strip.classList.add('show');
+      } else {
+        strip.innerHTML = '';
+        strip.classList.remove('show');
+      }
     }
 
     function sanitizeTicketsState() {
@@ -3700,8 +3965,11 @@
     }
 
     function selectTicket(id) {
-      vib(15); workerLastTap = [0, 0, 0, 0];
+      vib(15); saveCurrentSessionMult();
+      if (tallyPaused) setTallyPausedState(false);
+      workerLastTap = [0, 0, 0, 0];
       activeTicketId = id; tallyTab = 'TICKET';
+      restoreActiveSessionMult();
       saveTallyState(); renderTally(true);
       if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal();
     }
@@ -3763,13 +4031,18 @@
 
     function setTallyTab(tab, reopenModal = false) {
       if (tab === 'TICKET' && !tickets.length) tab = 'FREE';
+      saveCurrentSessionMult();
+      if (tallyPaused) setTallyPausedState(false);
       tallyTab = tab; workerLastTap = [0, 0, 0, 0]; undoTallyBuf = null; vib(16);
+      restoreActiveSessionMult();
       saveTallyState(); renderTally(true);
       if (reopenModal) openTallyCapsuleModal();
     }
 
     function renderTallyCapsule() {
       const bar = document.getElementById('tallyCapsuleBar'); if (!bar) return;
+      syncActiveFreeRef();
+      const plusBtn = `<button type="button" class="t-cap-add" onclick="onTallyQuickPlus()" aria-label="New count">${ico('plus', 'ic-sm')}</button>`;
       const multBtn = `<button type="button" class="t-cap-mult" onclick="openCarryMultModal()">×${carryMult} ▾</button>`;
       const pendingTkBadge = tickets.length > 0
         ? `<span class="t-cap-tk-pill">${ico('truck', 'ic-xs')}<span>${tickets.length}</span></span>`
@@ -3794,7 +4067,8 @@
             <span class="t-cap-badges"><span class="t-cap-badge">${esc(stat)} ▾</span></span>
           </button>
           ${hasMulti ? `<button type="button" class="t-cap-nav" onclick="cycleTicketItem(1)">▶</button>` : ''}
-          ${multBtn}`;
+          ${plusBtn}${multBtn}`;
+        renderTallyParkStrip();
         return;
       }
 
@@ -3807,19 +4081,22 @@
             <span class="t-cap-txt">${ico('search', 'ic-xs')}<span>${esc(itName)}</span></span>
             <span class="t-cap-badges">${pendingTkBadge}<span class="t-cap-badge">${esc(sysBal)} ▾</span></span>
           </button>
-          ${multBtn}`;
+          ${plusBtn}${multBtn}`;
+        renderTallyParkStrip();
         return;
       }
 
+      const fIdx = Math.max(0, freeCounts.findIndex((x) => x.id === activeFreeId));
       const cnt = sumStrokes(freeTally.strokes), hasTrg = freeTally.target > 0;
       const stat = hasTrg ? `${cnt}/${freeTally.target}` : String(cnt);
-      const lbl = (freeTally.label || '').trim() || t('tFree');
+      const lbl = (freeTally.label || '').trim() || (freeCounts.length > 1 ? `${t('tFree')} ${fIdx + 1}` : t('tFree'));
       bar.innerHTML = `
         <button type="button" class="t-cap-main dir-free" onclick="openTallyCapsuleModal()">
           <span class="t-cap-txt">${ico('tally', 'ic-xs')}<span>${esc(lbl)}</span></span>
           <span class="t-cap-badges">${pendingTkBadge}<span class="t-cap-badge">${esc(stat)} ▾</span></span>
         </button>
-        ${multBtn}`;
+        ${plusBtn}${multBtn}`;
+      renderTallyParkStrip();
     }
 
     function buildTallyModeSwitcherHtml() {
@@ -3883,9 +4160,10 @@
           return `<button type="button" class="tk-pill ${cls}" onclick="selectTicketItem('${escJs(x.item_id)}',false)">${isDone ? ico('check', 'ic-xs') : ''}<span>${esc(x.name)}</span><span style="font-family:ui-monospace,monospace;">${stat}</span></button>`;
         }).join('') + `<button type="button" class="tk-pill add" onclick="openTicketAddItemModal()">+ ${esc(t('tkAddItem'))}</button>`;
 
+        const tkBarWithAdd = tkTabsHtml + `<button type="button" class="tk-tab add" onclick="openQuickNewTallyModal()">${ico('plus', 'ic-xs')}<span>${esc(t('add'))}</span></button>`;
         openMainModal(t('tkManageTitle'), `
           ${modeSwitchHtml}
-          ${tickets.length > 1 ? `<div class="sub-card"><div class="ticket-bar">${tkTabsHtml}</div></div>` : ''}
+          <div class="sub-card"><div class="ticket-bar">${tkBarWithAdd}</div></div>
           <div class="sub-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <button type="button" class="seg-btn ${tk.dir === 'OUT' ? 'out' : 'in'}" style="max-width:110px;height:30px;" onclick="toggleTicketDir()">${esc(tk.dir === 'OUT' ? t('tkDirOut') : t('tkDirIn'))} ⇄</button>
@@ -3911,9 +4189,20 @@
         return;
       }
 
+      syncActiveFreeRef();
+      const frTabsHtml = freeCounts.map((f, i) => {
+        const nm = (f.label || '').trim() || `${t('tFreeShort')} ${i + 1}`;
+        const c = sumStrokes(f.strokes);
+        return `<button type="button" class="tk-tab ${f.id === activeFreeId ? 'active' : ''}" onclick="selectFreeCount('${escJs(f.id)}',true)"><span>${esc(nm)} (${c})</span></button>`;
+      }).join('') + `<button type="button" class="tk-tab add" onclick="startNewParkedFreeCount(false)">${ico('plus', 'ic-xs')}<span>${esc(t('add'))}</span></button>`;
       openMainModal(t('freeManageTitle'), `
         ${modeSwitchHtml}
+        <div class="sub-card"><div class="ticket-bar">${frTabsHtml}</div></div>
         <div class="sub-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="lbl-sm">${esc(t('tFree'))}</span>
+            ${freeCounts.length > 1 ? `<button type="button" class="pdf-pill" style="height:24px;color:var(--rose-ink);" onclick="confirmCloseFreeCount('${escJs(activeFreeId)}')">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>` : ''}
+          </div>
           <input type="text" id="modFreeLbl" class="inp" value="${esc(freeTally.label || '')}" placeholder="${esc(t('freeLabelPh'))}">
           <input type="number" id="modFreeTrg" class="inp mono" min="0" inputmode="numeric" value="${freeTally.target > 0 ? freeTally.target : ''}" placeholder="${esc(t('freeTargetPh'))}">
           <label class="chk-row"><input type="checkbox" id="modFreeLk" ${freeTally.lockTarget ? 'checked' : ''}><span>${esc(t('freeLockLbl'))}</span></label>
@@ -3955,7 +4244,7 @@
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
-    function pickCarryMult(n) { carryMult = n; vib(18); saveTallyState(); closeMainModal(); renderTally(true); }
+    function pickCarryMult(n) { carryMult = n; saveCurrentSessionMult(); vib(18); saveTallyState(); closeMainModal(); renderTally(true); }
 
     function openInTally(itemId) {
       vib(18);
@@ -4244,8 +4533,16 @@
     async function commitTally(btnEl) {
       if (tallyTab === 'FREE') {
         vib(20);
+        syncActiveFreeRef();
         const tot = sumStrokes(freeTally.strokes); if (tot <= 0) return;
         document.getElementById('inpQuickQty').value = String(tot);
+        if (freeCounts.length > 1) {
+          freeCounts = freeCounts.filter((x) => x.id !== activeFreeId);
+          activeFreeId = freeCounts[freeCounts.length - 1].id;
+          syncActiveFreeRef();
+          restoreActiveSessionMult();
+          saveTallyState();
+        }
         exitFocusToEntry(); showToast(`${t('counted')}: ${tot}`, 'ok'); return;
       }
 
@@ -4634,7 +4931,7 @@
       document.getElementById('btnNumGo').onclick = () => {
         const v = Math.floor(Number(inp.value || 0)); if (v <= 0) return;
         closeMainModal();
-        if (mode === 'custom') { carryMult = v; saveTallyState(); renderTally(true); } else addTallyStroke(v, null);
+        if (mode === 'custom') { carryMult = v; saveCurrentSessionMult(); saveTallyState(); renderTally(true); } else addTallyStroke(v, null);
       };
     }
 
@@ -6401,7 +6698,7 @@
       const scopeHtml = isSel
         ? `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--seg-teal-bg);border:1px solid var(--teal);border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:900;color:var(--teal-ink);">
              <span>${ico('checkSq', 'ic-xs')} ${esc(s.isStock ? t('pdfSelStockSub')(s.onlyIds.length) : t('pdfSelDailySub')(s.onlyIds.length))}</span>
-             <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="docStudioState.onlyIds=null;docStudioState.previewPage=0;renderDocStudioModalBody();">${esc(t('fltAll'))}</button>
+             <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="clearDocStudioOnlyIds()">${esc(t('fltAll'))}</button>
            </div>`
         : (!s.isStock
           ? `<div class="seg" style="margin-bottom:0;">
@@ -6462,11 +6759,45 @@
           ${cachedChannels.length ? `<button type="button" class="btn teal" onclick="runDocStudioDelivery('bot',this)">${ico('send', 'ic-sm')}<span>${esc(t('docSendBot'))}</span></button>` : ''}
           <button type="button" class="btn primary" onclick="runDocStudioDelivery('share',this)">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>
           <button type="button" class="btn muted" onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
-          <button type="button" class="btn muted" style="border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
+          <button type="button" class="btn muted" style="border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyActiveDocStudioCaption()">${ico('form', 'ic-sm')}<span>${esc(t('copyCapBtn'))}</span></button>
+          <button type="button" class="btn muted" style="grid-column:span 2;height:34px;border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
         </div>`;
 
       openMainModal(t('docStudioTitle'), bodyHtml, `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
       requestAnimationFrame(() => updateDocStudioLivePreview());
+    }
+
+    function clearDocStudioOnlyIds() {
+      vib(14);
+      docStudioState.onlyIds = null;
+      docStudioState.previewPage = 0;
+      docStudioMovedThisWeek = null;
+      renderDocStudioModalBody();
+      ensureDocStudioFullDailyPreview();
+      ensureDocStudioMovedThisWeek();
+    }
+
+    function copyTextSilent(txt) {
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+        return;
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); ta.remove();
+      } catch {}
+    }
+
+    function copyActiveDocStudioCaption() {
+      vib(16);
+      try {
+        const plan = buildDocumentRenderPlan(docStudioState, docStudioMovedThisWeek);
+        copyTextSilent(plan.tgCaption);
+        showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), plan.tgCaption) });
+      } catch { showToast(t('errGeneric'), 'err'); }
     }
 
     function setDocStudioTemplate(tpl) {
@@ -7027,6 +7358,7 @@
           }
 
           const plan = buildDocumentRenderPlan({ ...extraOpts, isStock, onlyIds, todayOnly }, movedThisWeek);
+          if (deliveryMode === 'share') copyTextSilent(plan.tgCaption);
           stage.style.width = `${plan.stagePx}px`;
 
           // ========== HD PHOTO (IMAGE) EXPORT ==========
@@ -7057,20 +7389,15 @@
               vib([25, 25, 35]); showToast(t('docPhotoSaved'), 'ok'); return true;
             }
             if (deliveryMode === 'share') {
-              const isMultiPhoto = imgFiles.length > 1;
-              if (isMultiPhoto) {
-                try { await navigator.clipboard.writeText(plan.tgCaption); } catch {}
-              }
+              copyTextSilent(plan.tgCaption);
               try {
                 if (navigator.canShare && navigator.canShare({ files: imgFiles })) {
                   await navigator.share({ files: imgFiles, title: imgFiles[0].name, text: plan.tgCaption });
                   vib([25, 25, 35]);
-                  if (isMultiPhoto) {
-                    const capCopy = plan.tgCaption;
-                    setTimeout(() => {
-                      showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), capCopy) });
-                    }, 350);
-                  }
+                  const capCopy = plan.tgCaption;
+                  setTimeout(() => {
+                    showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), capCopy) });
+                  }, 350);
                   return true;
                 }
               } catch (shErr) {
@@ -7150,11 +7477,17 @@
 
           if (deliveryMode === 'download') { pdf.save(plan.fileName); vib([25, 25, 35]); showToast(t('pdfLocal'), 'ok'); return true; }
           if (deliveryMode === 'share') {
+            copyTextSilent(plan.tgCaption);
             try {
               const fileObj = new File([blob], plan.fileName, { type: 'application/pdf' });
               if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
                 await navigator.share({ files: [fileObj], title: plan.fileName, text: plan.tgCaption });
-                vib([25, 25, 35]); return true;
+                vib([25, 25, 35]);
+                const capCopy = plan.tgCaption;
+                setTimeout(() => {
+                  showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), capCopy) });
+                }, 350);
+                return true;
               }
             } catch (shErr) {
               if (shErr && shErr.name === 'AbortError') return false;
