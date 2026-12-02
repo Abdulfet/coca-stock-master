@@ -669,7 +669,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v22</span>
+          <span class="ver-pill">v22.1</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1648,7 +1648,7 @@
     let cachedAllChannels = [];
     let cachedOrgStaff = [];
     let baskets = { OUT: [], IN: [] };
-    function getBasketDraftKey(whId = currentWhId) { return BASKET_DRAFT_PREFIX + (whId || 'default'); }
+    function getBasketDraftKey(whId = currentWhId) { return BASKET_DRAFT_PREFIX + (session?.user?.id || 'anon') + '_' + (whId || 'default'); }
     function saveBasketDraft() {
       if (!currentWhId) return;
       saveJson(getBasketDraftKey(currentWhId), { OUT: baskets.OUT || [], IN: baskets.IN || [] });
@@ -1818,9 +1818,11 @@
       return String(val || '').trim().replace(/^(ፓድ\s*ቁ\.?\s*|ፓድ\s+|pad\s*no\.?\s*|pad\s+)/i, '').trim();
     }
     function formatPadRef(raw) {
-      const clean = stripPadPrefix(raw);
+      const rawTrim = String(raw || '').trim();
+      if (!rawTrim || rawTrim === '-') return '-';
+      if (rawTrim.includes('|') || rawTrim.includes(':')) return rawTrim;
+      const clean = stripPadPrefix(rawTrim);
       if (!clean || clean === '-') return '-';
-      if (!/^[\d/\-]+$/.test(clean) && (clean.includes('|') || clean.includes(':'))) return clean;
       return formCfg.outAutoPadLabel ? `${t('padPrefix')} ${clean}` : clean;
     }
     function displayRef(raw, docType) {
@@ -2066,7 +2068,7 @@
           const res = await fetch(`./voice/${gender}/w${i}.mp3${bust}`, { cache: 'no-store' });
           const ct = res.headers.get('content-type') || '';
           if (!res.ok || ct.includes('text/html')) {
-            if (!force) ttsServerMissing = true;
+            if (!force && (res.status === 404 || ct.includes('text/html'))) ttsServerMissing = true;
             if (i === 0) return { ok: false, missingKey: true, count: done };
             continue;
           }
@@ -2093,6 +2095,7 @@
           decodedVoiceMem.delete(clip.key);
           await getDecodedVoiceWord(gender, clip.w);
         }
+        if (done === AM_VOICE_WORDS.length) ttsServerMissing = false;
         return { ok: done === AM_VOICE_WORDS.length, count: done };
       } catch {
         return { ok: false, count: done };
@@ -2462,13 +2465,16 @@
 
     function enqueueOfflineJob(params, meta = {}) {
       const all = getAllOfflineQueue();
+      const safeParams = { ...(params || {}) };
+      delete safeParams.p_token;
+      delete safeParams.p_admin_override_pin;
       all.push({
         id: 'off_' + Date.now() + '_' + Math.floor(Math.random() * 999),
         user_id: session?.user?.id || '', org_id: session?.organization?.id || '',
-        params, meta, ts: Date.now(), last_error: '',
+        params: safeParams, meta, ts: Date.now(), last_error: '',
       });
       saveJson(QUEUE_KEY, all);
-      applyOfflineStockDelta(params.p_doc_type, params.p_items, params.p_warehouse_id);
+      applyOfflineStockDelta(safeParams.p_doc_type, safeParams.p_items, safeParams.p_warehouse_id);
       updateSyncPill();
       renderDrawerMenu();
     }
@@ -2510,7 +2516,7 @@
         isSyncingQueue = false;
         updateSyncPill();
         renderDrawerMenu();
-        if (synced > 0) { showToast(t('syncedOk'), 'ok'); loadWarehouseData(currentWhId); }
+        if (synced > 0) { showToast(t('syncedOk'), 'ok'); loadWarehouseData(currentWhId); if (currentView === 'sheet') loadActiveSheetTab(false); }
       }
     }
     window.addEventListener('online', () => syncOfflineQueue());
@@ -2642,13 +2648,19 @@
             const email = document.getElementById('inpLoginEmail').value.trim().toLowerCase();
             const pass = document.getElementById('inpLoginPass').value;
             res = await callRpc('rpc_login_email', { p_email: email, p_password: pass });
-            if (!res || !res.success) { showLoginErr(t('errPin')); vib([60, 40, 60]); return; }
+            if (!res || !res.success) {
+              const errMsg = (res?.error === 'RATE_LIMITED' || res?.error === 'ORG_INACTIVE') ? mapRpcError(res.error) : t('errPin');
+              showLoginErr(errMsg); vib([60, 40, 60]); return;
+            }
             saveJson(LAST_LOGIN_KEY, { ...loadJson(LAST_LOGIN_KEY, {}), email });
           } else {
             const orgCode = document.getElementById('inpOrgCode').value.trim().toUpperCase();
             const pin = document.getElementById('inpLoginPin').value.trim();
             res = await callRpc('rpc_login', { p_org_code: orgCode, p_pin: pin });
-            if (!res || !res.success) { showLoginErr(t('errPinCode')); vib([60, 40, 60]); return; }
+            if (!res || !res.success) {
+              const errMsg = (res?.error === 'RATE_LIMITED' || res?.error === 'ORG_INACTIVE') ? mapRpcError(res.error) : t('errPinCode');
+              showLoginErr(errMsg); vib([60, 40, 60]); return;
+            }
             saveJson(LAST_LOGIN_KEY, { ...loadJson(LAST_LOGIN_KEY, {}), orgCode });
           }
           session = res; saveJson(SESSION_KEY, session); clearLoginErr();
@@ -2665,7 +2677,8 @@
       session = null;
       whData = EMPTY_WH_DATA();
       baskets = { OUT: [], IN: [] };
-      dailyRows = []; stockRows = []; cachedChannels = []; currentWhId = '';
+      dailyRows = []; stockRows = []; cachedChannels = []; cachedAllChannels = []; cachedOrgStaff = []; currentWhId = '';
+      serverDateEt = ''; dailyLoadAll = false; ttsServerMissing = false;
       selectedPdfIds = {}; tickets = []; activeTicketId = '';
       freeTally = { label: '', target: 0, lockTarget: true, strokes: [] };
       auditTally = { itemId: '', strokes: [] };
@@ -2678,7 +2691,7 @@
       try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const k = localStorage.key(i);
-          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
+          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
         }
       } catch {}
       closeDrawer(true); closeSheetMenu(); closeMainModal(true); exitSheetEditMode();
@@ -2746,7 +2759,9 @@
       if (res.server_date_et) serverDateEt = String(res.server_date_et);
       whData = applyPendingOfflineOverlays(res, whId);
       if (res.org_warehouses && res.org_warehouses.length) {
-        populateWarehouseSelector(res.org_warehouses.filter((w) => w.is_active !== false));
+        const activeWhs = res.org_warehouses.filter((w) => w.is_active !== false);
+        populateWarehouseSelector(activeWhs);
+        if (session) { session.warehouses = activeWhs; saveJson(SESSION_KEY, session); }
       }
       applyBrandDisplay();
       renderRecentPartiesDatalist();
@@ -3431,19 +3446,21 @@
           <div>${esc(t('dupAskPin'))}</div>
           <div style="color:var(--amber);">${esc(ex.doc_no || docNo)} — ${esc(ex.party_name || '-')} (${esc(ex.recorder_name || '-')})</div>
           <div class="inp-eye-wrap">
-            <input type="password" id="inpDupPin" class="inp mono" maxlength="6" inputmode="numeric" placeholder="••••••" onkeydown="if(event.key==='Enter') document.getElementById('btnDupGo')?.click()">
+            <input type="password" id="inpDupPin" class="inp mono" placeholder="${esc(t('authVerifyPh'))}" onkeydown="if(event.key==='Enter') document.getElementById('btnDupGo')?.click()">
             <button type="button" id="btnDupEye" class="eye-btn" onclick="toggleSecretVisibility('inpDupPin','btnDupEye')">${ico('eye', 'ic-sm')}</button>
           </div>
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" id="btnDupGo">${esc(t('ok'))}</button>`);
+      setTimeout(() => document.getElementById('inpDupPin')?.focus(), 50);
       let fired = false;
       const goBtn = document.getElementById('btnDupGo');
       goBtn.onclick = async () => {
         if (fired) return;
+        const pin = document.getElementById('inpDupPin').value.trim();
+        if (!pin) { showToast(t('authVerifyWrong'), 'warn'); document.getElementById('inpDupPin')?.focus(); return; }
         fired = true;
         goBtn.disabled = true;
-        const pin = document.getElementById('inpDupPin').value.trim();
         closeMainModal();
         await onConfirm(pin, null);
       };
@@ -5594,7 +5611,7 @@
       vib(15);
       const isDaily = sheetTab === 'DAILY', cfg = getActiveSheetCfg(), isDark = cfg.stylePreset === 'dark';
       const actOn = isDaily ? uiCfg.showDailyActions : uiCfg.showStockActions;
-      const whs = (whData.org_warehouses || []).filter((w) => w.is_active !== false);
+      const whs = (whData.org_warehouses?.length ? whData.org_warehouses : (session?.warehouses || [])).filter((w) => w.is_active !== false);
 
       document.getElementById('shMenu').innerHTML = `
         <div class="sh-menu-head">
@@ -6168,7 +6185,7 @@
         minimal: { pageBg:'#ffffff', textClr:'#0f172a', bannerBg:'#f8fafc', bannerClr:'#0f172a', bannerBorder:'2px solid #0f172a', thBg:'#f1f5f9', thClr:'#0f172a', thBorder:border, catBg:'#ecfdf5', catClr:'#065f46', footBg:'#f8fafc', footClr:'#0f172a', footOpenClr:'#0f172a', footInClr:'#047857', footOutClr:'#b91c1c', footAdjClr:'#0369a1', footBalClr:'#0f172a', rowNormalBg:'#ffffff', rowAltBg:'#f8fafc', rowNormalClr:'#0f172a', rowZeroBg:'#fef2f2', rowZeroClr:'#991b1b', rowVoidBg:'#fef2f2', rowVoidClr:'#991b1b', rowLowBg:'#fffbeb', rowLowClr:'#92400e', rowDailyZeroBg:'#fef9c3', rowDailyZeroClr:'#0f172a', rowInBg:'#ecfdf5', rowInClr:'#065f46', rowAdjBg:'#eff6ff', rowAdjClr:'#1e40af', spacerBg:'#f8fafc', dailySpacerBg:'#f8fafc', mutedClr:'#64748b' },
       };
       const theme = { ...(presets[c.stylePreset] || presets.dark) };
-      if (c.headerBg) { theme.thBg = c.headerBg; theme.thClr = '#ffffff'; theme.bannerBg = c.headerBg; theme.bannerClr = '#ffffff'; }
+      if (c.headerBg) { theme.thBg = c.headerBg; theme.thClr = '#ffffff'; theme.bannerBg = c.headerBg; theme.bannerClr = '#ffffff'; theme.footBg = c.headerBg; theme.footClr = '#ffffff'; theme.footOpenClr = '#ffffff'; theme.footInClr = '#86efac'; theme.footOutClr = '#fca5a5'; theme.footAdjClr = '#e2e8f0'; theme.footBalClr = '#fde047'; }
       const bannerCss = `background:${theme.bannerBg};color:${theme.bannerClr};border:${theme.bannerBorder};`;
       const noWrapCss = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
       const tdTextCss = (isItem = false) => `height:${rowH}px;padding:${padY}px ${txtPadX};border:${border};text-align:${txtAlign};vertical-align:${vAlign};font-weight:${isItem ? keyWt : baseWt};font-style:${fontStyle};${wrapCss}`;
@@ -6222,8 +6239,15 @@
       return /[",\n\r]/.test(s) ? `"${s}"` : s;
     }
 
-    function exportSheetCsv(isStock, todayOnly = false) {
+    async function exportSheetCsv(isStock, todayOnly = false) {
       vib(20);
+      if (!isStock && !todayOnly && !dailyLoadAll && navigator.onLine && session?.token && currentWhId) {
+        try {
+          showToast(t('busyTxt'));
+          const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId });
+          if (fullRes?.success) { dailyRows = fullRes.rows || []; dailyLoadAll = true; }
+        } catch {}
+      }
       const dateStr = getAddisDateStr().replace(/\//g, '-'), lines = [];
       if (isStock) {
         const cfg = sheetCfgs.stock;
@@ -6312,6 +6336,7 @@
         previewPage: 0,
       };
       renderDocStudioModalBody();
+      ensureDocStudioFullDailyPreview();
       if (!cachedChannels.length && navigator.onLine && session?.token) {
         refreshCachedChannels().then(() => {
           if (cachedChannels.length && document.getElementById('docPrevViewport')) renderDocStudioModalBody();
@@ -6405,12 +6430,28 @@
       renderDocStudioModalBody();
     }
 
+    function ensureDocStudioFullDailyPreview() {
+      if (docStudioState.isStock || docStudioState.onlyIds || docStudioState.todayOnly || dailyLoadAll || !navigator.onLine || !session?.token || !currentWhId) return;
+      const reqWh = currentWhId;
+      callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: reqWh })
+        .then((fullRes) => {
+          if (reqWh !== currentWhId || !fullRes?.success) return;
+          dailyRows = fullRes.rows || [];
+          dailyLoadAll = true;
+          if (document.getElementById('mainModal')?.classList.contains('open') && document.getElementById('docPrevFrame')) {
+            updateDocStudioLivePreview();
+          }
+        })
+        .catch(() => {});
+    }
+
     function setDocStudioField(k, v) {
       vib(12);
       docStudioState[k] = v;
       docStudioState.previewPage = 0;
       if (k === 'showZeroStock') { sheetCfgs.stock.stockShowZero = Boolean(v); saveSheetCfgs(); }
       renderDocStudioModalBody();
+      if (k === 'todayOnly' && !v) ensureDocStudioFullDailyPreview();
     }
 
     function setDocStudioText(k, v) {
@@ -6588,13 +6629,13 @@
         };
 
         groups.forEach((grp, gIdx) => {
-          const catTr = `<tr><td colspan="${cols.length}" style="height:${rowH}px;padding:2px 8px;border:${brd};background:#1e3a29;color:#ffffff;text-align:left;vertical-align:middle;font-weight:900;">📁 ${esc(grp.cat)}</td></tr>`;
-          const spTr = gIdx > 0 ? `<tr style="background:#ffffff;"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
+          const catTr = `<tr><td colspan="${cols.length}" style="height:${rowH}px;padding:2px 8px;border:${brd};background:${thm.catBg};color:${thm.catClr};text-align:left;vertical-align:middle;font-weight:900;">📁 ${esc(grp.cat)}</td></tr>`;
+          const spTr = gIdx > 0 ? `<tr style="background:${thm.spacerBg};"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
           let prevLtzKey = null;
           grp.items.forEach((r, idx) => {
             const ltz = parseLtzInfo(r.item_name);
             const ltzSp = (ltz && prevLtzKey && ltz.groupKey !== prevLtzKey)
-              ? `<tr style="background:#ffffff;"><td colspan="${cols.length}" style="height:10px;border:${brd};padding:0;"></td></tr>` : '';
+              ? `<tr style="background:${thm.spacerBg};"><td colspan="${cols.length}" style="height:10px;border:${brd};padding:0;"></td></tr>` : '';
             prevLtzKey = ltz ? ltz.groupKey : null;
             const itemTr = makeItemTr(r);
             if (idx === 0) {
@@ -6616,15 +6657,15 @@
         const totLabel = onlyIds ? t('pdfSelStockTot')(totalItems) : t('pdfStockTot')(totalItems);
         const footTds = cols.map((c) => {
           const baseF = `height:31px;padding:3px 6px;border:${brd};vertical-align:middle;font-weight:900;white-space:nowrap;`;
-          if (c.k === 'item') return `<td style="${baseF}text-align:left;color:#38bdf8;font-size:10.5px;">${esc(totLabel)}</td>`;
-          if (c.k === 'open') return `<td style="${baseF}text-align:center;color:#ffffff;">${opT.toLocaleString()}</td>`;
-          if (c.k === 'inq') return `<td style="${baseF}text-align:center;color:#86efac;">${inT.toLocaleString()}</td>`;
-          if (c.k === 'outq') return `<td style="${baseF}text-align:center;color:#fca5a5;">${outT.toLocaleString()}</td>`;
-          if (c.k === 'adj') return `<td style="${baseF}text-align:center;color:#cbd5e1;">${adjT.toLocaleString()}</td>`;
-          if (c.k === 'wt') return `<td style="${baseF}text-align:center;color:#fde68a;">${totalWeightKg > 0 ? esc(formatWeightShort(totalWeightKg)) : '-'}</td>`;
-          return `<td style="${baseF}text-align:center;color:#38bdf8;">${clT.toLocaleString()}</td>`;
+          if (c.k === 'item') return `<td style="${baseF}text-align:left;color:${thm.footClr};font-size:10.5px;">${esc(totLabel)}</td>`;
+          if (c.k === 'open') return `<td style="${baseF}text-align:center;color:${thm.footOpenClr};">${opT.toLocaleString()}</td>`;
+          if (c.k === 'inq') return `<td style="${baseF}text-align:center;color:${thm.footInClr};">${inT.toLocaleString()}</td>`;
+          if (c.k === 'outq') return `<td style="${baseF}text-align:center;color:${thm.footOutClr};">${outT.toLocaleString()}</td>`;
+          if (c.k === 'adj') return `<td style="${baseF}text-align:center;color:${thm.footAdjClr};">${adjT.toLocaleString()}</td>`;
+          if (c.k === 'wt') return `<td style="${baseF}text-align:center;color:${thm.footBalClr};">${totalWeightKg > 0 ? esc(formatWeightShort(totalWeightKg)) : '-'}</td>`;
+          return `<td style="${baseF}text-align:center;color:${thm.footBalClr};">${clT.toLocaleString()}</td>`;
         }).join('');
-        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thBg};">${footTds}</tr></tbody></table>`;
+        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thm.footBg};">${footTds}</tr></tbody></table>`;
 
         var sharedColgroup = colgroupHtml;
       } else {
@@ -6664,7 +6705,7 @@
         });
 
         docGroups.forEach((gLines, gIdx) => {
-          const spTr = gIdx > 0 ? `<tr style="background:#f1f5f9;"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
+          const spTr = gIdx > 0 ? `<tr style="background:${thm.dailySpacerBg};"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
           const trs = gLines.map((r, idx) => {
             const same = idx > 0;
             const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
@@ -6720,11 +6761,11 @@
         const totLbl = onlyIds ? t('pdfSelTotLabel') : t('pdfTotLabel');
         const rowsLbl = (onlyIds ? t('pdfSelRowsCount')(activeRowsCnt) : t('pdfRowsCount')(activeRowsCnt)) + (includeWeight && totalWeightKg > 0 ? ` · ${formatWeightShort(totalWeightKg)}` : '');
         const fBase = `height:31px;padding:3px 5px;border:${brd};vertical-align:middle;font-weight:900;white-space:nowrap;`;
-        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thBg};">
-          <td colspan="${inIdx}" style="${fBase}text-align:center;color:#38bdf8;">${esc(totLbl)}</td>
-          <td style="${fBase}text-align:center;color:#86efac;">${inT.toLocaleString()}</td>
-          <td style="${fBase}text-align:center;color:#fca5a5;">${outT.toLocaleString()}</td>
-          ${rightSpan > 1 ? `<td colspan="${rightSpan - 1}" style="${fBase}text-align:center;color:#cbd5e1;">${esc(rowsLbl)}</td><td style="${fBase}text-align:center;color:#38bdf8;">${dateStr}</td>` : `<td style="${fBase}text-align:center;color:#38bdf8;">${dateStr}</td>`}
+        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thm.footBg};">
+          <td colspan="${inIdx}" style="${fBase}text-align:center;color:${thm.footClr};">${esc(totLbl)}</td>
+          <td style="${fBase}text-align:center;color:${thm.footInClr};">${inT.toLocaleString()}</td>
+          <td style="${fBase}text-align:center;color:${thm.footOutClr};">${outT.toLocaleString()}</td>
+          ${rightSpan > 1 ? `<td colspan="${rightSpan - 1}" style="${fBase}text-align:center;color:${thm.footAdjClr};">${esc(rowsLbl)}</td><td style="${fBase}text-align:center;color:${thm.footBalClr};">${dateStr}</td>` : `<td style="${fBase}text-align:center;color:${thm.footBalClr};">${dateStr}</td>`}
         </tr></tbody></table>`;
 
         var sharedColgroup = colgroupHtml;
@@ -6808,13 +6849,13 @@
         const thisPageH = getPageHeightPx(pageIdx);
         const pRows = pages[pageIdx].rows.join('');
         const cushionHtml = isLast
-          ? `<div style="flex:1;min-height:28px;background:#ffffff;border-left:${brd};border-right:${brd};border-bottom:none;display:flex;align-items:center;justify-content:center;padding:4px 0;color:#94a3b8;font-size:10px;font-weight:800;">${esc(endDividerTxt)}</div>`
+          ? `<div style="flex:1;min-height:28px;background:${thm.pageBg};border-left:${brd};border-right:${brd};border-bottom:none;display:flex;align-items:center;justify-content:center;padding:4px 0;color:${thm.mutedClr};font-size:10px;font-weight:800;">${esc(endDividerTxt)}</div>`
           : '';
         const pageNumHtml = !isSharp
-          ? `<div style="text-align:right;font-size:9.5px;font-weight:800;color:#64748b;margin-top:4px;">${esc(t('docPageLbl')(pageIdx + 1, totalPages))}</div>`
+          ? `<div style="text-align:right;font-size:9.5px;font-weight:800;color:${thm.mutedClr};margin-top:4px;">${esc(t('docPageLbl')(pageIdx + 1, totalPages))}</div>`
           : '';
         return `
-          <div class="pdf-page-box" style="width:${stagePx}px;height:${thisPageH}px;padding:${padY}px ${padX}px;background:#ffffff;color:#000000;display:flex;flex-direction:column;">
+          <div class="pdf-page-box" style="width:${stagePx}px;height:${thisPageH}px;padding:${padY}px ${padX}px;background:${thm.pageBg};color:${thm.textClr};display:flex;flex-direction:column;">
             <div>${headerBlockHtml}</div>
             <div style="display:flex;flex-direction:column;${isLast ? 'flex:1;' : ''}overflow:hidden;">
               <table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${headHtml}<tbody>${pRows}</tbody></table>
@@ -6831,6 +6872,7 @@
 
       return {
         pw, ph, stagePx, maxPagePxH, totalPages, recordCount, outputFormat, isPhoto,
+        pageBg: thm.pageBg || '#ffffff',
         bannerTitle, tgTypeLine, tgFooterLine, tgCaption, reportType,
         fileName: `${fileBaseName}.pdf`,
         fileBaseName, brand,
@@ -6893,7 +6935,7 @@
               const pageH = plan.getPageHeightPx(i);
               stage.innerHTML = plan.renderPageHtml(i);
               const canvas = await window.html2canvas(stage.firstElementChild, {
-                scale: photoScale, backgroundColor: '#ffffff',
+                scale: photoScale, backgroundColor: plan.pageBg || '#ffffff',
                 width: plan.stagePx, height: pageH,
                 windowWidth: plan.stagePx, windowHeight: pageH, scrollX: 0, scrollY: 0,
               });
@@ -6949,8 +6991,8 @@
               if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
               const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
               if (res.success) { vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true; }
-              else { downloadMany(imgFiles); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('docPhotoSaved')), 'warn'); return true; }
-            } catch { downloadMany(imgFiles); showToast(t('docPhotoSaved'), 'warn'); return true; }
+              else { downloadMany(imgFiles); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('docPhotoSaved')), 'warn'); return false; }
+            } catch { downloadMany(imgFiles); showToast(t('docPhotoSaved'), 'warn'); return false; }
             finally { clearTimeout(upTimer); }
           }
 
@@ -6971,7 +7013,7 @@
             const orient = plan.pw > phPt ? 'l' : 'p';
             stage.innerHTML = plan.renderPageHtml(i);
             const canvas = await window.html2canvas(stage.firstElementChild, {
-              scale: renderScale, backgroundColor: '#ffffff',
+              scale: renderScale, backgroundColor: plan.pageBg || '#ffffff',
               width: plan.stagePx, height: pageH,
               windowWidth: plan.stagePx, windowHeight: pageH, scrollX: 0, scrollY: 0,
             });
@@ -7024,8 +7066,8 @@
             if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
             const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
             if (res.success) { vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true; }
-            else { pdf.save(plan.fileName); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('pdfLocal')), 'warn'); return true; }
-          } catch { pdf.save(plan.fileName); showToast(t('pdfLocal'), 'warn'); return true; }
+            else { pdf.save(plan.fileName); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('pdfLocal')), 'warn'); return false; }
+          } catch { pdf.save(plan.fileName); showToast(t('pdfLocal'), 'warn'); return false; }
           finally { clearTimeout(upTimer); }
         } catch {
           showToast(t('errGeneric'), 'err');
@@ -7165,6 +7207,9 @@
           const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128'] });
           const scan = async () => { if (!qrStream || mySeq !== qrScanSeq) return; try { if (vid.readyState >= 2) { const codes = await detector.detect(vid); if (codes.length && codes[0].rawValue) { jumpToScannedSlot(codes[0].rawValue); return; } } } catch {} qrLoopId = requestAnimationFrame(scan); };
           qrLoopId = requestAnimationFrame(scan);
+        } else {
+          const st = document.getElementById('qrCamStatus');
+          if (st) { st.style.display = 'block'; st.textContent = t('qrManualPh'); }
         }
       } catch {
         if (mySeq !== qrScanSeq) return;
@@ -7369,10 +7414,15 @@
         saveJson(BRAND_CFG_KEY, map);
         try {
           if (whData.warehouse?.id) {
-            await callRpc('rpc_manage_warehouse', {
+            const bRes = await callRpc('rpc_manage_warehouse', {
               p_token: session.token, p_action: 'UPSERT',
               p_payload: { id: whData.warehouse.id, organization_id: whData.warehouse.organization_id, name: whData.warehouse.name, code: whData.warehouse.code, brand_title: amName || enName, tagline: enSub || amSub },
             });
+            if (bRes?.success) {
+              whData.warehouse.brand_title = amName || enName;
+              whData.warehouse.tagline = enSub || amSub;
+              saveWhCache(currentWhId, whData);
+            }
           }
         } catch {}
         applyBrandDisplay(); closeMainModal(); showToast(t('savedOk'), 'ok');
@@ -7589,9 +7639,15 @@
         try {
           const editId = document.getElementById('bEditId').value.trim(), name = document.getElementById('bName').value.trim(), code = document.getElementById('bCode').value.trim().toUpperCase();
           if (!name || !code) return;
-          const editWin = Math.max(0, Math.floor(Number(document.getElementById('bEditWin')?.value || 24)));
-          const lowLim = Math.max(0, Math.floor(Number(document.getElementById('bLowLim')?.value || 20)));
-          const critLim = Math.min(lowLim, Math.max(0, Math.floor(Number(document.getElementById('bCritLim')?.value || 5))));
+          const parseNonNeg = (id, def) => {
+            const raw = (document.getElementById(id)?.value ?? '').trim();
+            if (raw === '') return def;
+            const n = Number(raw);
+            return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : def;
+          };
+          const editWin = parseNonNeg('bEditWin', 24);
+          const lowLim = parseNonNeg('bLowLim', 20);
+          const critLim = Math.min(lowLim, parseNonNeg('bCritLim', 5));
           const payload = { organization_id: whData.warehouse?.organization_id || session?.organization?.id, name, code, edit_window_hours: editWin, low_limit: lowLim, critical_limit: critLim };
           if (editId) payload.id = editId;
           else payload.brand_title = getActiveBrand();
@@ -8028,22 +8084,36 @@
       const res = computeMetalCalc();
       if (!it || !res.ok) return;
       const kgVal = Number(res.kgPerPc.toFixed(4));
-      setLocalItemWeightKg(it.id, kgVal);
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
       if (isBrAdm && navigator.onLine && session?.token && currentWhId) {
+        let serverOk = false;
+        let serverRejected = false;
         await withBusy(btnEl, async () => {
           try {
             const rpcRes = await callRpc('rpc_manage_catalog', {
               p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPDATE_ITEM',
               p_payload: { item_id: it.id, name: it.name, unit_weight_kg: kgVal },
             });
-            if (rpcRes && !rpcRes.success) {
-              showToast(mapRpcError(rpcRes.error), 'warn');
-              return;
+            if (rpcRes?.success) {
+              serverOk = true;
+            } else {
+              serverRejected = true;
+              showToast(mapRpcError(rpcRes?.error), 'err');
             }
-          } catch {}
+          } catch (e) {
+            if (isNetworkError(e)) {
+              setLocalItemWeightKg(it.id, kgVal);
+              showToast(`${it.name}: ${kgVal.toFixed(3)} ${t('kgUnit')} (${t('offlineSaved')})`, 'warn');
+              renderMetalCalcModal();
+            } else {
+              serverRejected = true;
+              showToast(mapRpcError(e?.message), 'err');
+            }
+          }
         });
+        if (!serverOk) return;
       }
+      setLocalItemWeightKg(it.id, kgVal);
       vib([20, 20, 30]);
       showToast(`${it.name}: ${kgVal.toFixed(3)} ${t('kgUnit')}`, 'ok');
       renderMetalCalcModal();
@@ -8607,7 +8677,7 @@
                 // Keep comma inside thousand-formatted numbers like "1,200" or "12,500"
                 const prevDigit = /\d$/.test(cur);
                 const nextThree = /^\d{3}(?:\D|$)/.test(ln.slice(i + 1));
-                if (prevDigit && nextThree && !/^\d+$/.test(cur.trim()) === false) { cur += ch; continue; }
+                if (prevDigit && nextThree && /^\d+(?:,\d{3})*$/.test(cur.trim())) { cur += ch; continue; }
                 out.push(cur.trim()); cur = '';
               } else cur += ch;
             }
@@ -8647,7 +8717,7 @@
             <b>${esc(r.code)} — ${esc(r.name)} (${r.cols}×${r.rows})</b>
             <div style="display:flex;gap:4px;">
               <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="fillRackEdit(${i})">${ico('edit', 'ic-xs')}</button>
-              <button type="button" class="icon-btn" style="width:28px;height:28px;color:var(--rose);" onclick="confirmDeleteRack(${i})">${ico('trash', 'ic-xs')}</button>
+              ${rks.length > 1 ? `<button type="button" class="icon-btn" style="width:28px;height:28px;color:var(--rose);" onclick="confirmDeleteRack(${i})">${ico('trash', 'ic-xs')}</button>` : ''}
             </div>
           </div>`).join('')}`,
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
@@ -8669,7 +8739,7 @@
     async function saveRackNow(btnEl) {
       await withBusy(btnEl, async () => {
         try {
-          const code = document.getElementById('rkCode').value.trim().toUpperCase(), name = document.getElementById('rkName').value.trim() || code;
+          const code = document.getElementById('rkCode').value.replace(/\s+/g, '').toUpperCase(), name = document.getElementById('rkName').value.trim() || code;
           const cols = Math.min(40, Math.max(1, Math.floor(Number(document.getElementById('rkCols').value || 6)))), rows = Math.min(40, Math.max(1, Math.floor(Number(document.getElementById('rkRows').value || 5))));
           if (!code) return;
           const list = (whData.racks || []).slice(), ex = list.findIndex((r) => r.code === code);
@@ -8682,9 +8752,11 @@
     }
 
     async function deleteRackAt(idx, btnEl = null) {
+      const remaining = (whData.racks || []).filter((_, i) => i !== idx);
+      if (!remaining.length) { showToast(t('errGeneric'), 'warn'); return; }
       await withBusy(btnEl, async () => {
         try {
-          const res = await callRpc('rpc_manage_racks', { p_token: session.token, p_warehouse_id: currentWhId, p_racks: (whData.racks || []).filter((_, i) => i !== idx) });
+          const res = await callRpc('rpc_manage_racks', { p_token: session.token, p_warehouse_id: currentWhId, p_racks: remaining });
           if (res?.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); openRacksManager(); }
           else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }

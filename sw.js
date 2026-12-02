@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v22-0';
+const CACHE = 'erp-shell-v22-1';
 const NETWORK_TIMEOUT_MS = 4000;
 const SHELL_ASSETS = [
   './',
