@@ -681,7 +681,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v22.4</span>
+          <span class="ver-pill">v22.5</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1071,7 +1071,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v22.4) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v22.5) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1162,7 +1162,7 @@
         docPageLbl: (i, tot) => `ገጽ ${i} / ${tot}`,
         docSendBot: 'ቴሌግራም (ቦት)', docAllChOpt: 'ሁሉም የቴሌግራም ቻናሎች',
         docDownPhoto: 'ፎቶ አውርድ', docPhotoLoading: 'HD ፎቶ በመዘጋጀት ላይ...', docPhotoSaved: 'ፎቶው ስልኩ ላይ ወርዷል',
-        photoCapCopied: 'መግለጫው ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', photoCapBtn: 'መግለጫ ላክ', copyCapBtn: 'መግለጫ ኮፒ',
+        photoCapCopied: 'መግለጫው ኮፒ ሆኗል — ቴሌግራም ላይ Paste ያድርጉ (Copy image አይንኩ)', photoCapBtn: 'መግለጫ ላክ', copyCapBtn: 'መግለጫ ኮፒ',
         tNewCountTitle: 'አዲስ ቆጠራ ጀምር (ያሁኑ ሳይጠፋ)', tNewFreeBtn: 'ፈጣን ነጻ ቆጠራ ጀምር', tNewTicketBtn: 'አዲስ የጭነት ቲኬት ጀምር', tParkedToast: 'ያሁኑ ቆጠራ ተቀምጧል — አዲስ ተጀምሯል', tFreeShort: 'ነጻ',
         docColTxtClr: 'የተመረጠው አምድ ጽሑፍ ቀለም', docResetColFmt: 'የአምድ ቅርጸት አጽዳ',
         pdfPhotoBtn: 'ፎቶ',
@@ -1343,7 +1343,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v22.4) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v22.5) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1434,7 +1434,7 @@
         docPageLbl: (i, tot) => `Page ${i} / ${tot}`,
         docSendBot: 'Telegram (Bot)', docAllChOpt: 'All Telegram Channels',
         docDownPhoto: 'Download Photo', docPhotoLoading: 'Rendering HD Photo...', docPhotoSaved: 'Photo saved locally',
-        photoCapCopied: 'Caption copied — Paste in Telegram caption box', photoCapBtn: 'Send Caption', copyCapBtn: 'Copy Caption',
+        photoCapCopied: 'Caption copied — Tap Telegram & Paste (do not tap Copy image)', photoCapBtn: 'Send Caption', copyCapBtn: 'Copy Caption',
         tNewCountTitle: 'Start New Count (Keep Current)', tNewFreeBtn: 'Quick Free Count', tNewTicketBtn: 'New Loading Ticket', tParkedToast: 'Previous count parked — New count ready', tFreeShort: 'Free',
         docColTxtClr: 'Selected Column Text Color', docResetColFmt: 'Clear Column Style',
         pdfPhotoBtn: 'Photo',
@@ -3387,6 +3387,8 @@
         driver: raw.driver, plate: raw.plate, kg: raw.kg, note: raw.note,
         custom: { ...(raw.custom || {}) }, items: tkItems, activeItemId: tkItems[0]?.item_id || '',
       };
+      saveCurrentSessionMult();
+      if (tallyPaused) setTallyPausedState(false);
       tickets = (tickets || []).filter((x) => (x.items || []).length > 0);
       tickets.push(newTk);
       activeTicketId = id; tallyTab = 'TICKET';
@@ -3824,7 +3826,8 @@
 
     function onTallyQuickPlus() {
       vib(18);
-      if (tallyTab === 'FREE') {
+      syncActiveFreeRef();
+      if (tallyTab === 'FREE' && (freeTally.strokes || []).length > 0) {
         startNewParkedFreeCount(false);
         return;
       }
@@ -4008,10 +4011,13 @@
 
     function cycleTicketItem(delta) {
       const tk = getActiveTicket(); if (!tk || tk.items.length <= 1) return;
+      saveCurrentSessionMult();
       vib(15); workerLastTap = [0, 0, 0, 0];
       const idx = Math.max(0, tk.items.findIndex((x) => x.item_id === tk.activeItemId));
-      tk.activeItemId = tk.items[(idx + delta + tk.items.length) % tk.items.length].item_id;
-      applyBundleMultForItem(tk.activeItemId);
+      const nextIt = tk.items[(idx + delta + tk.items.length) % tk.items.length];
+      tk.activeItemId = nextIt.item_id;
+      if (nextIt.mult > 0) carryMult = nextIt.mult;
+      else applyBundleMultForItem(tk.activeItemId);
       saveTallyState(); renderTally(true);
     }
 
@@ -4023,8 +4029,11 @@
 
     function selectTicketItem(itemId, keepModal = false) {
       const tk = getActiveTicket(); if (!tk) return;
+      saveCurrentSessionMult();
       tk.activeItemId = itemId; workerLastTap = [0, 0, 0, 0]; vib(15);
-      applyBundleMultForItem(itemId);
+      const nextIt = tk.items.find((x) => x.item_id === itemId);
+      if (nextIt && nextIt.mult > 0) carryMult = nextIt.mult;
+      else applyBundleMultForItem(itemId);
       saveTallyState(); renderTally(true);
       if (!keepModal) closeMainModal(); else openTallyCapsuleModal();
     }
@@ -4263,10 +4272,14 @@
         tickets.push(tk);
         activeTicketId = id;
       }
+      saveCurrentSessionMult();
+      if (tallyPaused) setTallyPausedState(false);
       tallyTab = 'TICKET';
       if (!tk.items.some((x) => x.item_id === itemId)) tk.items.push({ item_id: it.id, name: it.name, target: 0, strokes: [] });
       tk.activeItemId = itemId;
-      applyBundleMultForItem(itemId);
+      const curTkIt = tk.items.find((x) => x.item_id === itemId);
+      if (curTkIt && curTkIt.mult > 0) carryMult = curTkIt.mult;
+      else applyBundleMultForItem(itemId);
       saveTallyState(); switchView('tally');
     }
 
@@ -6777,26 +6790,42 @@
       ensureDocStudioMovedThisWeek();
     }
 
-    function copyTextSilent(txt) {
-      if (!txt) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(() => {});
-        return;
-      }
+    function fallbackExecCopy(txt) {
       try {
         const ta = document.createElement('textarea');
-        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.focus(); ta.select();
-        document.execCommand('copy'); ta.remove();
-      } catch {}
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { ta.setSelectionRange(0, txt.length); } catch {}
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return Boolean(ok);
+      } catch { return false; }
     }
 
-    function copyActiveDocStudioCaption() {
+    function copyTextSilent(txt) {
+      if (!txt) return Promise.resolve(false);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(txt)
+          .then(() => true)
+          .catch(() => fallbackExecCopy(txt));
+      }
+      return Promise.resolve(fallbackExecCopy(txt));
+    }
+
+    async function copyActiveDocStudioCaption() {
       vib(16);
       try {
         const plan = buildDocumentRenderPlan(docStudioState, docStudioMovedThisWeek);
-        copyTextSilent(plan.tgCaption);
-        showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), plan.tgCaption) });
+        const ok = await copyTextSilent(plan.tgCaption);
+        if (ok) {
+          showToast(t('photoCapCopied'), 'ok', { label: t('photoCapBtn'), fn: () => openTextShareModal(t('txtShareTitle'), plan.tgCaption) });
+        } else {
+          openTextShareModal(t('txtShareTitle'), plan.tgCaption);
+        }
       } catch { showToast(t('errGeneric'), 'err'); }
     }
 
@@ -6890,6 +6919,9 @@
 
     async function runDocStudioDelivery(deliveryMode, btnEl) {
       const s = { ...docStudioState };
+      if (deliveryMode === 'share') {
+        try { copyTextSilent(buildDocumentRenderPlan(s, docStudioMovedThisWeek).tgCaption); } catch {}
+      }
       const ok = await generateAndDeliverPdf(s.isStock, s.onlyIds, deliveryMode, s.todayOnly, btnEl, s.channelId, s);
       if (ok) {
         closeMainModal();
@@ -6900,14 +6932,20 @@
     async function runSelectedPdf(deliveryMode, btnEl) {
       const ids = Object.keys(selectedPdfIds);
       if (!ids.length) return;
-      const ok = await generateAndDeliverPdf(pdfSelectType === 'stock', ids, deliveryMode, false, btnEl, '', { template: 'SHARP', outputFormat: 'PDF' });
+      const isSt = pdfSelectType === 'stock';
+      if (deliveryMode === 'share') {
+        try { copyTextSilent(buildDocumentRenderPlan({ isStock: isSt, onlyIds: ids, todayOnly: false, template: 'SHARP', outputFormat: 'PDF' }).tgCaption); } catch {}
+      }
+      const ok = await generateAndDeliverPdf(isSt, ids, deliveryMode, false, btnEl, '', { template: 'SHARP', outputFormat: 'PDF' });
       if (ok) clearPdfSelection();
     }
 
     async function runSelectedPhotoQuick(btnEl) {
       const ids = Object.keys(selectedPdfIds);
       if (!ids.length) return;
-      const ok = await generateAndDeliverPdf(pdfSelectType === 'stock', ids, 'share', false, btnEl, '', { template: 'SHARP', outputFormat: 'PHOTO' });
+      const isSt = pdfSelectType === 'stock';
+      try { copyTextSilent(buildDocumentRenderPlan({ isStock: isSt, onlyIds: ids, todayOnly: false, template: 'SHARP', outputFormat: 'PHOTO' }).tgCaption); } catch {}
+      const ok = await generateAndDeliverPdf(isSt, ids, 'share', false, btnEl, '', { template: 'SHARP', outputFormat: 'PHOTO' });
       if (ok) clearPdfSelection();
     }
 
@@ -8542,8 +8580,8 @@
         `━━━━━━━━━━━━━━━`,
         `${t('mcTotalKg')}: ${totKg.toFixed(2)} ${t('kgUnit')} (${(totKg / 100).toFixed(2)} ${t('mcQuintal')} | ${(totKg / 1000).toFixed(3)} ${t('mcTon')})`,
       ].join('\n');
-      try { await navigator.clipboard.writeText(lines); showToast(t('mcCopied'), 'ok'); }
-      catch { showToast(`${totKg.toFixed(2)} ${t('kgUnit')}`, 'ok'); }
+      const ok = await copyTextSilent(lines);
+      showToast(ok ? t('mcCopied') : `${totKg.toFixed(2)} ${t('kgUnit')}`, 'ok');
     }
 
     async function saveMcWeightToItem(btnEl) {
