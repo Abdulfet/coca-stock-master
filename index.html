@@ -454,23 +454,30 @@
     tr.sh-hdr-row th { position: sticky; top: 24px; z-index: 14; height: var(--sg-row-h, 26px); padding: 2px 5px; background: var(--sg-th-bg, #1e293b); color: var(--sg-th-clr, #f8fafc); font-weight: 900; text-align: center; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     tr.sh-hdr-row th.sh-rn { left: 0; z-index: 24; width: 32px; background: var(--sg-let-bg, #161b22); color: var(--sg-let-clr, #9ca3af); font-size: 10px; font-weight: 700; text-align: center; padding: 0; }
 
-    table.sh-tbl tbody td { height: var(--sg-row-h, 25px); padding: var(--sg-pad-y, 3px) var(--sg-pad-x, 6px); background: var(--sg-row-bg, #05070c); color: var(--sg-row-clr, #f1f5f9); font-weight: var(--sg-fw, 700); font-style: var(--sg-fs, normal); vertical-align: var(--sg-valign, middle); white-space: var(--sg-wrap, nowrap); overflow: hidden; text-overflow: ellipsis; word-break: var(--sg-break, normal); }
-    table.sh-tbl tbody td.sh-rn { position: sticky; left: 0; z-index: 8; width: 32px; background: var(--sg-let-bg, #161b22) !important; color: var(--sg-let-clr, #6b7280) !important; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 700; text-align: center !important; padding: 0 2px !important; }
+    table.sh-tbl tbody td { height: var(--sg-row-h, 27px); padding: var(--sg-pad-y, 3px) var(--sg-pad-x, 6px); background: var(--sg-row-bg, #0b1120); color: var(--sg-row-clr, #f1f5f9); font-weight: var(--sg-fw, 800); font-style: var(--sg-fs, normal); vertical-align: var(--sg-valign, middle); white-space: var(--sg-wrap, nowrap); overflow: hidden; text-overflow: ellipsis; word-break: var(--sg-break, normal); }
+    table.sh-tbl tbody tr.sg-alt td:not(.sh-rn) { background: var(--sg-row-alt-bg, var(--sg-row-bg, #0b1120)); }
+    table.sh-tbl tbody td.sh-rn { position: sticky; left: 0; z-index: 8; width: 32px; background: var(--sg-let-bg, #131c2e) !important; color: var(--sg-let-clr, #64748b) !important; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 700; text-align: center !important; padding: 0 2px !important; }
     table.sh-tbl tbody td.c-txt { text-align: var(--sg-txt-al, left); }
     table.sh-tbl tbody td.c-num { text-align: var(--sg-num-al, center); font-family: ui-monospace, system-ui, monospace; }
-    table.sh-tbl tbody td.c-bold { font-weight: 900; }
-    table.sh-tbl tbody td.col-sel-cell { box-shadow: inset 1.5px 0 0 rgba(96,165,250,0.6), inset -1.5px 0 0 rgba(96,165,250,0.6); }
+    table.sh-tbl tbody td.col-sel-cell { box-shadow: inset 1.5px 0 0 rgba(96,165,250,0.65), inset -1.5px 0 0 rgba(96,165,250,0.65); }
 
-    tr.sg-in td:not(.sh-rn) { background: var(--sg-in-bg, #0c2918) !important; color: var(--sg-in-clr, #a7f3d0) !important; }
-    tr.sg-void td:not(.sh-rn) { background: var(--sg-void-bg, #3a0d11) !important; color: var(--sg-void-clr, #fca5a5) !important; }
-    tr.sg-adj td:not(.sh-rn) { background: var(--sg-adj-bg, #112442) !important; color: var(--sg-adj-clr, #bae6fd) !important; }
-    tr.sg-low td:not(.sh-rn) { background: var(--sg-low-bg, #2a1215) !important; color: var(--sg-low-clr, #fca5a5) !important; }
-    tr.sg-zero td:not(.sh-rn) { background: var(--sg-zero-bg, #351114) !important; color: var(--sg-zero-clr, #f87171) !important; }
-    tr.sg-cat td:not(.sh-rn) { background: var(--sg-cat-bg, #b7e1cd) !important; color: var(--sg-cat-clr, #052e16) !important; font-weight: 900 !important; text-align: left !important; cursor: pointer; }
+    tr.sg-in td:not(.sh-rn) { background: var(--sg-in-bg, #0b3322) !important; color: var(--sg-in-clr, #86efac) !important; }
+    tr.sg-in td:nth-child(2) { box-shadow: inset 3px 0 0 #22c55e; }
+    tr.sg-void td:not(.sh-rn) { background: var(--sg-void-bg, #3d131a) !important; color: var(--sg-void-clr, #fca5a5) !important; }
+    tr.sg-void td:nth-child(2) { box-shadow: inset 3px 0 0 #ef4444; }
+    tr.sg-adj td:not(.sh-rn) { background: var(--sg-adj-bg, #0e2747) !important; color: var(--sg-adj-clr, #93c5fd) !important; }
+    tr.sg-adj td:nth-child(2) { box-shadow: inset 3px 0 0 #38bdf8; }
+    tr.sg-dzero td:not(.sh-rn) { background: var(--sg-dzero-bg, #3d2c07) !important; color: var(--sg-dzero-clr, #fde047) !important; }
+    tr.sg-dzero td:nth-child(2) { box-shadow: inset 3px 0 0 #eab308; }
+    tr.sg-low td:not(.sh-rn) { background: var(--sg-low-bg, #33240a) !important; color: var(--sg-low-clr, #fcd34d) !important; }
+    tr.sg-low td:nth-child(2) { box-shadow: inset 3px 0 0 #f59e0b; }
+    tr.sg-zero td:not(.sh-rn) { background: var(--sg-zero-bg, #45141e) !important; color: var(--sg-zero-clr, #fda4af) !important; }
+    tr.sg-zero td:nth-child(2) { box-shadow: inset 3px 0 0 #f43f5e; }
+    tr.sg-cat td:not(.sh-rn) { background: var(--sg-cat-bg, #123626) !important; color: var(--sg-cat-clr, #6ee7b7) !important; font-weight: 900 !important; text-align: left !important; cursor: pointer; }
     tr.sg-cat.cat-sel td:not(.sh-rn) { background: #0284c7 !important; color: #fff !important; }
     tr.sg-sel td:not(.sh-rn) { background: rgba(14,165,233,0.34) !important; color: #ffffff !important; }
     tr.sg-sel td.sh-rn { background: #0284c7 !important; color: #fff !important; }
-    tr.sg-sp td:not(.sh-rn) { height: 14px !important; padding: 0 !important; background: var(--sg-page-bg, #05070c) !important; }
+    tr.sg-sp td:not(.sh-rn) { height: 12px !important; padding: 0 !important; background: var(--sg-sp-bg, #070b14) !important; }
     tr.sg-sp td.sh-rn { height: 14px !important; }
     .act-pair { display: inline-flex; gap: 3px; align-items: center; justify-content: center; }
 
@@ -589,7 +596,10 @@
     .doc-tpl-btn small { font-size: 8.5px; font-weight: 700; color: var(--muted); }
     .doc-tpl-btn.on { border-color: var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); }
     .doc-tpl-btn.on small { color: var(--teal); }
-    .doc-prev-shell { background: #1e293b; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .doc-prev-shell { background: #1e293b; border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 8px; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .doc-prev-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .doc-prev-nav { height: 22px; min-width: 26px; padding: 0 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22); background: rgba(15,23,42,0.75); color: #e2e8f0; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+    .doc-prev-nav:disabled { opacity: 0.35; }
     .doc-prev-viewport { width: 100%; height: 215px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; position: relative; }
     .doc-prev-frame { transform-origin: top center; box-shadow: 0 8px 22px rgba(0,0,0,0.45); border-radius: 3px; overflow: hidden; flex-shrink: 0; pointer-events: none; }
     .doc-deliv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
@@ -659,7 +669,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v21</span>
+          <span class="ver-pill">v22</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -862,6 +872,7 @@
       <button type="button" class="pdf-pill" id="btnPdfClear" onclick="clearPdfSelection()"></button>
       <div style="display:flex;gap:4px;">
         <button type="button" class="pdf-pill" id="btnPdfText" onclick="shareSelectedAsText()"></button>
+        <button type="button" class="pdf-pill" id="btnPdfPhoto" onclick="runSelectedPhotoQuick(this)"></button>
         <button type="button" class="pdf-pill" id="btnPdfDownload" onclick="runSelectedPdf('download', this)"></button>
         <button type="button" class="pdf-pill" id="btnPdfShare" onclick="runSelectedPdf('share', this)"></button>
         <button type="button" class="pdf-send" id="btnPdfSend" onclick="openSelectedSendPicker()"></button>
@@ -915,16 +926,17 @@
 
     const SESSION_KEY = 'erp_session_v4';
     const QUEUE_KEY = 'erp_offline_queue_v4';
-    const WH_CACHE_PREFIX = 'erp_wh_cache_v21_';
+    const WH_CACHE_PREFIX = 'erp_wh_cache_v22_';
+    const BASKET_DRAFT_PREFIX = 'erp_basket_draft_v22_';
     const LANG_KEY = 'erp_lang_v4';
     const THEME_KEY = 'erp_theme_v16';
     const LAST_LOGIN_KEY = 'erp_last_login_v19';
-    const RECENT_PARTIES_KEY = 'erp_recent_parties_v19';
+    const RECENT_PARTIES_PREFIX = 'erp_recent_parties_v22_';
     const BRAND_CFG_KEY = 'erp_brand_cfg_v5';
     const TALLY_STATE_PREFIX = 'erp_tally_state_v14_';
     const TALLY_CFG_KEY = 'erp_tally_cfg_v2';
     const FORM_CFG_KEY = 'erp_form_cfg_v14';
-    const SHEET_CFG_KEY = 'erp_sheet_cfg_v22';
+    const SHEET_CFG_KEY = 'erp_sheet_cfg_v23';
     const UI_CFG_KEY = 'erp_ui_cfg_v14';
     const PRESETS = [1, 2, 3, 5, 10, 15, 20];
 
@@ -990,6 +1002,7 @@
       wrap: '<line x1="3" y1="6" x2="21" y2="6"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><polyline points="16 16 14 18 16 20"/><line x1="3" y1="18" x2="10" y2="18"/>',
       refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
       calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/>',
+      image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
     };
 
     function ico(name, cls = '') {
@@ -1008,18 +1021,20 @@
     };
 
     const DEFAULT_SHEET_STOCK = {
-      mode: 'MOBILE', widthMm: 210, heightMm: 386, fontSizePx: 11, bold: true, italic: false, wrap: false,
+      mode: 'MOBILE', widthMm: 210, heightMm: 315, fontSizePx: 11, bold: true, italic: false, wrap: false,
       stylePreset: 'classic', headerBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 5,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin', adjColMode: 'AUTO',
       colPx: { item: 185, open: 150, inq: 150, outq: 150, adj: 110, bal: 155 },
+      colStyles: {},
       headerSub: '', footerNote: '', showSign: false, showOpening: true, stockShowZero: false,
     };
 
     const DEFAULT_SHEET_DAILY = {
-      mode: 'MOBILE', widthMm: 210, heightMm: 386, fontSizePx: 11, bold: true, italic: false, wrap: false,
+      mode: 'MOBILE', widthMm: 210, heightMm: 315, fontSizePx: 11, bold: true, italic: false, wrap: false,
       stylePreset: 'classic', headerBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 4,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin',
-      colPx: { doc: 75, item: 145, open: 65, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 75 },
+      colPx: { doc: 75, item: 150, open: 78, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 82 },
+      colStyles: {},
       headerSub: '', footerNote: '', showSign: false, showOpening: true, showParty: true, showRef: true, showDate: true, includeOpeningInDaily: false,
     };
 
@@ -1043,7 +1058,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v21) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v22) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1120,10 +1135,11 @@
         pdfStockWeekSub: 'ሳምንታዊ ማስተር ስቶክ ሪፖርት', pdfStockLastWeekSub: 'ያለፈው ሳምንት ማስተር ስቶክ ሪፖርት', pdfStockMonthSub: 'ወርሃዊ ማስተር ስቶክ ሪፖርት',
         pdfSelDailySub: (n) => `የተመረጡ (${n}) ረድፎች`, pdfSelStockSub: (n) => `የተመረጡ (${n}) የስቶክ ዕቃዎች`,
         docStudioTitle: 'የሰነድ ማዘጋጃ ስቱዲዮ',
-        docTplSharp: 'SHARP ኦሪጅናል', docTplSharpSub: '8.27×15.2 ረጅም',
+        docFmtPdf: 'PDF ሰነድ', docFmtPhoto: 'ፎቶ (HD)',
+        docTplSharp: 'SHARP ብልህ', docTplSharpSub: 'ለሁሉም ስልክ ሙሉ እይታ',
         docTplOffice: 'A4 ኦፊሴላዊ', docTplOfficeSub: 'ለማተም / ደንበኛ',
         docTplWide: 'A4 አግድም', docTplWideSub: 'ሰፊ ኦዲት',
-        docPrevLbl: (p, n) => `ቀጥታ ቅድመ-እይታ (ገጽ 1 / ${p} · ${n} ረድፍ)`,
+        docPrevLbl: (cur, p, n) => `ቅድመ-እይታ (ገጽ ${cur} / ${p} · ${n} ረድፍ)`,
         docTitlePh: 'የሰነድ ርዕስ (ባዶ ከሆነ በራሱ ይገባል)',
         docNotePh: 'የሰነድ ማስታወሻ / መግለጫ (አማራጭ)',
         docPrepPh: 'ያዘጋጀው ስም', docAppPh: 'ያረጋገጠው ስም',
@@ -1132,6 +1148,9 @@
         docWtCol: 'ክብደት', docSignRecv: 'የተረከበው፦ ___________________',
         docPageLbl: (i, tot) => `ገጽ ${i} / ${tot}`,
         docSendBot: 'ቴሌግራም (ቦት)', docAllChOpt: 'ሁሉም የቴሌግራም ቻናሎች',
+        docDownPhoto: 'ፎቶ አውርድ', docPhotoLoading: 'HD ፎቶ በመዘጋጀት ላይ...', docPhotoSaved: 'ፎቶው ስልኩ ላይ ወርዷል',
+        docColTxtClr: 'የተመረጠው አምድ ጽሑፍ ቀለም', docResetColFmt: 'የአምድ ቅርጸት አጽዳ',
+        pdfPhotoBtn: 'ፎቶ',
         pdfTodayBtn: 'የዛሬው ብቻ', pdfFullBtn: 'ሙሉ ታሪክ',
         csvExportBtn: 'ኤክሴል (CSV)', csvDone: 'ኤክሴል ሠንጠረዥ ወርዷል',
         sendViaPhone: 'በስልክ አጋራ', downloadLocal: 'PDF አውርድ',
@@ -1253,7 +1272,44 @@
         errOpenProtect: 'የመነሻ (OPENING) ሰነድ መሰረዝ ወይም ቮይድ መሆን አይችልም',
         errSelfDeact: 'የራስዎን አካውንት መዝጋት አይችሉም',
         errGeneric: 'ስህተት ተፈጥሯል', noItems: 'ምንም መረጃ የለም', sortDoc: 'በሰነድ ቁጥር', sortTime: 'በጊዜ',
-        actShown: 'የማስተካከያ አምድ በርቷል', actHidden: 'የማስተካከያ አምድ ጠፍቷል', busyTxt: 'በመላክ ላይ...'
+        actShown: 'የማስተካከያ አምድ በርቷል', actHidden: 'የማስተካከያ አምድ ጠፍቷል', busyTxt: 'በመላክ ላይ...',
+        errRateLimited: 'በጣም ብዙ የተሳሳተ ሙከራ — ከ5 ደቂቃ በኋላ ይሞክሩ',
+        errPendingAdj: 'ለዚህ ዕቃ ቀድሞ የአድሚን ማጽደቂያ የሚጠብቅ ቆጠራ አለ',
+        errItemHasStock: 'ቀሪ ስቶክ ያለውን ዕቃ ማጥፋት አይቻልም — መጀመሪያ ቀሪውን 0 ያድርጉ',
+        errReservedDoc: 'OPENING የተያዘ የሲስተም ቃል ነው — ሌላ ሰነድ ቁጥር ይጠቀሙ',
+        errPhotoTooLarge: 'ፎቶው ከ10 MB በላይ ነው — ቅርጹን ወይም ገጾቹን ይቀንሱ',
+        errFileTooLarge: 'ፋይሉ ከተፈቀደው መጠን በላይ ነው',
+        errNoWhAssigned: 'ምንም የተመደበ ቅርንጫፍ የለም — የድርጅቱን አድሚን ያነጋግሩ',
+        errAlreadyProc: 'ይህ ጥያቄ ቀድሞ ተስተናግዷል',
+        errCannotEditVoid: 'የተበላሸ (VOID) ሰነድ ማረም አይቻልም',
+        errDocNotFound: 'ሰነዱ አልተገኘም',
+        errWhDenied: 'ለዚህ ቅርንጫፍ ፈቃድ የለዎትም',
+        errOrgInactive: 'ይህ ድርጅት ታግዷል',
+        errTgToken: 'የቴሌግራም Bot Token ትክክል አይደለም',
+        errInvalidSlot: 'ይህ የሳጥን ኮድ በመደርደሪያ ካርታው ውስጥ የለም',
+        shLoadFullBtn: 'ሙሉ ታሪክ ጫን',
+        shShowing30d: 'ያለፉት 30 ቀናት',
+        stEditTitle: 'ሰራተኛ አስተካክል',
+        stDeactBtn: 'አግድ',
+        stReactBtn: 'አንቃ',
+        stBranchAdminLbl: 'የቅርንጫፍ አድሚን',
+        stInactiveTag: 'የታገደ',
+        stAllBranchAdm: 'ሁሉም ቅርንጫፎች (አድሚን)',
+        chEditTitle: 'ቻናል አስተካክል',
+        chPauseBtn: 'አቁም',
+        chResumeBtn: 'አንቃ',
+        chInactiveTag: 'የቆመ',
+        chCredKeepHint: 'ቁልፍ ካልቀየሩ ባዶ ይተዉት',
+        phEditWin: 'የእርማት ሰዓት (ለምሳሌ 24)',
+        phLowLim: 'ዝቅተኛ ጣሪያ (ለምሳሌ 20)',
+        phCritLim: 'አስቸኳይ ጣሪያ (ለምሳሌ 5)',
+        offEditDocPh: 'አዲስ ሰነድ ቁጥር',
+        binMoreCount: (n) => `+${n} ተጨማሪ የቆዩ እንቅስቃሴዎች አሉ`,
+        pdfStockAllSub: 'አጠቃላይ ማስተር ስቶክ',
+        adjVoidTitle: 'ማስተካከያ ሰርዝ',
+        phOldPinOrPass: 'የአሁኑ ፒን ወይም የይለፍ ቃል',
+        errPinAutoGen: (p) => `ሰራተኛው ተመዝግቧል — ፒን: ${p}`,
+        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ'
       },
       en: {
         defaultBrand: 'Warehouse', defaultSub: 'Modern Inventory System', gateTitle: 'Sign In', gateSub: 'Warehouse Stock Control',
@@ -1272,7 +1328,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v21) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v22) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1349,10 +1405,11 @@
         pdfStockWeekSub: 'Weekly Master Stock Report', pdfStockLastWeekSub: 'Last Week Master Stock Report', pdfStockMonthSub: 'Monthly Master Stock Report',
         pdfSelDailySub: (n) => `Selected (${n}) Rows`, pdfSelStockSub: (n) => `Selected (${n}) Stock Items`,
         docStudioTitle: 'Document Authoring Studio',
-        docTplSharp: 'SHARP Original', docTplSharpSub: '8.27×15.2 Tall',
+        docFmtPdf: 'PDF Document', docFmtPhoto: 'HD Photo',
+        docTplSharp: 'SHARP Smart', docTplSharpSub: 'Fits Every Phone Screen',
         docTplOffice: 'Official A4', docTplOfficeSub: 'Print / Client',
         docTplWide: 'Wide A4', docTplWideSub: 'Landscape Audit',
-        docPrevLbl: (p, n) => `Live Preview (Page 1 / ${p} · ${n} rows)`,
+        docPrevLbl: (cur, p, n) => `Live Preview (Page ${cur} / ${p} · ${n} rows)`,
         docTitlePh: 'Custom Document Title (auto if blank)',
         docNotePh: 'Document Notes / Remarks (optional)',
         docPrepPh: 'Prepared by name', docAppPh: 'Approved by name',
@@ -1361,6 +1418,9 @@
         docWtCol: 'Weight', docSignRecv: 'Received by: ___________________',
         docPageLbl: (i, tot) => `Page ${i} / ${tot}`,
         docSendBot: 'Telegram (Bot)', docAllChOpt: 'All Telegram Channels',
+        docDownPhoto: 'Download Photo', docPhotoLoading: 'Rendering HD Photo...', docPhotoSaved: 'Photo saved locally',
+        docColTxtClr: 'Selected Column Text Color', docResetColFmt: 'Clear Column Style',
+        pdfPhotoBtn: 'Photo',
         pdfTodayBtn: 'Today Only', pdfFullBtn: 'Full History',
         csvExportBtn: 'Excel (CSV)', csvDone: 'Excel (CSV) downloaded',
         sendViaPhone: 'Share via Phone', downloadLocal: 'Download PDF',
@@ -1482,7 +1542,44 @@
         errOpenProtect: 'OPENING balance document cannot be voided or deleted',
         errSelfDeact: 'You cannot deactivate your own account',
         errGeneric: 'Operation failed', noItems: 'No records found', sortDoc: 'By Doc No', sortTime: 'By Time',
-        actShown: 'Edit actions column shown', actHidden: 'Edit actions column hidden', busyTxt: 'Sending...'
+        actShown: 'Edit actions column shown', actHidden: 'Edit actions column hidden', busyTxt: 'Sending...',
+        errRateLimited: 'Too many failed attempts — try again in 5 minutes',
+        errPendingAdj: 'A pending stock count already exists for this item',
+        errItemHasStock: 'Cannot delete an item with non-zero stock — adjust stock to 0 first',
+        errReservedDoc: 'OPENING is a reserved system code — use another doc number',
+        errPhotoTooLarge: 'Photo exceeds Telegram 10 MB limit',
+        errFileTooLarge: 'File exceeds maximum upload limit',
+        errNoWhAssigned: 'No active warehouse assigned — contact your organization admin',
+        errAlreadyProc: 'This request has already been processed',
+        errCannotEditVoid: 'Cannot edit a voided document',
+        errDocNotFound: 'Document not found',
+        errWhDenied: 'You do not have access to this branch',
+        errOrgInactive: 'This organization is inactive',
+        errTgToken: 'Telegram Bot Token is invalid',
+        errInvalidSlot: 'Slot code does not exist in any rack on the map',
+        shLoadFullBtn: 'Load Full History',
+        shShowing30d: 'Last 30 days',
+        stEditTitle: 'Edit Staff',
+        stDeactBtn: 'Suspend',
+        stReactBtn: 'Activate',
+        stBranchAdminLbl: 'Branch Admin',
+        stInactiveTag: 'Suspended',
+        stAllBranchAdm: 'All Branches (Org Admin)',
+        chEditTitle: 'Edit Channel',
+        chPauseBtn: 'Pause',
+        chResumeBtn: 'Resume',
+        chInactiveTag: 'Paused',
+        chCredKeepHint: 'Leave blank to keep existing key/token',
+        phEditWin: 'Edit Window Hours (e.g. 24)',
+        phLowLim: 'Low Stock Limit (e.g. 20)',
+        phCritLim: 'Critical Limit (e.g. 5)',
+        offEditDocPh: 'New Doc No',
+        binMoreCount: (n) => `+${n} older movements not shown`,
+        pdfStockAllSub: 'All-Time Master Stock',
+        adjVoidTitle: 'Void Adjustment',
+        phOldPinOrPass: 'Current PIN or Password',
+        errPinAutoGen: (p) => `Staff created — Generated PIN: ${p}`,
+        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram'
       }
     };
 
@@ -1495,12 +1592,13 @@
     let formCfg = { ...DEFAULT_FORM_CFG, ...savedForm, customFields: Array.isArray(savedForm.customFields) ? savedForm.customFields : [] };
     let tallyCfg = { ...DEFAULT_TALLY_CFG, ...loadJson('erp_tally_cfg_v1', {}), ...loadJson(TALLY_CFG_KEY, {}) };
 
-    const savedSheetsV21 = loadJson(SHEET_CFG_KEY, null);
-    const prevSheets = !savedSheetsV21 ? (loadJson('erp_sheet_cfg_v21', null) || loadJson('erp_sheet_cfg_v18', null) || loadJson('erp_sheet_cfg_v14', null)) : null;
+    const savedSheetsV23 = loadJson(SHEET_CFG_KEY, null);
+    const prevSheets = !savedSheetsV23 ? (loadJson('erp_sheet_cfg_v22', null) || loadJson('erp_sheet_cfg_v21', null) || loadJson('erp_sheet_cfg_v18', null) || loadJson('erp_sheet_cfg_v14', null)) : null;
     const migratePrev = (def, old) => {
-      if (!old) return { ...def, colPx: { ...def.colPx } };
+      if (!old) return { ...def, colPx: { ...def.colPx }, colStyles: {} };
       return {
         ...def,
+        stylePreset: old.stylePreset || def.stylePreset,
         headerSub: old.headerSub || '', footerNote: old.footerNote || '',
         showSign: Boolean(old.showSign),
         showOpening: old.showOpening !== undefined ? Boolean(old.showOpening) : def.showOpening,
@@ -1511,11 +1609,12 @@
         includeOpeningInDaily: old.includeOpeningInDaily !== undefined ? Boolean(old.includeOpeningInDaily) : def.includeOpeningInDaily,
         adjColMode: old.adjColMode || def.adjColMode,
         colPx: { ...def.colPx },
+        colStyles: {},
       };
     };
-    let sheetCfgs = savedSheetsV21 ? {
-      stock: { ...DEFAULT_SHEET_STOCK, ...(savedSheetsV21.stock || {}), colPx: { ...DEFAULT_SHEET_STOCK.colPx, ...(savedSheetsV21.stock?.colPx || {}) } },
-      daily: { ...DEFAULT_SHEET_DAILY, ...(savedSheetsV21.daily || {}), colPx: { ...DEFAULT_SHEET_DAILY.colPx, ...(savedSheetsV21.daily?.colPx || {}) } },
+    let sheetCfgs = savedSheetsV23 ? {
+      stock: { ...DEFAULT_SHEET_STOCK, ...(savedSheetsV23.stock || {}), colPx: { ...DEFAULT_SHEET_STOCK.colPx, ...(savedSheetsV23.stock?.colPx || {}) }, colStyles: { ...(savedSheetsV23.stock?.colStyles || {}) } },
+      daily: { ...DEFAULT_SHEET_DAILY, ...(savedSheetsV23.daily || {}), colPx: { ...DEFAULT_SHEET_DAILY.colPx, ...(savedSheetsV23.daily?.colPx || {}) }, colStyles: { ...(savedSheetsV23.daily?.colStyles || {}) } },
     } : {
       stock: migratePrev(DEFAULT_SHEET_STOCK, prevSheets?.stock),
       daily: migratePrev(DEFAULT_SHEET_DAILY, prevSheets?.daily),
@@ -1543,9 +1642,27 @@
     let whData = EMPTY_WH_DATA();
     let cachedChannels = [];
     let entryMode = 'OUT';
+    let serverDateEt = '';
+    let dailyLoadAll = false;
+    let isExportingDoc = false;
+    let cachedAllChannels = [];
+    let cachedOrgStaff = [];
     let baskets = { OUT: [], IN: [] };
+    function getBasketDraftKey(whId = currentWhId) { return BASKET_DRAFT_PREFIX + (whId || 'default'); }
+    function saveBasketDraft() {
+      if (!currentWhId) return;
+      saveJson(getBasketDraftKey(currentWhId), { OUT: baskets.OUT || [], IN: baskets.IN || [] });
+    }
+    function loadBasketDraft(whId = currentWhId) {
+      if (!whId) { baskets = { OUT: [], IN: [] }; return; }
+      const d = loadJson(getBasketDraftKey(whId), null);
+      baskets = {
+        OUT: Array.isArray(d?.OUT) ? d.OUT : [],
+        IN: Array.isArray(d?.IN) ? d.IN : [],
+      };
+    }
     function getBasket() { return baskets[entryMode] || (baskets[entryMode] = []); }
-    function clearActiveBasket() { baskets[entryMode] = []; }
+    function clearActiveBasket() { baskets[entryMode] = []; saveBasketDraft(); }
 
     let tallyTab = 'FREE';
     let carryMult = 5;
@@ -1600,7 +1717,14 @@
     function loadJson(k, def) { try { const r = localStorage.getItem(k); if (r === null || r === '') return def; const v = JSON.parse(r); return v === null || v === undefined ? def : v; } catch { return def; } }
     function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
     function roleLabel(r) { return r === 'SUPER_ADMIN' ? t('roleSuper') : (r === 'ORG_ADMIN' ? t('roleOrgAdm') : t('roleStaff')); }
-    function docNumInt(v) { const m = String(v || '').match(/\d+/); return m ? parseInt(m[0], 10) : 0; }
+    function docNumInt(v) {
+      const s = String(v || '').trim();
+      if (!s || s === '-' || s === '↳' || s === 'ገ') return 0;
+      const rng = s.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (rng) return Math.max(parseInt(rng[1], 10) || 0, parseInt(rng[2], 10) || 0);
+      const last = s.match(/(\d+)[^\d]*$/);
+      return last ? (parseInt(last[1], 10) || 0) : 0;
+    }
 
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', appTheme);
@@ -1742,8 +1866,13 @@
       return { docNo, party, ref };
     }
 
+    function getRecentPartiesKey() {
+      const orgId = whData.warehouse?.organization_id || session?.organization?.id || 'default';
+      return RECENT_PARTIES_PREFIX + orgId;
+    }
+
     function getRecentParties() {
-      const raw = loadJson(RECENT_PARTIES_KEY, []);
+      const raw = loadJson(getRecentPartiesKey(), []);
       return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string' && x.trim()) : [];
     }
 
@@ -1752,7 +1881,7 @@
       if (!clean || clean === '-' || clean.length < 2) return;
       const list = getRecentParties().filter((x) => x.toLowerCase() !== clean.toLowerCase());
       list.unshift(clean);
-      saveJson(RECENT_PARTIES_KEY, list.slice(0, 25));
+      saveJson(getRecentPartiesKey(), list.slice(0, 25));
       renderRecentPartiesDatalist();
     }
 
@@ -1937,7 +2066,8 @@
           const res = await fetch(`./voice/${gender}/w${i}.mp3${bust}`, { cache: 'no-store' });
           const ct = res.headers.get('content-type') || '';
           if (!res.ok || ct.includes('text/html')) {
-            if (i === 0) { ttsServerMissing = true; return { ok: false, missingKey: true, count: done }; }
+            if (!force) ttsServerMissing = true;
+            if (i === 0) return { ok: false, missingKey: true, count: done };
             continue;
           }
           const ab = await res.arrayBuffer();
@@ -2074,6 +2204,7 @@
               src.buffer = buf;
               src.playbackRate.value = speed;
               src.connect(ctx.destination);
+              src.onended = () => { try { src.disconnect(); } catch {} activeVoiceNodes = activeVoiceNodes.filter((n) => n !== src); };
               src.start(startAt);
               activeVoiceNodes.push(src);
               startAt += Math.max(0.08, (buf.duration / speed) - 0.015);
@@ -2168,7 +2299,8 @@
       return whId ? loadJson(WH_CACHE_PREFIX + whId, null) : null;
     }
 
-    function applyOfflineStockDelta(docType, itemsPayload) {
+    function applyOfflineStockDelta(docType, itemsPayload, whId = currentWhId) {
+      if (!whId || whId !== currentWhId) return;
       if (!whData?.items?.length || !Array.isArray(itemsPayload)) return;
       const sign = docType === 'IN' ? 1 : (docType === 'OUT' ? -1 : 0);
       if (!sign) return;
@@ -2176,9 +2308,32 @@
         const it = whData.items.find((x) => x.id === p.item_id);
         if (it) it.stock = Math.max(0, Number(it.stock || 0) + sign * Number(p.qty || 0));
       });
-      saveWhCache(currentWhId, whData);
       renderEntryFilterChips();
       renderTiles();
+    }
+
+    function applyPendingOfflineOverlays(whObj, whId) {
+      if (!whObj || !whId) return whObj;
+      const jobs = getMyOfflineQueue().filter((j) => j.params?.p_warehouse_id === whId);
+      if (!jobs.length) return whObj;
+      const items = (whObj.items || []).map((x) => ({ ...x }));
+      let maxDoc = Number(whObj.last_doc_num || 0);
+      jobs.forEach((j) => {
+        const p = j.params || {};
+        const dt = p.p_doc_type;
+        if (dt === 'OUT' || dt === 'VOID') {
+          const n = docNumInt(p.p_doc_no);
+          if (n > maxDoc) maxDoc = n;
+        }
+        const sign = dt === 'IN' ? 1 : (dt === 'OUT' ? -1 : 0);
+        if (sign && Array.isArray(p.p_items)) {
+          p.p_items.forEach((ln) => {
+            const it = items.find((x) => x.id === ln.item_id);
+            if (it) it.stock = Math.max(0, Number(it.stock || 0) + sign * Number(ln.qty || 0));
+          });
+        }
+      });
+      return { ...whObj, items, last_doc_num: maxDoc, next_doc_num: maxDoc > 0 ? maxDoc + 1 : (whObj.next_doc_num || 1) };
     }
 
     function handleGlobalUnauthorized() {
@@ -2217,6 +2372,23 @@
       if (c === 'NO_ACTIVE_CHANNELS') return t('errNoChannels');
       if (c === 'CANNOT_VOID_OPENING' || c === 'CANNOT_DELETE_OPENING') return t('errOpenProtect');
       if (c === 'CANNOT_DEACTIVATE_SELF') return t('errSelfDeact');
+      if (c === 'RATE_LIMITED') return t('errRateLimited');
+      if (c === 'PENDING_ADJ_EXISTS') return t('errPendingAdj');
+      if (c === 'ITEM_HAS_STOCK') return t('errItemHasStock');
+      if (c === 'RESERVED_DOC_NO') return t('errReservedDoc');
+      if (c === 'PHOTO_TOO_LARGE') return t('errPhotoTooLarge');
+      if (c === 'FILE_TOO_LARGE') return t('errFileTooLarge');
+      if (c === 'ALREADY_PROCESSED' || c === 'ALREADY_VOIDED') return t('errAlreadyProc');
+      if (c === 'CANNOT_EDIT_VOIDED' || c === 'CANNOT_EDIT_DOC_TYPE' || c === 'DIRECT_VOID_CANNOT_UNVOID' || c === 'NOT_VOIDED') return t('errCannotEditVoid');
+      if (c === 'DOCUMENT_NOT_FOUND' || c === 'DOC_NOT_FOUND' || c === 'ITEM_NOT_FOUND' || c === 'CHANNEL_NOT_FOUND' || c === 'ADJ_NOT_FOUND') return t('errDocNotFound');
+      if (c === 'WAREHOUSE_ACCESS_DENIED' || c === 'WAREHOUSE_NOT_FOUND' || c === 'USER_NOT_IN_ORG') return t('errWhDenied');
+      if (c === 'ORG_INACTIVE' || c === 'ORG_NOT_FOUND') return t('errOrgInactive');
+      if (c === 'TG_TOKEN_INVALID' || c === 'TG_TOKEN_MISSING' || c === 'BOT_TOKEN_MISSING') return t('errTgToken');
+      if (c === 'DOC_NO_REQUIRED') return t('errNeedDoc');
+      if (c === 'INVALID_CREDENTIAL' || c === 'INVALID_CREDENTIALS' || c === 'INVALID_PIN' || c === 'EMPTY_SECRET') return t('authVerifyWrong');
+      if (c === 'PIN_OR_EMAIL_REQUIRED') return t('errEmptyPin');
+      if (c === 'DUPLICATE_CONFLICT') return t('errDupDoc');
+      if (c === 'INSUFFICIENT_STOCK_IN_CHAIN') return t('errStock');
       if (c === 'ADMIN_ONLY' || c === 'ADMIN_ONLY_DELETE' || c === 'ADMIN_ONLY_UNVOID' || c === 'ADMIN_ONLY_VOID' || c === 'ORG_ADMIN_ONLY' || c === 'SUPER_ADMIN_ONLY' || c === 'FORBIDDEN') return t('authVerifyAdminMsg');
       return c || t('errGeneric');
     }
@@ -2237,7 +2409,7 @@
           err.isHttpError = true; err.status = res.status;
           throw err;
         }
-        const isLoginFn = fnName === 'rpc_login' || fnName === 'rpc_login_email' || fnName === 'rpc_verify_action_credential';
+        const isLoginFn = fnName === 'rpc_login' || fnName === 'rpc_login_email';
         if (!isLoginFn && (res.status === 401 || (data && data.success === false && /UNAUTHORIZED|INVALID_TOKEN|SESSION_EXPIRED/i.test(String(data.error || ''))))) {
           handleGlobalUnauthorized();
           const err = new Error('UNAUTHORIZED');
@@ -2277,14 +2449,15 @@
           p_payload: { organization_id: whData.warehouse.organization_id },
         });
         if (reqWh !== currentWhId) return;
-        if (res?.success) cachedChannels = (res.channels || []).filter((c) => !c.warehouse_id || c.warehouse_id === reqWh);
+        if (res?.success) cachedChannels = (res.channels || []).filter((c) => c.is_active !== false && (!c.warehouse_id || c.warehouse_id === reqWh));
       } catch {}
     }
 
     function getAllOfflineQueue() { const raw = loadJson(QUEUE_KEY, []); return Array.isArray(raw) ? raw : []; }
     function getMyOfflineQueue() {
       const uid = session?.user?.id || '';
-      return getAllOfflineQueue().filter((j) => !j.user_id || !uid || j.user_id === uid);
+      if (!uid) return [];
+      return getAllOfflineQueue().filter((j) => j.user_id === uid);
     }
 
     function enqueueOfflineJob(params, meta = {}) {
@@ -2295,7 +2468,7 @@
         params, meta, ts: Date.now(), last_error: '',
       });
       saveJson(QUEUE_KEY, all);
-      applyOfflineStockDelta(params.p_doc_type, params.p_items);
+      applyOfflineStockDelta(params.p_doc_type, params.p_items, params.p_warehouse_id);
       updateSyncPill();
       renderDrawerMenu();
     }
@@ -2349,13 +2522,16 @@
         const p = j.params || {};
         const dt = new Date(j.ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const cnt = (p.p_items || []).length;
+        const typeLbl = p.p_doc_type === 'IN' ? t('tkDirIn') : (p.p_doc_type === 'VOID' ? t('voidLabel') : t('tkDirOut'));
+        const canEditDoc = p.p_doc_type === 'OUT' || p.p_doc_type === 'VOID';
         return `
           <div class="sub-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <b>${esc(p.p_doc_type === 'IN' ? t('tkDirIn') : t('tkDirOut'))} ${esc(p.p_doc_no || '-')} · ${esc(p.p_party_name || '-')}</b>
+              <b>${esc(typeLbl)} ${esc(p.p_doc_no || '-')} · ${esc(p.p_party_name || '-')}</b>
               <span class="lbl-sm">${esc(dt)} (${cnt})</span>
             </div>
             ${j.last_error ? `<div style="font-size:10.5px;color:var(--rose);font-weight:900;">${esc(j.last_error)}</div>` : ''}
+            ${canEditDoc && j.last_error ? `<div style="display:flex;gap:4px;"><input type="text" id="offDoc_${esc(j.id)}" class="inp sm mono" value="${esc(p.p_doc_no || '')}" placeholder="${esc(t('offEditDocPh'))}"><button type="button" class="pdf-pill" onclick="updateOfflineJobDocNo('${escJs(j.id)}')">${esc(t('save'))}</button></div>` : ''}
             <div style="display:flex;gap:5px;">
               <button type="button" class="pdf-pill" style="border-color:var(--teal);color:var(--teal);" onclick="retryOfflineJob('${escJs(j.id)}',this)">${ico('refresh', 'ic-xs')}<span>${esc(t('pdfSend'))}</span></button>
               <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="removeOfflineJob('${escJs(j.id)}')">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>
@@ -2366,6 +2542,16 @@
       openMainModal(t('mOfflineQueue'), cards, `
         <button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
         <button type="button" class="btn teal" ${q.length ? '' : 'disabled'} onclick="retryOfflineJob(null,this)">${ico('refresh', 'ic-sm')}<span>${esc(t('retryAll'))}</span></button>`);
+    }
+
+    function updateOfflineJobDocNo(jobId) {
+      const inp = document.getElementById('offDoc_' + jobId);
+      const val = inp ? inp.value.trim() : '';
+      if (!val) { showToast(t('errNeedDoc'), 'warn'); return; }
+      const all = getAllOfflineQueue().map((x) => x.id === jobId ? { ...x, last_error: '', params: { ...(x.params || {}), p_doc_no: val, p_idempotency_key: makeIdemKey('doc') } } : x);
+      saveJson(QUEUE_KEY, all);
+      showToast(t('savedOk'), 'ok');
+      openOfflineQueueModal();
     }
 
     async function retryOfflineJob(jobId, btnEl) {
@@ -2385,7 +2571,7 @@
           loadWarehouseData(currentWhId);
         } else {
           const revType = job.params.p_doc_type === 'OUT' ? 'IN' : (job.params.p_doc_type === 'IN' ? 'OUT' : '');
-          if (revType) applyOfflineStockDelta(revType, job.params.p_items);
+          if (revType) applyOfflineStockDelta(revType, job.params.p_items, job.params.p_warehouse_id);
         }
       }
       updateSyncPill(); renderDrawerMenu(); openOfflineQueueModal();
@@ -2535,9 +2721,16 @@
     function enterApp() {
       document.getElementById('loginGate').style.display = 'none';
       document.getElementById('appShell').style.display = 'flex';
-      populateWarehouseSelector(session.warehouses || []);
+      const whList = session.warehouses || [];
+      populateWarehouseSelector(whList);
       loadTallyState();
-      if (currentWhId) loadWarehouseData(currentWhId);
+      loadBasketDraft(currentWhId);
+      if (currentWhId) {
+        loadWarehouseData(currentWhId);
+      } else {
+        document.getElementById('tilesGrid').innerHTML = `<div style="grid-column:span 2;text-align:center;padding:24px;color:var(--amber-ink);font-weight:900;">${esc(t('errNoWhAssigned'))}</div>`;
+        showToast(t('errNoWhAssigned'), 'warn');
+      }
       renderStaticLabels();
       renderDynamicFormFields();
       renderRecentPartiesDatalist();
@@ -2550,17 +2743,19 @@
     }
 
     function applyWarehousePayload(res, whId) {
-      whData = res;
+      if (res.server_date_et) serverDateEt = String(res.server_date_et);
+      whData = applyPendingOfflineOverlays(res, whId);
       if (res.org_warehouses && res.org_warehouses.length) {
         populateWarehouseSelector(res.org_warehouses.filter((w) => w.is_active !== false));
       }
       applyBrandDisplay();
+      renderRecentPartiesDatalist();
       document.getElementById('drawerUserName').textContent = session?.user?.full_name || '';
       document.getElementById('drawerUserRole').textContent = roleLabel(session?.user?.role);
 
       const docInp = document.getElementById('inpDocNo');
-      if (entryMode === 'OUT' && docInp && (!docNoDirty || !docInp.value.trim())) {
-        docInp.value = String(res.next_doc_num || 1);
+      if (docInp && (!docNoDirty || !docInp.value.trim())) {
+        docInp.value = String(whData.next_doc_num || 1);
         docNoDirty = false;
       }
 
@@ -2582,7 +2777,7 @@
       const mySeq = ++whLoadSeq;
       const whChanged = currentWhId && currentWhId !== whId;
       currentWhId = whId;
-      if (whChanged) { entryFilter = 'ALL'; docNoDirty = false; loadTallyState(); }
+      if (whChanged) { entryFilter = 'ALL'; docNoDirty = false; dailyLoadAll = false; loadTallyState(); loadBasketDraft(whId); }
 
       const cached = loadWhCache(whId);
       if (cached && cached.success && (!whData.items?.length || whChanged)) {
@@ -2598,7 +2793,14 @@
       try {
         const res = await callRpc('rpc_get_initial_data', { p_token: session.token, p_warehouse_id: whId });
         if (mySeq !== whLoadSeq || currentWhId !== whId) return;
-        if (!res.success) return;
+        if (!res.success) {
+          showToast(mapRpcError(res.error), 'err');
+          const alt = (session?.warehouses || []).find((w) => w.id !== whId);
+          if (alt && (res.error === 'WAREHOUSE_NOT_FOUND' || res.error === 'WAREHOUSE_ACCESS_DENIED')) {
+            switchWarehouse(alt.id);
+          }
+          return;
+        }
         saveWhCache(whId, res);
         applyWarehousePayload(res, whId);
         refreshCachedChannels();
@@ -2625,7 +2827,9 @@
       const sel = document.getElementById('selWarehouse');
       if (sel) sel.value = id;
       baskets = { OUT: [], IN: [] };
+      if (currentWhId) saveJson(getBasketDraftKey(currentWhId), { OUT: [], IN: [] });
       dailyRows = []; stockRows = []; cachedChannels = []; selectedPdfIds = {};
+      dailyLoadAll = false;
       entryFilter = 'ALL'; docNoDirty = false;
       bulkMapMode = false; bulkMapSlots = {}; activeRack = '';
       tallyPaused = false; undoTallyBuf = null; lastTriggerSig = '';
@@ -2917,6 +3121,7 @@
       const f = curBasket.find((x) => x.item_id === item_id);
       if (f) { f.qty += qty; if (tally_proof) f.tally_proof = tally_proof; }
       else curBasket.push({ item_id, name, qty, tally_proof });
+      saveBasketDraft();
       vib(22); updateEntryModeButtons(); renderBasket(); renderTiles(); updateNavBadges();
     }
 
@@ -2993,6 +3198,7 @@
           const over = entryMode === 'OUT' && itO && v > Number(itO.stock || 0);
           e.target.classList.toggle('over-stock', Boolean(over || v <= 0));
           if (over) showToast(t('errStockExceed')(itO.name, Number(itO.stock || 0).toLocaleString()), 'err');
+          saveBasketDraft();
           updateDockTot();
         });
         qtyEl.addEventListener('blur', (e) => {
@@ -3005,11 +3211,12 @@
           if (wtPillEl && uKg > 0 && !curBasket[curIdx]._showUnit) wtPillEl.textContent = fmtPill(uKg, curBasket[curIdx].qty, false);
           const stillOver = entryMode === 'OUT' && itO && Number(curBasket[curIdx].qty) > Number(itO.stock || 0);
           e.target.classList.toggle('over-stock', Boolean(stillOver));
+          saveBasketDraft();
           updateDockTot();
         });
         row.querySelector('.b-del').addEventListener('click', () => {
           const curIdx = Array.from(list.children).indexOf(row);
-          if (curIdx >= 0) { curBasket.splice(curIdx, 1); vib(18); renderBasket(); renderTiles(); }
+          if (curIdx >= 0) { curBasket.splice(curIdx, 1); saveBasketDraft(); vib(18); renderBasket(); renderTiles(); }
         });
         list.appendChild(row);
       });
@@ -3057,6 +3264,7 @@
       const onEnd = () => {
         if (dragEl) dragEl.classList.remove('dragging');
         dragEl = null; dragIdx = -1;
+        saveBasketDraft();
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onEnd);
         window.removeEventListener('pointercancel', onEnd);
@@ -3274,12 +3482,12 @@
 
     function advanceLocalDocNumber(docType, docNo, syncInput = true) {
       const nextN = docNumInt(docNo);
-      if (docType === 'OUT' && nextN > 0) {
-        whData.last_doc_num = Math.max(Number(whData.last_doc_num || 0), nextN);
-        whData.next_doc_num = whData.last_doc_num + 1;
+      if ((docType === 'OUT' || docType === 'VOID') && nextN > 0) {
+        whData.last_doc_num = nextN;
+        whData.next_doc_num = nextN + 1;
         saveWhCache(currentWhId, whData);
       }
-      if (syncInput && docType === 'OUT') {
+      if (syncInput && (docType === 'OUT' || docType === 'VOID')) {
         const inp = document.getElementById('inpDocNo');
         if (inp && (!docNoDirty || !inp.value.trim()) && whData.next_doc_num) inp.value = String(whData.next_doc_num);
       }
@@ -3345,15 +3553,40 @@
     async function executeDirectVoid(docNo, idemKey = null) {
       closeMainModal();
       if (!session?.token || !currentWhId) return;
+      const params = {
+        p_token: session.token, p_warehouse_id: currentWhId, p_doc_type: 'VOID',
+        p_doc_no: docNo, p_party_name: t('voidLabel'), p_ref_no: '-', p_items: [],
+        p_idempotency_key: idemKey || makeIdemKey('void'),
+      };
       await withBusy(null, async () => {
+        if (!navigator.onLine) {
+          docNoDirty = false;
+          enqueueOfflineJob(params);
+          advanceLocalDocNumber('VOID', docNo, true);
+          showToast(t('offlineSaved'), 'warn');
+          return;
+        }
         try {
-          const res = await callRpc('rpc_post_document', {
-            p_token: session.token, p_warehouse_id: currentWhId, p_doc_type: 'VOID',
-            p_doc_no: docNo, p_party_name: t('voidLabel'), p_ref_no: '-', p_items: [],
-            p_idempotency_key: idemKey || makeIdemKey('void'),
-          });
-          if (res.success) { docNoDirty = false; showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); } else showToast(mapRpcError(res.error), 'err');
-        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+          const res = await callRpc('rpc_post_document', params);
+          if (res.success) {
+            docNoDirty = false;
+            advanceLocalDocNumber('VOID', docNo, true);
+            showToast(t('savedOk'), 'ok');
+            loadWarehouseData(currentWhId);
+          } else {
+            showToast(res.duplicate_blocked ? t('errDupDoc') : mapRpcError(res.error), 'err');
+          }
+        } catch (e) {
+          if (String(e?.message).includes('UNAUTHORIZED')) return;
+          if (isNetworkError(e)) {
+            docNoDirty = false;
+            enqueueOfflineJob(params);
+            advanceLocalDocNumber('VOID', docNo, true);
+            showToast(t('offlineSaved'), 'warn');
+          } else {
+            showToast(mapRpcError(e?.message), 'err');
+          }
+        }
       });
     }
 
@@ -3459,6 +3692,7 @@
       vib(15); workerLastTap = [0, 0, 0, 0];
       const idx = Math.max(0, tk.items.findIndex((x) => x.item_id === tk.activeItemId));
       tk.activeItemId = tk.items[(idx + delta + tk.items.length) % tk.items.length].item_id;
+      applyBundleMultForItem(tk.activeItemId);
       saveTallyState(); renderTally(true);
     }
 
@@ -3813,7 +4047,7 @@
       const now = Date.now();
       if (customQty === null) {
         if (workerIdx !== null && workerIdx >= 0) {
-          const perWorkerCd = Math.max(2000, Number(tallyCfg.cooldownMs || 0));
+          const perWorkerCd = Math.max(150, Number(tallyCfg.cooldownMs || 0));
           if (now - (workerLastTap[workerIdx] || 0) < perWorkerCd) return false;
         } else {
           const cd = Math.max(150, Number(tallyCfg.cooldownMs || 0));
@@ -4321,7 +4555,8 @@
     function onMultiCarrierTap(wIdx) {
       if (addTallyStroke(null, wIdx)) {
         const btn = document.getElementById(`mcBtn${wIdx}`);
-        if (btn) { btn.classList.add('cooling'); setTimeout(() => btn.classList.remove('cooling'), Math.max(2000, Number(tallyCfg.cooldownMs || 0))); }
+        const cdMs = Number(tallyCfg.cooldownMs || 0);
+        if (btn && cdMs > 0) { btn.classList.add('cooling'); setTimeout(() => btn.classList.remove('cooling'), cdMs); }
       }
     }
 
@@ -4535,35 +4770,26 @@
 
         await withBusy(btn, async () => {
           let actor = null;
+          let errCode = '';
           let netFailed = false;
           try {
             const r = await callRpc('rpc_verify_action_credential', {
               p_token: session.token, p_warehouse_id: currentWhId,
               p_secret: val, p_require_admin: Boolean(requireAdmin),
             });
-            if (r?.success) actor = { full_name: r.actor_name || session?.user?.full_name || '', role: r.role || '' };
-          } catch (e) {
-            const em = String(e?.message || '');
-            if (e?.name === 'AbortError' || /Failed to fetch|NetworkError|Load failed/i.test(em)) {
-              netFailed = true;
+            if (r?.success) {
+              actor = { full_name: r.actor_name || session?.user?.full_name || '', role: r.role || '', is_admin: Boolean(r.is_admin), secret: val };
             } else {
-              try {
-                if (/^\d{4,6}$/.test(val)) {
-                  const r1 = await callRpc('rpc_login', { p_org_code: session?.organization?.code || '', p_pin: val });
-                  if (r1?.success) {
-                    const okAdm = !requireAdmin || r1.user.role === 'SUPER_ADMIN' || r1.user.role === 'ORG_ADMIN';
-                    if (okAdm) actor = r1.user;
-                    callRpc('rpc_logout', { p_token: r1.token }).catch(() => {});
-                  }
-                }
-              } catch (e2) {
-                if (e2?.name === 'AbortError' || /Failed to fetch|NetworkError/i.test(String(e2?.message || ''))) netFailed = true;
-              }
+              errCode = r?.error || '';
             }
+          } catch (e) {
+            if (String(e?.message).includes('UNAUTHORIZED')) { closeMainModal(); return; }
+            if (isNetworkError(e)) netFailed = true;
+            else errCode = String(e?.message || '');
           }
 
           if (netFailed) { errEl.textContent = t('errOfflineOnly'); vib([60, 40, 60]); return; }
-          if (!actor) { errEl.textContent = t('authVerifyWrong'); vib([60, 40, 60]); return; }
+          if (!actor) { errEl.textContent = errCode === 'RATE_LIMITED' ? t('errRateLimited') : t('authVerifyWrong'); vib([60, 40, 60]); return; }
           closeMainModal();
           showToast(t('busyTxt'));
           await onAuthorized(actor);
@@ -4585,7 +4811,11 @@
     function getSheetCfgKey() { return sheetTab === 'DAILY' ? 'daily' : 'stock'; }
     function getActiveSheetCfg() { return sheetCfgs[getSheetCfgKey()]; }
     function saveSheetCfgs() { saveJson(SHEET_CFG_KEY, sheetCfgs); }
-    function cloneSheetCfg(cfg) { return { ...cfg, colPx: { ...(cfg.colPx || {}) } }; }
+    function cloneSheetCfg(cfg) {
+      const cs = {};
+      Object.entries(cfg.colStyles || {}).forEach(([k, v]) => { cs[k] = { ...v }; });
+      return { ...cfg, colPx: { ...(cfg.colPx || {}) }, colStyles: cs };
+    }
 
     function setSheetLoading(on) {
       document.getElementById('shLoadBar')?.classList.toggle('on', Boolean(on));
@@ -4669,13 +4899,25 @@
       });
 
       if (dailySort !== 'TIME' || forceDocAsc) {
-        let lastAnchor = 0;
+        // Detect new pad epochs (when a chronological docNum drops sharply, e.g. 2410 -> 001, start a new epoch so pads stay cleanly ordered)
+        let padEpoch = 0, lastNumInEpoch = 0;
         groups.forEach((g, idx) => {
-          if (g.isOpen) g.sortKey = -1;
-          else if (g.docNum > 0) { g.sortKey = g.docNum; lastAnchor = Math.max(lastAnchor, g.docNum); }
-          else g.sortKey = lastAnchor + (idx + 1) * 0.00001;
+          if (g.isOpen) { g.epoch = -1; g.sortKey = -1; return; }
+          if (g.docNum > 0) {
+            if (lastNumInEpoch > 0 && g.docNum < lastNumInEpoch - 150) {
+              padEpoch++;
+              lastNumInEpoch = g.docNum;
+            } else if (g.docNum > lastNumInEpoch) {
+              lastNumInEpoch = g.docNum;
+            }
+            g.epoch = padEpoch;
+            g.sortKey = g.docNum;
+          } else {
+            g.epoch = padEpoch;
+            g.sortKey = lastNumInEpoch + (idx + 1) * 0.00001;
+          }
         });
-        groups.sort((a, b) => (a.sortKey !== b.sortKey ? a.sortKey - b.sortKey : a.docStr.localeCompare(b.docStr)));
+        groups.sort((a, b) => (a.epoch !== b.epoch ? a.epoch - b.epoch : (a.sortKey !== b.sortKey ? a.sortKey - b.sortKey : a.docStr.localeCompare(b.docStr))));
       }
 
       const out = [];
@@ -4698,13 +4940,23 @@
       renderSheet();
     }
 
+    function loadFullDailyHistory() {
+      vib(16);
+      dailyLoadAll = true;
+      loadDaily(false);
+    }
+
     async function loadDaily(scrollBottom = true) {
       const myWh = currentWhId;
       if (!session?.token || !myWh) return;
       const mySeq = ++dailyLoadSeq;
       setSheetLoading(true);
       try {
-        const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: myWh });
+        const rpcParams = { p_token: session.token, p_warehouse_id: myWh };
+        if (!dailyLoadAll) {
+          rpcParams.p_start = new Date(Date.now() - 30 * 86400000).toISOString();
+        }
+        const res = await callRpc('rpc_get_daily_ledger', rpcParams);
         if (mySeq !== dailyLoadSeq || myWh !== currentWhId) return;
         if (res.success) {
           dailyRows = res.rows || [];
@@ -4724,10 +4976,22 @@
     }
 
     function getPeriodBounds(p) {
-      const now = new Date(), end = new Date(now.getTime() + 86400000); let start = new Date(0);
-      if (p === 'WEEK') { const d = new Date(now); const day = d.getDay() || 7; d.setHours(0,0,0,0); d.setDate(d.getDate() - (day - 1)); start = d; }
-      else if (p === 'LAST_WEEK') { const d = new Date(now); const day = d.getDay() || 7; d.setHours(0,0,0,0); d.setDate(d.getDate() - (day - 1)); end.setTime(d.getTime() - 1); start = new Date(d.getTime() - 7 * 86400000); }
-      else if (p === 'MONTH') start = new Date(now.getFullYear(), now.getMonth(), 1);
+      const EAT_MS = 3 * 3600 * 1000;
+      const nowEat = new Date(Date.now() + EAT_MS);
+      const dayMon = nowEat.getUTCDay() === 0 ? 6 : (nowEat.getUTCDay() - 1);
+      const monEat = new Date(Date.UTC(nowEat.getUTCFullYear(), nowEat.getUTCMonth(), nowEat.getUTCDate() - dayMon, 0, 0, 0, 0));
+      let start = new Date(0);
+      let end = new Date(Date.now() + 86400000);
+      if (p === 'WEEK') {
+        start = new Date(monEat.getTime() - EAT_MS);
+      } else if (p === 'LAST_WEEK') {
+        const thisMonUtc = monEat.getTime() - EAT_MS;
+        end = new Date(thisMonUtc - 1);
+        start = new Date(thisMonUtc - 7 * 86400000);
+      } else if (p === 'MONTH') {
+        const monthEat = new Date(Date.UTC(nowEat.getUTCFullYear(), nowEat.getUTCMonth(), 1, 0, 0, 0, 0));
+        start = new Date(monthEat.getTime() - EAT_MS);
+      }
       return { start: start.toISOString(), end: end.toISOString() };
     }
 
@@ -4806,6 +5070,26 @@
         </button>`).join('');
     }
 
+    function getResolvedColStyle(cfg, colKey, isNumCol = false) {
+      const ov = (cfg.colStyles && cfg.colStyles[colKey]) || {};
+      const bold = ov.bold !== undefined ? Boolean(ov.bold) : Boolean(cfg.bold);
+      const italic = ov.italic !== undefined ? Boolean(ov.italic) : Boolean(cfg.italic);
+      const align = ov.align || (isNumCol ? (cfg.numAlign || 'center') : (cfg.textAlign || 'left'));
+      const color = ov.color || '';
+      return { bold, italic, align, color };
+    }
+
+    function buildCellInlineStyle(cfg, colKey, isNumCol, isSemanticRow) {
+      const cs = getResolvedColStyle(cfg, colKey, isNumCol);
+      const parts = [
+        `font-weight:${cs.bold ? 900 : 400}`,
+        `font-style:${cs.italic ? 'italic' : 'normal'}`,
+        `text-align:${cs.align}`,
+      ];
+      if (cs.color && !isSemanticRow) parts.push(`color:${cs.color}`);
+      return ` style="${parts.join(';')};"`;
+    }
+
     function applyLiveSheetGridVars(cfg) {
       const wrap = document.getElementById('shGridWrap'); if (!wrap) return;
       const st = getPdfStyleTokens(cfg), isDark = cfg.stylePreset === 'dark';
@@ -4816,25 +5100,29 @@
       wrap.style.setProperty('--sg-pad-x', st.txtPadX);
       wrap.style.setProperty('--sg-brd-clr', st.brdColor);
       wrap.style.setProperty('--sg-brd-w', st.brdW);
-      wrap.style.setProperty('--sg-let-bg', isDark ? '#161b22' : '#e2e8f0');
-      wrap.style.setProperty('--sg-let-clr', isDark ? '#9ca3af' : '#475569');
+      wrap.style.setProperty('--sg-let-bg', isDark ? '#131c2e' : '#e2e8f0');
+      wrap.style.setProperty('--sg-let-clr', isDark ? '#94a3b8' : '#475569');
       wrap.style.setProperty('--sg-th-bg', st.theme.thBg);
       wrap.style.setProperty('--sg-th-clr', st.theme.thClr);
       wrap.style.setProperty('--sg-row-bg', st.theme.rowNormalBg);
+      wrap.style.setProperty('--sg-row-alt-bg', st.theme.rowAltBg || st.theme.rowNormalBg);
       wrap.style.setProperty('--sg-row-clr', st.theme.rowNormalClr);
       wrap.style.setProperty('--sg-cat-bg', st.theme.catBg);
       wrap.style.setProperty('--sg-cat-clr', st.theme.catClr);
       wrap.style.setProperty('--sg-in-bg', st.theme.rowInBg);
-      wrap.style.setProperty('--sg-in-clr', isDark ? '#a7f3d0' : '#065f46');
-      wrap.style.setProperty('--sg-void-bg', st.theme.rowZeroBg);
-      wrap.style.setProperty('--sg-void-clr', st.theme.rowZeroClr);
+      wrap.style.setProperty('--sg-in-clr', st.theme.rowInClr || (isDark ? '#86efac' : '#000000'));
+      wrap.style.setProperty('--sg-void-bg', st.theme.rowVoidBg || st.theme.rowZeroBg);
+      wrap.style.setProperty('--sg-void-clr', st.theme.rowVoidClr || st.theme.rowZeroClr);
       wrap.style.setProperty('--sg-adj-bg', st.theme.rowAdjBg);
-      wrap.style.setProperty('--sg-adj-clr', isDark ? '#bae6fd' : '#1e40af');
+      wrap.style.setProperty('--sg-adj-clr', st.theme.rowAdjClr || (isDark ? '#93c5fd' : '#1e40af'));
+      wrap.style.setProperty('--sg-dzero-bg', st.theme.rowDailyZeroBg || '#ffe599');
+      wrap.style.setProperty('--sg-dzero-clr', st.theme.rowDailyZeroClr || '#000000');
       wrap.style.setProperty('--sg-zero-bg', st.theme.rowZeroBg);
       wrap.style.setProperty('--sg-zero-clr', st.theme.rowZeroClr);
       wrap.style.setProperty('--sg-low-bg', st.theme.rowLowBg);
       wrap.style.setProperty('--sg-low-clr', st.theme.rowLowClr);
-      wrap.style.setProperty('--sg-fw', cfg.bold ? '800' : '500');
+      wrap.style.setProperty('--sg-sp-bg', st.theme.spacerBg || st.theme.pageBg);
+      wrap.style.setProperty('--sg-fw', cfg.bold ? '900' : '400');
       wrap.style.setProperty('--sg-fs', cfg.italic ? 'italic' : 'normal');
       wrap.style.setProperty('--sg-valign', st.vAlign);
       wrap.style.setProperty('--sg-wrap', cfg.wrap ? 'normal' : 'nowrap');
@@ -4867,8 +5155,11 @@
 
       if (isDaily) {
         cols = getActiveDailyCols(cfg, showAct);
-        let inT = 0, outT = 0, vCnt = 0, lastDoc = null, rn = 2;
+        let inT = 0, outT = 0, vCnt = 0, lastDoc = null, rn = 2, dataRowIdx = 0;
         const ordered = getSortedDailyRows(dailyRows, false, Boolean(cfg.includeOpeningInDaily));
+        if (!dailyLoadAll) {
+          bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">…</td><td colspan="${cols.length}" style="height:26px!important;padding:2px 8px!important;text-align:center!important;cursor:pointer;color:var(--teal);font-size:10.5px;font-weight:900;" onclick="loadFullDailyHistory()">${esc(t('shShowing30d'))} · <u>${esc(t('shLoadFullBtn'))}</u></td></tr>`);
+        }
 
         ordered.forEach((r) => {
           if (zeroFilter && !r.is_zero_stock) return;
@@ -4883,20 +5174,25 @@
 
           const selKey = String(r.ledger_id || r.document_id);
           const isSel = pdfSelectType === 'daily' && Boolean(selectedPdfIds[selKey]);
-          const baseCls = isVoid ? 'sg-void' : (r.doc_type === 'IN' ? 'sg-in' : (r.doc_type === 'ADJ' ? 'sg-adj' : (r.is_zero_stock ? 'sg-low' : '')));
-          const cls = [baseCls, isSel ? 'sg-sel' : ''].filter(Boolean).join(' ');
+          const isDailyZero = !isVoid && r.doc_type === 'OUT' && (r.is_zero_stock || Number(r.closing_bal) === 0);
+          const baseCls = isVoid ? 'sg-void' : (r.doc_type === 'IN' ? 'sg-in' : (r.doc_type === 'ADJ' ? 'sg-adj' : (isDailyZero ? 'sg-dzero' : '')));
+          const isSem = Boolean(baseCls || isSel);
+          const isAlt = (dataRowIdx++ % 2) === 1;
+          const cls = [baseCls, (!baseCls && isAlt) ? 'sg-alt' : '', isSel ? 'sg-sel' : ''].filter(Boolean).join(' ');
 
           const tds = cols.map((c) => {
             const cSel = selectedColKey === c.k ? ' col-sel-cell' : '';
-            if (c.k === 'doc') return `<td class="c-num${cSel}">${esc(same ? '↳' : r.doc_no)}</td>`;
-            if (c.k === 'item') return `<td class="c-txt c-bold${cSel}">${esc(isVoid ? t('voidLabel') : r.item_name)}</td>`;
-            if (c.k === 'open') return `<td class="c-num${cSel}">${isVoid ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
-            if (c.k === 'inq') return `<td class="c-num${cSel}">${!isVoid && r.qty_in ? Number(r.qty_in).toLocaleString() : ''}</td>`;
-            if (c.k === 'outq') return `<td class="c-num${cSel}">${!isVoid && r.qty_out ? Number(r.qty_out).toLocaleString() : ''}</td>`;
-            if (c.k === 'bal') return `<td class="c-num c-bold${cSel}">${isVoid ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>`;
-            if (c.k === 'party') return `<td class="c-txt${cSel}">${esc(same ? '↳' : r.party_name)}</td>`;
-            if (c.k === 'ref') return `<td class="c-num${cSel}">${esc(same ? '↳' : displayRef(r.ref_no, r.doc_type))}</td>`;
-            if (c.k === 'date') return `<td class="c-num${cSel}">${esc(same ? '↳' : r.date_str)}</td>`;
+            const isNum = c.k !== 'item' && c.k !== 'party';
+            const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isSem);
+            if (c.k === 'doc') return `<td class="c-num${cSel}"${stAttr}>${esc(same ? '↳' : r.doc_no)}</td>`;
+            if (c.k === 'item') return `<td class="c-txt${cSel}"${stAttr}>${esc(isVoid ? t('voidLabel') : r.item_name)}</td>`;
+            if (c.k === 'open') return `<td class="c-num${cSel}"${stAttr}>${isVoid ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
+            if (c.k === 'inq') return `<td class="c-num${cSel}"${stAttr}>${!isVoid && r.qty_in ? Number(r.qty_in).toLocaleString() : ''}</td>`;
+            if (c.k === 'outq') return `<td class="c-num${cSel}"${stAttr}>${!isVoid && r.qty_out ? Number(r.qty_out).toLocaleString() : ''}</td>`;
+            if (c.k === 'bal') return `<td class="c-num${cSel}"${stAttr}>${isVoid ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>`;
+            if (c.k === 'party') return `<td class="c-txt${cSel}"${stAttr}>${esc(same ? '↳' : r.party_name)}</td>`;
+            if (c.k === 'ref') return `<td class="c-num${cSel}"${stAttr}>${esc(same ? '↳' : displayRef(r.ref_no, r.doc_type))}</td>`;
+            if (c.k === 'date') return `<td class="c-num${cSel}"${stAttr}>${esc(same ? '↳' : r.date_str)}</td>`;
 
             let actionBtns = '';
             if (!same) {
@@ -4907,6 +5203,8 @@
                 actionBtns = `<div class="act-pair">${unv}${del}</div>`;
               } else if ((r.can_edit || isBrAdm) && !isVoid && r.doc_type !== 'ADJ' && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING') {
                 actionBtns = `<button type="button" class="icon-btn" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditDocModal('${escJs(r.document_id)}')">${ico('edit', 'ic-xs')}</button>`;
+              } else if (isBrAdm && !isVoid && r.doc_type === 'ADJ' && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING') {
+                actionBtns = `<button type="button" class="icon-btn" style="width:24px;height:22px;color:var(--rose);border-color:var(--rose);" onclick="event.stopPropagation();promptAdjDocAction('${escJs(r.document_id)}','${escJs(r.doc_no)}','${escJs(r.item_name)}')">${ico('trash', 'ic-xs')}</button>`;
               }
             }
             return `<td style="text-align:center;">${actionBtns}</td>`;
@@ -4939,17 +5237,21 @@
             prevLtzKey = ltz ? ltz.groupKey : null;
 
             const isSel = pdfSelectType === 'stock' && Boolean(selectedPdfIds[r.item_id]);
-            const baseCls = Number(r.closing_qty || 0) === 0 ? 'sg-zero' : (Number(r.closing_qty || 0) <= lowLim ? 'sg-low' : '');
-            const cls = [baseCls, isSel ? 'sg-sel' : ''].filter(Boolean).join(' ');
+            const clNum = Number(r.closing_qty || 0);
+            const baseCls = clNum <= 0 ? 'sg-zero' : (clNum <= lowLim ? 'sg-low' : '');
+            const isSem = Boolean(baseCls || isSel);
+            const cls = [baseCls, (!baseCls && (itemCnt % 2 === 0)) ? 'sg-alt' : '', isSel ? 'sg-sel' : ''].filter(Boolean).join(' ');
 
             const tds = cols.map((c) => {
               const cSel = selectedColKey === c.k ? ' col-sel-cell' : '';
-              if (c.k === 'item') return `<td class="c-txt c-bold${cSel}">${esc(r.item_name)}</td>`;
-              if (c.k === 'open') return `<td class="c-num${cSel}">${Number(r.opening_qty || 0).toLocaleString()}</td>`;
-              if (c.k === 'inq') return `<td class="c-num${cSel}">${Number(r.in_qty || 0).toLocaleString()}</td>`;
-              if (c.k === 'outq') return `<td class="c-num${cSel}">${Number(r.out_qty || 0).toLocaleString()}</td>`;
-              if (c.k === 'adj') return `<td class="c-num${cSel}">${Number(r.adj_net_qty || 0).toLocaleString()}</td>`;
-              if (c.k === 'bal') return `<td class="c-num c-bold${cSel}">${Number(r.closing_qty || 0).toLocaleString()}</td>`;
+              const isNum = c.k !== 'item';
+              const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isSem);
+              if (c.k === 'item') return `<td class="c-txt${cSel}"${stAttr}>${esc(r.item_name)}</td>`;
+              if (c.k === 'open') return `<td class="c-num${cSel}"${stAttr}>${Number(r.opening_qty || 0).toLocaleString()}</td>`;
+              if (c.k === 'inq') return `<td class="c-num${cSel}"${stAttr}>${Number(r.in_qty || 0).toLocaleString()}</td>`;
+              if (c.k === 'outq') return `<td class="c-num${cSel}"${stAttr}>${Number(r.out_qty || 0).toLocaleString()}</td>`;
+              if (c.k === 'adj') return `<td class="c-num${cSel}"${stAttr}>${Number(r.adj_net_qty || 0).toLocaleString()}</td>`;
+              if (c.k === 'bal') return `<td class="c-num${cSel}"${stAttr}>${Number(r.closing_qty || 0).toLocaleString()}</td>`;
               const histBtn = `<button type="button" class="icon-btn accent" style="width:24px;height:22px;" onclick="event.stopPropagation();openItemBinCardModal('${escJs(r.item_id)}')">${ico('clock', 'ic-xs')}</button>`;
               const editBtn = isBrAdm ? `<button type="button" class="icon-btn" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditStockItemModal('${escJs(r.item_id)}')">${ico('edit', 'ic-xs')}</button>` : '';
               return `<td style="text-align:center;"><div class="act-pair">${histBtn}${editBtn}</div></td>`;
@@ -5033,6 +5335,8 @@
       if (!sheetEditMode) { enterSheetEditMode(colKey); return; }
       selectedColKey = selectedColKey === colKey ? null : colKey;
       renderSheet();
+      renderSheetFmtBar();
+      if (activeFmtSub) renderSheetFmtPanel();
     }
 
     function enterSheetEditMode(colKey = null) {
@@ -5071,24 +5375,90 @@
     }
 
     function toggleSheetFmtSub(sub) { vib(14); activeFmtSub = activeFmtSub === sub ? null : sub; renderSheetFmtBar(); renderSheetFmtPanel(); }
-    function cycleSheetAlign() { const cur = getActiveSheetCfg().textAlign || 'left'; updateSheetProp('textAlign', cur === 'left' ? 'center' : (cur === 'center' ? 'right' : 'left'), false); }
+
+    function toggleSheetBold() {
+      vib(14); pushSheetUndo();
+      const cfg = getActiveSheetCfg();
+      if (!cfg.colStyles) cfg.colStyles = {};
+      if (selectedColKey) {
+        const cur = getResolvedColStyle(cfg, selectedColKey, selectedColKey !== 'item' && selectedColKey !== 'party').bold;
+        cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), bold: !cur };
+      } else {
+        cfg.bold = !cfg.bold;
+        Object.keys(cfg.colStyles).forEach((k) => { if (cfg.colStyles[k]) delete cfg.colStyles[k].bold; });
+      }
+      saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
+    }
+
+    function toggleSheetItalic() {
+      vib(14); pushSheetUndo();
+      const cfg = getActiveSheetCfg();
+      if (!cfg.colStyles) cfg.colStyles = {};
+      if (selectedColKey) {
+        const cur = getResolvedColStyle(cfg, selectedColKey, selectedColKey !== 'item' && selectedColKey !== 'party').italic;
+        cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), italic: !cur };
+      } else {
+        cfg.italic = !cfg.italic;
+        Object.keys(cfg.colStyles).forEach((k) => { if (cfg.colStyles[k]) delete cfg.colStyles[k].italic; });
+      }
+      saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
+    }
+
+    function cycleSheetAlign() {
+      vib(14); pushSheetUndo();
+      const cfg = getActiveSheetCfg();
+      if (!cfg.colStyles) cfg.colStyles = {};
+      if (selectedColKey) {
+        const isNum = selectedColKey !== 'item' && selectedColKey !== 'party';
+        const cur = getResolvedColStyle(cfg, selectedColKey, isNum).align;
+        const nxt = cur === 'left' ? 'center' : (cur === 'center' ? 'right' : 'left');
+        cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), align: nxt };
+      } else {
+        const cur = cfg.textAlign || 'left';
+        cfg.textAlign = cur === 'left' ? 'center' : (cur === 'center' ? 'right' : 'left');
+        Object.keys(cfg.colStyles).forEach((k) => { if (cfg.colStyles[k]) delete cfg.colStyles[k].align; });
+      }
+      saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
+    }
+
+    function setSelectedColColor(hex) {
+      if (!selectedColKey) return;
+      vib(14); pushSheetUndo();
+      const cfg = getActiveSheetCfg();
+      if (!cfg.colStyles) cfg.colStyles = {};
+      cfg.colStyles[selectedColKey] = { ...(cfg.colStyles[selectedColKey] || {}), color: hex };
+      saveSheetCfgs(); renderSheet(); renderSheetFmtPanel();
+    }
+
+    function clearSelectedColStyle() {
+      vib(16); pushSheetUndo();
+      const cfg = getActiveSheetCfg();
+      if (selectedColKey && cfg.colStyles) delete cfg.colStyles[selectedColKey];
+      else cfg.colStyles = {};
+      saveSheetCfgs(); renderSheet(); renderSheetFmtBar(); if (activeFmtSub) renderSheetFmtPanel();
+    }
 
     function resetSheetColWidths() {
       vib(18); pushSheetUndo();
       const k = getSheetCfgKey();
       sheetCfgs[k].colPx = { ...(k === 'daily' ? DEFAULT_SHEET_DAILY.colPx : DEFAULT_SHEET_STOCK.colPx) };
-      saveSheetCfgs(); closeSheetMenu(); renderSheet(); showToast(t('savedOk'), 'ok');
+      sheetCfgs[k].colStyles = {};
+      saveSheetCfgs(); closeSheetMenu(); renderSheet(); renderSheetFmtBar(); showToast(t('savedOk'), 'ok');
     }
 
     function renderSheetFmtBar() {
       const bar = document.getElementById('shFmtBar'); if (!bar || !sheetEditMode) return;
       const cfg = getActiveSheetCfg();
-      const alIc = cfg.textAlign === 'center' ? 'alignC' : (cfg.textAlign === 'right' ? 'alignR' : 'alignL');
+      const isNum = selectedColKey ? (selectedColKey !== 'item' && selectedColKey !== 'party') : false;
+      const eff = selectedColKey
+        ? getResolvedColStyle(cfg, selectedColKey, isNum)
+        : { bold: Boolean(cfg.bold), italic: Boolean(cfg.italic), align: cfg.textAlign || 'left' };
+      const alIc = eff.align === 'center' ? 'alignC' : (eff.align === 'right' ? 'alignR' : 'alignL');
       const expFn = sheetTab === 'DAILY' ? 'openDailyPdfChoice()' : 'openStockPdfChoice()';
 
       bar.innerHTML = `
-        <button type="button" class="gs-btn ${cfg.bold?'on':''}" onclick="updateSheetProp('bold',!getActiveSheetCfg().bold)"><b>B</b></button>
-        <button type="button" class="gs-btn ${cfg.italic?'on':''}" onclick="updateSheetProp('italic',!getActiveSheetCfg().italic)"><i>I</i></button>
+        <button type="button" class="gs-btn ${eff.bold?'on':''}" onclick="toggleSheetBold()"><b>B</b></button>
+        <button type="button" class="gs-btn ${eff.italic?'on':''}" onclick="toggleSheetItalic()"><i>I</i></button>
         <div class="gs-stepper">
           <button type="button" onclick="stepSheetProp('fontSizePx',-1,7,20)">−</button>
           <span>${cfg.fontSizePx}</span>
@@ -5109,7 +5479,18 @@
 
       if (activeFmtSub === 'color') {
         const swatches = ['', '#0f172a', '#14532d', '#1e3a8a', '#7f1d1d', '#334155', '#000000'];
+        const txtSwatches = ['', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#0f172a'];
+        const curColClr = selectedColKey ? (cfg.colStyles?.[selectedColKey]?.color || '') : '';
+        const colColorHtml = selectedColKey ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--surface-deep);border:1px solid var(--teal);border-radius:10px;">
+            <span class="lbl-sm" style="color:var(--teal);">${esc(t('docColTxtClr'))}</span>
+            <div class="gs-swatches">
+              ${txtSwatches.map((hex) => `<button type="button" class="gs-swatch ${curColClr===hex?'on':''}" style="background:${hex||'conic-gradient(#94a3b8,#e2e8f0,#64748b)'};" onclick="setSelectedColColor('${hex}')"></button>`).join('')}
+            </div>
+            <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="clearSelectedColStyle()">${esc(t('docResetColFmt'))}</button>
+          </div>` : '';
         panel.innerHTML = `
+          ${colColorHtml}
           <div class="gs-bar" style="justify-content:space-between;">
             <span class="lbl-sm">${esc(t('pdfFillLbl'))}</span>
             <div class="gs-stepper">
@@ -5275,7 +5656,7 @@
     function verifyAndUnvoid(docId, docNo) {
       promptSecurityVerify(true, async (actor) => {
         try {
-          const res = await callRpc('rpc_unvoid_document', { p_token: session.token, p_document_id: docId });
+          const res = await callRpc('rpc_unvoid_document', { p_token: session.token, p_document_id: docId, p_admin_override_secret: actor.secret || null });
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           sendAuditLog(t('auditUnvoidTitle'), `${docNo}`, `ሰነድ ${docNo} ወደ ንቁ ተመልሷል።`, actor.full_name);
           showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); loadDaily(false);
@@ -5293,7 +5674,7 @@
     function verifyAndHardDelete(docId, docNo) {
       promptSecurityVerify(true, async (actor) => {
         try {
-          const res = await callRpc('rpc_delete_document', { p_token: session.token, p_document_id: docId });
+          const res = await callRpc('rpc_delete_document', { p_token: session.token, p_document_id: docId, p_admin_override_secret: actor.secret || null });
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           const sum = res.deleted_summary || {};
           const linesTxt = (sum.lines || []).map((l) => `• ${l.item_name} (${l.qty})`).join('\n');
@@ -5447,6 +5828,7 @@
           const res = await callRpc('rpc_edit_document', {
             p_token: session.token, p_document_id: docId, p_new_doc_no: newDocNo, p_new_party: newParty, p_new_ref: newRef,
             p_line_updates: updates, p_append_items: appendCopy, p_void_ledger_ids: voidCopy,
+            p_admin_override_secret: actor.secret || null,
           });
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           sendAuditLog(t('auditEditTitle'), `${newDocNo}`, changes.join('\n') || `ደንበኛ/ማጣቀሻ: ${newParty} (${newRef})`, actor.full_name);
@@ -5458,7 +5840,7 @@
     function verifyAndVoidDoc(docId, docNo, partyName) {
       promptSecurityVerify(false, async (actor) => {
         try {
-          const res = await callRpc('rpc_void_document', { p_token: session.token, p_document_id: docId });
+          const res = await callRpc('rpc_void_document', { p_token: session.token, p_document_id: docId, p_admin_override_secret: actor.secret || null });
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           sendAuditLog(t('auditVoidTitle'), `${docNo}`, `ደንበኛ/አቅራቢ: ${partyName || '-'}`, actor.full_name);
           showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); loadDaily(false);
@@ -5466,11 +5848,23 @@
       });
     }
 
+    function promptAdjDocAction(docId, docNo, itemName) {
+      vib(18);
+      openMainModal(`${t('adjVoidTitle')} — ${docNo}`, `
+        <div class="sub-card" style="font-size:12px;font-weight:800;">
+          <div>${esc(itemName || docNo)}</div>
+        </div>
+        <button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(docNo)}','${escJs(itemName)}')">${esc(t('voidDocBtn'))}</button>
+        <button type="button" class="btn hard-del" onclick="promptHardDeleteDoc('${escJs(docId)}','${escJs(docNo)}')">${ico('trash', 'ic-sm')}<span>${esc(t('hardDelBtn'))}</span></button>`,
+        `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+    }
+
     function openEditStockItemModal(itemId) {
       vib(18);
       const it = (whData.items || []).find((x) => x.id === itemId); if (!it) return;
       const cats = (whData.categories || []).slice().sort((a, b) => a.name.localeCompare(b.name));
-      const curWt = getItemUnitWeightKg(it);
+      const savedWt = Number(it.unit_weight_kg || 0);
+      const estWt = getItemUnitWeightKg(it);
       const curBdl = Math.max(1, Number(it.pieces_per_bundle || 1));
       openMainModal(t('editItemTitle'), `
         <div class="sub-card">
@@ -5482,7 +5876,7 @@
             <div>
               <span class="lbl-sm">${esc(t('mcItemWtLbl'))}</span>
               <div style="display:flex;gap:4px;margin-top:2px;">
-                <input type="number" step="0.001" min="0" id="edStItemWt" class="inp mono" value="${curWt > 0 ? curWt : ''}" placeholder="0.000">
+                <input type="number" step="0.001" min="0" id="edStItemWt" class="inp mono" value="${savedWt > 0 ? savedWt : ''}" placeholder="${estWt > 0 ? estWt.toFixed(2) + ' (auto)' : '0.000'}">
                 <button type="button" class="icon-btn accent" style="height:34px;width:36px;" onclick="openMetalCalcModal('${escJs(itemId)}')">${ico('calc', 'ic-sm')}</button>
               </div>
             </div>
@@ -5504,14 +5898,15 @@
       vib(18);
       const it = (whData.items || []).find((x) => x.id === itemId);
       if (!it) return;
-      if (!dailyRows.length && navigator.onLine && session?.token && currentWhId) {
+      let itemRows = (dailyRows || []).filter((r) => r.item_id === itemId);
+      if (navigator.onLine && session?.token && currentWhId) {
         try {
-          const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId });
-          if (res?.success) dailyRows = res.rows || [];
+          const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId, p_item_id: itemId });
+          if (res?.success) itemRows = res.rows || [];
         } catch {}
       }
-      const moves = (dailyRows || [])
-        .filter((r) => r.item_id === itemId && !r.is_voided && r.status !== 'VOIDED' && r.doc_type !== 'VOID')
+      const moves = itemRows
+        .filter((r) => !r.is_voided && r.status !== 'VOIDED' && r.doc_type !== 'VOID')
         .slice()
         .reverse();
       const inTot = moves.reduce((s, r) => s + Number(r.qty_in || 0), 0);
@@ -5559,6 +5954,7 @@
         <div class="sub-card">
           <span class="lbl-sm">${esc(t('binCardMovesHead'))} (${moves.length})</span>
           ${listHtml}
+          ${moves.length > 60 ? `<div class="lbl-sm" style="text-align:center;padding-top:4px;color:var(--teal);">${esc(t('binMoreCount')(moves.length - 60))}</div>` : ''}
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
          <button type="button" class="btn teal" onclick="closeMainModal();openInTally('${escJs(itemId)}')">${ico('tally', 'ic-sm')}<span>${esc(t('countBtn'))}</span></button>`);
@@ -5653,11 +6049,20 @@
       }
     }
 
-    function openNativeTelegramShare() {
+    async function openNativeTelegramShare() {
       if (!lastShareTextBuf) return;
       vib(20);
-      const url = `tg://msg?text=${encodeURIComponent(lastShareTextBuf)}`;
-      window.location.href = url;
+      const enc = encodeURIComponent(lastShareTextBuf);
+      if (enc.length > 1800) {
+        await copyShareTextNow();
+        showToast(t('tgCopiedFallback'), 'warn');
+        if (navigator.share) {
+          try { await navigator.share({ text: lastShareTextBuf }); return; } catch {}
+        }
+        window.location.href = 'tg://';
+        return;
+      }
+      window.location.href = `tg://msg?text=${enc}`;
     }
 
     async function shareViaSystemText() {
@@ -5668,14 +6073,15 @@
 
     function verifySaveStockItem(itemId, oldName) {
       const newName = formatSmartDim(document.getElementById('edStItemName').value.trim()), newCat = document.getElementById('edStItemCat').value;
-      const newWt = Math.max(0, Number(document.getElementById('edStItemWt')?.value || 0));
+      const rawWtStr = (document.getElementById('edStItemWt')?.value || '').trim();
+      const newWt = rawWtStr === '' ? 0 : Math.max(0, Number(rawWtStr) || 0);
       const newBdl = Math.max(1, Math.floor(Number(document.getElementById('edStItemBdl')?.value || 1)));
       if (!newName) return;
-      promptSecurityVerify(false, async (actor) => {
+      promptSecurityVerify(true, async (actor) => {
         try {
           const res = await callRpc('rpc_manage_catalog', {
             p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPDATE_ITEM',
-            p_payload: { item_id: itemId, name: newName, category_id: newCat, unit_weight_kg: Number(newWt.toFixed(4)), pieces_per_bundle: newBdl }
+            p_payload: { item_id: itemId, name: newName, category_id: newCat, unit_weight_kg: Number(newWt.toFixed(4)), pieces_per_bundle: newBdl, admin_override_secret: actor.secret || '' }
           });
           if (!res.success) { showToast(mapRpcError(res?.error), 'err'); return; }
           setLocalItemWeightKg(itemId, newWt);
@@ -5688,7 +6094,7 @@
     function verifyDeleteStockItem(itemId, itemName) {
       promptSecurityVerify(true, async (actor) => {
         try {
-          const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'DELETE_ITEMS', p_payload: { item_ids: [itemId] } });
+          const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'DELETE_ITEMS', p_payload: { item_ids: [itemId], admin_override_secret: actor.secret || '' } });
           if (!res.success) { showToast(mapRpcError(res?.error), 'err'); return; }
           sendAuditLog(t('itemDelBtn'), '', `ዕቃ ተሰርዟል: ${itemName}`, actor.full_name);
           showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); loadActiveSheetTab(false);
@@ -5756,10 +6162,10 @@
       const brdW = c.borderStyle === 'bold' ? '1.6px' : (c.borderStyle === 'medium' ? '1.2px' : '1px'), border = `${brdW} solid ${brdColor}`;
 
       const presets = {
-        classic: { pageBg:'#ffffff', textClr:'#000000', bannerBg:'#090e17', bannerClr:'#38bdf8', bannerBorder:'1px solid #94a3b8', thBg:'#0f172a', thClr:'#ffffff', thBorder:'1px solid #94a3b8', catBg:'#1e3a29', catClr:'#ffffff', footBg:'#0f172a', footClr:'#38bdf8', footOpenClr:'#ffffff', footInClr:'#86efac', footOutClr:'#fca5a5', footAdjClr:'#cbd5e1', footBalClr:'#38bdf8', rowNormalBg:'#ffffff', rowNormalClr:'#000000', rowZeroBg:'#f4cccc', rowZeroClr:'#990000', rowLowBg:'#fff2cc', rowLowClr:'#b45309', rowDailyZeroBg:'#ffe599', rowDailyZeroClr:'#000000', rowInBg:'#d9ead3', rowAdjBg:'#dbeafe', spacerBg:'#ffffff', dailySpacerBg:'#f1f5f9', mutedClr:'#94a3b8' },
-        dark: { pageBg:'#05070c', textClr:'#f1f5f9', bannerBg:'#0f172a', bannerClr:'#93c5fd', bannerBorder:'1px solid #334155', thBg:'#1e293b', thClr:'#f8fafc', thBorder:'1px solid #334155', catBg:'#b7e1cd', catClr:'#052e16', footBg:'#1e293b', footClr:'#93c5fd', footOpenClr:'#f8fafc', footInClr:'#86efac', footOutClr:'#fca5a5', footAdjClr:'#7dd3fc', footBalClr:'#fde047', rowNormalBg:'#05070c', rowNormalClr:'#f1f5f9', rowZeroBg:'#351114', rowZeroClr:'#f87171', rowLowBg:'#2a1215', rowLowClr:'#fca5a5', rowInBg:'#0c2918', rowAdjBg:'#112442', spacerBg:'#05070c', mutedClr:'#94a3b8' },
-        bw: { pageBg:'#ffffff', textClr:'#000000', bannerBg:'#ffffff', bannerClr:'#000000', bannerBorder:'2px solid #000000', thBg:'#e2e8f0', thClr:'#000000', thBorder:'1.4px solid #000000', catBg:'#f1f5f9', catClr:'#000000', footBg:'#e2e8f0', footClr:'#000000', footOpenClr:'#000000', footInClr:'#000000', footOutClr:'#000000', footAdjClr:'#000000', footBalClr:'#000000', rowNormalBg:'#ffffff', rowNormalClr:'#000000', rowZeroBg:'#ffffff', rowZeroClr:'#000000', rowLowBg:'#ffffff', rowLowClr:'#000000', rowInBg:'#ffffff', rowAdjBg:'#ffffff', spacerBg:'#ffffff', mutedClr:'#334155' },
-        minimal: { pageBg:'#ffffff', textClr:'#0f172a', bannerBg:'#f8fafc', bannerClr:'#0f172a', bannerBorder:'2px solid #0f172a', thBg:'#f1f5f9', thClr:'#0f172a', thBorder:border, catBg:'#ecfdf5', catClr:'#065f46', footBg:'#f8fafc', footClr:'#0f172a', footOpenClr:'#0f172a', footInClr:'#047857', footOutClr:'#b91c1c', footAdjClr:'#0369a1', footBalClr:'#0f172a', rowNormalBg:'#ffffff', rowNormalClr:'#0f172a', rowZeroBg:'#fef2f2', rowZeroClr:'#991b1b', rowLowBg:'#fffbeb', rowLowClr:'#92400e', rowInBg:'#ecfdf5', rowAdjBg:'#eff6ff', spacerBg:'#ffffff', mutedClr:'#64748b' },
+        classic: { pageBg:'#ffffff', textClr:'#000000', bannerBg:'#090e17', bannerClr:'#38bdf8', bannerBorder:'1px solid #94a3b8', thBg:'#0f172a', thClr:'#ffffff', thBorder:'1px solid #94a3b8', catBg:'#1e3a29', catClr:'#ffffff', footBg:'#0f172a', footClr:'#38bdf8', footOpenClr:'#ffffff', footInClr:'#86efac', footOutClr:'#fca5a5', footAdjClr:'#cbd5e1', footBalClr:'#38bdf8', rowNormalBg:'#ffffff', rowAltBg:'#ffffff', rowNormalClr:'#000000', rowZeroBg:'#f4cccc', rowZeroClr:'#990000', rowVoidBg:'#f4cccc', rowVoidClr:'#990000', rowLowBg:'#fff2cc', rowLowClr:'#b45309', rowDailyZeroBg:'#ffe599', rowDailyZeroClr:'#000000', rowInBg:'#d9ead3', rowInClr:'#000000', rowAdjBg:'#dbeafe', rowAdjClr:'#1e3a8a', spacerBg:'#f1f5f9', dailySpacerBg:'#f1f5f9', mutedClr:'#94a3b8' },
+        dark: { pageBg:'#0b1120', textClr:'#f1f5f9', bannerBg:'#0f172a', bannerClr:'#38bdf8', bannerBorder:'1px solid #243247', thBg:'#16233b', thClr:'#e2e8f0', thBorder:'1px solid #2c3e59', catBg:'#123626', catClr:'#6ee7b7', footBg:'#16233b', footClr:'#38bdf8', footOpenClr:'#f8fafc', footInClr:'#86efac', footOutClr:'#fca5a5', footAdjClr:'#93c5fd', footBalClr:'#fde047', rowNormalBg:'#0b1120', rowAltBg:'#0f172a', rowNormalClr:'#f1f5f9', rowZeroBg:'#45141e', rowZeroClr:'#fda4af', rowVoidBg:'#3d131a', rowVoidClr:'#fca5a5', rowLowBg:'#33240a', rowLowClr:'#fcd34d', rowDailyZeroBg:'#3d2c07', rowDailyZeroClr:'#fde047', rowInBg:'#0b3322', rowInClr:'#86efac', rowAdjBg:'#0e2747', rowAdjClr:'#93c5fd', spacerBg:'#070b14', dailySpacerBg:'#070b14', mutedClr:'#94a3b8' },
+        bw: { pageBg:'#ffffff', textClr:'#000000', bannerBg:'#ffffff', bannerClr:'#000000', bannerBorder:'2px solid #000000', thBg:'#e2e8f0', thClr:'#000000', thBorder:'1.4px solid #000000', catBg:'#f1f5f9', catClr:'#000000', footBg:'#e2e8f0', footClr:'#000000', footOpenClr:'#000000', footInClr:'#000000', footOutClr:'#000000', footAdjClr:'#000000', footBalClr:'#000000', rowNormalBg:'#ffffff', rowAltBg:'#f8fafc', rowNormalClr:'#000000', rowZeroBg:'#f1f5f9', rowZeroClr:'#000000', rowVoidBg:'#f1f5f9', rowVoidClr:'#000000', rowLowBg:'#ffffff', rowLowClr:'#000000', rowDailyZeroBg:'#f1f5f9', rowDailyZeroClr:'#000000', rowInBg:'#ffffff', rowInClr:'#000000', rowAdjBg:'#ffffff', rowAdjClr:'#000000', spacerBg:'#ffffff', dailySpacerBg:'#ffffff', mutedClr:'#334155' },
+        minimal: { pageBg:'#ffffff', textClr:'#0f172a', bannerBg:'#f8fafc', bannerClr:'#0f172a', bannerBorder:'2px solid #0f172a', thBg:'#f1f5f9', thClr:'#0f172a', thBorder:border, catBg:'#ecfdf5', catClr:'#065f46', footBg:'#f8fafc', footClr:'#0f172a', footOpenClr:'#0f172a', footInClr:'#047857', footOutClr:'#b91c1c', footAdjClr:'#0369a1', footBalClr:'#0f172a', rowNormalBg:'#ffffff', rowAltBg:'#f8fafc', rowNormalClr:'#0f172a', rowZeroBg:'#fef2f2', rowZeroClr:'#991b1b', rowVoidBg:'#fef2f2', rowVoidClr:'#991b1b', rowLowBg:'#fffbeb', rowLowClr:'#92400e', rowDailyZeroBg:'#fef9c3', rowDailyZeroClr:'#0f172a', rowInBg:'#ecfdf5', rowInClr:'#065f46', rowAdjBg:'#eff6ff', rowAdjClr:'#1e40af', spacerBg:'#f8fafc', dailySpacerBg:'#f8fafc', mutedClr:'#64748b' },
       };
       const theme = { ...(presets[c.stylePreset] || presets.dark) };
       if (c.headerBg) { theme.thBg = c.headerBg; theme.thClr = '#ffffff'; theme.bannerBg = c.headerBg; theme.bannerClr = '#ffffff'; }
@@ -5772,17 +6178,19 @@
       return { fPx, fSize, rowH, padY, vAlign, txtAlign, numAlign, txtPadX, numPadX, border, brdColor, brdW, theme, bannerCss, tdTextCss, tdNumCss, thCss, catCss };
     }
 
-    function getAddisDateStr(dt = new Date()) {
+    function getAddisDateStr(dt = null) {
+      if (!dt && serverDateEt) return serverDateEt;
+      const d = dt || new Date();
       try {
-        return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', day: '2-digit', month: '2-digit', year: 'numeric' }).format(dt);
+        return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
       } catch {
-        return dt.toLocaleDateString('en-GB');
+        return d.toLocaleDateString('en-GB');
       }
     }
 
     function isRowToday(dateStr, occurredAt = null) {
       try {
-        const todayAddis = getAddisDateStr(new Date());
+        const todayAddis = getAddisDateStr();
         if (occurredAt) {
           const dt = new Date(occurredAt);
           if (!isNaN(dt.getTime())) return getAddisDateStr(dt) === todayAddis;
@@ -5807,7 +6215,12 @@
       }
     }
 
-    function csvCell(v) { const s = String(v ?? '').replace(/"/g, '""'); return /[",\n\r]/.test(s) ? `"${s}"` : s; }
+    function csvCell(v) {
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      s = s.replace(/"/g, '""');
+      return /[",\n\r]/.test(s) ? `"${s}"` : s;
+    }
 
     function exportSheetCsv(isStock, todayOnly = false) {
       vib(20);
@@ -5836,12 +6249,13 @@
       showToast(t('csvDone'), 'ok');
     }
 
-    // ==================== ዘመናዊ የሰነድ ስቱዲዮ + SHARP ኦሪጅናል PDF ሞተር ====================
+    // ==================== ዘመናዊ የሰነድ ስቱዲዮ + SHARP PDF እና HD ፎቶ ሞተር ====================
     let docStudioState = {
       isStock: false,
       onlyIds: null,
       todayOnly: true,
-      template: 'SHARP', // 'SHARP' | 'OFFICE_A4' | 'WIDE_A4'
+      outputFormat: 'PDF', // 'PDF' | 'PHOTO'
+      template: 'SHARP',   // 'SHARP' | 'OFFICE_A4' | 'WIDE_A4'
       customTitle: '',
       footerNote: '',
       includeWeight: false,
@@ -5851,6 +6265,7 @@
       sendRiskAudit: true,
       showZeroStock: false,
       channelId: '',
+      previewPage: 0,
     };
     let docPrevDebounce = null;
 
@@ -5874,10 +6289,16 @@
     function openDocStudioModal(isStock, onlyIds = null, todayOnly = true) {
       vib(18);
       const cfg = isStock ? sheetCfgs.stock : sheetCfgs.daily;
+      let autoToday = Boolean(!isStock && !onlyIds && todayOnly);
+      if (autoToday && dailyRows.length > 0) {
+        const hasTodayRows = dailyRows.some((r) => isRowToday(r.date_str, r.occurred_at) && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING');
+        if (!hasTodayRows) autoToday = false;
+      }
       docStudioState = {
         isStock: Boolean(isStock),
         onlyIds: Array.isArray(onlyIds) && onlyIds.length ? onlyIds.slice() : null,
-        todayOnly: Boolean(!isStock && !onlyIds && todayOnly),
+        todayOnly: autoToday,
+        outputFormat: docStudioState.outputFormat || 'PDF',
         template: docStudioState.template || 'SHARP',
         customTitle: (cfg.headerSub || '').trim(),
         footerNote: (cfg.footerNote || '').trim(),
@@ -5885,23 +6306,30 @@
         showSign: Boolean(cfg.showSign || docStudioState.template !== 'SHARP'),
         preparedBy: docStudioState.preparedBy || session?.user?.full_name || '',
         approvedBy: docStudioState.approvedBy || '',
-        sendRiskAudit: Boolean(isStock && !onlyIds && (sheetTab === 'WEEK' || sheetTab === 'LAST_WEEK')),
+        sendRiskAudit: Boolean(isStock && !onlyIds && sheetTab === 'WEEK' && (whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN')),
         showZeroStock: Boolean(cfg.stockShowZero),
         channelId: docStudioState.channelId || '',
+        previewPage: 0,
       };
       renderDocStudioModalBody();
+      if (!cachedChannels.length && navigator.onLine && session?.token) {
+        refreshCachedChannels().then(() => {
+          if (cachedChannels.length && document.getElementById('docPrevViewport')) renderDocStudioModalBody();
+        }).catch(() => {});
+      }
     }
 
     function renderDocStudioModalBody() {
       const s = docStudioState;
       const isSel = Boolean(s.onlyIds && s.onlyIds.length);
+      const isPhoto = s.outputFormat === 'PHOTO';
       const chOpts = `<option value="">${esc(t('docAllChOpt'))}</option>` +
         (cachedChannels || []).map((c) => `<option value="${esc(c.id)}" ${s.channelId === c.id ? 'selected' : ''}>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}</option>`).join('');
 
       const scopeHtml = isSel
         ? `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--seg-teal-bg);border:1px solid var(--teal);border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:900;color:var(--teal-ink);">
              <span>${ico('checkSq', 'ic-xs')} ${esc(s.isStock ? t('pdfSelStockSub')(s.onlyIds.length) : t('pdfSelDailySub')(s.onlyIds.length))}</span>
-             <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="docStudioState.onlyIds=null;renderDocStudioModalBody();">${esc(t('fltAll'))}</button>
+             <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="docStudioState.onlyIds=null;docStudioState.previewPage=0;renderDocStudioModalBody();">${esc(t('fltAll'))}</button>
            </div>`
         : (!s.isStock
           ? `<div class="seg" style="margin-bottom:0;">
@@ -5911,6 +6339,11 @@
           : '');
 
       const bodyHtml = `
+        <div class="seg" style="margin-bottom:0;">
+          <button type="button" class="seg-btn ${!isPhoto ? 'teal' : ''}" style="height:34px;" onclick="setDocStudioField('outputFormat','PDF')">${ico('form', 'ic-xs')}<span>${esc(t('docFmtPdf'))}</span></button>
+          <button type="button" class="seg-btn ${isPhoto ? 'in' : ''}" style="height:34px;" onclick="setDocStudioField('outputFormat','PHOTO')">${ico('image', 'ic-xs')}<span>${esc(t('docFmtPhoto'))}</span></button>
+        </div>
+
         <div class="doc-tpl-grid">
           <button type="button" class="doc-tpl-btn ${s.template === 'SHARP' ? 'on' : ''}" onclick="setDocStudioTemplate('SHARP')">
             <span>${esc(t('docTplSharp'))}</span><small>${esc(t('docTplSharpSub'))}</small>
@@ -5926,7 +6359,11 @@
         ${scopeHtml}
 
         <div class="doc-prev-shell">
-          <span id="docPrevMeta" class="lbl-sm" style="color:#cbd5e1;">...</span>
+          <div class="doc-prev-bar">
+            <button type="button" id="btnDocPrevL" class="doc-prev-nav" onclick="stepDocPreviewPage(-1)">◀</button>
+            <span id="docPrevMeta" class="lbl-sm" style="color:#cbd5e1;">...</span>
+            <button type="button" id="btnDocPrevR" class="doc-prev-nav" onclick="stepDocPreviewPage(1)">▶</button>
+          </div>
           <div id="docPrevViewport" class="doc-prev-viewport">
             <div id="docPrevFrame" class="doc-prev-frame"></div>
           </div>
@@ -5938,7 +6375,7 @@
           <div class="ev-grid">
             <label class="chk-row"><input type="checkbox" ${s.includeWeight ? 'checked' : ''} onchange="setDocStudioField('includeWeight',this.checked)"><span>${esc(t('docChkWeight'))}</span></label>
             <label class="chk-row"><input type="checkbox" ${s.showSign ? 'checked' : ''} onchange="setDocStudioField('showSign',this.checked)"><span>${esc(t('pdfChkSign'))}</span></label>
-            ${s.isStock && !isSel ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.sendRiskAudit ? 'checked' : ''} onchange="docStudioState.sendRiskAudit=this.checked"><span>${esc(t('docChkRisk'))}</span></label>` : ''}
+            ${s.isStock && !isSel && (whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN') ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.sendRiskAudit ? 'checked' : ''} onchange="docStudioState.sendRiskAudit=this.checked"><span>${esc(t('docChkRisk'))}</span></label>` : ''}
             ${s.isStock && !isSel ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.showZeroStock ? 'checked' : ''} onchange="setDocStudioField('showZeroStock',this.checked)"><span>${esc(t('pdfChkZero'))}</span></label>` : ''}
           </div>
           ${s.showSign ? `
@@ -5952,7 +6389,7 @@
         <div class="doc-deliv-grid">
           ${cachedChannels.length ? `<button type="button" class="btn teal" onclick="runDocStudioDelivery('bot',this)">${ico('send', 'ic-sm')}<span>${esc(t('docSendBot'))}</span></button>` : ''}
           <button type="button" class="btn primary" onclick="runDocStudioDelivery('share',this)">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>
-          <button type="button" class="btn muted" onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(t('downloadLocal'))}</span></button>
+          <button type="button" class="btn muted" onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
           <button type="button" class="btn muted" style="border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
         </div>`;
 
@@ -5964,12 +6401,14 @@
       vib(14);
       docStudioState.template = tpl;
       docStudioState.showSign = tpl !== 'SHARP';
+      docStudioState.previewPage = 0;
       renderDocStudioModalBody();
     }
 
     function setDocStudioField(k, v) {
       vib(12);
       docStudioState[k] = v;
+      docStudioState.previewPage = 0;
       if (k === 'showZeroStock') { sheetCfgs.stock.stockShowZero = Boolean(v); saveSheetCfgs(); }
       renderDocStudioModalBody();
     }
@@ -5980,21 +6419,34 @@
       docPrevDebounce = setTimeout(() => updateDocStudioLivePreview(), 180);
     }
 
+    function stepDocPreviewPage(delta) {
+      vib(12);
+      docStudioState.previewPage = Math.max(0, (docStudioState.previewPage || 0) + delta);
+      updateDocStudioLivePreview();
+    }
+
     function updateDocStudioLivePreview() {
+      if (isExportingDoc) return;
       const vp = document.getElementById('docPrevViewport');
       const frame = document.getElementById('docPrevFrame');
       const meta = document.getElementById('docPrevMeta');
+      const btnL = document.getElementById('btnDocPrevL'), btnR = document.getElementById('btnDocPrevR');
       if (!vp || !frame) return;
       try {
         const plan = buildDocumentRenderPlan(docStudioState, null);
-        if (meta) meta.textContent = t('docPrevLbl')(plan.totalPages, plan.recordCount);
-        frame.innerHTML = plan.renderPageHtml(0);
+        const pIdx = Math.max(0, Math.min(plan.totalPages - 1, docStudioState.previewPage || 0));
+        docStudioState.previewPage = pIdx;
+        if (meta) meta.textContent = t('docPrevLbl')(pIdx + 1, plan.totalPages, plan.recordCount);
+        if (btnL) btnL.disabled = pIdx <= 0;
+        if (btnR) btnR.disabled = pIdx >= plan.totalPages - 1;
+        const pageH = plan.getPageHeightPx(pIdx);
+        frame.innerHTML = plan.renderPageHtml(pIdx);
         const vpW = Math.max(240, vp.clientWidth - 4);
-        const scale = Math.min(vpW / plan.stagePx, 210 / plan.pagePxH, 0.52);
+        const scale = Math.min(vpW / plan.stagePx, 235 / pageH, 0.56);
         frame.style.width = `${plan.stagePx}px`;
-        frame.style.height = `${plan.pagePxH}px`;
+        frame.style.height = `${pageH}px`;
         frame.style.transform = `scale(${scale.toFixed(4)})`;
-        vp.style.height = `${Math.max(130, Math.min(230, Math.round(plan.pagePxH * scale) + 6))}px`;
+        vp.style.height = `${Math.max(115, Math.min(242, Math.round(pageH * scale) + 6))}px`;
       } catch {}
     }
 
@@ -6010,7 +6462,14 @@
     async function runSelectedPdf(deliveryMode, btnEl) {
       const ids = Object.keys(selectedPdfIds);
       if (!ids.length) return;
-      const ok = await generateAndDeliverPdf(pdfSelectType === 'stock', ids, deliveryMode, false, btnEl, '', { template: 'SHARP' });
+      const ok = await generateAndDeliverPdf(pdfSelectType === 'stock', ids, deliveryMode, false, btnEl, '', { template: 'SHARP', outputFormat: 'PDF' });
+      if (ok) clearPdfSelection();
+    }
+
+    async function runSelectedPhotoQuick(btnEl) {
+      const ids = Object.keys(selectedPdfIds);
+      if (!ids.length) return;
+      const ok = await generateAndDeliverPdf(pdfSelectType === 'stock', ids, 'share', false, btnEl, '', { template: 'SHARP', outputFormat: 'PHOTO' });
       if (ok) clearPdfSelection();
     }
 
@@ -6018,6 +6477,8 @@
       const isStock = Boolean(opts.isStock);
       const onlyIds = Array.isArray(opts.onlyIds) && opts.onlyIds.length ? opts.onlyIds : null;
       const todayOnly = Boolean(!isStock && !onlyIds && opts.todayOnly);
+      const outputFormat = opts.outputFormat === 'PHOTO' ? 'PHOTO' : 'PDF';
+      const isPhoto = outputFormat === 'PHOTO';
       const template = opts.template || 'SHARP';
       const isSharp = template === 'SHARP';
       const includeWeight = Boolean(opts.includeWeight);
@@ -6028,22 +6489,41 @@
       const approvedBy = String(opts.approvedBy || '').trim();
 
       const baseCfg = isStock ? sheetCfgs.stock : sheetCfgs.daily;
-      const cfg = isSharp
-        ? { ...baseCfg, mode: 'MOBILE', stylePreset: 'classic', fontSizePx: 11, rowHeight: 27, bold: true, italic: false, wrap: false, borderStyle: 'thin', headerBg: '' }
-        : { ...baseCfg, mode: template === 'WIDE_A4' ? 'A4_L' : 'A4_P', stylePreset: 'classic', fontSizePx: template === 'WIDE_A4' ? 10 : 10.5, rowHeight: 24, bold: true, italic: false, wrap: false, borderStyle: 'thin', headerBg: '' };
+      const exportPreset = baseCfg.stylePreset === 'dark' ? 'classic' : (baseCfg.stylePreset || 'classic');
+      const useCustomPage = template === 'OFFICE_A4' && (baseCfg.mode === 'A5_P' || baseCfg.mode === 'LETTER_P' || baseCfg.mode === 'CUSTOM');
+      const cfg = {
+        ...baseCfg,
+        stylePreset: exportPreset,
+        mode: useCustomPage ? baseCfg.mode : (isSharp ? 'MOBILE' : (template === 'WIDE_A4' ? 'A4_L' : 'A4_P')),
+        colPx: { ...(baseCfg.colPx || {}) },
+        colStyles: { ...(baseCfg.colStyles || {}) },
+      };
       if (opts.showZeroStock !== undefined && isStock) cfg.stockShowZero = Boolean(opts.showZeroStock);
 
       const st = getPdfStyleTokens(cfg);
+      const thm = st.theme;
       const brand = getActiveBrand(), whName = whData.warehouse?.name || '', dateStr = getAddisDateStr();
-      const sz = isSharp ? { w: 210.06, h: 386.08 } : (template === 'WIDE_A4' ? { w: 297, h: 210 } : { w: 210, h: 297 });
-      const pw = sz.w * 2.83465, ph = sz.h * 2.83465, orient = pw > ph ? 'l' : 'p';
-      const stagePx = isSharp ? 794 : (template === 'WIDE_A4' ? 1122 : 794);
-      const pagePxH = Math.round(stagePx * (sz.h / sz.w));
-      const padX = isSharp ? 6 : 20, padY = isSharp ? 14 : 20, innerW = stagePx - padX * 2;
-      const brd = '1px solid #94a3b8';
+      const sz = useCustomPage ? getLockedPageSizeMm(cfg) : (isSharp ? { w: 210, h: 315 } : (template === 'WIDE_A4' ? { w: 297, h: 210 } : { w: 210, h: 297 }));
+      const pw = sz.w * 2.83465, ph = sz.h * 2.83465;
+      const stagePx = useCustomPage ? Math.max(560, Math.min(1200, Math.round(sz.w * 3.78))) : (isSharp ? 794 : (template === 'WIDE_A4' ? 1122 : 794));
+      const maxPagePxH = Math.round(stagePx * (sz.h / sz.w));
+      const padX = isSharp ? 8 : 20, padY = isSharp ? 12 : 20, innerW = stagePx - padX * 2;
+      const brd = st.border;
+      const thBg = thm.thBg;
+      const thClr = thm.thClr;
+      const bannerBg = thm.bannerBg;
+      const bannerClr = thm.bannerClr;
+      const wrapCss = cfg.wrap ? 'white-space:normal;word-break:break-word;' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+      const rowH = Math.max(20, Math.min(44, Number(cfg.rowHeight) || 27));
+      const fallbackPx = isStock ? DEFAULT_SHEET_STOCK.colPx : DEFAULT_SHEET_DAILY.colPx;
 
-      let cols = [], colWidths = [], headHtml = '', footTableHtml = '', endDividerTxt = '', recordCount = 0;
-      let bannerTitle = '', tgTypeLine = '', tgFooterLine = '', reportType = 'STOCK', fileName = '';
+      const makeCellCss = (colKey, isNumCol, isSemRow, padPx) => {
+        const cs = getResolvedColStyle(cfg, colKey, isNumCol);
+        return `height:${rowH}px;padding:2px ${padPx}px;border:${brd};text-align:${cs.align};vertical-align:middle;font-weight:${cs.bold ? 900 : 400};font-style:${cs.italic ? 'italic' : 'normal'};${cs.color && !isSemRow ? `color:${cs.color};` : ''}${wrapCss}`;
+      };
+
+      let cols = [], headHtml = '', footTableHtml = '', endDividerTxt = '', recordCount = 0;
+      let bannerTitle = '', tgTypeLine = '', tgFooterLine = '', reportType = 'STOCK', fileBaseName = '';
       let totalWeightKg = 0;
       const units = [];
 
@@ -6055,32 +6535,34 @@
         cols = getActiveStockCols(cfg, baseList, false);
         if (includeWeight) cols.push({ k: 'wt', lbl: t('docWtCol') });
 
-        const wMap = { item: 185, open: 150, inq: 150, outq: 150, adj: 110, bal: 155, wt: 105 };
-        colWidths = cols.map((c) => wMap[c.k] || 110);
+        const colWidths = cols.map((c) => c.k === 'wt' ? 105 : getColPxVal(cfg, c.k, fallbackPx));
         const wSum = colWidths.reduce((a, b) => a + b, 0) || 100;
         const colgroupHtml = `<colgroup>${colWidths.map((w) => `<col style="width:${((w / wSum) * 100).toFixed(2)}%;">`).join('')}</colgroup>`;
 
         const stockSub = customTitle || (onlyIds
           ? t('pdfSelStockSub')(baseList.length)
-          : (sheetTab === 'WEEK' ? t('pdfStockWeekSub') : (sheetTab === 'LAST_WEEK' ? t('pdfStockLastWeekSub') : (sheetTab === 'MONTH' ? t('pdfStockMonthSub') : t('pdfStockSub')))));
+          : (sheetTab === 'WEEK' ? t('pdfStockWeekSub') : (sheetTab === 'LAST_WEEK' ? t('pdfStockLastWeekSub') : (sheetTab === 'MONTH' ? t('pdfStockMonthSub') : t('pdfStockAllSub')))));
         bannerTitle = `📊 ${brand} — ${stockSub} (${dateStr})`;
         tgTypeLine = onlyIds
-          ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የስቶክ ዕቃዎች PDF`
-          : (sheetTab === 'MONTH' ? 'ወርሃዊ ማስተር ስቶክ (Monthly Master PDF)' : 'ሳምንታዊ ማስተር ስቶክ (Weekly Master PDF)');
+          ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የስቶክ ዕቃዎች${isPhoto ? ' (ፎቶ)' : ' PDF'}`
+          : (sheetTab === 'MONTH'
+            ? (isPhoto ? 'ወርሃዊ ማስተር ስቶክ (ፎቶ)' : 'ወርሃዊ ማስተር ስቶክ (Monthly Master PDF)')
+            : (sheetTab === 'LAST_WEEK'
+              ? (isPhoto ? 'ያለፈው ሳምንት ማስተር ስቶክ (ፎቶ)' : 'ያለፈው ሳምንት ማስተር ስቶክ (Last Week PDF)')
+              : (sheetTab === 'ALL'
+                ? (isPhoto ? 'አጠቃላይ ማስተር ስቶክ (ፎቶ)' : 'አጠቃላይ ማስተር ስቶክ (All Stock PDF)')
+                : (isPhoto ? 'ሳምንታዊ ማስተር ስቶክ (ፎቶ)' : 'ሳምንታዊ ማስተር ስቶክ (Weekly Master PDF)'))));
         tgFooterLine = `✅ ${t('pdfCapStockClean')}`;
-        reportType = onlyIds ? 'SELECTED_STOCK' : (sheetTab === 'MONTH' ? 'MONTHLY_MASTER' : 'WEEKLY_MASTER');
+        reportType = onlyIds ? 'SELECTED_STOCK' : (sheetTab === 'MONTH' ? 'MONTHLY_MASTER' : (sheetTab === 'LAST_WEEK' ? 'LAST_WEEK_MASTER' : (sheetTab === 'ALL' ? 'ALL_STOCK' : 'WEEKLY_MASTER')));
         const dateFile = dateStr.replace(/\//g, '-');
-        fileName = `${onlyIds ? 'Weekly_Selected' : (sheetTab === 'MONTH' ? 'Monthly_Master' : 'Weekly_Master')}_${dateFile}.pdf`;
+        fileBaseName = `${onlyIds ? 'Weekly_Selected' : (sheetTab === 'MONTH' ? 'Monthly_Master' : (sheetTab === 'LAST_WEEK' ? 'Last_Week_Master' : (sheetTab === 'ALL' ? 'All_Stock' : 'Weekly_Master')))}_${dateFile}`;
         endDividerTxt = onlyIds ? t('pdfSelEndList') : t('pdfEndList');
 
-        const thStyle = `height:29px;padding:3px 4px;border:${brd};background:#0f172a;color:#ffffff;font-weight:900;font-size:${st.fSize};text-align:center;vertical-align:middle;white-space:nowrap;`;
+        const thStyle = `height:29px;padding:3px 4px;border:${brd};background:${thBg};color:${thClr};font-weight:900;font-size:${st.fSize};text-align:center;vertical-align:middle;white-space:nowrap;`;
         headHtml = `<thead><tr>${cols.map((c) => `<th style="${thStyle}">${esc(c.lbl)}</th>`).join('')}</tr></thead>`;
 
         let opT = 0, inT = 0, outT = 0, adjT = 0, clT = 0, totalItems = 0;
         const lowLim = Number(whData.warehouse?.low_limit || 20);
-        const rowH = cfg.rowHeight;
-        const itemTdBase = `height:${rowH}px;padding:2px 8px;border:${brd};text-align:left;vertical-align:middle;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
-        const numTdBase = `height:${rowH}px;padding:2px 5px;border:${brd};text-align:center;vertical-align:middle;font-weight:900;white-space:nowrap;`;
 
         const makeItemTr = (r) => {
           const opV = Number(r.opening_qty || 0), inV = Number(r.in_qty || 0), outV = Number(r.out_qty || 0), adjV = Number(r.adj_net_qty || 0), clV = Number(r.closing_qty || 0);
@@ -6089,28 +6571,30 @@
           const rowKg = itObj ? getItemUnitWeightKg(itObj) * Math.max(0, clV) : 0;
           if (rowKg > 0) totalWeightKg += rowKg;
 
-          const bg = clV === 0 ? '#f4cccc' : (clV <= lowLim ? '#fff2cc' : '#ffffff');
-          const clr = clV === 0 ? '#990000' : (clV <= lowLim ? '#b45309' : '#000000');
+          const isSem = clV <= 0 || clV <= lowLim;
+          const bg = clV <= 0 ? thm.rowZeroBg : (clV <= lowLim ? thm.rowLowBg : thm.rowNormalBg);
+          const clr = clV <= 0 ? thm.rowZeroClr : (clV <= lowLim ? thm.rowLowClr : thm.rowNormalClr);
           const tds = cols.map((c) => {
-            if (c.k === 'item') return `<td style="${itemTdBase}">${esc(r.item_name)}</td>`;
-            if (c.k === 'open') return `<td style="${numTdBase}">${opV.toLocaleString()}</td>`;
-            if (c.k === 'inq') return `<td style="${numTdBase}">${inV.toLocaleString()}</td>`;
-            if (c.k === 'outq') return `<td style="${numTdBase}">${outV.toLocaleString()}</td>`;
-            if (c.k === 'adj') return `<td style="${numTdBase}">${adjV.toLocaleString()}</td>`;
-            if (c.k === 'wt') return `<td style="${numTdBase}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
-            return `<td style="${numTdBase}">${clV.toLocaleString()}</td>`;
+            const css = makeCellCss(c.k, c.k !== 'item', isSem, c.k === 'item' ? 8 : 5);
+            if (c.k === 'item') return `<td style="${css}">${esc(r.item_name)}</td>`;
+            if (c.k === 'open') return `<td style="${css}">${opV.toLocaleString()}</td>`;
+            if (c.k === 'inq') return `<td style="${css}">${inV.toLocaleString()}</td>`;
+            if (c.k === 'outq') return `<td style="${css}">${outV.toLocaleString()}</td>`;
+            if (c.k === 'adj') return `<td style="${css}">${adjV.toLocaleString()}</td>`;
+            if (c.k === 'wt') return `<td style="${css}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
+            return `<td style="${css}">${clV.toLocaleString()}</td>`;
           }).join('');
           return `<tr style="background:${bg};color:${clr};">${tds}</tr>`;
         };
 
         groups.forEach((grp, gIdx) => {
           const catTr = `<tr><td colspan="${cols.length}" style="height:${rowH}px;padding:2px 8px;border:${brd};background:#1e3a29;color:#ffffff;text-align:left;vertical-align:middle;font-weight:900;">📁 ${esc(grp.cat)}</td></tr>`;
-          const spTr = gIdx > 0 ? `<tr style="background:#ffffff;"><td colspan="${cols.length}" style="height:14px;border:${brd};padding:0;"></td></tr>` : '';
+          const spTr = gIdx > 0 ? `<tr style="background:#ffffff;"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
           let prevLtzKey = null;
           grp.items.forEach((r, idx) => {
             const ltz = parseLtzInfo(r.item_name);
             const ltzSp = (ltz && prevLtzKey && ltz.groupKey !== prevLtzKey)
-              ? `<tr style="background:#ffffff;"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
+              ? `<tr style="background:#ffffff;"><td colspan="${cols.length}" style="height:10px;border:${brd};padding:0;"></td></tr>` : '';
             prevLtzKey = ltz ? ltz.groupKey : null;
             const itemTr = makeItemTr(r);
             if (idx === 0) {
@@ -6140,7 +6624,7 @@
           if (c.k === 'wt') return `<td style="${baseF}text-align:center;color:#fde68a;">${totalWeightKg > 0 ? esc(formatWeightShort(totalWeightKg)) : '-'}</td>`;
           return `<td style="${baseF}text-align:center;color:#38bdf8;">${clT.toLocaleString()}</td>`;
         }).join('');
-        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:#0f172a;">${footTds}</tr></tbody></table>`;
+        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thBg};">${footTds}</tr></tbody></table>`;
 
         var sharedColgroup = colgroupHtml;
       } else {
@@ -6150,8 +6634,7 @@
         cols = getActiveDailyCols(cfg, false);
         if (includeWeight) cols.push({ k: 'wt', lbl: t('docWtCol') });
 
-        const wMap = { doc: 75, item: 145, open: 65, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 75, wt: 78 };
-        colWidths = cols.map((c) => wMap[c.k] || 70);
+        const colWidths = cols.map((c) => c.k === 'wt' ? 78 : getColPxVal(cfg, c.k, fallbackPx));
         const wSum = colWidths.reduce((a, b) => a + b, 0) || 100;
         const colgroupHtml = `<colgroup>${colWidths.map((w) => `<col style="width:${((w / wSum) * 100).toFixed(2)}%;">`).join('')}</colgroup>`;
 
@@ -6159,15 +6642,17 @@
         const banIco = onlyIds ? '📋' : (todayOnly ? '📋' : '📚');
         bannerTitle = `${banIco} ${brand} — ${dailySub} (${dateStr})`;
         tgTypeLine = onlyIds
-          ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የዕለታዊ ኦዲት PDF`
-          : (todayOnly ? "የዛሬው ዕለታዊ ሪፖርት (Today's Daily PDF)" : 'ሙሉ የታሪክ ዴይሊ ሪፖርት (Full History Daily PDF)');
+          ? `${customTitle ? customTitle + ' — ' : ''}የተመረጡ የዕለታዊ ኦዲት${isPhoto ? ' (ፎቶ)' : ' PDF'}`
+          : (todayOnly
+            ? (isPhoto ? 'የዛሬው ዕለታዊ ሪፖርት (ፎቶ)' : "የዛሬው ዕለታዊ ሪፖርት (Today's Daily PDF)")
+            : (isPhoto ? 'ሙሉ የታሪክ ዴይሊ ሪፖርት (ፎቶ)' : 'ሙሉ የታሪክ ዴይሊ ሪፖርት (Full History Daily PDF)'));
         tgFooterLine = `✅ ${t('pdfCapDailyDone')}`;
         reportType = onlyIds ? 'SELECTED_DAILY' : (todayOnly ? 'TODAY_DAILY' : 'FULL_DAILY');
         const dateFile = dateStr.replace(/\//g, '-');
-        fileName = `${onlyIds ? 'Daily_Selected' : (todayOnly ? 'Daily_Report_Today' : 'Full_History_Daily')}_${dateFile}.pdf`;
+        fileBaseName = `${onlyIds ? 'Daily_Selected' : (todayOnly ? 'Daily_Report_Today' : 'Full_History_Daily')}_${dateFile}`;
         endDividerTxt = onlyIds ? t('pdfSelEndList') : t('pdfEndList');
 
-        const thStyle = `height:29px;padding:3px 3px;border:${brd};background:#0f172a;color:#ffffff;font-weight:900;font-size:${st.fSize};text-align:center;vertical-align:middle;white-space:nowrap;`;
+        const thStyle = `height:29px;padding:3px 3px;border:${brd};background:${thBg};color:${thClr};font-weight:900;font-size:${st.fSize};text-align:center;vertical-align:middle;white-space:nowrap;`;
         headHtml = `<thead><tr>${cols.map((c) => `<th style="${thStyle}">${esc(c.lbl)}</th>`).join('')}</tr></thead>`;
 
         const docGroups = [], gMap = new Map();
@@ -6178,12 +6663,8 @@
           gMap.get(dk).push(r);
         });
 
-        const rowH = cfg.rowHeight;
-        const tdLeft = `height:${rowH}px;padding:2px 7px;border:${brd};text-align:left;vertical-align:middle;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
-        const tdCtr = `height:${rowH}px;padding:2px 4px;border:${brd};text-align:center;vertical-align:middle;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
-
         docGroups.forEach((gLines, gIdx) => {
-          const spTr = gIdx > 0 ? `<tr style="background:#f1f5f9;"><td colspan="${cols.length}" style="height:14px;border:${brd};padding:0;"></td></tr>` : '';
+          const spTr = gIdx > 0 ? `<tr style="background:#f1f5f9;"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
           const trs = gLines.map((r, idx) => {
             const same = idx > 0;
             const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
@@ -6200,23 +6681,26 @@
             const rowKg = itObj ? getItemUnitWeightKg(itObj) * moveQty : 0;
             if (rowKg > 0) totalWeightKg += rowKg;
 
-            const bg = isV ? '#f4cccc' : (isIn ? '#d9ead3' : (isAdj ? '#dbeafe' : (isZeroOut ? '#ffe599' : '#ffffff')));
-            const clr = isV ? '#990000' : '#000000';
+            const isSem = isV || isIn || isAdj || isZeroOut;
+            const bg = isV ? (thm.rowVoidBg || thm.rowZeroBg) : (isIn ? thm.rowInBg : (isAdj ? thm.rowAdjBg : (isZeroOut ? (thm.rowDailyZeroBg || '#ffe599') : thm.rowNormalBg)));
+            const clr = isV ? (thm.rowVoidClr || thm.rowZeroClr) : (isIn ? (thm.rowInClr || thm.rowNormalClr) : (isAdj ? (thm.rowAdjClr || thm.rowNormalClr) : (isZeroOut ? (thm.rowDailyZeroClr || thm.rowNormalClr) : thm.rowNormalClr)));
             const docDisp = same ? '↳' : (isIn && (!r.doc_no || r.doc_no === '-' || /^GRN/i.test(r.doc_no)) ? 'ገ' : (r.doc_no || (isIn ? 'ገ' : '-')));
             const partyDisp = same ? '↳' : (isV ? (r.party_name && r.party_name !== t('voidLabel') ? r.party_name : t('pdfVoidFull')) : (r.party_name || '-'));
             const refRaw = same ? '↳' : (isV ? '-' : (isSharp && r.doc_type === 'OUT' && !String(r.ref_no || '').includes('|') && !String(r.ref_no || '').includes(':') ? (stripPadPrefix(r.ref_no) || '-') : displayRef(r.ref_no, r.doc_type)));
 
             const tds = cols.map((c) => {
-              if (c.k === 'doc') return `<td style="${tdCtr}">${esc(docDisp)}</td>`;
-              if (c.k === 'item') return `<td style="${isV ? tdCtr : tdLeft}">${esc(isV ? 'VOID' : r.item_name)}</td>`;
-              if (c.k === 'open') return `<td style="${tdCtr}">${isV ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
-              if (c.k === 'inq') return `<td style="${tdCtr}">${!isV && r.qty_in ? Number(r.qty_in).toLocaleString() : (isV ? '-' : '')}</td>`;
-              if (c.k === 'outq') return `<td style="${tdCtr}">${!isV && r.qty_out ? Number(r.qty_out).toLocaleString() : (isV ? '-' : '')}</td>`;
-              if (c.k === 'bal') return `<td style="${tdCtr}">${isV ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>`;
-              if (c.k === 'party') return `<td style="${(same || partyDisp === '-' || isV) ? tdCtr : tdLeft}">${esc(partyDisp)}</td>`;
-              if (c.k === 'ref') return `<td style="${tdCtr}">${esc(refRaw)}</td>`;
-              if (c.k === 'wt') return `<td style="${tdCtr}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
-              return `<td style="${tdCtr}">${esc(same ? '↳' : (r.date_str || dateStr))}</td>`;
+              const isNum = c.k !== 'item' && c.k !== 'party';
+              const css = makeCellCss(c.k, isNum || isV || (c.k === 'party' && (same || partyDisp === '-')), isSem, isNum ? 4 : 7);
+              if (c.k === 'doc') return `<td style="${css}">${esc(docDisp)}</td>`;
+              if (c.k === 'item') return `<td style="${css}">${esc(isV ? 'VOID' : r.item_name)}</td>`;
+              if (c.k === 'open') return `<td style="${css}">${isV ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
+              if (c.k === 'inq') return `<td style="${css}">${!isV && r.qty_in ? Number(r.qty_in).toLocaleString() : (isV ? '-' : '')}</td>`;
+              if (c.k === 'outq') return `<td style="${css}">${!isV && r.qty_out ? Number(r.qty_out).toLocaleString() : (isV ? '-' : '')}</td>`;
+              if (c.k === 'bal') return `<td style="${css}">${isV ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>`;
+              if (c.k === 'party') return `<td style="${css}">${esc(partyDisp)}</td>`;
+              if (c.k === 'ref') return `<td style="${css}">${esc(refRaw)}</td>`;
+              if (c.k === 'wt') return `<td style="${css}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
+              return `<td style="${css}">${esc(same ? '↳' : (r.date_str || dateStr))}</td>`;
             }).join('');
             return `<tr style="background:${bg};color:${clr};">${tds}</tr>`;
           });
@@ -6225,7 +6709,7 @@
           else trs.forEach((tr, i) => units.push({ rows: (i === 0 && spTr) ? [spTr, tr] : [tr], noLeadSpacer: tr }));
         });
 
-        recordCount = activeRowsCnt;
+        recordCount = activeRowsCnt || list.length;
         if (!units.length) {
           units.push({ rows: [`<tr><td colspan="${cols.length}" style="height:${rowH}px;text-align:center;padding:8px;color:#64748b;border:${brd};font-weight:900;">${esc(t('noItems'))}</td></tr>`] });
         }
@@ -6236,7 +6720,7 @@
         const totLbl = onlyIds ? t('pdfSelTotLabel') : t('pdfTotLabel');
         const rowsLbl = (onlyIds ? t('pdfSelRowsCount')(activeRowsCnt) : t('pdfRowsCount')(activeRowsCnt)) + (includeWeight && totalWeightKg > 0 ? ` · ${formatWeightShort(totalWeightKg)}` : '');
         const fBase = `height:31px;padding:3px 5px;border:${brd};vertical-align:middle;font-weight:900;white-space:nowrap;`;
-        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:#0f172a;">
+        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thBg};">
           <td colspan="${inIdx}" style="${fBase}text-align:center;color:#38bdf8;">${esc(totLbl)}</td>
           <td style="${fBase}text-align:center;color:#86efac;">${inT.toLocaleString()}</td>
           <td style="${fBase}text-align:center;color:#fca5a5;">${outT.toLocaleString()}</td>
@@ -6247,7 +6731,7 @@
       }
 
       const headerBlockHtml = isSharp
-        ? `<div style="background:#090e17;color:#38bdf8;height:34px;line-height:34px;padding:0 10px;text-align:center;font-size:13px;font-weight:900;border:${brd};border-bottom:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(bannerTitle)}</div>`
+        ? `<div style="background:${bannerBg};color:${bannerClr};height:34px;line-height:34px;padding:0 10px;text-align:center;font-size:13px;font-weight:900;border:${brd};border-bottom:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(bannerTitle)}</div>`
         : `<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #0284c7;padding-bottom:7px;margin-bottom:8px;">
              <div>
                <div style="font-size:17px;font-weight:900;color:#0f172a;letter-spacing:0.3px;">${esc(brand)}</div>
@@ -6278,13 +6762,15 @@
         <table id="mProbe" style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}<tbody></tbody></table>`;
 
       const headH = document.getElementById('mHead').offsetHeight;
-      const footH = document.getElementById('mFoot').offsetHeight + (isSharp ? 28 : 34);
-      const maxBodyNormal = Math.max(160, pagePxH - padY * 2 - headH - (isSharp ? 10 : 24));
-      const maxBodyLast = Math.max(100, maxBodyNormal - footH);
+      const footH = document.getElementById('mFoot').offsetHeight + 36;
+      // Smart height ceiling: Photo mode allows slightly taller single shot (~1320px), SHARP PDF uses 315mm (1191px) so non-fullscreen phones NEVER crop the footer!
+      const pageCapH = isPhoto && isSharp ? 1320 : maxPagePxH;
+      const maxBodyNormal = Math.max(180, pageCapH - padY * 2 - headH - (isSharp ? 8 : 22));
+      const maxBodyLast = Math.max(120, maxBodyNormal - footH);
       const probeBody = document.querySelector('#mProbe tbody');
       const measured = units.map((u) => {
         probeBody.innerHTML = u.rows.join('');
-        return { html: u.rows.join(''), cleanTop: u.noLeadSpacer || u.rows.join(''), h: probeBody.offsetHeight || cfg.rowHeight };
+        return { html: u.rows.join(''), cleanTop: u.noLeadSpacer || u.rows.join(''), h: probeBody.offsetHeight || rowH };
       });
       stage.innerHTML = '';
 
@@ -6305,17 +6791,30 @@
       if (pages[pages.length - 1].usedH > maxBodyLast) pages.push({ rows: [], usedH: 0 });
 
       const totalPages = pages.length;
+
+      // Smart Fit Height: in SHARP Smart / Photo mode, shrink short pages so there is NEVER a huge blank gap hiding the summary bar off-screen!
+      const getPageHeightPx = (pageIdx) => {
+        const isLast = pageIdx === totalPages - 1;
+        if (!isSharp && !isPhoto) return maxPagePxH;
+        const bodyH = pages[pageIdx].usedH;
+        const naturalH = padY * 2 + headH + bodyH + (isLast ? (footH + 8) : 14);
+        // Keep SHARP PDFs safely portrait (>= stagePx + 46px) so short 1-4 row reports never flip to Landscape!
+        const minH = isPhoto ? 260 : Math.min(pageCapH, stagePx + 46);
+        return Math.min(pageCapH, Math.max(minH, Math.ceil(naturalH)));
+      };
+
       const renderPageHtml = (pageIdx) => {
         const isLast = pageIdx === totalPages - 1;
+        const thisPageH = getPageHeightPx(pageIdx);
         const pRows = pages[pageIdx].rows.join('');
         const cushionHtml = isLast
-          ? `<div style="flex:1;min-height:24px;background:#ffffff;border-left:${brd};border-right:${brd};border-bottom:none;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;color:#94a3b8;font-size:10px;font-weight:800;">${esc(endDividerTxt)}</div>`
+          ? `<div style="flex:1;min-height:28px;background:#ffffff;border-left:${brd};border-right:${brd};border-bottom:none;display:flex;align-items:center;justify-content:center;padding:4px 0;color:#94a3b8;font-size:10px;font-weight:800;">${esc(endDividerTxt)}</div>`
           : '';
         const pageNumHtml = !isSharp
           ? `<div style="text-align:right;font-size:9.5px;font-weight:800;color:#64748b;margin-top:4px;">${esc(t('docPageLbl')(pageIdx + 1, totalPages))}</div>`
           : '';
         return `
-          <div class="pdf-page-box" style="width:${stagePx}px;height:${pagePxH}px;padding:${padY}px ${padX}px;background:#ffffff;color:#000000;display:flex;flex-direction:column;">
+          <div class="pdf-page-box" style="width:${stagePx}px;height:${thisPageH}px;padding:${padY}px ${padX}px;background:#ffffff;color:#000000;display:flex;flex-direction:column;">
             <div>${headerBlockHtml}</div>
             <div style="display:flex;flex-direction:column;${isLast ? 'flex:1;' : ''}overflow:hidden;">
               <table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${headHtml}<tbody>${pRows}</tbody></table>
@@ -6331,18 +6830,41 @@
       const tgCaption = `${tgHeader}\n📋 ${t('pdfCapType')}: ${tgTypeLine}\n──────────────────────\n📅 ${t('pdfCapDate')}: ${dateStr}\n${tgFooterLine}`;
 
       return {
-        pw, ph, orient, stagePx, pagePxH, totalPages, recordCount,
-        bannerTitle, tgTypeLine, tgFooterLine, tgCaption, reportType, fileName, brand,
-        renderPageHtml,
+        pw, ph, stagePx, maxPagePxH, totalPages, recordCount, outputFormat, isPhoto,
+        bannerTitle, tgTypeLine, tgFooterLine, tgCaption, reportType,
+        fileName: `${fileBaseName}.pdf`,
+        fileBaseName, brand,
+        getPageHeightPx, renderPageHtml,
       };
     }
 
+    function canvasToBlob(canvas, mime, quality) {
+      return new Promise((resolve) => canvas.toBlob((b) => resolve(b), mime, quality));
+    }
+
+    function downloadBlobLocally(blob, fileName) {
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1800);
+    }
+
     async function generateAndDeliverPdf(isStock, onlyIds, deliveryMode, todayOnly = false, btnEl = null, channelId = '', extraOpts = {}) {
-      if (!window.html2canvas || !window.jspdf) { showToast(t('pdfLibNotReady'), 'err'); return false; }
+      const isPhoto = extraOpts.outputFormat === 'PHOTO';
+      if (!window.html2canvas || (!isPhoto && !window.jspdf)) { showToast(t('pdfLibNotReady'), 'err'); return false; }
       return Boolean(await withBusy(btnEl, async () => {
-        showToast(t('pdfLoading'));
+        if (docPrevDebounce) { clearTimeout(docPrevDebounce); docPrevDebounce = null; }
+        isExportingDoc = true;
+        showToast(isPhoto ? t('docPhotoLoading') : t('pdfLoading'));
         const stage = document.getElementById('pdfStage');
+        const downloadMany = (files) => files.forEach((f, idx) => setTimeout(() => downloadBlobLocally(f, f.name), idx * 350));
         try {
+          if (!isStock && !onlyIds && !todayOnly && !dailyLoadAll && navigator.onLine && session?.token && currentWhId) {
+            try {
+              const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId });
+              if (fullRes?.success) { dailyRows = fullRes.rows || []; dailyLoadAll = true; }
+            } catch {}
+          }
           let movedThisWeek = null;
           const showZero = extraOpts.showZeroStock !== undefined ? Boolean(extraOpts.showZeroStock) : Boolean(sheetCfgs.stock.stockShowZero);
           if (isStock && !onlyIds && !showZero && sheetTab === 'ALL' && session?.token) {
@@ -6359,23 +6881,103 @@
           }
 
           const plan = buildDocumentRenderPlan({ ...extraOpts, isStock, onlyIds, todayOnly }, movedThisWeek);
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: plan.orient, unit: 'pt', format: [plan.pw, plan.ph], compress: true });
-          const actualW = pdf.internal.pageSize.getWidth(), actualH = pdf.internal.pageSize.getHeight();
-          const renderScale = plan.stagePx > 950 ? 1.25 : 1.35;
-
           stage.style.width = `${plan.stagePx}px`;
+
+          // ========== HD PHOTO (IMAGE) EXPORT ==========
+          if (plan.isPhoto) {
+            const imgFiles = [];
+            const photoScale = plan.stagePx > 950 ? 1.7 : 2.0;
+            for (let i = 0; i < plan.totalPages; i++) {
+              if (plan.totalPages > 1) showToast(t('pdfProgress')(i + 1, plan.totalPages));
+              await new Promise((r) => setTimeout(r, 15));
+              const pageH = plan.getPageHeightPx(i);
+              stage.innerHTML = plan.renderPageHtml(i);
+              const canvas = await window.html2canvas(stage.firstElementChild, {
+                scale: photoScale, backgroundColor: '#ffffff',
+                width: plan.stagePx, height: pageH,
+                windowWidth: plan.stagePx, windowHeight: pageH, scrollX: 0, scrollY: 0,
+              });
+              const imgBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+              canvas.width = 0; canvas.height = 0;
+              if (imgBlob) {
+                const fname = plan.totalPages > 1 ? `${plan.fileBaseName}_p${i + 1}.jpg` : `${plan.fileBaseName}.jpg`;
+                imgFiles.push(new File([imgBlob], fname, { type: 'image/jpeg' }));
+              }
+            }
+            if (!imgFiles.length) { showToast(t('errGeneric'), 'err'); return false; }
+
+            if (deliveryMode === 'download') {
+              downloadMany(imgFiles);
+              vib([25, 25, 35]); showToast(t('docPhotoSaved'), 'ok'); return true;
+            }
+            if (deliveryMode === 'share') {
+              try {
+                if (navigator.canShare && navigator.canShare({ files: imgFiles })) {
+                  await navigator.share({ files: imgFiles, title: imgFiles[0].name, text: plan.tgCaption });
+                  vib([25, 25, 35]); return true;
+                }
+              } catch (shErr) {
+                if (shErr && shErr.name === 'AbortError') return false;
+              }
+              downloadMany(imgFiles);
+              showToast(t('docPhotoSaved'), 'ok'); return true;
+            }
+
+            if (!session?.token) { downloadMany(imgFiles); showToast(t('docPhotoSaved'), 'warn'); return true; }
+            if (isStock && !onlyIds && extraOpts.sendRiskAudit) {
+              try { await callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }); } catch {}
+            }
+
+            const ctrl = new AbortController(), upTimer = setTimeout(() => ctrl.abort(), 60000);
+            try {
+              const fd = new FormData();
+              fd.append('token', session.token);
+              fd.append('warehouse_id', currentWhId);
+              fd.append('send_as', 'PHOTO');
+              fd.append('report_title', plan.bannerTitle);
+              fd.append('report_type', plan.reportType);
+              fd.append('type_label', plan.tgTypeLine);
+              fd.append('footer_note', plan.tgFooterLine);
+              fd.append('brand_label', plan.brand);
+              if (channelId) fd.append('channel_id', channelId);
+              imgFiles.forEach((f) => fd.append('file', f, f.name));
+              const rawRes = await fetch(`${SUPABASE_URL}/functions/v1/${BOT_FUNCTION}`, {
+                method: 'POST', signal: ctrl.signal,
+                headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'x-session-token': session.token },
+                body: fd,
+              });
+              if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
+              const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
+              if (res.success) { vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true; }
+              else { downloadMany(imgFiles); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('docPhotoSaved')), 'warn'); return true; }
+            } catch { downloadMany(imgFiles); showToast(t('docPhotoSaved'), 'warn'); return true; }
+            finally { clearTimeout(upTimer); }
+          }
+
+          // ========== SMART PDF EXPORT ==========
+          const { jsPDF } = window.jspdf;
+          const ptPerPx = plan.pw / plan.stagePx;
+          const firstPageH = plan.getPageHeightPx(0);
+          const firstPhPt = firstPageH * ptPerPx;
+          const firstOrient = plan.pw > firstPhPt ? 'l' : 'p';
+          const pdf = new jsPDF({ orientation: firstOrient, unit: 'pt', format: [plan.pw, firstPhPt], compress: true });
+          const renderScale = plan.stagePx > 950 ? 1.35 : 1.5;
+
           for (let i = 0; i < plan.totalPages; i++) {
             if (plan.totalPages > 1) showToast(t('pdfProgress')(i + 1, plan.totalPages));
             await new Promise((r) => setTimeout(r, 15));
+            const pageH = plan.getPageHeightPx(i);
+            const phPt = pageH * ptPerPx;
+            const orient = plan.pw > phPt ? 'l' : 'p';
             stage.innerHTML = plan.renderPageHtml(i);
             const canvas = await window.html2canvas(stage.firstElementChild, {
               scale: renderScale, backgroundColor: '#ffffff',
-              width: plan.stagePx, height: plan.pagePxH,
-              windowWidth: plan.stagePx, windowHeight: plan.pagePxH, scrollX: 0, scrollY: 0,
+              width: plan.stagePx, height: pageH,
+              windowWidth: plan.stagePx, windowHeight: pageH, scrollX: 0, scrollY: 0,
             });
-            if (i > 0) pdf.addPage([plan.pw, plan.ph], plan.orient);
-            pdf.addImage(canvas.toDataURL('image/jpeg', 0.68), 'JPEG', 0, 0, actualW, actualH, undefined, 'FAST');
+            if (i > 0) pdf.addPage([plan.pw, phPt], orient);
+            const actualW = pdf.internal.pageSize.getWidth(), actualH = pdf.internal.pageSize.getHeight();
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.78), 'JPEG', 0, 0, actualW, actualH, undefined, 'FAST');
             canvas.width = 0; canvas.height = 0;
           }
 
@@ -6387,8 +6989,7 @@
               const fileObj = new File([blob], plan.fileName, { type: 'application/pdf' });
               if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
                 await navigator.share({ files: [fileObj], title: plan.fileName, text: plan.tgCaption });
-                vib([25, 25, 35]);
-                return true;
+                vib([25, 25, 35]); return true;
               }
             } catch (shErr) {
               if (shErr && shErr.name === 'AbortError') return false;
@@ -6402,11 +7003,12 @@
             try { await callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }); } catch {}
           }
 
-          const ctrl = new AbortController(), upTimer = setTimeout(() => ctrl.abort(), 30000);
+          const ctrl = new AbortController(), upTimer = setTimeout(() => ctrl.abort(), 60000);
           try {
             const fd = new FormData();
             fd.append('token', session.token);
             fd.append('warehouse_id', currentWhId);
+            fd.append('send_as', 'PDF');
             fd.append('report_title', plan.bannerTitle);
             fd.append('report_type', plan.reportType);
             fd.append('type_label', plan.tgTypeLine);
@@ -6428,7 +7030,7 @@
         } catch {
           showToast(t('errGeneric'), 'err');
           return false;
-        } finally { stage.innerHTML = ''; }
+        } finally { stage.innerHTML = ''; isExportingDoc = false; }
       }));
     }
 
@@ -6577,11 +7179,18 @@
       let clean = String(code || '').trim().toUpperCase();
       if (!clean) return;
       clean = clean.replace(/-(\d)$/, '-0$1');
+      const m = clean.match(/^(.+)-(\d+)$/);
+      if (!m) { showToast(t('errInvalidSlot'), 'warn'); return; }
+      const rkCode = m[1], slotNum = parseInt(m[2], 10);
+      const rackObj = (whData.racks || []).find((r) => String(r.code || '').toUpperCase() === rkCode);
+      if (!rackObj || slotNum < 1 || slotNum > Number(rackObj.cols || 6) * Number(rackObj.rows || 5)) {
+        showToast(t('errInvalidSlot'), 'warn');
+        return;
+      }
+      const normSlot = `${rackObj.code}-${slotNum < 10 ? '0' + slotNum : slotNum}`;
       closeMainModal(true);
-      const dashIdx = clean.lastIndexOf('-');
-      const rk = dashIdx > 0 ? clean.slice(0, dashIdx) : clean;
-      if ((whData.racks || []).some((r) => r.code === rk)) activeRack = rk;
-      renderMap(); openBinModal(clean);
+      activeRack = rackObj.code;
+      renderMap(); openBinModal(normSlot);
     }
 
     // ==================== ፕሪሚየም ጎን ሜኑ + የተጠቃለሉ ማዕከላት + ንጹህ Back History ====================
@@ -6775,9 +7384,16 @@
         try {
           const code = document.getElementById('oCode').value.trim().toUpperCase(), orgName = document.getElementById('oName').value.trim();
           const br = document.getElementById('oBr').value.trim(), admN = document.getElementById('oAdmN').value.trim(), admP = document.getElementById('oAdmP').value.trim();
-          if (!code || !orgName || !admN || !admP) { showToast(t('errGeneric'), 'warn'); return; }
+          if (!code || !orgName || !admN || !/^\d{4,6}$/.test(admP)) { showToast(t('errPinShort'), 'warn'); return; }
           const res = await callRpc('rpc_manage_organization', { p_token: session.token, p_action: 'CREATE', p_payload: { code, name: orgName, brand_title: orgName, first_branch_name: br || orgName, admin_name: admN, admin_pin: admP } });
-          if (res?.success) { closeMainModal(); showToast(t('savedOk'), 'ok'); } else showToast(mapRpcError(res?.error), 'err');
+          if (res?.success) {
+            if (Array.isArray(session.all_organizations)) {
+              session.all_organizations.push({ id: res.organization_id, code: res.code || code, name: res.name || orgName, is_active: true });
+              saveJson(SESSION_KEY, session);
+            }
+            closeMainModal(); showToast(t('savedOk'), 'ok');
+            loadWarehouseData(currentWhId);
+          } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
@@ -6866,7 +7482,10 @@
       await withBusy(btnEl, async () => {
         try {
           const res = await callRpc('rpc_review_adjustment', { p_token: session.token, p_adjustment_id: id, p_approve: approve });
-          if (res.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); await openAuditHubModal('APPROVALS'); }
+          if (res.success) {
+            callBot({ action: 'notify_adjustment', warehouse_id: currentWhId, adjustment_id: id }).catch(() => {});
+            showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); await openAuditHubModal('APPROVALS');
+          }
           else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
@@ -6879,7 +7498,7 @@
         try {
           const res = await callRpc('rpc_manage_warehouse', {
             p_token: session.token, p_action: 'LOCK_PERIOD',
-            p_payload: { warehouse_id: currentWhId, locked_until: dt },
+            p_payload: { warehouse_id: currentWhId, locked_until: dt, admin_override_secret: actor.secret || '' },
           });
           if (!res?.success) { showToast(mapRpcError(res?.error), 'err'); return; }
           sendAuditLog(t('auditLockTitle'), dt, t('lockStatusLocked')(dt), actor.full_name);
@@ -6895,7 +7514,7 @@
         try {
           const res = await callRpc('rpc_manage_warehouse', {
             p_token: session.token, p_action: 'UNLOCK_PERIOD',
-            p_payload: { warehouse_id: currentWhId },
+            p_payload: { warehouse_id: currentWhId, admin_override_secret: actor.secret || '' },
           });
           if (!res?.success) { showToast(mapRpcError(res?.error), 'err'); return; }
           sendAuditLog(t('auditUnlockTitle'), '', t('lockStatusOpen'), actor.full_name);
@@ -6923,20 +7542,46 @@
           <input id="bEditId" type="hidden" value="">
           <input id="bName" class="inp" placeholder="${esc(t('phBrName'))}">
           <input id="bCode" class="inp mono" placeholder="${esc(t('phBrCode'))}" style="text-transform:uppercase;">
+          <div class="grid-3">
+            <input id="bEditWin" type="number" min="0" class="inp sm mono" placeholder="${esc(t('phEditWin'))}" value="24">
+            <input id="bLowLim" type="number" min="0" class="inp sm mono" placeholder="${esc(t('phLowLim'))}" value="20">
+            <input id="bCritLim" type="number" min="0" class="inp sm mono" placeholder="${esc(t('phCritLim'))}" value="5">
+          </div>
           <button type="button" class="btn teal" id="btnSaveBranch" onclick="saveBranchNow(this)">${ico('plus', 'ic-sm')}<span>${esc(t('save'))}</span></button>
         </div>
         ${list.map((w, i) => `
-          <div class="sub-card" style="flex-direction:row;align-items:center;justify-content:space-between;">
-            <b>${esc(w.name)} <small style="color:var(--muted);">(${esc(w.code)})</small></b>
-            <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="fillBranchEdit(${i})">${ico('edit', 'ic-xs')}</button>
+          <div class="sub-card" style="flex-direction:row;align-items:center;justify-content:space-between;opacity:${w.is_active === false ? '0.55' : '1'};">
+            <div style="display:flex;flex-direction:column;min-width:0;">
+              <b>${esc(w.name)} <small style="color:var(--muted);">(${esc(w.code)})</small>${w.is_active === false ? ` <small style="color:var(--rose);">[${esc(t('stInactiveTag'))}]</small>` : ''}</b>
+              <span class="lbl-sm">⏱${Number(w.edit_window_hours ?? 24)}h · 🔸≤${Number(w.low_limit ?? 20)} · ⚠️≤${Number(w.critical_limit ?? 5)}</span>
+            </div>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="fillBranchEdit(${i})">${ico('edit', 'ic-xs')}</button>
+              ${w.id !== currentWhId ? `<button type="button" class="pdf-pill" style="height:28px;font-size:10px;color:${w.is_active === false ? 'var(--emerald)' : 'var(--rose-ink)'};" onclick="toggleBranchActive('${escJs(w.id)}',${w.is_active === false},this)">${esc(w.is_active === false ? t('stReactBtn') : t('stDeactBtn'))}</button>` : ''}
+            </div>
           </div>`).join('')}`,
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
     function fillBranchEdit(idx) {
       vib(15); const w = (whData.org_warehouses || [])[idx]; if (!w) return;
-      document.getElementById('bEditId').value = w.id; document.getElementById('bName').value = w.name;
-      document.getElementById('bCode').value = w.code; document.getElementById('bName').focus();
+      document.getElementById('bEditId').value = w.id;
+      document.getElementById('bName').value = w.name;
+      document.getElementById('bCode').value = w.code;
+      document.getElementById('bEditWin').value = String(w.edit_window_hours ?? 24);
+      document.getElementById('bLowLim').value = String(w.low_limit ?? 20);
+      document.getElementById('bCritLim').value = String(w.critical_limit ?? 5);
+      document.getElementById('bName').focus();
+    }
+
+    async function toggleBranchActive(whId, makeActive, btnEl) {
+      await withBusy(btnEl, async () => {
+        try {
+          const res = await callRpc('rpc_manage_warehouse', { p_token: session.token, p_action: 'UPSERT', p_payload: { id: whId, is_active: Boolean(makeActive) } });
+          if (res?.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); openBranchesManager(); }
+          else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
     }
 
     async function saveBranchNow(btnEl) {
@@ -6944,8 +7589,12 @@
         try {
           const editId = document.getElementById('bEditId').value.trim(), name = document.getElementById('bName').value.trim(), code = document.getElementById('bCode').value.trim().toUpperCase();
           if (!name || !code) return;
-          const payload = { organization_id: whData.warehouse?.organization_id || session?.organization?.id, name, code, brand_title: getActiveBrand() };
+          const editWin = Math.max(0, Math.floor(Number(document.getElementById('bEditWin')?.value || 24)));
+          const lowLim = Math.max(0, Math.floor(Number(document.getElementById('bLowLim')?.value || 20)));
+          const critLim = Math.min(lowLim, Math.max(0, Math.floor(Number(document.getElementById('bCritLim')?.value || 5))));
+          const payload = { organization_id: whData.warehouse?.organization_id || session?.organization?.id, name, code, edit_window_hours: editWin, low_limit: lowLim, critical_limit: critLim };
           if (editId) payload.id = editId;
+          else payload.brand_title = getActiveBrand();
           const res = await callRpc('rpc_manage_warehouse', { p_token: session.token, p_action: 'UPSERT', p_payload: payload });
           if (res?.success) { closeMainModal(); showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
@@ -7127,7 +7776,7 @@
       const isSheet = /(lamera|skr|riga|sheet|plate|cheq|ሪጋ|ላሜራ)/.test(s) || /(lamera|skr|riga|sheet|plate|ሪጋ|ላሜራ)/.test(c);
       if (m3) {
         const n1 = parseFloat(m3[1]), n2 = parseFloat(m3[2]), n3 = parseFloat(m3[3]);
-        if (isSheet || (n1 <= 6 && n2 <= 6)) {
+        if (isSheet || (n1 <= 2.5 && n2 <= 6 && n3 <= 30 && (n1 <= 2 || n2 <= 3))) {
           return { shape: 'SHEET', dims: { w: Math.round(n1 * 1000), lmm: Math.round(n2 * 1000), t: n3 }, lengthM: 1 };
         }
       }
@@ -7616,18 +8265,37 @@
           if (!document.getElementById('mainModal')?.classList.contains('open')) popOverlayHistorySafely();
           showToast(mapRpcError(res?.error), 'err'); return;
         }
-        const staff = res.staff || [], whs = whData.org_warehouses || [];
-        const staffCards = staff.map((s) => `
-          <div class="sub-card">
-            <div style="display:flex;justify-content:space-between;"><b>${esc(s.full_name)}</b><span style="color:var(--teal);font-size:10.5px;">${esc(roleLabel(s.role))}</span></div>
-            ${s.email ? `<div class="lbl-sm">${esc(s.email)}</div>` : ''}
-            <div style="display:flex;flex-wrap:wrap;gap:4px;">
-              ${whs.map((w) => {
-                const has = (s.branches || []).some((b) => b.warehouse_id === w.id);
-                return `<button type="button" class="pdf-pill" style="${has ? 'background:var(--teal);color:var(--btn-teal-clr);border-color:var(--teal);' : ''}" onclick="toggleStaffBranch('${escJs(s.id)}','${escJs(w.id)}',${has},this)">${esc(w.name)}</button>`;
-              }).join('')}
+        const staff = res.staff || [], whs = (whData.org_warehouses || []).filter((w) => w.is_active !== false);
+        cachedOrgStaff = staff;
+        const staffCards = staff.map((s, sIdx) => {
+          const isOrgAdmUser = s.role === 'ORG_ADMIN' || s.role === 'SUPER_ADMIN';
+          const isInact = s.is_active === false;
+          const isSelf = s.id === session?.user?.id;
+          const branchControls = isOrgAdmUser
+            ? `<span class="lbl-sm" style="color:var(--teal);">${esc(t('stAllBranchAdm'))}</span>`
+            : `<div style="display:flex;flex-wrap:wrap;gap:4px;">
+                ${whs.map((w) => {
+                  const br = (s.branches || []).find((b) => b.warehouse_id === w.id);
+                  const has = Boolean(br);
+                  const isBrA = br?.branch_role === 'BRANCH_ADMIN';
+                  const pillStyle = isBrA ? 'background:var(--amber);color:#000;border-color:var(--amber);' : (has ? 'background:var(--teal);color:var(--btn-teal-clr);border-color:var(--teal);' : '');
+                  return `<button type="button" class="pdf-pill" style="${pillStyle}" onclick="cycleStaffBranch('${escJs(s.id)}','${escJs(w.id)}','${has ? (isBrA ? 'BRANCH_ADMIN' : 'STAFF') : 'NONE'}',this)">${isBrA ? '★ ' : ''}${esc(w.name)}</button>`;
+                }).join('')}
+              </div>`;
+          return `
+          <div class="sub-card" style="opacity:${isInact ? '0.58' : '1'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div><b>${esc(s.full_name)}</b>${isInact ? ` <small style="color:var(--rose);">[${esc(t('stInactiveTag'))}]</small>` : ''}</div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span style="color:var(--teal);font-size:10.5px;font-weight:900;">${esc(roleLabel(s.role))}</span>
+                <button type="button" class="icon-btn" style="width:26px;height:26px;" onclick="openEditStaffModal(${sIdx})">${ico('edit', 'ic-xs')}</button>
+                ${!isSelf ? `<button type="button" class="pdf-pill" style="height:26px;font-size:10px;color:${isInact ? 'var(--emerald)' : 'var(--rose-ink)'};" onclick="toggleStaffActive('${escJs(s.id)}',${isInact},this)">${esc(isInact ? t('stReactBtn') : t('stDeactBtn'))}</button>` : ''}
+              </div>
             </div>
-          </div>`).join('');
+            ${s.email ? `<div class="lbl-sm">${esc(s.email)}</div>` : ''}
+            ${branchControls}
+          </div>`;
+        }).join('');
 
         openMainModal(t('mStaff'), `
           <div class="sub-card">
@@ -7643,27 +8311,91 @@
       }
     }
 
+    function openEditStaffModal(idx) {
+      const s = cachedOrgStaff[idx]; if (!s) return;
+      vib(16);
+      openMainModal(`${t('stEditTitle')} — ${s.full_name}`, `
+        <div class="sub-card">
+          <input id="edStName" class="inp" value="${esc(s.full_name)}" placeholder="${esc(t('phStaffName'))}">
+          <input id="edStEmail" type="email" class="inp" value="${esc(s.email || '')}" placeholder="${esc(t('emailPh'))}">
+          <div class="grid-2">
+            <input id="edStPin" class="inp mono" maxlength="6" inputmode="numeric" placeholder="${esc(t('phNewPin'))}">
+            <input id="edStPass" type="password" class="inp" placeholder="${esc(t('passPh'))}">
+          </div>
+          <span class="lbl-sm">${esc(t('chCredKeepHint'))}</span>
+        </div>`,
+        `<button type="button" class="btn muted" onclick="openStaffManager()">${esc(t('cancel'))}</button>
+         <button type="button" class="btn teal" onclick="saveEditStaff('${escJs(s.id)}',this)">${esc(t('save'))}</button>`);
+    }
+
+    async function saveEditStaff(staffId, btnEl) {
+      await withBusy(btnEl, async () => {
+        try {
+          const fullName = document.getElementById('edStName').value.trim();
+          const email = document.getElementById('edStEmail').value.trim().toLowerCase() || null;
+          const pin = document.getElementById('edStPin').value.trim();
+          const password = document.getElementById('edStPass').value || '';
+          if (!fullName) { showToast(t('errGeneric'), 'warn'); return; }
+          if (pin && !/^\d{4,6}$/.test(pin)) { showToast(t('errPinShort'), 'warn'); return; }
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast(t('errInvalidEmail'), 'warn'); return; }
+          const payload = { organization_id: whData.warehouse?.organization_id || session?.organization?.id, staff_id: staffId, full_name: fullName };
+          if (email) payload.email = email;
+          if (pin) payload.pin = pin;
+          if (password) payload.password = password;
+          const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'UPDATE', p_payload: payload });
+          if (res?.success) { showToast(t('savedOk'), 'ok'); await openStaffManager(); }
+          else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
+    async function toggleStaffActive(staffId, makeActive, btnEl) {
+      await withBusy(btnEl, async () => {
+        try {
+          const res = await callRpc('rpc_manage_staff', {
+            p_token: session.token, p_action: makeActive ? 'UPDATE' : 'DEACTIVATE',
+            p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id, staff_id: staffId, is_active: Boolean(makeActive) },
+          });
+          if (res?.success) { showToast(t('savedOk'), 'ok'); await openStaffManager(); }
+          else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
     async function addStaffMember(btnEl) {
       await withBusy(btnEl, async () => {
         try {
           const fullName = document.getElementById('stName').value.trim(), pin = document.getElementById('stPin').value.trim();
           const email = document.getElementById('stEmail').value.trim().toLowerCase() || null, password = document.getElementById('stPass').value || null;
           if (!fullName || (!pin && (!email || !password))) { showToast(t('errEmptyPin'), 'warn'); return; }
-          if (pin && !/^\d{4,6}$/.test(pin)) { showToast(t('errEmptyPin'), 'warn'); document.getElementById('stPin')?.focus(); return; }
+          if (pin && !/^\d{4,6}$/.test(pin)) { showToast(t('errPinShort'), 'warn'); document.getElementById('stPin')?.focus(); return; }
           if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast(t('errInvalidEmail'), 'warn'); document.getElementById('stEmail')?.focus(); return; }
           const res = await callRpc('rpc_manage_staff', {
             p_token: session.token, p_action: 'ADD',
             p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id, full_name: fullName, pin, email, password, role: document.getElementById('stRole').value, warehouse_ids: [currentWhId] },
           });
-          if (res?.success) { showToast(t('savedOk'), 'ok'); await openStaffManager(); } else showToast(mapRpcError(res?.error), 'err');
+          if (res?.success) {
+            showToast(res.generated_pin ? t('errPinAutoGen')(res.generated_pin) : t('savedOk'), 'ok');
+            await openStaffManager();
+          } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
 
-    async function toggleStaffBranch(userId, warehouseId, currentlyHas, btnEl = null) {
+    async function cycleStaffBranch(userId, warehouseId, curState, btnEl = null) {
+      // Cycle: NONE -> STAFF -> BRANCH_ADMIN -> NONE
       await withBusy(btnEl, async () => {
-        try { const res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: currentlyHas ? 'REVOKE' : 'GRANT', p_payload: { user_id: userId, warehouse_id: warehouseId } }); if (res.success) await openStaffManager(); else showToast(mapRpcError(res?.error), 'err'); }
-        catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+        try {
+          let res;
+          if (curState === 'NONE') {
+            res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'GRANT', p_payload: { user_id: userId, warehouse_id: warehouseId, branch_role: 'STAFF' } });
+          } else if (curState === 'STAFF') {
+            res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'GRANT', p_payload: { user_id: userId, warehouse_id: warehouseId, branch_role: 'BRANCH_ADMIN' } });
+          } else {
+            res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'REVOKE', p_payload: { user_id: userId, warehouse_id: warehouseId } });
+          }
+          if (res?.success) await openStaffManager(); else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
 
@@ -7677,21 +8409,31 @@
           showToast(mapRpcError(res?.error), 'err'); return;
         }
         const channels = res.channels || [], whs = whData.org_warehouses || [];
-        cachedChannels = channels.filter((c) => !c.warehouse_id || c.warehouse_id === currentWhId);
+        cachedAllChannels = channels;
+        cachedChannels = channels.filter((c) => c.is_active !== false && (!c.warehouse_id || c.warehouse_id === currentWhId));
 
-        const cards = channels.map((c) => `
-          <div class="sub-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><b>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}</b><span style="font-size:10px;color:var(--muted);">${esc(c.warehouse_name || t('chAllBranches'))}</span></div>
+        const cards = channels.map((c, cIdx) => {
+          const isPaused = c.is_active === false;
+          return `
+          <div class="sub-card" style="opacity:${isPaused ? '0.58' : '1'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}${isPaused ? ` <small style="color:var(--amber);">[${esc(t('chInactiveTag'))}]</small>` : ''}</b>
+              <span style="font-size:10px;color:var(--muted);">${esc(c.warehouse_name || t('chAllBranches'))}</span>
+            </div>
             <div style="font-size:11px;color:var(--primary);word-break:break-all;">${esc(c.target_address)}</div>
-            <div style="display:flex;gap:5px;">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="pdf-pill" onclick="fillChannelEdit(${cIdx})">${ico('edit', 'ic-xs')}</button>
+              <button type="button" class="pdf-pill" style="color:${isPaused ? 'var(--emerald)' : 'var(--amber)'};" onclick="toggleNotifChannel('${escJs(c.id)}',this)">${esc(isPaused ? t('chResumeBtn') : t('chPauseBtn'))}</button>
               <button type="button" class="pdf-pill" onclick="testNotifChannel('${escJs(c.id)}',this)">${esc(t('testBtn'))}</button>
               ${c.channel_type === 'TELEGRAM' ? `<button type="button" class="pdf-pill" style="border-color:var(--teal);color:var(--teal);" onclick="linkTelegramWebhook('${escJs(c.id)}',false,this)">${esc(t('webhookBtn'))}</button>` : ''}
               <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="confirmDeleteChannel('${escJs(c.id)}','${escJs(c.label)}')">${esc(t('del'))}</button>
             </div>
-          </div>`).join('');
+          </div>`;
+        }).join('');
 
         openMainModal(t('mChannels'), `
           <div class="sub-card">
+            <input id="chEditId" type="hidden" value="">
             <div class="grid-2">
               <select id="chType" class="sel" onchange="onChTypeChange()">
                 <option value="TELEGRAM">${esc(t('chTg'))}</option><option value="WHATSAPP">${esc(t('chWa'))}</option>
@@ -7707,6 +8449,7 @@
             <input id="chCred1" class="inp" placeholder="${esc(t('phChCred1'))}">
             <input id="chCred2" class="inp" style="display:none;" placeholder="${esc(t('phChCred2'))}">
             <input id="chCred3" class="inp" style="display:none;" placeholder="${esc(t('phChCred3'))}">
+            <span id="chCredHint" class="lbl-sm" style="display:none;color:var(--teal);">${esc(t('chCredKeepHint'))}</span>
             <span class="lbl-sm">${esc(t('evLbl'))}</span>
             <div class="ev-grid">
               <label class="chk-row"><input type="checkbox" class="ch-ev" value="GRN" checked><span>${esc(t('evGrn'))}</span></label>
@@ -7723,6 +8466,39 @@
       }
     }
 
+    function fillChannelEdit(idx) {
+      const c = cachedAllChannels[idx]; if (!c) return;
+      vib(15);
+      document.getElementById('chEditId').value = c.id;
+      document.getElementById('chType').value = c.channel_type || 'TELEGRAM';
+      document.getElementById('chWh').value = c.warehouse_id || '';
+      document.getElementById('chLabel').value = c.label || '';
+      document.getElementById('chTarget').value = c.target_address || '';
+      document.getElementById('chCred1').value = '';
+      document.getElementById('chCred2').value = '';
+      document.getElementById('chCred3').value = '';
+      const hint = document.getElementById('chCredHint');
+      if (hint) hint.style.display = 'block';
+      onChTypeChange();
+      const evs = Array.isArray(c.events) ? c.events.map((x) => String(x).toUpperCase()) : [];
+      const hasAll = !evs.length || evs.includes('ALL');
+      document.querySelectorAll('.ch-ev').forEach((el) => {
+        const v = el.value.toUpperCase();
+        el.checked = hasAll || evs.includes(v) || (v === 'RISK' && evs.includes('LOW_STOCK')) || (v === 'AUDIT' && evs.includes('ADJ_APPROVAL'));
+      });
+      document.getElementById('chLabel')?.focus();
+    }
+
+    async function toggleNotifChannel(channelId, btnEl) {
+      await withBusy(btnEl, async () => {
+        try {
+          const res = await callRpc('rpc_manage_notification_channels', { p_token: session.token, p_action: 'TOGGLE', p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id, channel_id: channelId } });
+          if (res?.success) { showToast(t('savedOk'), 'ok'); await openChannelsManager(); }
+          else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
     function onChTypeChange() {
       const tp = document.getElementById('chType').value;
       document.getElementById('chCred2').style.display = (tp === 'WHATSAPP' || tp === 'SMS' || tp === 'EMAIL') ? 'block' : 'none';
@@ -7732,15 +8508,19 @@
     async function saveNotifChannel(btnEl) {
       await withBusy(btnEl, async () => {
         try {
+          const editId = document.getElementById('chEditId')?.value.trim() || '';
           const tp = document.getElementById('chType').value, target = document.getElementById('chTarget').value.trim();
           if (!target) { showToast(t('errGeneric'), 'err'); return; }
           if (tp === 'WEBHOOK' && !/^https?:\/\//i.test(target)) { showToast('https://...', 'err'); return; }
           const c1 = document.getElementById('chCred1').value.trim(), c2 = document.getElementById('chCred2').value.trim(), c3 = document.getElementById('chCred3').value.trim();
           const events = Array.from(document.querySelectorAll('.ch-ev:checked')).map((el) => el.value);
-          const creds = tp === 'TELEGRAM' ? { bot_token: c1 } : tp === 'WHATSAPP' ? { access_token: c1, phone_number_id: c2 } : tp === 'EMAIL' ? { api_key: c1, from_email: c2 } : tp === 'SMS' ? { api_key: c1, sender_id: c2, api_url: c3 } : { api_key: c1 };
+          const rawCreds = tp === 'TELEGRAM' ? { bot_token: c1 } : tp === 'WHATSAPP' ? { access_token: c1, phone_number_id: c2 } : tp === 'EMAIL' ? { api_key: c1, from_email: c2 } : tp === 'SMS' ? { api_key: c1, sender_id: c2, api_url: c3 } : { api_key: c1 };
+          const creds = {};
+          Object.entries(rawCreds).forEach(([k, v]) => { if (v) creds[k] = v; });
+          const payload = { organization_id: whData.warehouse?.organization_id || session?.organization?.id, warehouse_id: document.getElementById('chWh').value || null, channel_type: tp, label: document.getElementById('chLabel').value.trim() || chTypeLabel(tp), target_address: target, credentials: creds, events: events.length ? events : ['ALL'] };
+          if (editId) payload.channel_id = editId;
           const res = await callRpc('rpc_manage_notification_channels', {
-            p_token: session.token, p_action: 'UPSERT',
-            p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id, warehouse_id: document.getElementById('chWh').value || null, channel_type: tp, label: document.getElementById('chLabel').value.trim() || chTypeLabel(tp), target_address: target, credentials: creds, events: events.length ? events : ['ALL'] },
+            p_token: session.token, p_action: 'UPSERT', p_payload: payload,
           });
           if (res?.success) {
             if (tp === 'TELEGRAM' && res.channel_id) await linkTelegramWebhook(res.channel_id, true);
@@ -7817,8 +8597,25 @@
         try {
           const raw = document.getElementById('bulkItemsTxt').value.trim(); if (!raw) return;
           let curCat = ''; const rows = [];
+          const splitBulkLine = (ln) => {
+            if (ln.includes('\t')) return ln.split('\t').map((s) => s.trim());
+            const out = []; let cur = '', inQ = false;
+            for (let i = 0; i < ln.length; i++) {
+              const ch = ln[i];
+              if (ch === '"') { inQ = !inQ; continue; }
+              if (ch === ',' && !inQ) {
+                // Keep comma inside thousand-formatted numbers like "1,200" or "12,500"
+                const prevDigit = /\d$/.test(cur);
+                const nextThree = /^\d{3}(?:\D|$)/.test(ln.slice(i + 1));
+                if (prevDigit && nextThree && !/^\d+$/.test(cur.trim()) === false) { cur += ch; continue; }
+                out.push(cur.trim()); cur = '';
+              } else cur += ch;
+            }
+            out.push(cur.trim());
+            return out;
+          };
           raw.split(/\r?\n/).forEach((line) => {
-            const parts = (line.includes('\t') ? line.split('\t') : line.split(',')).map((s) => s.trim());
+            const parts = splitBulkLine(line);
             const c0 = parts[0] || '', c1 = parts[1] || '', c2 = parts[2] || '';
             if (!c0 && !c1 && !c2) return;
             if (/^(የዕቃ|item|category|ካቴጎሪ)/i.test(c0) && /^(መነሻ|open)/i.test(c1)) return;
@@ -7897,7 +8694,7 @@
     function openOwnPinModal() {
       openMainModal(t('mPin'), `
         <div class="inp-eye-wrap">
-          <input id="pOld" type="password" class="inp mono" maxlength="6" inputmode="numeric" placeholder="${esc(t('phOldPin'))}">
+          <input id="pOld" type="password" class="inp" placeholder="${esc(t('phOldPinOrPass'))}">
           <button type="button" id="btnPOldEye" class="eye-btn" onclick="toggleSecretVisibility('pOld','btnPOldEye')">${ico('eye', 'ic-sm')}</button>
         </div>
         <div class="inp-eye-wrap">
@@ -8101,6 +8898,7 @@
       document.getElementById('inpMapSearch').placeholder = t('mapSearchPh');
       document.getElementById('btnPdfClear').textContent = t('pdfClear');
       document.getElementById('btnPdfText').textContent = t('txtShareBtn');
+      const bPhoto = document.getElementById('btnPdfPhoto'); if (bPhoto) bPhoto.innerHTML = `${ico('image', 'ic-xs')}<span>${esc(t('pdfPhotoBtn'))}</span>`;
       document.getElementById('btnPdfDownload').textContent = t('pdfDown');
       document.getElementById('btnPdfShare').textContent = t('pdfShare');
     }

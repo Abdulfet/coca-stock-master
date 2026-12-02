@@ -79,7 +79,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Cache-first for static PDF/Canvas CDN libraries
   if (req.url.includes('cdnjs.cloudflare.com')) {
     e.respondWith(
       caches.match(req).then((hit) =>
@@ -98,7 +97,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Network-first with 4s timeout fallback for app shell
   e.respondWith(
     fetchWithTimeout(req, { cache: 'no-store' }, NETWORK_TIMEOUT_MS)
       .then((res) => {
