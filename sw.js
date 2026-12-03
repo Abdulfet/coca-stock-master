@@ -1,10 +1,11 @@
-const CACHE = 'erp-shell-v23-2';
+const CACHE = 'erp-shell-v23-3';
 const FAST_FALLBACK_MS = 4500;
+const CORE_TIMEOUT_MS = 10000;
+const OPTIONAL_TIMEOUT_MS = 6000;
 const CDN_TIMEOUT_MS = 12000;
+const NET_TIMEOUT_MS = 15000;
 
-const SHELL_ASSETS = [
-  './',
-  './index.html',
+const OPTIONAL_SHELL_ASSETS = [
   './manifest.json',
   './icon.svg',
   './icon-192.png',
@@ -40,20 +41,34 @@ function fetchWithTimeout(req, init, timeoutMs) {
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE).then(async (cache) => {
-      await Promise.all(
-        SHELL_ASSETS.map(async (u) => {
-          const res = await fetch(u, { cache: 'no-store' });
-          if (!res || !res.ok) throw new Error(`SHELL_FETCH_FAILED:${u}`);
-          await cache.put(u, res);
-        })
-      );
-      await Promise.all(
-        CDN_ASSETS.map((u) =>
+      const indexRes = await fetchWithTimeout('./index.html', { cache: 'no-store' }, CORE_TIMEOUT_MS);
+      if (!indexRes || !indexRes.ok) throw new Error('SHELL_FETCH_FAILED:./index.html');
+      await cache.put('./index.html', indexRes.clone());
+
+      try {
+        const rootRes = await fetchWithTimeout('./', { cache: 'no-store' }, CORE_TIMEOUT_MS);
+        if (rootRes && rootRes.ok) {
+          await cache.put('./', rootRes);
+        } else {
+          await cache.put('./', indexRes.clone());
+        }
+      } catch {
+        await cache.put('./', indexRes.clone());
+      }
+
+      await Promise.all([
+        ...OPTIONAL_SHELL_ASSETS.map((u) =>
+          fetchWithTimeout(u, { cache: 'no-store' }, OPTIONAL_TIMEOUT_MS)
+            .then((r) => (r && r.ok ? cache.put(u, r) : null))
+            .catch(() => {})
+        ),
+        ...CDN_ASSETS.map((u) =>
           fetchWithTimeout(u, {}, CDN_TIMEOUT_MS)
             .then((r) => (r && r.ok ? cache.put(u, r) : null))
             .catch(() => {})
-        )
-      );
+        ),
+      ]);
+
       await self.skipWaiting();
     })
   );
@@ -84,7 +99,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.hostname.includes('supabase.co') || url.pathname.includes('/voice/')) {
+  if (
+    url.hostname.includes('supabase.co') ||
+    url.pathname.includes('/voice/') ||
+    url.pathname.endsWith('/sw.js')
+  ) {
     return;
   }
 
@@ -110,33 +129,33 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith(
     (async () => {
-      const netPromise = fetch(req, { cache: 'no-store' }).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      });
+      const netPromise = fetchWithTimeout(req, { cache: 'no-store' }, NET_TIMEOUT_MS)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => null);
 
       const cached = await caches.match(req, { ignoreSearch: true });
       if (cached) {
         let timer;
         const raced = await Promise.race([
-          netPromise.catch(() => null),
+          netPromise,
           new Promise((resolve) => {
             timer = setTimeout(() => resolve(null), FAST_FALLBACK_MS);
           }),
         ]);
         clearTimeout(timer);
         if (raced && raced.ok) return raced;
-        e.waitUntil(netPromise.catch(() => {}));
+        e.waitUntil(netPromise);
         return cached;
       }
 
-      try {
-        const res = await netPromise;
-        if (res) return res;
-      } catch {}
+      const res = await netPromise;
+      if (res) return res;
 
       if (req.mode === 'navigate') {
         const fallback = await caches.match('./index.html');
