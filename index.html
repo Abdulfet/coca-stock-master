@@ -87,7 +87,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
-    input, select, textarea { user-select: auto; }
+    input, select, textarea { user-select: text; -webkit-user-select: text; }
     html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); overflow: hidden; transition: background 0.18s ease, color 0.18s ease; }
     button { transition: transform 0.08s ease, opacity 0.12s ease; }
     button:active:not(:disabled) { transform: scale(0.96); }
@@ -568,6 +568,7 @@
     .modal-card { width: 100%; max-width: 440px; max-height: 90vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 20px 44px var(--shadow); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 900; color: var(--teal); }
     .modal-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .modal-body > * { flex-shrink: 0; }
     .modal-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding-top: 6px; border-top: 1px solid var(--border); }
     .btn { height: 40px; border-radius: 10px; border: none; font-size: 12px; font-weight: 900; cursor: pointer; padding: 0 12px; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn.teal { background: var(--teal); color: var(--btn-teal-clr); }
@@ -620,7 +621,11 @@
     .doc-prev-viewport { width: 100%; height: 215px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; position: relative; }
     .doc-prev-frame { transform-origin: top center; box-shadow: 0 8px 22px rgba(0,0,0,0.45); border-radius: 3px; overflow: hidden; flex-shrink: 0; pointer-events: none; }
     .doc-deliv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .doc-ready-box { background: var(--alert-ok-bg); border: 1.5px solid var(--emerald); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .doc-ready-box { background: var(--alert-ok-bg); border: 1.5px solid var(--emerald); border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .inp-paste-row { display: flex; gap: 4px; align-items: center; }
+    .inp-paste-row .inp { flex: 1; min-width: 0; }
+    .paste-btn { height: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--teal); font-size: 10.5px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .edit-banner { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 8px; background: var(--alert-warn-bg); border: 1px solid var(--alert-warn-brd); color: var(--alert-warn-clr); font-size: 10.5px; font-weight: 900; }
     .doc-ready-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 900; color: var(--alert-ok-clr); }
     .doc-ready-meta { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 800; color: var(--muted); }
     .ev-tag-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
@@ -696,7 +701,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.2</span>
+          <span class="ver-pill">v23.3</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -730,11 +735,11 @@
 
     <!-- ገጽ 1: መመዝገቢያ -->
     <section id="viewEntry" class="view active">
-      <div class="seg">
+      <div id="entryModeSeg" class="seg">
         <button type="button" id="btnModeOut" class="seg-btn out" onclick="setEntryMode('OUT')"></button>
         <button type="button" id="btnModeIn" class="seg-btn" onclick="setEntryMode('IN')"></button>
       </div>
-      <div class="card">
+      <div id="entryFormCard" class="card">
         <div id="entryOutForm">
           <div id="outMainRow" class="grid-3">
             <div class="doc-combo">
@@ -757,7 +762,7 @@
         <datalist id="recentPartiesList"></datalist>
       </div>
 
-      <div class="quick-row">
+      <div id="entryQuickRow" class="quick-row">
         <div class="search-wrap">
           <input type="text" id="inpSearch" class="inp" autocomplete="off" oninput="onSearchInput(this)" onkeydown="if(event.key==='Enter') quickAdd()">
           <button type="button" id="btnClearSearch" class="search-clr" onclick="clearSearchBox()"></button>
@@ -1050,7 +1055,7 @@
 
     const DEFAULT_SHEET_STOCK = {
       mode: 'MOBILE', widthMm: 210, heightMm: 315, fontSizePx: 11, bold: true, italic: false, wrap: false,
-      stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 5,
+      stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 6, numAlign: 'center', numPadX: 5,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin', adjColMode: 'AUTO',
       colPx: { item: 185, open: 150, inq: 150, outq: 150, adj: 110, bal: 155 },
       colStyles: {},
@@ -1059,7 +1064,7 @@
 
     const DEFAULT_SHEET_DAILY = {
       mode: 'MOBILE', widthMm: 210, heightMm: 315, fontSizePx: 11, bold: true, italic: false, wrap: false,
-      stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 8, numAlign: 'center', numPadX: 4,
+      stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 6, numAlign: 'center', numPadX: 4,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin',
       colPx: { doc: 75, item: 150, open: 78, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 82, rec: 96 },
       colStyles: {},
@@ -1086,7 +1091,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.2) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.3) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1193,7 +1198,7 @@
         pdfCapStockClean: 'ዜሮ የሆኑ እቃዎች ተጣርተው እንቅስቃሴ ያላቸው ብቻ ተዘጋጅተዋል!',
         pdfCapDailyDone: 'ሪፖርቱ በተሟላ ሁኔታ ተዘጋጅቶ ቀርቧል!',
         pdfSignPrep: 'ያዘጋጀው፦', pdfSignApp: 'ያረጋገጠው፦',
-        pdfProgress: (i, tot) => `ፒዲኤፍ በመዘጋጀት ላይ (${i}/${tot})...`,
+        pdfProgress: (i, tot) => `ፒዲኤፍ በመዘጋጀት ላይ (${i}/${tot})...`, photoProgress: (i, tot) => `ፎቶ በመዘጋጀት ላይ (${i}/${tot})...`,
         mOrgHub: 'ድርጅት', mOrgBrandTab: 'ስም እና መግለጫ', mOrgListTab: 'ድርጅቶች',
         mBranches: 'ቅርንጫፎች', mStaff: 'ሰራተኞች', mChannels: 'መልዕክቶች',
         mCatalog: 'ዕቃዎች', mRacks: 'መደርደሪያዎች',
@@ -1246,7 +1251,7 @@
         pdfChkSign: 'የፊርማ መስመር አሳይ', pdfChkOpen: 'መነሻ ብዛት አሳይ', pdfChkParty: 'ደንበኛ / አቅራቢ አሳይ',
         pdfChkRef: 'ፓድ / ታርጋ አሳይ', pdfChkDate: 'ቀን አሳይ', pdfChkRec: 'መዝጋቢ አሳይ', docRecordedBy: 'መዝጋቢ', pdfChkZero: 'ቀድሞ ዜሮ የቆዩትንም በስቶክ አሳይ',
         pdfChkIncOpen: 'በዕለታዊ ላይ መነሻን አሳይ',
-        quickNewTitle: 'አዲስ ዕቃ መዝግብ', quickNewAsk: (n) => `«${n}» በዝርዝር ውስጥ የለም። መነሻ ብዛቱን አስገብተው ይመዝግቡት፦`,
+        quickNewTitle: 'አዲስ ዕቃ መዝግብ', quickNewAsk: (n) => `«${n}» በዝርዝር ውስጥ የለም። ካቴጎሪውን አረጋግጠው መነሻ ብዛት ያስገቡ፦`, quickNewInAsk: (n, q) => `«${n}» በዝርዝር ውስጥ የለም። ካቴጎሪውን አረጋግጠው ይመዝግቡት — የገቢ ብዛቱ (+${q}) ወደ ቅርጫት ይገባል፦`,
         quickMultiHint: (n) => `${n} ተመሳሳይ ዕቃዎች አሉ — ትክክለኛውን ከዝርዝሩ ይንኩ`,
         bulkTitle: 'በጅምላ አስገባ', bulkHint: 'ከሠንጠረዥ አምድ A እና B ን ኮፒ አድርገው ይለጥፉ',
         bulkBtn: 'በጅምላ አስገባ', bulkDone: (n) => `${n} አዳዲስ ዕቃዎች ገብተዋል`,
@@ -1360,7 +1365,7 @@
         adjVoidTitle: 'ማስተካከያ ሰርዝ',
         phOldPinOrPass: 'የአሁኑ ፒን ወይም የይለፍ ቃል',
         errPinAutoGen: (p) => `ሰራተኛው ተመዝግቧል — ፒን: ${p}`,
-        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ'
+        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ'
       },
       en: {
         defaultBrand: 'Warehouse', defaultSub: 'Modern Inventory System', gateTitle: 'Sign In', gateSub: 'Warehouse Stock Control',
@@ -1379,7 +1384,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.2) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.3) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1486,7 +1491,7 @@
         pdfCapStockClean: 'Zero-stock inactive items filtered out — active stock only!',
         pdfCapDailyDone: 'Report generated and ready!',
         pdfSignPrep: 'Prepared by:', pdfSignApp: 'Approved by:',
-        pdfProgress: (i, tot) => `Rendering PDF (${i}/${tot})...`,
+        pdfProgress: (i, tot) => `Rendering PDF (${i}/${tot})...`, photoProgress: (i, tot) => `Rendering Photo (${i}/${tot})...`,
         mOrgHub: 'Organization', mOrgBrandTab: 'Name & Tagline', mOrgListTab: 'Organizations',
         mBranches: 'Branches', mStaff: 'Staff', mChannels: 'Messages',
         mCatalog: 'Items', mRacks: 'Racks',
@@ -1539,7 +1544,7 @@
         pdfChkSign: 'Show Signature Line', pdfChkOpen: 'Show Opening Qty', pdfChkParty: 'Show Party / Customer',
         pdfChkRef: 'Show Pad / Plate', pdfChkDate: 'Show Date', pdfChkRec: 'Show Recorded By', docRecordedBy: 'Recorded By', pdfChkZero: 'Include Old Zero-Stock Items',
         pdfChkIncOpen: 'Include OPENING rows in Daily',
-        quickNewTitle: 'Register New Item', quickNewAsk: (n) => `"${n}" is not in catalog. Enter opening stock to register it:`,
+        quickNewTitle: 'Register New Item', quickNewAsk: (n) => `"${n}" is not in catalog. Verify category and opening balance:`, quickNewInAsk: (n, q) => `"${n}" is not in catalog. Verify category to register — your receive qty (+${q}) will be added to basket:`,
         quickMultiHint: (n) => `${n} matching items — tap the exact one from the list`,
         bulkTitle: 'Bulk Import', bulkHint: 'Copy Columns A & B from spreadsheet and paste here',
         bulkBtn: 'Bulk Import', bulkDone: (n) => `Imported ${n} new items`,
@@ -1653,7 +1658,7 @@
         adjVoidTitle: 'Void Adjustment',
         phOldPinOrPass: 'Current PIN or Password',
         errPinAutoGen: (p) => `Staff created — Generated PIN: ${p}`,
-        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram'
+        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override'
       }
     };
 
@@ -1716,7 +1721,8 @@
     let whData = EMPTY_WH_DATA();
     let cachedChannels = [];
     let entryMode = 'OUT';
-    let serverDateEt = '';
+    let serverClockOffsetMs = 0;
+    let chShowAllBranches = false;
     let dailyLoadAll = false;
     let isExportingDoc = false;
     let cachedAllChannels = [];
@@ -2486,8 +2492,36 @@
       }
     };
 
+    function isOrgAdminNow() {
+      const role = session?.user?.role;
+      return Boolean(whData?.is_org_admin || role === 'SUPER_ADMIN' || role === 'ORG_ADMIN');
+    }
+
     function isBranchAdminNow() {
-      return Boolean(whData?.is_branch_admin || whData?.is_org_admin || session?.user?.role === 'SUPER_ADMIN');
+      return Boolean(whData?.is_branch_admin || isOrgAdminNow());
+    }
+
+    function canViewStockPeriodTab(tabKey) {
+      if (isBranchAdminNow()) return true;
+      if (tabKey === 'DAILY' || tabKey === 'WEEK') return true;
+      if (tabKey === 'LAST_WEEK') return hasPerm('send_stock_last_week', false);
+      if (tabKey === 'MONTH') return hasPerm('send_stock_month', false);
+      if (tabKey === 'ALL') return hasPerm('send_stock_all', false);
+      return false;
+    }
+
+    function isLiveWeeklyBalOnlyLocked() {
+      return !isBranchAdminNow() && sheetTab === 'WEEK' && !hasPerm('send_stock_week') && hasPerm('send_stock_bal_only', false);
+    }
+
+    function canExportActiveTab() {
+      if (isBranchAdminNow()) return true;
+      if (sheetTab === 'DAILY') return hasPerm('send_daily_today', false) || hasPerm('send_daily_full', false) || hasPerm('send_daily_selected', false);
+      if (sheetTab === 'WEEK') return hasPerm('send_stock_week', false) || hasPerm('send_stock_bal_only', false);
+      if (sheetTab === 'LAST_WEEK') return hasPerm('send_stock_last_week', false);
+      if (sheetTab === 'MONTH') return hasPerm('send_stock_month', false);
+      if (sheetTab === 'ALL') return hasPerm('send_stock_all', false);
+      return false;
     }
 
     function hasPerm(permKey, fallback = true) {
@@ -2568,20 +2602,32 @@
 
     function applyLivePermissionUi() {
       const canOut = hasPerm('can_out'), canIn = hasPerm('can_in'), canVoid = hasPerm('can_void');
+      const canAnyEntry = canOut || canIn;
+      const seg = document.getElementById('entryModeSeg'), formCard = document.getElementById('entryFormCard');
+      const qRow = document.getElementById('entryQuickRow'), qQty = document.getElementById('inpQuickQty'), btnQa = document.getElementById('btnQuickAdd');
       const bOut = document.getElementById('btnModeOut'), bIn = document.getElementById('btnModeIn'), bVoid = document.getElementById('btnVoidMini');
-      if (bOut) { bOut.disabled = !canOut; bOut.style.opacity = canOut ? '' : '0.4'; }
-      if (bIn) { bIn.disabled = !canIn; bIn.style.opacity = canIn ? '' : '0.4'; }
+      if (seg) seg.style.display = canAnyEntry ? 'flex' : 'none';
+      if (formCard) formCard.style.display = canAnyEntry ? 'block' : 'none';
+      if (bOut) { bOut.style.display = canOut ? 'inline-flex' : 'none'; bOut.disabled = !canOut; }
+      if (bIn) { bIn.style.display = canIn ? 'inline-flex' : 'none'; bIn.disabled = !canIn; }
       if (bVoid) bVoid.style.display = canVoid ? 'inline-flex' : 'none';
+      if (qQty) qQty.style.display = canAnyEntry ? '' : 'none';
+      if (btnQa) { btnQa.style.display = canAnyEntry ? 'inline-flex' : 'none'; btnQa.disabled = !canAnyEntry; }
+      if (qRow) qRow.style.gridTemplateColumns = canAnyEntry ? '1fr 68px 40px' : '1fr';
       if (entryMode === 'OUT' && !canOut && canIn) setEntryMode('IN');
       else if (entryMode === 'IN' && !canIn && canOut) setEntryMode('OUT');
-      const canTally = hasPerm('can_tally'), canViewRep = hasPerm('can_view_reports');
+
+      const canTally = hasPerm('can_tally'), canViewRep = hasPerm('can_view_reports'), canMap = hasPerm('can_map');
       const navT = document.getElementById('navTally'), navS = document.getElementById('navSheet');
       if (navT) navT.style.display = canTally ? '' : 'none';
       if (navS) navS.style.display = canViewRep ? '' : 'none';
       const btnT = document.getElementById('btnSendToTally');
       if (btnT) btnT.style.display = canTally ? 'inline-flex' : 'none';
-      const btnQa = document.getElementById('btnQuickAdd');
-      if (btnQa) btnQa.disabled = !canOut && !canIn;
+      const btnBulk = document.getElementById('btnBulkMap');
+      if (btnBulk) btnBulk.style.display = canMap ? 'inline-flex' : 'none';
+      if (!canMap && bulkMapMode) toggleBulkMap();
+      if (!canViewStockPeriodTab(sheetTab)) sheetTab = 'DAILY';
+      if (tallyTab === 'AUDIT' && !hasPerm('can_adjust_request')) { tallyTab = 'FREE'; saveTallyState(); }
       if (currentView === 'tally' && !canTally) switchView('entry', false);
       if (currentView === 'sheet' && !canViewRep) switchView('entry', false);
     }
@@ -2632,6 +2678,13 @@
       if (c === 'PIN_OR_EMAIL_REQUIRED') return t('errEmptyPin');
       if (c === 'DUPLICATE_CONFLICT') return t('errDupDoc');
       if (c === 'INSUFFICIENT_STOCK_IN_CHAIN') return t('errStock');
+      if (c === 'CATEGORY_EXISTS') return t('errCatExists');
+      if (c === 'CATEGORY_NOT_EMPTY') return t('errCatNotEmpty');
+      if (c === 'CANNOT_DEACTIVATE_LAST_BRANCH') return t('errLastBranch');
+      if (c === 'DUPLICATE_RACK_CODE') return t('errDupRack');
+      if (c === 'INVALID_ITEM') return t('errInvalidItem');
+      if (c === 'TOO_MANY_PHOTOS') return t('errTooManyPhotos');
+      if (c === 'INVALID_INPUT' || c === 'EMPTY_CATEGORY' || c === 'INVALID_CATEGORY' || c === 'MISSING_FIELDS' || c === 'INVALID_MULTIPART' || c === 'INVALID_REPORT_TYPE' || c === 'EMPTY_DOCUMENT' || c === 'BALANCE_OVERFLOW') return t('errInvalidInput');
       if (c === 'PERMISSION_DENIED') return t('errPermDenied');
       if (c === 'ADMIN_ONLY' || c === 'ADMIN_ONLY_DELETE' || c === 'ADMIN_ONLY_UNVOID' || c === 'ADMIN_ONLY_VOID' || c === 'ORG_ADMIN_ONLY' || c === 'SUPER_ADMIN_ONLY' || c === 'FORBIDDEN') return t('authVerifyAdminMsg');
       return c || t('errGeneric');
@@ -2690,7 +2743,7 @@
       try {
         const res = await callRpc('rpc_manage_notification_channels', {
           p_token: session.token, p_action: 'LIST',
-          p_payload: { organization_id: whData.warehouse.organization_id },
+          p_payload: { organization_id: whData.warehouse.organization_id, warehouse_id: reqWh },
         });
         if (reqWh !== currentWhId) return;
         if (res?.success) cachedChannels = (res.channels || []).filter((c) => c.is_active !== false && (!c.warehouse_id || c.warehouse_id === reqWh));
@@ -2727,7 +2780,7 @@
       else pill.style.display = 'none';
     }
 
-    async function syncOfflineQueue(onlyJobId = null) {
+    async function syncOfflineQueue(onlyJobId = null, overrideSecret = null) {
       if (isSyncingQueue || !navigator.onLine || !session?.token) return;
       const myJobs = getMyOfflineQueue().filter((j) => !onlyJobId || j.id === onlyJobId);
       if (!myJobs.length) return;
@@ -2737,20 +2790,24 @@
         for (const job of myJobs) {
           if (!session?.token) break;
           try {
-            const r = await callRpc('rpc_post_document', { ...job.params, p_token: session.token }, 15000);
+            const rpcArgs = { ...job.params, p_token: session.token };
+            if (onlyJobId && overrideSecret) rpcArgs.p_admin_override_pin = overrideSecret;
+            const r = await callRpc('rpc_post_document', rpcArgs, 15000);
             if (r && r.success) {
               synced++;
               saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== job.id));
-              if (job.params.p_doc_type === 'IN' && r.document_id && !r.idempotent_replay && hasPerm('send_grn')) {
+              if (job.params.p_doc_type === 'IN' && r.document_id && !r.idempotent_replay) {
                 callBot({ action: 'send_grn', warehouse_id: job.params.p_warehouse_id, document_id: r.document_id }).catch(() => {});
               }
             } else {
-              const errMsg = r?.duplicate_blocked ? t('dupTitle') : mapRpcError(r?.error || 'FAILED');
-              saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: errMsg } : x));
+              const isDup = Boolean(r?.duplicate_blocked);
+              const errMsg = isDup ? (overrideSecret ? t('authVerifyWrong') : t('dupTitle')) : mapRpcError(r?.error || 'FAILED');
+              saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: errMsg, is_duplicate: isDup, existing_doc: r?.existing_doc || null } : x));
             }
           } catch (e) {
             if (String(e?.message).includes('UNAUTHORIZED') || !session?.token) break;
-            saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: String(e?.message || 'NETWORK') } : x));
+            const friendlyErr = isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message);
+            saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: friendlyErr } : x));
           }
         }
       } finally {
@@ -2780,8 +2837,9 @@
             </div>
             ${j.last_error ? `<div style="font-size:10.5px;color:var(--rose);font-weight:900;">${esc(j.last_error)}</div>` : ''}
             ${canEditDoc && j.last_error ? `<div style="display:flex;gap:4px;"><input type="text" id="offDoc_${esc(j.id)}" class="inp sm mono" value="${esc(p.p_doc_no || '')}" placeholder="${esc(t('offEditDocPh'))}"><button type="button" class="pdf-pill" onclick="updateOfflineJobDocNo('${escJs(j.id)}')">${esc(t('save'))}</button></div>` : ''}
-            <div style="display:flex;gap:5px;">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button type="button" class="pdf-pill" style="border-color:var(--teal);color:var(--teal);" onclick="retryOfflineJob('${escJs(j.id)}',this)">${ico('refresh', 'ic-xs')}<span>${esc(t('pdfSend'))}</span></button>
+              ${j.is_duplicate ? `<button type="button" class="pdf-pill" style="border-color:var(--amber);color:var(--amber-ink);" onclick="overrideOfflineDuplicateJob('${escJs(j.id)}')">${ico('key', 'ic-xs')}<span>${esc(t('offOverrideBtn'))}</span></button>` : ''}
               <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="removeOfflineJob('${escJs(j.id)}')">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>
             </div>
           </div>`;
@@ -2792,11 +2850,20 @@
         <button type="button" class="btn teal" ${q.length ? '' : 'disabled'} onclick="retryOfflineJob(null,this)">${ico('refresh', 'ic-sm')}<span>${esc(t('retryAll'))}</span></button>`);
     }
 
+    function overrideOfflineDuplicateJob(jobId) {
+      const job = getMyOfflineQueue().find((x) => x.id === jobId);
+      if (!job) return;
+      openDuplicateModal(job.params?.p_doc_no || '', job.existing_doc || {}, async (adminPin) => {
+        await syncOfflineQueue(jobId, adminPin);
+        openOfflineQueueModal();
+      });
+    }
+
     function updateOfflineJobDocNo(jobId) {
       const inp = document.getElementById('offDoc_' + jobId);
       const val = inp ? inp.value.trim() : '';
       if (!val) { showToast(t('errNeedDoc'), 'warn'); return; }
-      const all = getAllOfflineQueue().map((x) => x.id === jobId ? { ...x, last_error: '', params: { ...(x.params || {}), p_doc_no: val, p_idempotency_key: makeIdemKey('doc') } } : x);
+      const all = getAllOfflineQueue().map((x) => x.id === jobId ? { ...x, last_error: '', is_duplicate: false, params: { ...(x.params || {}), p_doc_no: val, p_idempotency_key: makeIdemKey('doc') } } : x);
       saveJson(QUEUE_KEY, all);
       showToast(t('savedOk'), 'ok');
       openOfflineQueueModal();
@@ -2818,8 +2885,16 @@
         if (navigator.onLine) {
           loadWarehouseData(currentWhId);
         } else {
-          const revType = job.params.p_doc_type === 'OUT' ? 'IN' : (job.params.p_doc_type === 'IN' ? 'OUT' : '');
-          if (revType) applyOfflineStockDelta(revType, job.params.p_items, job.params.p_warehouse_id);
+          const rawCache = loadWhCache(currentWhId);
+          if (rawCache && rawCache.success) {
+            whData = applyPendingOfflineOverlays(rawCache, currentWhId);
+            const inp = document.getElementById('inpDocNo');
+            if (inp && !docNoDirty && whData.next_doc_num) inp.value = String(whData.next_doc_num);
+            renderEntryFilterChips(); renderTiles(); renderBasket();
+          } else {
+            const revType = job.params.p_doc_type === 'OUT' ? 'IN' : (job.params.p_doc_type === 'IN' ? 'OUT' : '');
+            if (revType) applyOfflineStockDelta(revType, job.params.p_items, job.params.p_warehouse_id);
+          }
         }
       }
       updateSyncPill(); renderDrawerMenu(); openOfflineQueueModal();
@@ -2920,7 +2995,7 @@
       whData = EMPTY_WH_DATA();
       baskets = { OUT: [], IN: [] };
       dailyRows = []; stockRows = []; cachedChannels = []; cachedAllChannels = []; cachedOrgStaff = []; currentWhId = '';
-      serverDateEt = ''; dailyLoadAll = false; ttsServerMissing = false;
+      serverClockOffsetMs = 0; chShowAllBranches = false; dailyLoadAll = false; ttsServerMissing = false;
       selectedPdfIds = {}; tickets = []; activeTicketId = '';
       freeCounts = [{ id: 'fr_1', label: '', target: 0, lockTarget: true, mult: 5, strokes: [] }]; activeFreeId = 'fr_1'; freeTally = freeCounts[0];
       auditTally = { itemId: '', strokes: [] };
@@ -2972,6 +3047,8 @@
       sel.innerHTML = list.map((w) => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('');
       if (!currentWhId || !list.some((w) => w.id === currentWhId)) currentWhId = list[0].id;
       sel.value = currentWhId;
+      sel.disabled = list.length <= 1;
+      sel.style.opacity = list.length <= 1 ? '0.92' : '1';
     }
 
     function enterApp() {
@@ -2984,6 +3061,9 @@
       if (currentWhId) {
         loadWarehouseData(currentWhId);
       } else {
+        document.getElementById('drawerUserName').textContent = session?.user?.full_name || '';
+        document.getElementById('drawerUserRole').textContent = roleLabel(session?.user?.role);
+        renderDrawerMenu();
         document.getElementById('tilesGrid').innerHTML = `<div style="grid-column:span 2;text-align:center;padding:24px;color:var(--amber-ink);font-weight:900;">${esc(t('errNoWhAssigned'))}</div>`;
         showToast(t('errNoWhAssigned'), 'warn');
       }
@@ -2999,10 +3079,14 @@
     }
 
     function applyWarehousePayload(res, whId) {
-      if (res.server_date_et) serverDateEt = String(res.server_date_et);
+      if (res.server_now) { const srvMs = Date.parse(res.server_now); if (!isNaN(srvMs)) serverClockOffsetMs = srvMs - Date.now(); }
       whData = applyPendingOfflineOverlays(res, whId);
       if (res.org_warehouses && res.org_warehouses.length) {
         const activeWhs = res.org_warehouses.filter((w) => w.is_active !== false);
+        populateWarehouseSelector(activeWhs);
+        if (session) { session.warehouses = activeWhs; saveJson(SESSION_KEY, session); }
+      } else if (res.assigned_warehouses && res.assigned_warehouses.length) {
+        const activeWhs = res.assigned_warehouses.filter((w) => w.is_active !== false);
         populateWarehouseSelector(activeWhs);
         if (session) { session.warehouses = activeWhs; saveJson(SESSION_KEY, session); }
       } else if (res.warehouse?.id && res.warehouse?.name && session?.warehouses?.length) {
@@ -3038,6 +3122,7 @@
         saveTallyState();
       }
       if (racksList.length && !racksList.some((r) => r.code === activeRack)) activeRack = racksList[0].code;
+      pruneDeletedItemsFromDrafts(itemsList);
       sanitizeTicketsState();
 
       applyLivePermissionUi(); renderDrawerMenu(); renderEntryFilterChips(); renderTiles(); renderBasket(); renderTally(false); renderMap(); updateNavBadges();
@@ -3255,6 +3340,87 @@
       updateSearchClearBtn(); renderTiles(); inp?.focus();
     }
 
+    function getCategorySortOrder(catName) {
+      const clean = String(catName || '').trim().toLowerCase();
+      const cat = (whData.categories || []).find((c) => String(c.name || '').trim().toLowerCase() === clean);
+      return cat && cat.sort_order !== undefined && cat.sort_order !== null ? Number(cat.sort_order) : 500;
+    }
+
+    function pruneDeletedItemsFromDrafts(activeItems) {
+      if (!Array.isArray(activeItems) || !activeItems.length) return;
+      const validIds = new Set(activeItems.map((x) => x.id));
+      let bChanged = false;
+      ['OUT', 'IN'].forEach((m) => {
+        const before = (baskets[m] || []).length;
+        baskets[m] = (baskets[m] || []).filter((b) => validIds.has(b.item_id));
+        if (baskets[m].length !== before) bChanged = true;
+      });
+      if (bChanged) saveBasketDraft();
+      let tChanged = false;
+      (tickets || []).forEach((tk) => {
+        const before = (tk.items || []).length;
+        tk.items = (tk.items || []).filter((x) => validIds.has(x.item_id));
+        if (tk.items.length !== before) {
+          tChanged = true;
+          if (!tk.items.some((x) => x.item_id === tk.activeItemId)) tk.activeItemId = tk.items[0]?.item_id || '';
+        }
+      });
+      if (tChanged) saveTallyState();
+    }
+
+    function guessCategoryIdForItem(rawName, catsList = null) {
+      const cats = (catsList || whData.categories || []).slice();
+      if (!cats.length || !String(rawName || '').trim()) return '';
+      const s = normalizeForMetal(rawName);
+      const findCat = (specificRe, fallbackRe = null) => {
+        const hit1 = cats.find((c) => specificRe.test(String(c.name || '')));
+        if (hit1) return hit1.id;
+        if (fallbackRe) {
+          const hit2 = cats.find((c) => fallbackRe.test(String(c.name || '')));
+          if (hit2) return hit2.id;
+        }
+        return '';
+      };
+
+      const m3 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
+      if (/(angle|አንግል)/i.test(s)) { const id = findCat(/angle|አንግል/i); if (id) return id; }
+      if (/(flat|ፍላት)/i.test(s)) { const id = findCat(/flat|ፍላት/i); if (id) return id; }
+      if (/\bt\s*bar\b/i.test(s)) { const id = findCat(/t\s*-?\s*bar/i); if (id) return id; }
+      if (/\b\d+(?:\.\d+)?\s*(?:ltz|[ltz])\s*(?:×|\s)+\d/i.test(s) || /\bltz\b/i.test(s)) { const id = findCat(/ltz/i); if (id) return id; }
+      if (/\d+(?:\.\d+)?\s*d(?:\s*×|\s+\d|\s*$)/i.test(s)) { const id = findCat(/d\s*-?\s*pipe/i); if (id) return id; }
+      if (/(lamera|skr|riga|sheet|plate|cheq|ሪጋ|ላሜራ)/i.test(s)) { const id = findCat(/skr|lamera|riga|sheet|plate|ላሜራ|ሪጋ/i); if (id) return id; }
+      if (/(channel|upn|ቻናል|\bu\s*ch)/i.test(s)) { const id = findCat(/channel|upn|ቻናል/i); if (id) return id; }
+      if (/(ipe|beam|hea|heb|ቢም)/i.test(s)) { const id = findCat(/beam|ipe|ቢም/i); if (id) return id; }
+      if (/(torno|ቶርኖ)/i.test(s)) { const id = findCat(/torno|ቶርኖ/i); if (id) return id; }
+      if (/ø/i.test(s)) { const id = findCat(/round\s*pipe|ክብ/i, /round/i); if (id) return id; }
+      if ((/(tondino|rebar|ቶንዲኖ)/i.test(s) && s.includes('×')) || /(square\s*bar|solid\s*sq|ካሬ\s*ባር)/i.test(s)) {
+        const id = findCat(/square\s*bar|sq\s*bar|ካሬ\s*ባር/i);
+        if (id) return id;
+      }
+      if (/(tondino|rebar|deformed|round\s*bar|ቶንዲኖ|በርጋ|ፌሮ)/i.test(s)) { const id = findCat(/tondino|rebar|round\s*bar|ቶንዲኖ|ፌሮ/i); if (id) return id; }
+      if (/(hex|ሄክስ)/i.test(s)) { const id = findCat(/hex|ሄክስ/i); if (id) return id; }
+      if (m3) {
+        const a = parseFloat(m3[1]), b = parseFloat(m3[2]);
+        if (Math.abs(a - b) < 1e-6) {
+          const id = findCat(/\bshs\b|square\s*tube/i, /tubo/i);
+          if (id) return id;
+        } else {
+          const id = findCat(/\brhs\b|rect/i, /tubo/i);
+          if (id) return id;
+        }
+      }
+      const words = s.split(/[\s×\/-]+/).filter((w) => w.length >= 3 && !/^\d+(?:\.\d+)?$/.test(w));
+      if (words.length) {
+        for (const w of words) {
+          const catMatch = cats.find((c) => normalizeForMetal(c.name).includes(w));
+          if (catMatch) return catMatch.id;
+          const itemMatch = (whData.items || []).find((it) => it.category_id && normalizeForMetal(it.name).includes(w));
+          if (itemMatch) return itemMatch.category_id;
+        }
+      }
+      return '';
+    }
+
     function renderTiles() {
       const q = normalizeForSort(document.getElementById('inpSearch').value);
       const curBasket = getBasket(), picked = {};
@@ -3267,6 +3433,8 @@
           const aHas = Number(a.stock || 0) > 0 ? 0 : 1, bHas = Number(b.stock || 0) > 0 ? 0 : 1;
           if (aHas !== bHas) return aHas - bHas;
         }
+        const sa = getCategorySortOrder(a.category_name), sb = getCategorySortOrder(b.category_name);
+        if (sa !== sb) return sa - sb;
         const ca = (a.category_name || '').localeCompare(b.category_name || '');
         if (ca !== 0) return ca;
         return compareItemsSmart(a.name, b.name, a.category_name || '');
@@ -3331,20 +3499,29 @@
       let it = all.find((x) => normalizeForSort(x.name) === q);
       if (!it) {
         const partials = all.filter((x) => normalizeForSort(x.name).includes(q));
-        if (partials.length === 1) it = partials[0];
-        else if (partials.length > 1) { showToast(t('quickMultiHint')(partials.length), 'warn'); renderTiles(); return; }
+        const looksCompleteSpec = /\d+(?:\.\d+)?\s*×\s*\d+(?:\.\d+)?/.test(q) || /\d+ø/.test(q);
+        if (partials.length === 1) {
+          const pNorm = normalizeForSort(partials[0].name);
+          if (!(looksCompleteSpec && pNorm.startsWith(q) && pNorm.length > q.length)) it = partials[0];
+        } else if (partials.length > 1) {
+          showToast(t('quickMultiHint')(partials.length), 'warn'); renderTiles(); return;
+        }
       }
 
       if (!it) {
-        const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
-        if (!isBrAdm) { showToast(t('noItems'), 'warn'); return; }
-        const cats = (whData.categories || []).slice().sort((a, b) => a.name.localeCompare(b.name));
-        const sugOpen = entryMode === 'OUT' ? qty : 0;
+        if (!isBranchAdminNow()) { showToast(t('noItems'), 'warn'); return; }
+        const cats = (whData.categories || []).slice().sort((a, b) => (Number(a.sort_order ?? 500) - Number(b.sort_order ?? 500)) || a.name.localeCompare(b.name));
+        const guessedCatId = guessCategoryIdForItem(rawName, cats);
+        const isInMode = entryMode === 'IN';
+        const sugOpen = isInMode ? 0 : qty;
         openMainModal(t('quickNewTitle'), `
           <div class="sub-card" style="font-size:12px;font-weight:800;">
-            <div>${esc(t('quickNewAsk')(rawName))}</div>
-            <select id="qNewCat" class="sel"><option value="">-</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
-            <input type="number" id="qNewOpen" class="inp mono" min="0" value="${sugOpen}" placeholder="${esc(t('phOpening'))}">
+            <div>${esc(isInMode ? t('quickNewInAsk')(rawName, qty.toLocaleString()) : t('quickNewAsk')(rawName))}</div>
+            <span class="lbl-sm">${esc(t('itemCatLbl'))}</span>
+            <select id="qNewCat" class="sel"><option value="">-</option>${cats.map((c) => `<option value="${esc(c.id)}" ${c.id === guessedCatId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+            ${isInMode
+              ? `<input type="hidden" id="qNewOpen" value="0">`
+              : `<span class="lbl-sm">${esc(t('phOpening'))}</span><input type="number" id="qNewOpen" class="inp mono" min="0" inputmode="numeric" value="${sugOpen}" placeholder="${esc(t('phOpening'))}">`}
           </div>`,
           `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
            <button type="button" class="btn teal" id="btnQNewGo">${esc(t('add'))}</button>`);
@@ -3442,7 +3619,7 @@
           <span class="b-drag">${i + 1}</span>
           <span class="b-name">${esc(b.name)} ${b.tally_proof ? `<small style="color:var(--teal);">(${b.tally_proof.strokes.length})</small>` : ''}</span>
           ${wtHtml}
-          <input type="number" class="b-qty ${isOver ? 'over-stock' : ''}" value="${b.qty}" min="1">
+          <input type="number" class="b-qty ${isOver ? 'over-stock' : ''}" value="${b.qty}" min="1" step="1" inputmode="numeric">
           <button type="button" class="b-del">${ico('close', 'ic-xs')}</button>`;
 
         row.querySelector('.b-drag').addEventListener('pointerdown', (e) => startBasketDrag(row, e));
@@ -3465,7 +3642,9 @@
           const curIdx = Array.from(list.children).indexOf(row);
           if (curIdx < 0) return;
           const raw = e.target.value.trim();
-          const v = raw === '' ? 0 : Math.floor(Number(raw) || 0);
+          const parsed = Number(raw);
+          const isValidInt = raw !== '' && Number.isFinite(parsed) && Number.isInteger(parsed) && parsed > 0;
+          const v = isValidInt ? parsed : (raw === '' ? 0 : -1);
           curBasket[curIdx].qty = v;
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
           const uKg = itO ? getItemUnitWeightKg(itO) : 0;
@@ -3625,13 +3804,15 @@
     }
 
     async function checkDocSilently() {
-      if (!navigator.onLine || !session?.token || !currentWhId || entryMode !== 'OUT') return;
+      const reqWh = currentWhId;
+      if (!navigator.onLine || !session?.token || !reqWh || entryMode !== 'OUT') return;
       try {
-        const r = await callRpc('rpc_check_doc_sequence', { p_token: session.token, p_warehouse_id: currentWhId }, 5000);
+        const r = await callRpc('rpc_check_doc_sequence', { p_token: session.token, p_warehouse_id: reqWh }, 5000);
+        if (reqWh !== currentWhId) return;
         if (r.success) {
           whData.last_doc_num = r.last_doc_num; whData.next_doc_num = r.next_doc_num;
           const inp = document.getElementById('inpDocNo');
-          if (!inp.value.trim()) { inp.value = String(r.next_doc_num); docNoDirty = false; }
+          if (inp && !inp.value.trim()) { inp.value = String(r.next_doc_num); docNoDirty = false; }
         }
       } catch {}
     }
@@ -3721,8 +3902,8 @@
       const goBtn = document.getElementById('btnDupGo');
       goBtn.onclick = async () => {
         if (fired) return;
-        const pin = document.getElementById('inpDupPin').value.trim();
-        if (!pin) { showToast(t('authVerifyWrong'), 'warn'); document.getElementById('inpDupPin')?.focus(); return; }
+        const pin = document.getElementById('inpDupPin').value;
+        if (!pin || !pin.trim()) { showToast(t('authVerifyWrong'), 'warn'); document.getElementById('inpDupPin')?.focus(); return; }
         fired = true;
         goBtn.disabled = true;
         closeMainModal();
@@ -3735,14 +3916,16 @@
       const maxVoidEnd = docN > expectedNext ? (docN - 1) : expectedNext;
       const padEnd = Math.ceil(expectedNext / 50) * 50;
       const sugEnd = Math.max(expectedNext, Math.min(padEnd, maxVoidEnd));
+      const allowVoidRange = hasPerm('can_void');
       openMainModal(t('seqJumpTitle'), `
         <div class="sub-card" style="font-size:12px;font-weight:800;">
           <div>${expectedNext} ➔ <b style="color:var(--amber);">${esc(docNo)}</b></div>
-          <label class="chk-row"><input type="checkbox" id="chkRangeVoid"><span>${esc(t('seqVoidChk'))}</span></label>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span>${expectedNext} -</span>
-            <input type="number" id="inpRangeEnd" class="inp mono" style="width:90px;" min="${expectedNext}" max="${maxVoidEnd}" value="${sugEnd}">
-          </div>
+          ${allowVoidRange ? `
+            <label class="chk-row"><input type="checkbox" id="chkRangeVoid"><span>${esc(t('seqVoidChk'))}</span></label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span>${expectedNext} -</span>
+              <input type="number" id="inpRangeEnd" class="inp mono" style="width:90px;" min="${expectedNext}" max="${maxVoidEnd}" value="${sugEnd}">
+            </div>` : ''}
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" id="btnSeqGo">${esc(t('ok'))}</button>`);
@@ -3752,8 +3935,8 @@
         if (fired) return;
         fired = true;
         goBtn.disabled = true;
-        const useVoid = document.getElementById('chkRangeVoid').checked;
-        const rawEnd = Math.floor(Number(document.getElementById('inpRangeEnd').value || expectedNext));
+        const useVoid = Boolean(document.getElementById('chkRangeVoid')?.checked);
+        const rawEnd = Math.floor(Number(document.getElementById('inpRangeEnd')?.value || expectedNext));
         const vEnd = Math.min(maxVoidEnd, rawEnd);
         const rangeStr = useVoid && vEnd >= expectedNext ? (vEnd === expectedNext ? String(expectedNext) : `${expectedNext}-${vEnd}`) : null;
         closeMainModal();
@@ -3762,19 +3945,28 @@
     }
 
     function advanceLocalDocNumber(docType, docNo, syncInput = true) {
-      const nextN = docNumInt(docNo);
-      if ((docType === 'OUT' || docType === 'VOID') && nextN > 0) {
-        whData.last_doc_num = nextN;
-        whData.next_doc_num = nextN + 1;
-        // ኦፍላይን ላይ የካሹን ስቶክ በድጋሚ እንዳይቀንስ የሰነድ ቁጥሩን ብቻ እናድሳለን
-        const rawCache = loadWhCache(currentWhId);
-        if (rawCache && rawCache.success) {
-          saveWhCache(currentWhId, { ...rawCache, last_doc_num: nextN, next_doc_num: nextN + 1 });
+      const postedN = docNumInt(docNo);
+      if ((docType === 'OUT' || docType === 'VOID') && postedN > 0) {
+        const curLast = Number(whData.last_doc_num || 0);
+        const isSmallBackfill = curLast > 0 && postedN < curLast && (curLast - postedN) <= 25;
+        if (!isSmallBackfill) {
+          whData.last_doc_num = postedN;
+          whData.next_doc_num = postedN + 1;
+          const rawCache = loadWhCache(currentWhId);
+          if (rawCache && rawCache.success) {
+            saveWhCache(currentWhId, { ...rawCache, last_doc_num: postedN, next_doc_num: postedN + 1 });
+          }
         }
       }
       if (syncInput && (docType === 'OUT' || docType === 'VOID')) {
         const inp = document.getElementById('inpDocNo');
-        if (inp && (!docNoDirty || !inp.value.trim()) && whData.next_doc_num) inp.value = String(whData.next_doc_num);
+        if (inp && whData.next_doc_num) {
+          const curInpN = docNumInt(inp.value);
+          if (!docNoDirty || !inp.value.trim() || (postedN > 0 && curInpN === postedN)) {
+            inp.value = String(whData.next_doc_num);
+            docNoDirty = false;
+          }
+        }
       }
     }
 
@@ -3796,9 +3988,27 @@
       }
       try {
         const res = await callRpc('rpc_post_document', params);
-        if (!res.success) { showToast(res.duplicate_blocked ? t('authVerifyWrong') : mapRpcError(res.error), 'err'); return; }
+        if (!res.success) {
+          if (res.duplicate_blocked && !adminPin) {
+            openDuplicateModal(docNo, res.existing_doc || {}, (ovPin, confirmBtn) =>
+              withBusy(confirmBtn, () => executePostDocument(docType, docNo, party, ref, itemsPayload, voidRangeFirst, ovPin, onSuccess, idemKey))
+            );
+            return;
+          }
+          showToast(res.duplicate_blocked ? t('authVerifyWrong') : mapRpcError(res.error), 'err');
+          return;
+        }
         vib([35, 30, 50]); playTone(680, 0.1, 'triangle');
-        if (docType === 'IN' && res.document_id && !res.idempotent_replay && hasPerm('send_grn')) callBot({ action: 'send_grn', warehouse_id: currentWhId, document_id: res.document_id }).catch(() => {});
+        if (docType === 'IN' && res.document_id && !res.idempotent_replay && hasPerm('send_grn')) {
+          const grnWh = currentWhId;
+          callBot({ action: 'send_grn', warehouse_id: grnWh, document_id: res.document_id })
+            .then((gr) => {
+              if (gr && gr.success === false && gr.error !== 'NO_ACTIVE_CHANNELS') {
+                showToast(t('grnBotWarn')(mapRpcError(gr.errors?.[0] || gr.error)), 'warn');
+              }
+            })
+            .catch(() => {});
+        }
         advanceLocalDocNumber(docType, docNo, false);
         if (onSuccess) onSuccess();
         advanceLocalDocNumber(docType, docNo, true);
@@ -4058,18 +4268,20 @@
 
     function openQuickNewTallyModal() {
       vib(16);
+      const canOut = hasPerm('can_out'), canIn = hasPerm('can_in'), canAnyTk = canOut || canIn;
       const sorted = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
       const itemOpts = sorted.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.stock})</option>`).join('');
       const maxDoc = tickets.reduce((m, x) => Math.max(m, docNumInt(x.docNo)), Number(whData.last_doc_num || 0));
       const nextDocSug = maxDoc > 0 ? String(maxDoc + 1) : String(whData.next_doc_num || '');
+      const dirOpts = `${canOut ? `<option value="OUT">${esc(t('tkDirOut'))}</option>` : ''}${canIn ? `<option value="IN">${esc(t('tkDirIn'))}</option>` : ''}`;
       openMainModal(t('tNewCountTitle'), `
         <button type="button" class="btn teal" style="height:44px;" onclick="startNewParkedFreeCount(false)">${ico('plus', 'ic-sm')}<span>${esc(t('tNewFreeBtn'))}</span></button>
-        ${sorted.length ? `
+        ${sorted.length && canAnyTk ? `
           <div class="sub-card">
             <b style="font-size:11.5px;color:var(--primary);">${ico('truck', 'ic-xs')} ${esc(t('tNewTicketBtn'))}</b>
-            <div class="grid-2">
-              <select id="qTkDir" class="sel sm"><option value="OUT">${esc(t('tkDirOut'))}</option><option value="IN">${esc(t('tkDirIn'))}</option></select>
-              <input id="qTkDoc" class="inp sm mono" value="${esc(nextDocSug)}" placeholder="${esc(t('docPh'))}">
+            <div class="${canOut ? 'grid-2' : ''}">
+              <select id="qTkDir" class="sel sm">${dirOpts}</select>
+              ${canOut ? `<input id="qTkDoc" class="inp sm mono" value="${esc(nextDocSug)}" placeholder="${esc(t('docPh'))}">` : `<input id="qTkDoc" type="hidden" value="">`}
             </div>
             <input type="text" class="inp sm" placeholder="${esc(t('searchPh'))}" oninput="onSmartDimInput(this); filterQuickNewTkSel(this.value)">
             <select id="qTkItemSel" class="sel sm">${itemOpts}</select>
@@ -4092,6 +4304,7 @@
 
     function createQuickUrgentTicket() {
       const dir = document.getElementById('qTkDir')?.value === 'IN' ? 'IN' : 'OUT';
+      if (!hasPerm(dir === 'IN' ? 'can_in' : 'can_out')) { showToast(t('errPermDenied'), 'warn'); return; }
       const docNo = document.getElementById('qTkDoc')?.value.trim() || '';
       const itemId = document.getElementById('qTkItemSel')?.value;
       const it = (whData.items || []).find((x) => x.id === itemId);
@@ -4224,7 +4437,9 @@
 
     function toggleTicketDir() {
       const tk = getActiveTicket(); if (!tk) return;
-      tk.dir = tk.dir === 'OUT' ? 'IN' : 'OUT'; vib(16);
+      const nextDir = tk.dir === 'OUT' ? 'IN' : 'OUT';
+      if (!hasPerm(nextDir === 'IN' ? 'can_in' : 'can_out')) { showToast(t('errPermDenied'), 'warn'); return; }
+      tk.dir = nextDir; vib(16);
       saveTallyState(); renderTally(true);
       if (document.getElementById('mainModal')?.classList.contains('open')) openTallyCapsuleModal();
     }
@@ -4397,7 +4612,9 @@
           <div class="sub-card"><div class="ticket-bar">${tkBarWithAdd}</div></div>
           <div class="sub-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <button type="button" class="seg-btn ${tk.dir === 'OUT' ? 'out' : 'in'}" style="max-width:110px;height:30px;" onclick="toggleTicketDir()">${esc(tk.dir === 'OUT' ? t('tkDirOut') : t('tkDirIn'))} ⇄</button>
+              ${hasPerm('can_out') && hasPerm('can_in')
+                ? `<button type="button" class="seg-btn ${tk.dir === 'OUT' ? 'out' : 'in'}" style="max-width:110px;height:30px;" onclick="toggleTicketDir()">${esc(tk.dir === 'OUT' ? t('tkDirOut') : t('tkDirIn'))} ⇄</button>`
+                : `<span class="lbl-sm" style="color:${tk.dir === 'OUT' ? 'var(--rose-ink)' : 'var(--emerald-ink)'};">${esc(tk.dir === 'OUT' ? t('tkDirOut') : t('tkDirIn'))}</span>`}
               <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="confirmDeleteActiveTicket()">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>
             </div>
             ${formInputsHtml}
@@ -4481,6 +4698,23 @@
       if (!hasPerm('can_tally')) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(18);
       const it = (whData.items || []).find((x) => x.id === itemId); if (!it) return;
+      // Route Auditor (no OUT/IN permission, has adjust permission) directly to Stock Audit for this item
+      if (!hasPerm('can_out') && !hasPerm('can_in')) {
+        if (hasPerm('can_adjust_request')) {
+          saveCurrentSessionMult();
+          if (tallyPaused) setTallyPausedState(false);
+          tallyTab = 'AUDIT';
+          if (auditTally.itemId !== itemId) { auditTally.itemId = itemId; auditTally.strokes = []; }
+          applyBundleMultForItem(itemId);
+          saveTallyState(); switchView('tally');
+        } else {
+          tallyTab = 'FREE';
+          saveTallyState(); switchView('tally');
+        }
+        return;
+      }
+      if (entryMode === 'OUT' && !hasPerm('can_out') && hasPerm('can_in')) entryMode = 'IN';
+      else if (entryMode === 'IN' && !hasPerm('can_in') && hasPerm('can_out')) entryMode = 'OUT';
       let tk = getActiveTicket();
       if (!tk || tk.dir !== entryMode) {
         const raw = readEntryRawFields();
@@ -4806,8 +5040,14 @@
         .filter((x) => x.qty > 0);
       if (!countedItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
 
+      if (!hasPerm(tk.dir === 'IN' ? 'can_in' : 'can_out')) { showToast(t('errPermDenied'), 'warn'); return; }
       const uncounted = tk.items.filter((x) => sumStrokes(x.strokes) <= 0);
       const hdr = buildHeaderPayload(tk.dir, tk);
+      if (tk.dir === 'OUT' && !hdr.docNo) {
+        showToast(t('errNeedDoc'), 'warn');
+        openTallyCapsuleModal();
+        return;
+      }
 
       const postNow = (keepUncounted) => {
         submitGenericDocument(tk.dir, hdr.docNo, hdr.party, hdr.ref, countedItems, () => {
@@ -5108,8 +5348,11 @@
         if (!e.isPrimary) return;
         if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
         const rect = track.getBoundingClientRect();
+        const thumbRect = thumb.getBoundingClientRect();
+        // Prevent accidental palm taps on the right half of the slider from registering a load
+        if (e.clientX > thumbRect.right + 44) return;
         maxTravel = Math.max(40, rect.width - thumb.offsetWidth - 10);
-        startX = Math.min(e.clientX, rect.left + rect.width * 0.45);
+        startX = e.clientX;
         active = true; triggered = false; thumb.classList.remove('snap');
         try { track.setPointerCapture(e.pointerId); } catch {}
       });
@@ -5347,9 +5590,9 @@
       setTimeout(() => document.getElementById('inpSecCred')?.focus(), 50);
       document.getElementById('btnSecGo').onclick = async () => {
         const btn = document.getElementById('btnSecGo');
-        const val = document.getElementById('inpSecCred').value.trim();
+        const val = document.getElementById('inpSecCred').value;
         const errEl = document.getElementById('secErr');
-        if (!val) { errEl.textContent = t('authVerifyWrong'); return; }
+        if (!val || !val.trim()) { errEl.textContent = t('authVerifyWrong'); return; }
         if (!navigator.onLine) { errEl.textContent = t('errOfflineOnly'); vib([50, 35, 50]); return; }
 
         await withBusy(btn, async () => {
@@ -5439,12 +5682,22 @@
     }
 
     function setSheetTab(tab) {
+      if (!canViewStockPeriodTab(tab)) { showToast(t('errPermDenied'), 'warn'); return; }
       if (sheetTab === tab && currentView === 'sheet') return;
       vib(16);
+      const prevTab = sheetTab;
       sheetTab = tab; selectedPdfIds = {}; selectedColKey = null; activeFmtSub = null;
+      if (tab !== 'DAILY') stockRows = [];
       updatePdfBar(); closeSheetMenu(); renderSheetTabBar(); updateSheetUndoBtns();
       const shInp = document.getElementById('inpShSearch');
-      if (shInp) shInp.placeholder = tab === 'DAILY' ? t('dailySearchPh') : t('stockSearchPh');
+      if (shInp) {
+        if ((prevTab === 'DAILY') !== (tab === 'DAILY')) {
+          shInp.value = '';
+          document.getElementById('btnClearShSearch')?.classList.remove('show');
+        }
+        shInp.placeholder = tab === 'DAILY' ? t('dailySearchPh') : t('stockSearchPh');
+      }
+      renderSheet();
       loadActiveSheetTab(tab === 'DAILY');
     }
 
@@ -5597,15 +5850,18 @@
     }
 
     function buildOrderedStockGroups(sourceRows, queryText = '') {
-      const q = normalizeForSort(queryText), byCat = {};
+      const q = normalizeForSort(queryText), byCat = {}, sortMap = {};
       sourceRows.forEach((r) => {
         const cat = (r.category_name || 'ጠቅላላ').trim();
         if (q && !normalizeForSort(r.item_name).includes(q) && !normalizeForSort(cat).includes(q)) return;
-        if (!byCat[cat]) byCat[cat] = [];
+        if (!byCat[cat]) {
+          byCat[cat] = [];
+          sortMap[cat] = r.category_sort !== undefined && r.category_sort !== null ? Number(r.category_sort) : getCategorySortOrder(cat);
+        }
         byCat[cat].push(r);
       });
       return Object.keys(byCat)
-        .sort((a, b) => a.localeCompare(b))
+        .sort((a, b) => (sortMap[a] - sortMap[b]) || a.localeCompare(b))
         .map((cat) => ({ cat, items: byCat[cat].slice().sort((a, b) => compareItemsSmart(a.item_name, b.item_name, cat)) }));
     }
 
@@ -5652,7 +5908,7 @@
         { k: 'LAST_WEEK', ic: 'clock', lbl: t('shTabLastWeek') },
         { k: 'MONTH', ic: 'grid', lbl: t('shTabMonth') },
         { k: 'ALL', ic: 'box', lbl: t('shTabAll') },
-      ];
+      ].filter((tb) => canViewStockPeriodTab(tb.k));
       bar.innerHTML = tabs.map((tb) => `
         <button type="button" class="sh-tab ${sheetTab === tb.k ? 'active' : ''}" onclick="setSheetTab('${tb.k}')">
           ${ico(tb.ic, 'ic-xs')}<span>${esc(tb.lbl)}</span>
@@ -5748,6 +6004,8 @@
       const sortBtn = document.getElementById('btnShSort'), zeroBtn = document.getElementById('btnShZero');
       if (sortBtn) sortBtn.style.display = isDaily ? 'inline-flex' : 'none';
       if (zeroBtn) zeroBtn.style.display = isDaily ? 'inline-flex' : 'none';
+      const docStBtn = document.getElementById('btnShDocStudio');
+      if (docStBtn) docStBtn.style.display = canExportActiveTab() ? 'inline-flex' : 'none';
 
       renderSheetTabBar();
       applyLiveSheetGridVars(cfg);
@@ -5759,7 +6017,7 @@
         cols = getActiveDailyCols(cfg, showAct);
         let inT = 0, outT = 0, vCnt = 0, lastDoc = null, rn = 2, dataRowIdx = 0;
         const ordered = getSortedDailyRows(dailyRows, false, Boolean(cfg.includeOpeningInDaily));
-        if (!dailyLoadAll) {
+        if (!dailyLoadAll && (isBrAdm || hasPerm('send_daily_full', false))) {
           bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">…</td><td colspan="${cols.length}" style="height:26px!important;padding:2px 8px!important;text-align:center!important;cursor:pointer;color:var(--teal);font-size:10.5px;font-weight:900;" onclick="loadFullDailyHistory()">${esc(t('shShowing30d'))} · <u>${esc(t('shLoadFullBtn'))}</u></td></tr>`);
         }
 
@@ -5823,7 +6081,12 @@
           ? stockRows.filter((r) => Number(r.closing_qty || 0) > 0 || Number(r.in_qty || 0) > 0 || Number(r.out_qty || 0) > 0 || Number(r.adj_net_qty || 0) !== 0)
           : stockRows;
         renderedStockGroups = buildOrderedStockGroups(filteredBase, q);
-        cols = getActiveStockCols(cfg, filteredBase, showAct);
+        if (isLiveWeeklyBalOnlyLocked()) {
+          cols = [{ k: 'item', lbl: t('sPdfMap').item }, { k: 'bal', lbl: t('sPdfMap').bal }];
+          if (showAct) cols.push({ k: 'act', lbl: '' });
+        } else {
+          cols = getActiveStockCols(cfg, filteredBase, showAct);
+        }
 
         const lowLim = whData.warehouse?.low_limit || 20;
         let rn = 2, itemCnt = 0, balTot = 0;
@@ -6247,6 +6510,9 @@
       const isDaily = sheetTab === 'DAILY', cfg = getActiveSheetCfg(), isDark = cfg.stylePreset === 'dark';
       const actOn = isDaily ? uiCfg.showDailyActions : uiCfg.showStockActions;
       const whs = (whData.org_warehouses?.length ? whData.org_warehouses : (session?.warehouses || [])).filter((w) => w.is_active !== false);
+      const canActCol = !isDaily || isBranchAdminNow() || hasPerm('can_edit_own');
+      const canExp = canExportActiveTab();
+      const csvTodayOnly = isDaily && !isBranchAdminNow() && !hasPerm('send_daily_full', false);
 
       document.getElementById('shMenu').innerHTML = `
         <div class="sh-menu-head">
@@ -6259,22 +6525,24 @@
         <button type="button" class="sh-menu-item" onclick="closeSheetMenu();toggleSheetSearch()">
           <span class="sh-menu-item-l">${ico('search', 'ic-sm')}<span>${esc(t('shFindFilter'))}</span></span>
         </button>
-        <button type="button" class="sh-menu-item" onclick="toggleSheetActionsFromMenu()">
-          <span class="sh-menu-item-l">${ico('edit', 'ic-sm')}<span>${esc(t('shToggleAct'))}</span></span>
-          <input type="checkbox" class="sw-inp" ${actOn ? 'checked' : ''} onclick="event.stopPropagation();toggleSheetActionsFromMenu()">
-        </button>
+        ${canActCol ? `
+          <button type="button" class="sh-menu-item" onclick="toggleSheetActionsFromMenu()">
+            <span class="sh-menu-item-l">${ico('edit', 'ic-sm')}<span>${esc(t('shToggleAct'))}</span></span>
+            <input type="checkbox" class="sw-inp" ${actOn ? 'checked' : ''} onclick="event.stopPropagation();toggleSheetActionsFromMenu()">
+          </button>` : ''}
         ${isDaily ? `
           <button type="button" class="sh-menu-item" onclick="closeSheetMenu();toggleZeroFilter()">
             <span class="sh-menu-item-l">${ico('alert', 'ic-sm')}<span>${esc(t('shZeroOnly'))}</span></span>
             <input type="checkbox" class="sw-inp" ${zeroFilter ? 'checked' : ''} onclick="event.stopPropagation();closeSheetMenu();toggleZeroFilter()">
           </button>` : ''}
-        <div class="sh-menu-sep"></div>
-        <button type="button" class="sh-menu-item" onclick="closeSheetMenu();${isDaily ? 'openDailyPdfChoice()' : 'openStockPdfChoice()'}">
-          <span class="sh-menu-item-l">${ico('share', 'ic-sm')}<span>${esc(t('shExportPdf'))}</span></span><span>›</span>
-        </button>
-        <button type="button" class="sh-menu-item" onclick="closeSheetMenu();exportSheetCsv(${!isDaily},false)">
-          <span class="sh-menu-item-l">${ico('download', 'ic-sm')}<span>${esc(t('shExportCsv'))}</span></span>
-        </button>
+        ${canExp ? `
+          <div class="sh-menu-sep"></div>
+          <button type="button" class="sh-menu-item" onclick="closeSheetMenu();${isDaily ? 'openDailyPdfChoice()' : 'openStockPdfChoice()'}">
+            <span class="sh-menu-item-l">${ico('share', 'ic-sm')}<span>${esc(t('shExportPdf'))}</span></span><span>›</span>
+          </button>
+          <button type="button" class="sh-menu-item" onclick="closeSheetMenu();exportSheetCsv(${!isDaily},${csvTodayOnly})">
+            <span class="sh-menu-item-l">${ico('download', 'ic-sm')}<span>${esc(t('shExportCsv'))}</span></span>
+          </button>` : ''}
         <div class="sh-menu-sep"></div>
         <button type="button" class="sh-menu-item" onclick="closeSheetMenu();enterSheetEditMode(null);toggleSheetFmtSub('page')">
           <span class="sh-menu-item-l">${ico('form', 'ic-sm')}<span>${esc(t('shPageSetup'))}</span></span>
@@ -6388,7 +6656,7 @@
           </div>
           <div id="edAppendedWrap" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
-        <button type="button" class="btn primary" style="height:36px;" onclick="openDocTextShareModal(['${escJs(docId)}'])">${ico('send', 'ic-sm')}<span>${esc(t('txtShareTitle'))}</span></button>
+        ${(isBrAdm || hasPerm('send_daily_selected', false)) ? `<button type="button" class="btn primary" style="height:36px;" onclick="openDocTextShareModal(['${escJs(docId)}'])">${ico('send', 'ic-sm')}<span>${esc(t('txtShareTitle'))}</span></button>` : ''}
         ${(isBrAdm || hasPerm('can_void')) ? `<button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(head.doc_no)}','${escJs(head.party_name)}')">${esc(t('voidDocBtn'))}</button>` : ''}
         ${isBrAdm ? `<button type="button" class="btn hard-del" onclick="promptHardDeleteDoc('${escJs(docId)}','${escJs(head.doc_no)}')">${ico('trash', 'ic-sm')}<span>${esc(t('hardDelBtn'))}</span></button>` : ''}`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
@@ -6478,7 +6746,7 @@
 
       const newDocNo = document.getElementById('edDocNo').value.trim(), newParty = document.getElementById('edParty').value.trim();
       if (docType === 'OUT' && !newDocNo) { showToast(t('errNeedDoc'), 'err'); document.getElementById('edDocNo')?.focus(); return; }
-      const rawRef = document.getElementById('edRef').value.trim(), newRef = docType === 'OUT' ? formatPadRef(rawRef) : (rawRef || '-');
+      const rawRef = document.getElementById('edRef').value.trim(), newRef = (docType === 'OUT' && formCfg.outShowPad) ? formatPadRef(rawRef) : (rawRef || '-');
       if (newDocNo !== origDocNo) changes.unshift(`• ሰነድ ቁጥር: ${origDocNo} ➔ ${newDocNo}`);
       const appendCopy = editAppendList.map((x) => ({ item_id: x.item_id, qty: x.qty })), voidCopy = editVoidIds.slice();
 
@@ -6487,7 +6755,7 @@
           const res = await callRpc('rpc_edit_document', {
             p_token: session.token, p_document_id: docId, p_new_doc_no: newDocNo, p_new_party: newParty, p_new_ref: newRef,
             p_line_updates: updates, p_append_items: appendCopy, p_void_ledger_ids: voidCopy,
-            p_admin_override_secret: actor.secret || null,
+            p_admin_override_secret: actor.is_admin ? (actor.secret || null) : null,
           });
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           sendAuditLog(t('auditEditTitle'), `${newDocNo}`, changes.join('\n') || `ደንበኛ/ማጣቀሻ: ${newParty} (${newRef})`, actor.full_name);
@@ -6499,7 +6767,7 @@
     function verifyAndVoidDoc(docId, docNo, partyName) {
       promptSecurityVerify(false, async (actor) => {
         try {
-          const res = await callRpc('rpc_void_document', { p_token: session.token, p_document_id: docId, p_admin_override_secret: actor.secret || null });
+          const res = await callRpc('rpc_void_document', { p_token: session.token, p_document_id: docId, p_admin_override_secret: actor.is_admin ? (actor.secret || null) : null });
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           sendAuditLog(t('auditVoidTitle'), `${docNo}`, `ደንበኛ/አቅራቢ: ${partyName || '-'}`, actor.full_name);
           showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); loadDaily(false);
@@ -6554,21 +6822,25 @@
 
     // ==================== የዕቃ ታሪክ ካርድ (Item Bin Card) ====================
     async function openItemBinCardModal(itemId) {
+      if (!hasPerm('can_view_reports')) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(18);
+      const reqWh = currentWhId;
       const it = (whData.items || []).find((x) => x.id === itemId);
       if (!it) return;
       let itemRows = (dailyRows || []).filter((r) => r.item_id === itemId);
-      if (navigator.onLine && session?.token && currentWhId) {
+      if (navigator.onLine && session?.token && reqWh) {
         try {
-          const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId, p_item_id: itemId });
+          const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: reqWh, p_item_id: itemId });
+          if (reqWh !== currentWhId || !session) return;
           if (res?.success) itemRows = res.rows || [];
         } catch {}
       }
+      if (reqWh !== currentWhId || !session) return;
       const moves = itemRows
         .filter((r) => !r.is_voided && r.status !== 'VOIDED' && r.doc_type !== 'VOID')
         .slice()
         .reverse();
-      const inTot = moves.reduce((s, r) => s + Number(r.qty_in || 0), 0);
+      const inTot = moves.reduce((s, r) => s + (String(r.doc_no || '').trim().toUpperCase() === 'OPENING' ? 0 : Number(r.qty_in || 0)), 0);
       const outTot = moves.reduce((s, r) => s + Number(r.qty_out || 0), 0);
       const curStock = Number(it.stock || 0);
       const unitKg = getItemUnitWeightKg(it);
@@ -6795,9 +7067,15 @@
 
     function clearPdfSelection() { vib(16); selectedPdfIds = {}; updatePdfBar(); renderSheet(); }
 
+    function canExportSelectedRows() {
+      if (isBranchAdminNow()) return true;
+      if (pdfSelectType === 'stock') return hasPerm('send_stock_all', false) || (sheetTab === 'WEEK' && (hasPerm('send_stock_week', false) || hasPerm('send_stock_bal_only', false)));
+      return hasPerm('send_daily_selected', false);
+    }
+
     function updatePdfBar() {
       const cnt = Object.keys(selectedPdfIds).length;
-      const show = cnt > 0 && !sheetEditMode && currentView === 'sheet';
+      const show = cnt > 0 && !sheetEditMode && currentView === 'sheet' && canExportSelectedRows();
       document.getElementById('pdfBar').style.display = show ? 'flex' : 'none';
       document.getElementById('shGridWrap')?.classList.toggle('has-pdf-bar', show);
       document.getElementById('btnPdfSend').textContent = `${t('pdfSend')} (${cnt})`;
@@ -6809,7 +7087,7 @@
       if (cfg.mode === 'A4_L') return { w: 297, h: 210 };
       if (cfg.mode === 'A5_P') return { w: 148, h: 210 };
       if (cfg.mode === 'LETTER_P') return { w: 216, h: 279 };
-      if (cfg.mode === 'CUSTOM') return { w: Math.max(120, Number(cfg.widthMm) || 210), h: Math.max(140, Number(cfg.heightMm) || 386) };
+      if (cfg.mode === 'CUSTOM') return { w: Math.max(70, Number(cfg.widthMm) || 210), h: Math.max(100, Number(cfg.heightMm) || 386) };
       return { w: 210, h: 297 };
     }
 
@@ -6863,8 +7141,7 @@
     }
 
     function getAddisDateStr(dt = null) {
-      if (!dt && serverDateEt) return serverDateEt;
-      const d = dt || new Date();
+      const d = dt || new Date(Date.now() + serverClockOffsetMs);
       try {
         return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
       } catch {
@@ -6906,9 +7183,14 @@
       return /[",\n\r]/.test(s) ? `"${s}"` : s;
     }
 
-    async function exportSheetCsv(isStock, todayOnly = false) {
+    async function exportSheetCsv(isStock, todayOnly = false, onlyIds = null, balanceOnlyOpt = false) {
+      const selIds = Array.isArray(onlyIds) && onlyIds.length ? onlyIds : null;
+      const forcedBal = Boolean(isStock && !selIds && isLiveWeeklyBalOnlyLocked());
+      const balOnly = Boolean(isStock && (balanceOnlyOpt || forcedBal));
+      const permCheck = canSendDocStudioToBot({ isStock, onlyIds: selIds, todayOnly, balanceOnly: balOnly });
+      if (!isBranchAdminNow() && !permCheck) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(20);
-      if (!isStock && !todayOnly && !dailyLoadAll && navigator.onLine && session?.token && currentWhId) {
+      if (!isStock && !selIds && !todayOnly && !dailyLoadAll && navigator.onLine && session?.token && currentWhId) {
         try {
           showToast(t('busyTxt'));
           const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId });
@@ -6918,14 +7200,18 @@
       const dateStr = getAddisDateStr().replace(/\//g, '-'), lines = [];
       if (isStock) {
         const cfg = sheetCfgs.stock;
-        const baseList = cfg.stockShowZero ? stockRows : stockRows.filter((r) => Number(r.closing_qty || 0) > 0 || Number(r.in_qty || 0) > 0 || Number(r.out_qty || 0) > 0 || Number(r.adj_net_qty || 0) !== 0);
-        const groups = buildOrderedStockGroups(baseList, ''), cols = getActiveStockCols(cfg, baseList, false);
+        const baseList = selIds
+          ? stockRows.filter((r) => selIds.includes(r.item_id))
+          : (cfg.stockShowZero ? stockRows : stockRows.filter((r) => Number(r.closing_qty || 0) > 0 || Number(r.in_qty || 0) > 0 || Number(r.out_qty || 0) > 0 || Number(r.adj_net_qty || 0) !== 0));
+        const groups = buildOrderedStockGroups(baseList, '');
+        const cols = balOnly ? [{ k: 'item', lbl: t('sPdfMap').item }, { k: 'bal', lbl: t('sPdfMap').bal }] : getActiveStockCols(cfg, baseList, false);
         lines.push(['Category', ...cols.map((c) => c.lbl)].map(csvCell).join(','));
         groups.forEach((g) => g.items.forEach((r) => lines.push([g.cat, ...cols.map((c) => c.k === 'item' ? r.item_name : c.k === 'open' ? (r.opening_qty ?? 0) : c.k === 'inq' ? (r.in_qty ?? 0) : c.k === 'outq' ? (r.out_qty ?? 0) : c.k === 'adj' ? (r.adj_net_qty ?? 0) : (r.closing_qty ?? 0))].map(csvCell).join(','))));
       } else {
         const cfg = sheetCfgs.daily;
-        const raw = todayOnly ? dailyRows.filter((r) => isRowToday(r.date_str, r.occurred_at)) : dailyRows;
-        const list = getSortedDailyRows(raw, true, Boolean(cfg.includeOpeningInDaily)), cols = getActiveDailyCols(cfg, false);
+        let raw = selIds ? dailyRows.filter((r) => selIds.includes(String(r.ledger_id || r.document_id))) : dailyRows;
+        if (!selIds && todayOnly) raw = raw.filter((r) => isRowToday(r.date_str, r.occurred_at));
+        const list = getSortedDailyRows(raw, true, Boolean(selIds || cfg.includeOpeningInDaily)), cols = getActiveDailyCols(cfg, false);
         lines.push(cols.map((c) => csvCell(c.lbl)).join(','));
         list.forEach((r) => {
           const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
@@ -6982,8 +7268,9 @@
     function openDocStudioModal(isStock, onlyIds = null, todayOnly = true) {
       vib(18);
       const cfg = isStock ? sheetCfgs.stock : sheetCfgs.daily;
+      const canFullDaily = isBranchAdminNow() || hasPerm('send_daily_full', false);
       let autoToday = Boolean(!isStock && !onlyIds && todayOnly);
-      if (autoToday && dailyRows.length > 0) {
+      if (autoToday && canFullDaily && dailyRows.length > 0) {
         const hasTodayRows = dailyRows.some((r) => isRowToday(r.date_str, r.occurred_at) && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING');
         if (!hasTodayRows) autoToday = false;
       }
@@ -6994,7 +7281,7 @@
         todayOnly: autoToday,
         outputFormat: docStudioState.outputFormat || 'PDF',
         singleImage: Boolean(docStudioState.singleImage),
-        balanceOnly: forcedBal ? true : Boolean(docStudioState.balanceOnly),
+        balanceOnly: forcedBal,
         template: docStudioState.template || 'SHARP',
         customTitle: (cfg.headerSub || '').trim(),
         footerNote: (cfg.footerNote || '').trim(),
@@ -7025,18 +7312,13 @@
       const canSysShare = Boolean(navigator.canShare && navigator.canShare({ files: c.files }));
       return `
         <div class="doc-ready-box" id="docReadyShareBox">
-          <div class="doc-ready-head">
-            <span>${ico('check', 'ic-sm')} ${esc(t('docReadyTitle'))}</span>
+          <div style="display:flex;flex-direction:column;min-width:0;gap:1px;">
+            <span style="font-size:11.5px;font-weight:900;color:var(--alert-ok-clr);">${ico('check', 'ic-xs')} ${esc(t('docReadyTitle'))}</span>
             <span class="doc-ready-meta">${esc(c.summary)}</span>
           </div>
           ${canSysShare
-            ? `<button type="button" class="btn primary" style="height:42px;font-size:12.5px;" onclick="triggerCachedNativeShare(this)">${ico('share', 'ic-sm')}<span>${esc(t('docShareNowBtn'))}</span></button>`
-            : `<div class="lbl-sm" style="color:var(--amber-ink);">${esc(t('docShareUnsup'))}</div>`}
-          <div class="grid-2">
-            <button type="button" id="btnReadyCopyCap" class="btn muted" style="height:34px;font-size:11px;border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyCachedShareCaption(this)">${ico('form', 'ic-xs')}<span>${esc(t('copyCapBtn'))}</span></button>
-            <button type="button" class="btn muted" style="height:34px;font-size:11px;border:1px solid var(--primary);color:var(--primary-ink);" onclick="sendCachedCaptionToTelegram()">${ico('send', 'ic-xs')}<span>${esc(t('docSendCapTgBtn'))}</span></button>
-          </div>
-          <button type="button" class="btn muted" style="height:32px;font-size:11px;" onclick="downloadCachedShareFiles()">${ico('download', 'ic-xs')}<span>${esc(c.isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
+            ? `<button type="button" class="btn primary" style="height:36px;padding:0 12px;font-size:11.5px;flex-shrink:0;" onclick="triggerCachedNativeShare(this)">${ico('share', 'ic-xs')}<span>${esc(t('sendViaPhone'))}</span></button>`
+            : `<button type="button" class="btn primary" style="height:36px;padding:0 12px;font-size:11.5px;flex-shrink:0;" onclick="downloadCachedShareFiles()">${ico('download', 'ic-xs')}<span>${esc(c.isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>`}
         </div>`;
     }
 
@@ -7052,12 +7334,14 @@
       const chOpts = `<option value="">${esc(t('docAllChOpt'))}</option>` +
         availChs.map((c) => `<option value="${esc(c.id)}" ${s.channelId === c.id ? 'selected' : ''}>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}</option>`).join('');
 
+      const canFullD = isBranchAdminNow() || hasPerm('send_daily_full', false);
+      if (!s.isStock && !isSel && !canFullD) s.todayOnly = true;
       const scopeHtml = isSel
         ? `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--seg-teal-bg);border:1px solid var(--teal);border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:900;color:var(--teal-ink);">
              <span>${ico('checkSq', 'ic-xs')} ${esc(s.isStock ? t('pdfSelStockSub')(s.onlyIds.length) : t('pdfSelDailySub')(s.onlyIds.length))}</span>
              <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="clearDocStudioOnlyIds()">${esc(t('fltAll'))}</button>
            </div>`
-        : (!s.isStock
+        : (!s.isStock && canFullD
           ? `<div class="seg" style="margin-bottom:0;">
                <button type="button" class="seg-btn ${s.todayOnly ? 'teal' : ''}" style="height:32px;" onclick="setDocStudioField('todayOnly',true)">${esc(t('pdfTodayBtn'))}</button>
                <button type="button" class="seg-btn ${!s.todayOnly ? 'adj' : ''}" style="height:32px;" onclick="setDocStudioField('todayOnly',false)">${esc(t('pdfFullBtn'))}</button>
@@ -7111,7 +7395,7 @@
             <label class="chk-row"><input type="checkbox" ${s.showSign ? 'checked' : ''} onchange="setDocStudioField('showSign',this.checked)"><span>${esc(t('pdfChkSign'))}</span></label>
             ${s.isStock ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.balanceOnly ? 'checked' : ''} ${forcedBal ? 'disabled' : ''} onchange="setDocStudioField('balanceOnly',this.checked)"><span>${esc(t('docChkBalOnly'))}</span></label>` : ''}
             ${forcedBal ? `<div class="lbl-sm" style="grid-column:span 2;color:var(--amber);">${esc(t('docBalOnlyLocked'))}</div>` : ''}
-            ${s.isStock && !isSel && hasPerm('send_risk_audit', false) ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.sendRiskAudit ? 'checked' : ''} onchange="docStudioState.sendRiskAudit=this.checked"><span>${esc(t('docChkRisk'))}</span></label>` : ''}
+            ${s.isStock && !isSel && sheetTab === 'WEEK' && hasPerm('send_risk_audit', false) ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.sendRiskAudit ? 'checked' : ''} onchange="docStudioState.sendRiskAudit=this.checked"><span>${esc(t('docChkRisk'))}</span></label>` : ''}
             ${s.isStock && !isSel ? `<label class="chk-row" style="grid-column:span 2;"><input type="checkbox" ${s.showZeroStock ? 'checked' : ''} onchange="setDocStudioField('showZeroStock',this.checked)"><span>${esc(t('pdfChkZero'))}</span></label>` : ''}
           </div>
           ${s.showSign ? `
@@ -7120,16 +7404,17 @@
               <input type="text" class="inp sm" value="${esc(s.approvedBy)}" placeholder="${esc(t('docAppPh'))}" oninput="setDocStudioText('approvedBy',this.value)">
             </div>` : ''}
           ${canBotSend && availChs.length ? `<select class="sel sm" onchange="docStudioState.channelId=this.value">${chOpts}</select>` : ''}
-          ${!canBotSend && cachedChannels.length ? `<div class="perm-denied-note">${esc(t('docNoBotPerm'))}</div>` : ''}
+          ${!canBotSend ? `<div class="perm-denied-note">${esc(t('docNoBotPerm'))}</div>` : ''}
         </div>
 
-        <div class="doc-deliv-grid">
-          ${canBotSend && availChs.length ? `<button type="button" class="btn teal" onclick="runDocStudioDelivery('bot',this)">${ico('send', 'ic-sm')}<span>${esc(t('docSendBot'))}</span></button>` : ''}
-          <button type="button" class="btn primary" onclick="runDocStudioDelivery('share',this)">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>
-          <button type="button" class="btn muted" onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
-          <button type="button" class="btn muted" style="border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyActiveDocStudioCaption(this)">${ico('form', 'ic-sm')}<span>${esc(t('copyCapBtn'))}</span></button>
-          <button type="button" class="btn muted" style="grid-column:span 2;height:34px;border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
-        </div>`;
+        ${(isBranchAdminNow() || canBotSend) ? `
+          <div class="doc-deliv-grid">
+            ${canBotSend && availChs.length ? `<button type="button" class="btn teal" onclick="runDocStudioDelivery('bot',this)">${ico('send', 'ic-sm')}<span>${esc(t('docSendBot'))}</span></button>` : ''}
+            <button type="button" class="btn primary" onclick="runDocStudioDelivery('share',this)">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>
+            <button type="button" class="btn muted" ${!isPhoto ? 'style="grid-column:span 2;"' : ''} onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
+            ${isPhoto ? `<button type="button" class="btn muted" style="border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyActiveDocStudioCaption(this)">${ico('form', 'ic-sm')}<span>${esc(t('copyCapBtn'))}</span></button>` : ''}
+            <button type="button" class="btn muted" style="grid-column:span 2;height:34px;border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly},docStudioState.onlyIds,${Boolean(s.balanceOnly)})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
+          </div>` : ''}
 
       openMainModal(t('docStudioTitle'), bodyHtml, `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
       requestAnimationFrame(() => updateDocStudioLivePreview());
@@ -7191,21 +7476,42 @@
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
+    async function invokeNativeFilesShare(files, title, caption, isPhoto) {
+      if (!navigator.canShare || !navigator.canShare({ files })) return { ok: false, unsupported: true };
+      const primary = isPhoto ? { files, title, text: caption } : { files, title };
+      try {
+        await navigator.share(primary);
+        return { ok: true };
+      } catch (err) {
+        if (err && err.name === 'AbortError') return { ok: false, aborted: true };
+        if (err && err.name === 'NotAllowedError') return { ok: false, expired: true };
+        // Some Android browsers reject files+text together -> retry with files only
+        if (isPhoto) {
+          try {
+            await navigator.share({ files, title });
+            return { ok: true };
+          } catch (err2) {
+            if (err2 && err2.name === 'AbortError') return { ok: false, aborted: true };
+            if (err2 && err2.name === 'NotAllowedError') return { ok: false, expired: true };
+          }
+        }
+        return { ok: false, unsupported: true };
+      }
+    }
+
     async function triggerCachedNativeShare(btnEl = null) {
       const c = docReadyShareCache;
       if (!c || !c.files || !c.files.length) return;
       vib(18);
-      copyTextSilent(c.caption);
-      if (!navigator.canShare || !navigator.canShare({ files: c.files })) {
-        showToast(t('docShareUnsup'), 'warn');
-        return;
-      }
-      try {
-        await navigator.share({ files: c.files, title: c.title, text: c.caption });
+      if (c.isPhoto && c.caption) copyTextSilent(c.caption);
+      const res = await invokeNativeFilesShare(c.files, c.title, c.caption, c.isPhoto);
+      if (res.ok) {
+        docReadyShareCache = null;
         vib([25, 25, 35]);
-        showToast(t('photoCapCopied'), 'ok');
-      } catch (shErr) {
-        if (shErr && shErr.name === 'AbortError') return;
+        if (document.getElementById('docPrevViewport')) renderDocStudioModalBody();
+        else closeMainModal();
+        if (c.isPhoto) showToast(t('photoCapCopied'), 'ok');
+      } else if (!res.aborted) {
         showToast(t('docShareUnsup'), 'warn');
       }
     }
@@ -7296,7 +7602,7 @@
       docReadyShareCache = null;
       docStudioState[k] = v;
       docStudioState.previewPage = 0;
-      if (k === 'showZeroStock') { sheetCfgs.stock.stockShowZero = Boolean(v); saveSheetCfgs(); }
+      if (k === 'showZeroStock') { sheetCfgs.stock.stockShowZero = Boolean(v); saveSheetCfgs(); if (currentView === 'sheet') renderSheet(); }
       renderDocStudioModalBody();
       if (k === 'todayOnly' && !v) ensureDocStudioFullDailyPreview();
     }
@@ -7341,7 +7647,7 @@
 
     async function runDocStudioDelivery(deliveryMode, btnEl) {
       const s = { ...docStudioState };
-      if (deliveryMode === 'share') {
+      if (deliveryMode === 'share' && s.outputFormat === 'PHOTO') {
         try { copyTextSilent(buildDocumentRenderPlan(s, docStudioMovedThisWeek).tgCaption); } catch {}
       }
       const ok = await generateAndDeliverPdf(s.isStock, s.onlyIds, deliveryMode, s.todayOnly, btnEl, s.channelId, s);
@@ -7352,22 +7658,23 @@
     }
 
     async function runSelectedPdf(deliveryMode, btnEl) {
+      if (!canExportSelectedRows()) { showToast(t('errPermDenied'), 'warn'); return; }
       const ids = Object.keys(selectedPdfIds);
       if (!ids.length) return;
       const isSt = pdfSelectType === 'stock';
-      if (deliveryMode === 'share') {
-        try { copyTextSilent(buildDocumentRenderPlan({ isStock: isSt, onlyIds: ids, todayOnly: false, template: 'SHARP', outputFormat: 'PDF' }).tgCaption); } catch {}
-      }
-      const ok = await generateAndDeliverPdf(isSt, ids, deliveryMode, false, btnEl, '', { template: 'SHARP', outputFormat: 'PDF' });
+      const balOnly = isSt && isLiveWeeklyBalOnlyLocked();
+      const ok = await generateAndDeliverPdf(isSt, ids, deliveryMode, false, btnEl, '', { template: 'SHARP', outputFormat: 'PDF', balanceOnly: balOnly });
       if (ok) clearPdfSelection();
     }
 
     async function runSelectedPhotoQuick(btnEl) {
+      if (!canExportSelectedRows()) { showToast(t('errPermDenied'), 'warn'); return; }
       const ids = Object.keys(selectedPdfIds);
       if (!ids.length) return;
       const isSt = pdfSelectType === 'stock';
-      try { copyTextSilent(buildDocumentRenderPlan({ isStock: isSt, onlyIds: ids, todayOnly: false, template: 'SHARP', outputFormat: 'PHOTO' }).tgCaption); } catch {}
-      const ok = await generateAndDeliverPdf(isSt, ids, 'share', false, btnEl, '', { template: 'SHARP', outputFormat: 'PHOTO' });
+      const balOnly = isSt && isLiveWeeklyBalOnlyLocked();
+      try { copyTextSilent(buildDocumentRenderPlan({ isStock: isSt, onlyIds: ids, todayOnly: false, template: 'SHARP', outputFormat: 'PHOTO', balanceOnly: balOnly }).tgCaption); } catch {}
+      const ok = await generateAndDeliverPdf(isSt, ids, 'share', false, btnEl, '', { template: 'SHARP', outputFormat: 'PHOTO', balanceOnly: balOnly });
       if (ok) clearPdfSelection();
     }
 
@@ -7377,6 +7684,7 @@
       const todayOnly = Boolean(!isStock && !onlyIds && opts.todayOnly);
       const outputFormat = opts.outputFormat === 'PHOTO' ? 'PHOTO' : 'PDF';
       const isPhoto = outputFormat === 'PHOTO';
+      const isSingleLongPhoto = Boolean(isPhoto && opts.singleImage);
       const balanceOnly = Boolean(isStock && (opts.balanceOnly || (!onlyIds && sheetTab === 'WEEK' && !hasPerm('send_stock_week') && hasPerm('send_stock_bal_only', false))));
       const template = opts.template || 'SHARP';
       const isSharp = template === 'SHARP';
@@ -7421,13 +7729,15 @@
       const rowH = Math.max(20, Math.min(54, Math.max(Number(cfg.rowHeight) || 27, Math.ceil(maxColFPx * pdfFontScale * 1.52) + 5)));
       const fallbackPx = isStock ? DEFAULT_SHEET_STOCK.colPx : DEFAULT_SHEET_DAILY.colPx;
 
+      const cfgTxtPad = Math.max(0, Number(cfg.textPadX ?? 6));
       const makeCellCss = (colKey, isNumCol, isVoidRow, padPx) => {
+        const effPad = isNumCol ? Math.min(padPx, Math.max(2, cfgTxtPad)) : cfgTxtPad;
         const cs = getResolvedColStyle(cfg, colKey, isNumCol);
         const effPx = (cs.fontSize * pdfFontScale).toFixed(1);
         const fw = cs.extraBold ? 900 : (cs.bold ? 700 : 400);
         const strokeCss = cs.extraBold ? 'text-shadow:0 0 0.55px currentColor;' : '';
         const clrCss = cs.color && !isVoidRow ? `color:${cs.color};` : '';
-        return `height:${rowH}px;padding:2px ${padPx}px;border:${brd};text-align:${cs.align};vertical-align:middle;font-size:${effPx}px;font-weight:${fw};font-style:${cs.italic ? 'italic' : 'normal'};${strokeCss}${clrCss}${wrapCss}`;
+        return `height:${rowH}px;padding:2px ${effPad}px;border:${brd};text-align:${cs.align};vertical-align:middle;font-size:${effPx}px;font-weight:${fw};font-style:${cs.italic ? 'italic' : 'normal'};${strokeCss}${clrCss}${wrapCss}`;
       };
 
       let cols = [], headHtml = '', footTableHtml = '', endDividerTxt = '', recordCount = 0;
@@ -7756,19 +8066,25 @@
 
       const renderPageHtml = (pageIdx) => {
         const isLast = pageIdx === totalPages - 1;
-        const thisPageH = getPageHeightPx(pageIdx);
+        const stitchMid = isSingleLongPhoto && totalPages > 1;
+        const hideTopBanner = stitchMid && pageIdx > 0;
+        const thisPageH = hideTopBanner
+          ? Math.max(120, padY + pages[pageIdx].usedH + (isLast ? (footH + 14) : 10))
+          : getPageHeightPx(pageIdx);
         const pRows = pages[pageIdx].rows.join('');
         const cushionHtml = isLast
           ? `<div style="flex:1;min-height:28px;background:${thm.pageBg};border-left:${brd};border-right:${brd};border-bottom:none;display:flex;align-items:center;justify-content:center;padding:4px 0;color:${thm.mutedClr};font-size:10px;font-weight:800;">${esc(endDividerTxt)}</div>`
           : '';
-        const pageNumHtml = (!isSharp || totalPages > 1)
+        const pageNumHtml = (!stitchMid && (!isSharp || totalPages > 1))
           ? `<div style="text-align:right;font-size:9.5px;font-weight:800;color:${thm.mutedClr};margin-top:4px;">${esc(whName ? `${whName} · ` : '')}${esc(t('docPageLbl')(pageIdx + 1, totalPages))}</div>`
           : '';
+        const padTopPx = hideTopBanner ? 0 : padY;
+        const padBotPx = (stitchMid && !isLast) ? 0 : padY;
         return `
-          <div class="pdf-page-box" style="width:${stagePx}px;height:${thisPageH}px;padding:${padY}px ${padX}px;background:${thm.pageBg};color:${thm.textClr};display:flex;flex-direction:column;">
-            <div>${buildHeaderBlock(pageIdx, totalPages)}</div>
+          <div class="pdf-page-box" style="width:${stagePx}px;height:${thisPageH}px;padding:${padTopPx}px ${padX}px ${padBotPx}px;background:${thm.pageBg};color:${thm.textClr};display:flex;flex-direction:column;">
+            ${hideTopBanner ? '' : `<div>${buildHeaderBlock(pageIdx, stitchMid ? 1 : totalPages)}</div>`}
             <div style="display:flex;flex-direction:column;${isLast ? 'flex:1;' : ''}overflow:hidden;">
-              <table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${headHtml}<tbody>${pRows}</tbody></table>
+              <table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${sharedColgroup}${hideTopBanner ? '' : headHtml}<tbody>${pRows}</tbody></table>
               ${cushionHtml}
               ${isLast ? footTableHtml : ''}
             </div>
@@ -7801,57 +8117,65 @@
       setTimeout(() => URL.revokeObjectURL(url), 1800);
     }
 
-    async function stitchCanvasesToSingleJpeg(canvases, bgColor, fileName) {
-      const width = Math.max(...canvases.map((c) => c.width));
-      const totalRawH = canvases.reduce((s, c) => s + c.height, 0);
-      const maxOutH = 7200;
-      const ratio = totalRawH > maxOutH ? (maxOutH / totalRawH) : 1;
-      const outW = Math.max(1, Math.round(width * ratio));
-      const outH = Math.max(1, Math.round(totalRawH * ratio));
-      const out = document.createElement('canvas');
-      out.width = outW; out.height = outH;
-      const ctx = out.getContext('2d');
-      ctx.fillStyle = bgColor || '#ffffff';
-      ctx.fillRect(0, 0, outW, outH);
-      let y = 0;
-      for (const c of canvases) {
-        const dh = Math.round(c.height * ratio);
-        ctx.drawImage(c, 0, y, outW, dh);
-        y += dh;
-        c.width = 0; c.height = 0;
+    async function stitchCanvasesToJpegs(canvases, bgColor, fileBaseName) {
+      const outFiles = [];
+      const MAX_PAGES_PER_STITCH = 6;
+      const totalParts = Math.ceil(canvases.length / MAX_PAGES_PER_STITCH);
+      for (let p = 0; p < canvases.length; p += MAX_PAGES_PER_STITCH) {
+        const chunk = canvases.slice(p, p + MAX_PAGES_PER_STITCH);
+        const width = Math.max(...chunk.map((c) => c.width));
+        const totalRawH = chunk.reduce((s, c) => s + c.height, 0);
+        const maxAspectH = Math.min(7200, Math.round(width * 14));
+        const ratio = totalRawH > maxAspectH ? (maxAspectH / totalRawH) : 1;
+        const outW = Math.max(1, Math.round(width * ratio));
+        const outH = Math.max(1, Math.round(totalRawH * ratio));
+        const out = document.createElement('canvas');
+        out.width = outW; out.height = outH;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = bgColor || '#ffffff';
+        ctx.fillRect(0, 0, outW, outH);
+        let y = 0;
+        for (const c of chunk) {
+          const dh = Math.round(c.height * ratio);
+          ctx.drawImage(c, 0, y, outW, dh);
+          y += dh;
+          c.width = 0; c.height = 0;
+        }
+        const blob = await canvasToBlob(out, 'image/jpeg', 0.9);
+        out.width = 0; out.height = 0;
+        if (blob) {
+          const partIdx = Math.floor(p / MAX_PAGES_PER_STITCH) + 1;
+          const fname = totalParts > 1 ? `${fileBaseName}_${partIdx}.jpg` : `${fileBaseName}.jpg`;
+          outFiles.push(new File([blob], fname, { type: 'image/jpeg' }));
+        }
       }
-      const blob = await canvasToBlob(out, 'image/jpeg', 0.9);
-      out.width = 0; out.height = 0;
-      return blob ? new File([blob], fileName, { type: 'image/jpeg' }) : null;
+      return outFiles;
     }
 
     async function handleModernPhoneShare(files, plan, startMs, isPhoto) {
+      isExportingDoc = false;
       const totalBytes = files.reduce((s, f) => s + (f.size || 0), 0);
       const countLbl = isPhoto ? (files.length > 1 ? `${files.length} HD` : '1 HD') : 'PDF';
-      docReadyShareCache = {
-        files, caption: plan.tgCaption, title: files[0].name, isPhoto,
-        summary: `${countLbl} · ${formatBytesShort(totalBytes)}`,
-      };
-      copyTextSilent(plan.tgCaption);
-      const elapsed = Date.now() - startMs;
       const inStudio = Boolean(document.getElementById('docPrevViewport'));
 
-      // Only attempt immediate navigator.share if render was fast (< 1200ms) so Android gesture hasn't expired
-      if (elapsed < 1200 && navigator.canShare && navigator.canShare({ files })) {
-        try {
-          await navigator.share({ files, title: files[0].name, text: plan.tgCaption });
-          vib([25, 25, 35]);
-          if (inStudio) renderDocStudioModalBody();
-          showToast(t('photoCapCopied'), 'ok');
-          return true;
-        } catch (shErr) {
-          if (shErr && shErr.name === 'AbortError') {
-            if (inStudio) renderDocStudioModalBody();
-            return false;
-          }
-        }
+      // Always try direct 1-tap native Share immediately (no artificial 1200ms cutoff!)
+      const shRes = await invokeNativeFilesShare(files, files[0].name, plan.tgCaption, isPhoto);
+      if (shRes.ok) {
+        docReadyShareCache = null;
+        vib([25, 25, 35]);
+        if (isPhoto) showToast(t('photoCapCopied'), 'ok');
+        return true;
       }
-      // Show modern 0ms Ready-to-Share card — NEVER silently auto-download!
+      if (shRes.aborted) {
+        docReadyShareCache = null;
+        return false;
+      }
+
+      // Only show compact 1-button Ready bar if render took >5s (Android gesture expired) or browser lacks Share
+      docReadyShareCache = {
+        files, caption: isPhoto ? plan.tgCaption : '', title: files[0].name, isPhoto,
+        summary: `${countLbl} · ${formatBytesShort(totalBytes)}`,
+      };
       vib([20, 20, 30]);
       if (inStudio) renderDocStudioModalBody();
       else openStandaloneReadyShareModal();
@@ -7891,7 +8215,6 @@
           }
 
           const plan = buildDocumentRenderPlan({ ...extraOpts, isStock, onlyIds, todayOnly }, movedThisWeek);
-          if (deliveryMode === 'share') copyTextSilent(plan.tgCaption);
           stage.style.width = `${plan.stagePx}px`;
 
           // ========== HD PHOTO (IMAGE) EXPORT ==========
@@ -7901,11 +8224,12 @@
             const photoScale = wantSingle ? (plan.totalPages >= 4 ? 1.35 : 1.55) : (plan.stagePx > 950 ? 1.7 : 2.0);
             const stitchedCanvases = [];
             for (let i = 0; i < plan.totalPages; i++) {
-              if (plan.totalPages > 1) showToast(t('pdfProgress')(i + 1, plan.totalPages));
+              if (plan.totalPages > 1) showToast(t('photoProgress')(i + 1, plan.totalPages));
               await new Promise((r) => setTimeout(r, 15));
-              const pageH = plan.getPageHeightPx(i);
               stage.innerHTML = plan.renderPageHtml(i);
-              const canvas = await window.html2canvas(stage.firstElementChild, {
+              const boxEl = stage.firstElementChild;
+              const pageH = boxEl ? boxEl.offsetHeight : plan.getPageHeightPx(i);
+              const canvas = await window.html2canvas(boxEl, {
                 scale: photoScale, backgroundColor: plan.pageBg || '#ffffff',
                 width: plan.stagePx, height: pageH,
                 windowWidth: plan.stagePx, windowHeight: pageH, scrollX: 0, scrollY: 0,
@@ -7922,8 +8246,8 @@
               }
             }
             if (wantSingle && stitchedCanvases.length) {
-              const singleFile = await stitchCanvasesToSingleJpeg(stitchedCanvases, plan.pageBg, `${plan.fileBaseName}.jpg`);
-              if (singleFile) imgFiles.push(singleFile);
+              const stitched = await stitchCanvasesToJpegs(stitchedCanvases, plan.pageBg, plan.fileBaseName);
+              imgFiles.push(...stitched);
             }
             if (!imgFiles.length) { showToast(t('errGeneric'), 'err'); return false; }
 
@@ -7958,13 +8282,15 @@
               if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
               const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
               if (res.success) {
-                if (isStock && !onlyIds && extraOpts.sendRiskAudit && hasPerm('send_risk_audit', false)) {
+                if (isStock && !onlyIds && sheetTab === 'WEEK' && extraOpts.sendRiskAudit && hasPerm('send_risk_audit', false)) {
                   callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }).catch(() => {});
                 }
-                vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true;
+                vib([30, 25, 45]);
+                if (res.errors?.length) showToast(t('partialSendWarn')(res.sent || 1, (res.sent || 1) + res.errors.length, res.errors[0]), 'warn');
+                else showToast(t('savedOk'), 'ok');
+                return true;
               } else {
-                if (imgFiles.length <= 4) downloadMany(imgFiles);
-                showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('errGeneric')), 'warn');
+                showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('errGeneric')), 'err');
                 return false;
               }
             } catch {
@@ -8032,12 +8358,18 @@
             if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
             const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
             if (res.success) {
-              if (isStock && !onlyIds && extraOpts.sendRiskAudit && hasPerm('send_risk_audit', false)) {
+              if (isStock && !onlyIds && sheetTab === 'WEEK' && extraOpts.sendRiskAudit && hasPerm('send_risk_audit', false)) {
                 callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }).catch(() => {});
               }
-              vib([30, 25, 45]); showToast(t('savedOk'), 'ok'); return true;
+              vib([30, 25, 45]);
+              if (res.errors?.length) showToast(t('partialSendWarn')(res.sent || 1, (res.sent || 1) + res.errors.length, res.errors[0]), 'warn');
+              else showToast(t('savedOk'), 'ok');
+              return true;
             }
-            else { pdf.save(plan.fileName); showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('pdfLocal')), 'warn'); return false; }
+            else {
+              showToast(res.errors?.[0] ? mapRpcError(res.errors[0]) : (res.error ? mapRpcError(res.error) : t('errGeneric')), 'err');
+              return false;
+            }
           } catch { pdf.save(plan.fileName); showToast(t('pdfLocal'), 'warn'); return false; }
           finally { clearTimeout(upTimer); }
         } catch {
@@ -8239,8 +8571,11 @@
 
     function navigateFromDrawer(targetView) {
       if (targetView === 'entry') {
+        const hadFocus = hasFocusHistory;
+        hasFocusHistory = false;
         closeDrawer(false);
         switchView('entry', false);
+        if (hadFocus) setTimeout(() => popHistorySilently(), 60);
         return;
       }
       closeDrawer(true);
@@ -8288,13 +8623,13 @@
 
     function renderDrawerMenu() {
       renderDrawerNavGrid();
-      const role = session?.user?.role;
-      const isOrgAdm = whData.is_org_admin || role === 'SUPER_ADMIN' || role === 'ORG_ADMIN';
-      const isBrAdm = whData.is_branch_admin || isOrgAdm;
+      const isOrgAdm = isOrgAdminNow();
+      const isBrAdm = isBranchAdminNow();
       const offCnt = getMyOfflineQueue().length;
       const pendCnt = Number(whData.pending_adjustments_count || 0);
 
       const items = [];
+      const pushSepIf = () => { if (items.length && !items[items.length - 1].sep) items.push({ sep: true }); };
       if (isOrgAdm) {
         items.push({ ic: 'building', lbl: t('mOrgHub'), fn: "openOrgHubModal('BRAND')" });
         items.push({ ic: 'branch', lbl: t('mBranches'), fn: 'openBranchesManager()' });
@@ -8302,17 +8637,17 @@
         items.push({ ic: 'send', lbl: t('mChannels'), fn: 'openChannelsManager()' });
       }
       if (isBrAdm) {
-        items.push({ sep: true });
+        pushSepIf();
         items.push({ ic: 'box', lbl: t('mCatalog'), fn: 'openCatalogManager()' });
         items.push({ ic: 'grid', lbl: t('mRacks'), fn: 'openRacksManager()' });
         items.push({ ic: 'shield', lbl: t('mAuditHub'), fn: `openAuditHubModal('${pendCnt > 0 ? 'APPROVALS' : 'RISK'}')`, badge: pendCnt });
+        items.push({ ic: 'form', lbl: t('mFormCfg'), fn: 'openFormCfgModal()' });
       } else if (hasPerm('send_risk_audit', false)) {
-        items.push({ sep: true });
+        pushSepIf();
         items.push({ ic: 'shield', lbl: t('mRiskTab'), fn: "openAuditHubModal('RISK')" });
       }
-      items.push({ sep: true });
+      pushSepIf();
       items.push({ ic: 'calc', lbl: t('mMetalCalc'), fn: "openMetalCalcModal('')" });
-      items.push({ ic: 'form', lbl: t('mFormCfg'), fn: 'openFormCfgModal()' });
       if (offCnt > 0) items.push({ ic: 'cloud', lbl: t('mOfflineQueue'), fn: 'openOfflineQueueModal()', badge: offCnt, amber: true });
       items.push({ ic: 'key', lbl: t('mPin'), fn: 'openOwnPinModal()' });
 
@@ -8337,6 +8672,7 @@
     }
 
     function openOrgHubModal(tab = 'BRAND') {
+      if (!isOrgAdminNow()) { showToast(t('errPermDenied'), 'warn'); return; }
       const isSuper = session?.user?.role === 'SUPER_ADMIN';
       const activeTab = (tab === 'ORGS' && isSuper) ? 'ORGS' : 'BRAND';
       const tabsHtml = isSuper ? `
@@ -8382,28 +8718,27 @@
       await withBusy(btnEl, async () => {
         const amName = document.getElementById('bAmName').value.trim(), amSub = document.getElementById('bAmSub').value.trim();
         const enName = document.getElementById('bEnName').value.trim(), enSub = document.getElementById('bEnSub').value.trim();
-        if (!amName && !enName) return;
+        if (!amName && !enName) { showToast(t('errInvalidInput'), 'warn'); return; }
         const orgId = whData.warehouse?.organization_id || session?.organization?.id || 'default';
         const map = getBrandCfgMap();
         map[orgId] = { amName: amName || enName, amSub, enName: enName || amName, enSub };
         saveJson(BRAND_CFG_KEY, map);
         try {
-          if (whData.warehouse?.id) {
-            const bRes = await callRpc('rpc_manage_warehouse', {
-              p_token: session.token, p_action: 'UPSERT',
-              p_payload: { id: whData.warehouse.id, organization_id: whData.warehouse.organization_id, name: whData.warehouse.name, code: whData.warehouse.code, brand_title: amName || enName, tagline: enSub || amSub },
-            });
-            if (bRes?.success) {
-              whData.warehouse.brand_title = amName || enName;
-              whData.warehouse.tagline = enSub || amSub;
-              saveWhCache(currentWhId, whData);
-            }
-          }
-          if (session?.user?.role === 'SUPER_ADMIN' && whData.warehouse?.organization_id) {
-            await callRpc('rpc_manage_organization', {
+          if (whData.warehouse?.organization_id && isOrgAdminNow()) {
+            const oRes = await callRpc('rpc_manage_organization', {
               p_token: session.token, p_action: 'UPDATE',
               p_payload: { organization_id: whData.warehouse.organization_id, brand_title: amName || enName, tagline: enSub || amSub },
             });
+            if (oRes?.success && whData.warehouse) {
+              whData.warehouse.brand_title = amName || enName;
+              whData.warehouse.tagline = enSub || amSub;
+              const rawC = loadWhCache(currentWhId);
+              if (rawC?.warehouse) {
+                rawC.warehouse.brand_title = amName || enName;
+                rawC.warehouse.tagline = enSub || amSub;
+                saveWhCache(currentWhId, rawC);
+              }
+            }
           }
         } catch {}
         applyBrandDisplay(); closeMainModal(); showToast(t('savedOk'), 'ok');
@@ -8430,9 +8765,11 @@
     }
 
     async function openAuditHubModal(tab = 'RISK') {
+      const reqWh = currentWhId;
       const pendCnt = Number(whData.pending_adjustments_count || 0);
-      const isOrgAdm = whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
+      const isOrgAdm = isOrgAdminNow();
       const isBrAdm = isBranchAdminNow();
+      if (!isBrAdm && !hasPerm('send_risk_audit', false)) { showToast(t('errPermDenied'), 'warn'); return; }
       if (!isBrAdm && tab !== 'RISK') tab = 'RISK';
       if (!isOrgAdm && tab === 'LOCK') tab = 'RISK';
       const tabsHtml = isBrAdm ? `
@@ -8465,7 +8802,8 @@
 
       if (tab === 'APPROVALS') {
         try {
-          const res = await callRpc('rpc_get_pending_adjustments', { p_token: session.token, p_warehouse_id: currentWhId });
+          const res = await callRpc('rpc_get_pending_adjustments', { p_token: session.token, p_warehouse_id: reqWh });
+          if (reqWh !== currentWhId || !session) return;
           if (!res?.success) {
             if (!document.getElementById('mainModal')?.classList.contains('open')) popOverlayHistorySafely();
             showToast(mapRpcError(res?.error), 'err'); return;
@@ -8488,21 +8826,33 @@
       }
 
       const lowLim = Number(whData.warehouse?.low_limit || 20), all = whData.items || [];
-      const zeros = all.filter((x) => Number(x.stock || 0) <= 0).sort((a, b) => a.name.localeCompare(b.name));
-      const lows = all.filter((x) => Number(x.stock || 0) > 0 && Number(x.stock || 0) <= lowLim).sort((a, b) => a.stock - b.stock);
+      let zeros = all.filter((x) => Number(x.stock || 0) <= 0).map((x) => ({ item_id: x.id, name: x.name, bal: 0 })).sort((a, b) => a.name.localeCompare(b.name));
+      let lows = all.filter((x) => Number(x.stock || 0) > 0 && Number(x.stock || 0) <= lowLim).map((x) => ({ item_id: x.id, name: x.name, bal: Number(x.stock || 0) })).sort((a, b) => a.bal - b.bal);
+      if (navigator.onLine && session?.token && reqWh) {
+        try {
+          const rRes = await callRpc('rpc_get_stock_risk_audit', { p_token: session.token, p_warehouse_id: reqWh });
+          if (reqWh !== currentWhId || !session) return;
+          if (rRes?.success) {
+            zeros = rRes.stock_out || [];
+            lows = rRes.low_stock || [];
+          }
+        } catch {}
+      }
+      if (reqWh !== currentWhId || !session) return;
+      const canBin = hasPerm('can_view_reports');
 
       const lowHtml = lows.length ? `
         <div class="sub-card">
           <b style="font-size:11.5px;color:var(--amber);">${esc(t('riskLowHead'))} (${lows.length})</b>
-          ${lows.slice(0, 15).map((x) => `<div class="risk-row" style="cursor:pointer;" onclick="openItemBinCardModal('${escJs(x.id)}')"><span>${esc(x.name)}</span><span style="color:var(--amber);font-family:ui-monospace,monospace;">${Number(x.stock || 0).toLocaleString()}</span></div>`).join('')}
-          ${lows.length > 15 ? `<div class="lbl-sm" style="text-align:center;padding-top:3px;">+${lows.length - 15} ...</div>` : ''}
+          ${lows.slice(0, 20).map((x) => `<div class="risk-row" ${canBin ? `style="cursor:pointer;" onclick="openItemBinCardModal('${escJs(x.item_id)}')"` : ''}><span>${esc(x.name)}</span><span style="color:var(--amber);font-family:ui-monospace,monospace;">${Number(x.bal || 0).toLocaleString()}</span></div>`).join('')}
+          ${lows.length > 20 ? `<div class="lbl-sm" style="text-align:center;padding-top:3px;">+${lows.length - 20} ...</div>` : ''}
         </div>` : '';
 
       const zeroHtml = zeros.length ? `
         <div class="sub-card">
           <b style="font-size:11.5px;color:var(--rose);">${esc(t('riskZeroHead'))} (${zeros.length})</b>
-          ${zeros.slice(0, 15).map((x) => `<div class="risk-row" style="cursor:pointer;" onclick="openItemBinCardModal('${escJs(x.id)}')"><span>${esc(x.name)}</span><span style="color:var(--rose);font-family:ui-monospace,monospace;">0</span></div>`).join('')}
-          ${zeros.length > 15 ? `<div class="lbl-sm" style="text-align:center;padding-top:3px;">+${zeros.length - 15} ...</div>` : ''}
+          ${zeros.slice(0, 20).map((x) => `<div class="risk-row" ${canBin ? `style="cursor:pointer;" onclick="openItemBinCardModal('${escJs(x.item_id)}')"` : ''}><span>${esc(x.name)}</span><span style="color:var(--rose);font-family:ui-monospace,monospace;">0</span></div>`).join('')}
+          ${zeros.length > 20 ? `<div class="lbl-sm" style="text-align:center;padding-top:3px;">+${zeros.length - 20} ...</div>` : ''}
         </div>` : '';
 
       const emptyHtml = (!lows.length && !zeros.length) ? `<div class="sub-card" style="text-align:center;color:var(--emerald);">${esc(t('riskAllGood'))}</div>` : '';
@@ -8570,10 +8920,12 @@
     }
 
     function openBranchesManager() {
+      if (!isOrgAdminNow()) { showToast(t('errPermDenied'), 'warn'); return; }
       const list = whData.org_warehouses || [];
       openMainModal(t('mBranches'), `
         <div class="sub-card">
           <input id="bEditId" type="hidden" value="">
+          <div id="bEditBanner" class="edit-banner" style="display:none;"><span id="bEditBannerTxt"></span><button type="button" class="pdf-pill" style="height:22px;font-size:10px;" onclick="resetBranchEditForm()">${esc(t('cancel'))}</button></div>
           <input id="bName" class="inp" placeholder="${esc(t('phBrName'))}">
           <input id="bCode" class="inp mono" placeholder="${esc(t('phBrCode'))}" style="text-transform:uppercase;">
           <div class="grid-3">
@@ -8597,6 +8949,18 @@
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
+    function resetBranchEditForm() {
+      vib(12);
+      const el = (id) => document.getElementById(id);
+      if (el('bEditId')) el('bEditId').value = '';
+      if (el('bName')) el('bName').value = '';
+      if (el('bCode')) el('bCode').value = '';
+      if (el('bEditWin')) el('bEditWin').value = '24';
+      if (el('bLowLim')) el('bLowLim').value = '20';
+      if (el('bCritLim')) el('bCritLim').value = '5';
+      if (el('bEditBanner')) el('bEditBanner').style.display = 'none';
+    }
+
     function fillBranchEdit(idx) {
       vib(15); const w = (whData.org_warehouses || [])[idx]; if (!w) return;
       document.getElementById('bEditId').value = w.id;
@@ -8605,6 +8969,10 @@
       document.getElementById('bEditWin').value = String(w.edit_window_hours ?? 24);
       document.getElementById('bLowLim').value = String(w.low_limit ?? 20);
       document.getElementById('bCritLim').value = String(w.critical_limit ?? 5);
+      const bnr = document.getElementById('bEditBanner'), txt = document.getElementById('bEditBannerTxt');
+      if (txt) txt.textContent = t('editingBanner')(w.name);
+      if (bnr) bnr.style.display = 'flex';
+      document.getElementById('modalBody')?.scrollTo({ top: 0, behavior: 'smooth' });
       document.getElementById('bName').focus();
     }
 
@@ -8622,7 +8990,7 @@
       await withBusy(btnEl, async () => {
         try {
           const editId = document.getElementById('bEditId').value.trim(), name = document.getElementById('bName').value.trim(), code = document.getElementById('bCode').value.trim().toUpperCase();
-          if (!name || !code) return;
+          if (!name || !code) { showToast(t('errInvalidInput'), 'warn'); return; }
           const parseNonNeg = (id, def) => {
             const raw = (document.getElementById(id)?.value ?? '').trim();
             if (raw === '') return def;
@@ -8662,10 +9030,13 @@
       if (kg > 0) map[itemId] = Number(Number(kg).toFixed(4));
       else delete map[itemId];
       saveJson(ITEM_WEIGHTS_KEY, map);
+      const wVal = kg > 0 ? Number(Number(kg).toFixed(4)) : 0;
       const it = (whData.items || []).find((x) => x.id === itemId);
-      if (it) {
-        it.unit_weight_kg = kg > 0 ? Number(Number(kg).toFixed(4)) : 0;
-        saveWhCache(currentWhId, whData);
+      if (it) it.unit_weight_kg = wVal;
+      const rawC = loadWhCache(currentWhId);
+      if (rawC?.items) {
+        const cIt = rawC.items.find((x) => x.id === itemId);
+        if (cIt) { cIt.unit_weight_kg = wVal; saveWhCache(currentWhId, rawC); }
       }
       renderBasket();
     }
@@ -8830,8 +9201,16 @@
         }
       }
       if (isSheet) {
-        const tm = s.match(/(\d+(?:\.\d+)?)\s*(?:mm)?/);
-        if (tm) return { shape: 'SHEET', dims: { w: 1000, lmm: 2000, t: parseFloat(tm[1]) }, lengthM: 1 };
+        const mmHit = s.match(/(\d+(?:\.\d+)?)\s*mm\b/);
+        let wMm = 1000, lMm = 2000;
+        if (m2) {
+          const n1 = parseFloat(m2[1]), n2 = parseFloat(m2[2]);
+          wMm = n1 <= 10 ? Math.round(n1 * 1000) : Math.round(n1);
+          lMm = n2 <= 20 ? Math.round(n2 * 1000) : Math.round(n2);
+        }
+        if (mmHit) return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: parseFloat(mmHit[1]) }, lengthM: 1 };
+        const tm = s.match(/(\d+(?:\.\d+)?)/);
+        if (tm) return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: parseFloat(tm[1]) }, lengthM: 1 };
       }
 
       // 5. Round Tube (Ø or ROUND PIPE category; default 6m)
@@ -9245,6 +9624,7 @@
     }
 
     function openFormCfgModal() {
+      if (!isBranchAdminNow()) { showToast(t('errPermDenied'), 'warn'); return; }
       formDraftCustom = (formCfg.customFields || []).map((f) => ({ ...f }));
       openMainModal(t('mFormCfg'), `
         <div class="sub-card">
@@ -9344,12 +9724,34 @@
       const set = new Set(newStaffDraftChannels || []);
       if (checked) set.add(chId); else set.delete(chId);
       newStaffDraftChannels = Array.from(set);
+      if (newStaffDraftChannels.length > 0 && newStaffDraftBranchRole === 'BRANCH_ADMIN') {
+        newStaffDraftBranchRole = 'STAFF';
+        newStaffDraftPreset = 'CUSTOM';
+        if (newStaffDraftPerms) { newStaffDraftPerms.all = false; newStaffDraftPerms.preset = 'CUSTOM'; }
+        document.querySelectorAll('.new-st-pre-btn').forEach((b) => b.classList.remove('on'));
+      }
     }
 
     function onNewStaffSysRoleChange() {
       const role = document.getElementById('stRole')?.value || 'STAFF';
+      const isAdm = role === 'ORG_ADMIN';
       const box = document.getElementById('stNewPermSection');
-      if (box) box.style.display = role === 'ORG_ADMIN' ? 'none' : 'flex';
+      if (box) box.style.display = isAdm ? 'none' : 'flex';
+      const brEl = document.getElementById('stBranch');
+      if (brEl && brEl.tagName === 'SELECT') brEl.style.display = isAdm ? 'none' : 'block';
+    }
+
+    function showGeneratedPinModal(pinStr, staffName, afterFn) {
+      vib([25, 25, 35]);
+      openMainModal(t('genPinModalTitle'), `
+        <div class="sub-card" style="text-align:center;gap:8px;">
+          ${staffName ? `<b style="font-size:13px;">${esc(staffName)}</b>` : ''}
+          <span class="lbl-sm">${esc(t('genPinModalSub'))}</span>
+          <div style="font-family:ui-monospace,monospace;font-size:28px;font-weight:900;letter-spacing:8px;color:var(--teal);padding:10px;border-radius:12px;background:var(--surface);border:1.5px dashed var(--teal);user-select:text;-webkit-user-select:text;">${esc(pinStr)}</div>
+        </div>`,
+        `<button type="button" class="btn muted" onclick="copyTextSilent('${escJs(pinStr)}').then(()=>showToast(t('mcCopied'),'ok'))">${ico('form', 'ic-xs')}<span>${esc(t('copyTextBtn'))}</span></button>
+         <button type="button" class="btn teal" id="btnGenPinOk">${esc(t('ok'))}</button>`);
+      document.getElementById('btnGenPinOk').onclick = () => { if (afterFn) afterFn(); else closeMainModal(); };
     }
 
     function applyNewStaffPreset(presetKey) {
@@ -9427,8 +9829,11 @@
     }
 
     async function openStaffManager() {
+      if (!isOrgAdminNow()) { showToast(t('errPermDenied'), 'warn'); return; }
+      const reqWh = currentWhId;
       try {
         const res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'LIST_ORG_STAFF', p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id } });
+        if (reqWh !== currentWhId || !session) return;
         if (!res?.success) {
           if (!document.getElementById('mainModal')?.classList.contains('open')) popOverlayHistorySafely();
           showToast(mapRpcError(res?.error), 'err'); return;
@@ -9569,8 +9974,13 @@
             p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id, staff_id: staffId, is_active: Boolean(makeActive) },
           });
           if (res?.success) {
-            showToast(res.generated_pin ? t('errPinAutoGen')(res.generated_pin) : t('savedOk'), 'ok');
-            await openStaffManager();
+            if (res.generated_pin) {
+              const stObj = (cachedOrgStaff || []).find((x) => x.id === staffId);
+              showGeneratedPinModal(res.generated_pin, stObj?.full_name || '', () => openStaffManager());
+            } else {
+              showToast(t('savedOk'), 'ok');
+              await openStaffManager();
+            }
           } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
@@ -9585,23 +9995,28 @@
           const targetWh = document.getElementById('stBranch')?.value || currentWhId;
           if (!fullName || (!pin && (!email || !password))) { showToast(t('errEmptyPin'), 'warn'); return; }
           if (pin && !/^\d{4,6}$/.test(pin)) { showToast(t('errPinShort'), 'warn'); document.getElementById('stPin')?.focus(); return; }
+          if (password && password.length < 4) { showToast(t('errPinShort'), 'warn'); document.getElementById('stPass')?.focus(); return; }
           if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast(t('errInvalidEmail'), 'warn'); document.getElementById('stEmail')?.focus(); return; }
-          const res = await callRpc('rpc_manage_staff', {
-            p_token: session.token, p_action: 'ADD',
-            p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id, full_name: fullName, pin, email, password, role: sysRole, warehouse_ids: targetWh ? [targetWh] : [] },
-          });
+          const grantPerms = newStaffDraftBranchRole === 'BRANCH_ADMIN'
+            ? { ...STAFF_ROLE_PRESETS.BRANCH_ADMIN.permissions, allowed_channels: [] }
+            : { ...(newStaffDraftPerms || STAFF_ROLE_PRESETS.STOREKEEPER.permissions), preset: newStaffDraftPreset || 'CUSTOM', all: false, allowed_channels: (newStaffDraftChannels || []).slice() };
+          const payload = {
+            organization_id: whData.warehouse?.organization_id || session?.organization?.id,
+            full_name: fullName, pin, email, password, role: sysRole,
+            warehouse_ids: (sysRole === 'STAFF' && targetWh) ? [targetWh] : [],
+          };
+          if (sysRole === 'STAFF') {
+            payload.branch_role = newStaffDraftBranchRole;
+            payload.permissions = grantPerms;
+          }
+          const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'ADD', p_payload: payload });
           if (res?.success) {
-            if (sysRole === 'STAFF' && res.staff_id && targetWh) {
-              const grantPerms = newStaffDraftBranchRole === 'BRANCH_ADMIN'
-                ? { ...STAFF_ROLE_PRESETS.BRANCH_ADMIN.permissions, allowed_channels: [] }
-                : { ...(newStaffDraftPerms || STAFF_ROLE_PRESETS.STOREKEEPER.permissions), preset: newStaffDraftPreset || 'CUSTOM', all: false, allowed_channels: (newStaffDraftChannels || []).slice() };
-              await callRpc('rpc_manage_branch_access', {
-                p_token: session.token, p_action: 'GRANT',
-                p_payload: { user_id: res.staff_id, warehouse_id: targetWh, branch_role: newStaffDraftBranchRole, permissions: grantPerms },
-              }).catch(() => {});
+            if (res.generated_pin) {
+              showGeneratedPinModal(res.generated_pin, fullName, () => openStaffManager());
+            } else {
+              showToast(t('savedOk'), 'ok');
+              await openStaffManager();
             }
-            showToast(res.generated_pin ? t('errPinAutoGen')(res.generated_pin) : t('savedOk'), 'ok');
-            await openStaffManager();
           } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
@@ -9671,6 +10086,13 @@
       const set = new Set(permEditDraft.allowedChannels || []);
       if (checked) set.add(chId); else set.delete(chId);
       permEditDraft.allowedChannels = Array.from(set);
+      if (permEditDraft.allowedChannels.length > 0 && permEditDraft.branchRole === 'BRANCH_ADMIN') {
+        permEditDraft.branchRole = 'STAFF';
+        permEditDraft.preset = 'CUSTOM';
+        permEditDraft.perms.all = false;
+        permEditDraft.perms.preset = 'CUSTOM';
+        document.querySelectorAll('.perm-preset-btn').forEach((b) => b.classList.remove('on'));
+      }
     }
 
     function renderStaffBranchPermModal() {
@@ -9762,18 +10184,68 @@
 
     function chTypeLabel(tp) { return { TELEGRAM: t('chTg'), WHATSAPP: t('chWa'), EMAIL: t('chEmail'), SMS: t('chSms'), WEBHOOK: t('chWh') }[tp] || tp; }
 
+    async function pasteIntoInput(inpId) {
+      vib(14);
+      const inp = document.getElementById(inpId);
+      if (!inp) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const txt = await navigator.clipboard.readText();
+          if (txt) {
+            inp.value = txt.trim();
+            inp.focus();
+            showToast(t('pastedOk'), 'ok');
+            return;
+          }
+        }
+      } catch {}
+      inp.focus();
+      inp.select();
+    }
+
+    function toggleChShowAllBranches() {
+      vib(14);
+      chShowAllBranches = !chShowAllBranches;
+      openChannelsManager();
+    }
+
+    function resetChannelEditForm() {
+      vib(12);
+      const el = (id) => document.getElementById(id);
+      if (el('chEditId')) el('chEditId').value = '';
+      if (el('chType')) el('chType').value = 'TELEGRAM';
+      if (el('chWh')) el('chWh').value = currentWhId || '';
+      if (el('chLabel')) el('chLabel').value = '';
+      if (el('chTarget')) el('chTarget').value = '';
+      if (el('chCred1')) el('chCred1').value = '';
+      if (el('chCred2')) el('chCred2').value = '';
+      if (el('chCred3')) el('chCred3').value = '';
+      if (el('chCredHint')) el('chCredHint').style.display = 'none';
+      if (el('chEditBanner')) el('chEditBanner').style.display = 'none';
+      onChTypeChange();
+      setAllChannelEvents(true);
+    }
+
     async function openChannelsManager() {
+      if (!isOrgAdminNow()) { showToast(t('errPermDenied'), 'warn'); return; }
+      const reqWh = currentWhId;
       try {
         const res = await callRpc('rpc_manage_notification_channels', { p_token: session.token, p_action: 'LIST', p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id } });
+        if (reqWh !== currentWhId || !session) return;
         if (!res?.success) {
           if (!document.getElementById('mainModal')?.classList.contains('open')) popOverlayHistorySafely();
           showToast(mapRpcError(res?.error), 'err'); return;
         }
-        const channels = res.channels || [], whs = whData.org_warehouses || [];
+        const channels = res.channels || [];
+        const whs = (whData.org_warehouses || []).filter((w) => w.is_active !== false);
         cachedAllChannels = channels;
-        cachedChannels = channels.filter((c) => c.is_active !== false && (!c.warehouse_id || c.warehouse_id === currentWhId));
+        cachedChannels = channels.filter((c) => c.is_active !== false && (!c.warehouse_id || c.warehouse_id === reqWh));
 
-        const cards = channels.map((c, cIdx) => {
+        const visibleChannels = chShowAllBranches
+          ? channels
+          : channels.filter((c) => !c.warehouse_id || c.warehouse_id === reqWh);
+
+        const cards = visibleChannels.length ? visibleChannels.map((c) => {
           const isPaused = c.is_active === false;
           const evList = Array.isArray(c.events) && c.events.length ? c.events : ['ALL'];
           const evTagsHtml = `<div class="ev-tag-strip">${evList.slice(0, 6).map((e) => `<span class="ev-tag">${esc(eventShortLabel(e))}</span>`).join('')}${evList.length > 6 ? `<span class="ev-tag">+${evList.length - 6}</span>` : ''}</div>`;
@@ -9783,21 +10255,29 @@
               <b>${esc(chTypeLabel(c.channel_type))} — ${esc(c.label)}${isPaused ? ` <small style="color:var(--amber);">[${esc(t('chInactiveTag'))}]</small>` : ''}</b>
               <span style="font-size:10px;color:var(--muted);">${esc(c.warehouse_name || t('chAllBranches'))}</span>
             </div>
-            <div style="font-size:11px;color:var(--primary);word-break:break-all;">${esc(c.target_address)}</div>
+            <div style="font-size:11px;color:var(--primary);word-break:break-all;user-select:text;-webkit-user-select:text;">${esc(c.target_address)}</div>
             ${evTagsHtml}
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" class="pdf-pill" onclick="fillChannelEdit(${cIdx})">${ico('edit', 'ic-xs')}</button>
+              <button type="button" class="pdf-pill" onclick="fillChannelEdit('${escJs(c.id)}')">${ico('edit', 'ic-xs')}</button>
               <button type="button" class="pdf-pill" style="color:${isPaused ? 'var(--emerald)' : 'var(--amber)'};" onclick="toggleNotifChannel('${escJs(c.id)}',this)">${esc(isPaused ? t('chResumeBtn') : t('chPauseBtn'))}</button>
               <button type="button" class="pdf-pill" onclick="testNotifChannel('${escJs(c.id)}',this)">${esc(t('testBtn'))}</button>
               ${c.channel_type === 'TELEGRAM' ? `<button type="button" class="pdf-pill" style="border-color:var(--teal);color:var(--teal);" onclick="linkTelegramWebhook('${escJs(c.id)}',false,this)">${esc(t('webhookBtn'))}</button>` : ''}
               <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="confirmDeleteChannel('${escJs(c.id)}','${escJs(c.label)}')">${esc(t('del'))}</button>
             </div>
           </div>`;
-        }).join('');
+        }).join('') : `<div class="sub-card" style="text-align:center;color:var(--muted);font-size:11.5px;">${esc(t('noItems'))}</div>`;
 
-        openMainModal(t('mChannels'), `
+        const otherCount = channels.length - visibleChannels.length;
+        const brFilterToggle = whs.length > 1 ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="lbl-sm" style="color:var(--teal);">${esc(chShowAllBranches ? t('chAllBranches') : (whData.warehouse?.name || ''))} (${visibleChannels.length})</span>
+            <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="toggleChShowAllBranches()">${esc(chShowAllBranches ? t('chShowCurBr') : `${t('chShowAllBr')}${otherCount > 0 ? ` (+${otherCount})` : ''}`)}</button>
+          </div>` : '';
+
+        openMainModal(`${t('mChannels')} · ${whData.warehouse?.name || ''}`, `
           <div class="sub-card">
             <input id="chEditId" type="hidden" value="">
+            <div id="chEditBanner" class="edit-banner" style="display:none;"><span id="chEditBannerTxt"></span><button type="button" class="pdf-pill" style="height:22px;font-size:10px;" onclick="resetChannelEditForm()">${esc(t('cancel'))}</button></div>
             <div class="grid-2">
               <select id="chType" class="sel" onchange="onChTypeChange()">
                 <option value="TELEGRAM">${esc(t('chTg'))}</option><option value="WHATSAPP">${esc(t('chWa'))}</option>
@@ -9809,8 +10289,14 @@
               </select>
             </div>
             <input id="chLabel" class="inp" placeholder="${esc(t('phChLabel'))}">
-            <input id="chTarget" class="inp" placeholder="${esc(t('phChTarget'))}">
-            <input id="chCred1" class="inp" placeholder="${esc(t('phChCred1'))}">
+            <div class="inp-paste-row">
+              <input id="chTarget" class="inp" placeholder="${esc(t('phChTarget'))}">
+              <button type="button" class="paste-btn" onclick="pasteIntoInput('chTarget')">${ico('form', 'ic-xs')}<span>${esc(t('pasteBtn'))}</span></button>
+            </div>
+            <div class="inp-paste-row">
+              <input id="chCred1" class="inp" placeholder="${esc(t('phChCred1'))}">
+              <button type="button" class="paste-btn" onclick="pasteIntoInput('chCred1')">${ico('form', 'ic-xs')}<span>${esc(t('pasteBtn'))}</span></button>
+            </div>
             <input id="chCred2" class="inp" style="display:none;" placeholder="${esc(t('phChCred2'))}">
             <input id="chCred3" class="inp" style="display:none;" placeholder="${esc(t('phChCred3'))}">
             <span id="chCredHint" class="lbl-sm" style="display:none;color:var(--teal);">${esc(t('chCredKeepHint'))}</span>
@@ -9842,7 +10328,7 @@
               <label class="chk-row"><input type="checkbox" class="ch-ev" value="AUDIT" checked><span>${esc(t('evAudit'))}</span></label>
             </div>
             <button type="button" class="btn teal" onclick="saveNotifChannel(this)">${ico('plus', 'ic-sm')}<span>${esc(t('save'))}</span></button>
-          </div>${cards}`,
+          </div>${brFilterToggle}${cards}`,
           `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
       } catch (e) {
         if (!document.getElementById('mainModal')?.classList.contains('open')) popOverlayHistorySafely();
@@ -9850,8 +10336,8 @@
       }
     }
 
-    function fillChannelEdit(idx) {
-      const c = cachedAllChannels[idx]; if (!c) return;
+    function fillChannelEdit(channelId) {
+      const c = cachedAllChannels.find((x) => x.id === channelId); if (!c) return;
       vib(15);
       document.getElementById('chEditId').value = c.id;
       document.getElementById('chType').value = c.channel_type || 'TELEGRAM';
@@ -9863,6 +10349,9 @@
       document.getElementById('chCred3').value = '';
       const hint = document.getElementById('chCredHint');
       if (hint) hint.style.display = 'block';
+      const bnr = document.getElementById('chEditBanner'), txt = document.getElementById('chEditBannerTxt');
+      if (txt) txt.textContent = t('editingBanner')(c.label || chTypeLabel(c.channel_type));
+      if (bnr) bnr.style.display = 'flex';
       onChTypeChange();
       const evs = Array.isArray(c.events) ? c.events.map((x) => String(x).toUpperCase()) : [];
       const hasAll = !evs.length || evs.includes('ALL');
@@ -9871,6 +10360,7 @@
         const v = el.value.toUpperCase();
         el.checked = hasAll || evs.includes(v) || (hasLegacyPdf && REPORT_EVENTS_SET.has(v)) || (v === 'RISK' && evs.includes('LOW_STOCK'));
       });
+      document.getElementById('modalBody')?.scrollTo({ top: 0, behavior: 'smooth' });
       document.getElementById('chLabel')?.focus();
     }
 
@@ -9896,10 +10386,19 @@
       await withBusy(btnEl, async () => {
         try {
           const editId = document.getElementById('chEditId')?.value.trim() || '';
-          const tp = document.getElementById('chType').value, target = document.getElementById('chTarget').value.trim();
-          if (!target) { showToast(t('errGeneric'), 'err'); return; }
+          const tp = document.getElementById('chType').value;
+          const cleanHidden = (s) => String(s || '').replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '').trim();
+          let target = cleanHidden(document.getElementById('chTarget').value);
+          if (tp === 'TELEGRAM') target = target.replace(/[−–—﹣－]/g, '-').replace(/\s+/g, '');
+          if (!target) { showToast(t('errInvalidInput'), 'err'); document.getElementById('chTarget')?.focus(); return; }
           if (tp === 'WEBHOOK' && !/^https?:\/\//i.test(target)) { showToast('https://...', 'err'); return; }
-          const c1 = document.getElementById('chCred1').value.trim(), c2 = document.getElementById('chCred2').value.trim(), c3 = document.getElementById('chCred3').value.trim();
+          let c1 = cleanHidden(document.getElementById('chCred1').value);
+          if (tp === 'TELEGRAM' && c1) {
+            const stripped = c1.replace(/\s+/g, '');
+            const tokM = stripped.match(/\d{5,15}:[A-Za-z0-9_-]{20,}/);
+            c1 = tokM ? tokM[0] : stripped;
+          }
+          const c2 = cleanHidden(document.getElementById('chCred2').value), c3 = cleanHidden(document.getElementById('chCred3').value);
           if (!editId && tp !== 'WEBHOOK' && !c1) { showToast(t('phChCred1'), 'warn'); document.getElementById('chCred1')?.focus(); return; }
           const events = Array.from(document.querySelectorAll('.ch-ev:checked')).map((el) => el.value);
           if (!events.length) { showToast(t('evNeedOne'), 'warn'); return; }
@@ -9935,7 +10434,7 @@
       const fn = async () => { try { const res = await callBot({ action: 'register_telegram_webhook', channel_id: channelId }); if (!silent) showToast(res.success ? t('savedOk') : mapRpcError(res.error), res.success ? 'ok' : 'err'); } catch { if (!silent) showToast(t('errOfflineOnly'), 'err'); } };
       if (btnEl) await withBusy(btnEl, fn); else await fn();
     }
-    async function testNotifChannel(channelId, btnEl) { await withBusy(btnEl, async () => { try { const res = await callBot({ action: 'test_channel', channel_id: channelId }); showToast(res.success ? t('savedOk') : mapRpcError(res.error), res.success ? 'ok' : 'err'); } catch { showToast(t('errOfflineOnly'), 'err'); } }); }
+    async function testNotifChannel(channelId, btnEl) { await withBusy(btnEl, async () => { try { const res = await callBot({ action: 'test_channel', channel_id: channelId }); if (res.success && res.migrated_to) { showToast(t('chMigratedNote')(res.migrated_to), 'ok'); await openChannelsManager(); } else showToast(res.success ? t('savedOk') : mapRpcError(res.error), res.success ? 'ok' : 'err'); } catch { showToast(t('errOfflineOnly'), 'err'); } }); }
     async function deleteNotifChannel(channelId, btnEl = null) {
       await withBusy(btnEl, async () => {
         try {
@@ -9945,16 +10444,43 @@
       });
     }
 
+    function onCatalogNewItemInput(el) {
+      onSmartDimInput(el);
+      const sel = document.getElementById('itNewCat');
+      if (!sel || sel.dataset.userPicked === '1') return;
+      const g = guessCategoryIdForItem(el.value);
+      if (g) sel.value = g;
+    }
+
     function openCatalogManager() {
-      const cats = (whData.categories || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+      if (!isBranchAdminNow()) { showToast(t('errPermDenied'), 'warn'); return; }
+      const cats = (whData.categories || []).slice().sort((a, b) => (Number(a.sort_order ?? 500) - Number(b.sort_order ?? 500)) || a.name.localeCompare(b.name));
+      const catCounts = {};
+      (whData.items || []).forEach((it) => { if (it.category_id) catCounts[it.category_id] = (catCounts[it.category_id] || 0) + 1; });
+      const catRowsHtml = cats.length ? `
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(t('catListHead'))} (${cats.length})</span>
+          ${cats.map((c) => {
+            const cnt = catCounts[c.id] || 0;
+            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px dashed var(--border);font-size:11.5px;font-weight:800;">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)} <small style="color:var(--muted);">(${cnt})</small></span>
+              <div style="display:flex;gap:4px;flex-shrink:0;">
+                <button type="button" class="icon-btn" style="width:26px;height:26px;" onclick="openRenameCategoryModal('${escJs(c.id)}','${escJs(c.name)}')">${ico('edit', 'ic-xs')}</button>
+                ${cnt === 0 ? `<button type="button" class="icon-btn" style="width:26px;height:26px;color:var(--rose);" onclick="confirmDeleteCategory('${escJs(c.id)}','${escJs(c.name)}')">${ico('trash', 'ic-xs')}</button>` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>` : '';
+
       openMainModal(t('mCatalog'), `
         <div class="sub-card"><div style="display:flex;gap:5px;"><input id="catNewName" class="inp" placeholder="${esc(t('phCatName'))}"><button type="button" class="btn primary" onclick="addCategoryNow(this)">${ico('plus', 'ic-sm')}</button></div></div>
         <div class="sub-card">
-          <input id="itNewName" class="inp" placeholder="${esc(t('phItemName'))}" oninput="onSmartDimInput(this)">
-          <select id="itNewCat" class="sel"><option value="">-</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
-          <input id="itNewOp" type="number" class="inp mono" value="0" min="0" placeholder="${esc(t('phOpening'))}">
+          <input id="itNewName" class="inp" placeholder="${esc(t('phItemName'))}" oninput="onCatalogNewItemInput(this)">
+          <select id="itNewCat" class="sel" onchange="this.dataset.userPicked='1'"><option value="">-</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+          <input id="itNewOp" type="number" class="inp mono" value="0" min="0" inputmode="numeric" placeholder="${esc(t('phOpening'))}">
           <button type="button" class="btn teal" onclick="addItemNow(this)">${ico('plus', 'ic-sm')}<span>${esc(t('add'))}</span></button>
         </div>
+        ${catRowsHtml}
         <div class="sub-card">
           <b style="font-size:11.5px;color:var(--amber);">${esc(t('bulkTitle'))}</b>
           <span class="lbl-sm">${esc(t('bulkHint'))}</span>
@@ -9964,10 +10490,51 @@
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
+    function openRenameCategoryModal(catId, oldName) {
+      vib(15);
+      openMainModal(t('catRenameTitle'), `
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(oldName)}</span>
+          <input id="catRenName" class="inp" value="${esc(oldName)}" placeholder="${esc(t('phCatName'))}">
+        </div>`,
+        `<button type="button" class="btn muted" onclick="openCatalogManager()">${esc(t('cancel'))}</button>
+         <button type="button" class="btn teal" onclick="saveRenameCategory('${escJs(catId)}',this)">${esc(t('save'))}</button>`);
+      setTimeout(() => { const el = document.getElementById('catRenName'); el?.focus(); el?.select(); }, 40);
+    }
+
+    async function saveRenameCategory(catId, btnEl) {
+      await withBusy(btnEl, async () => {
+        try {
+          const newName = document.getElementById('catRenName')?.value.trim() || '';
+          if (!newName) { showToast(t('errInvalidInput'), 'warn'); return; }
+          const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'RENAME_CATEGORY', p_payload: { category_id: catId, name: newName } });
+          if (res?.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); if (currentView === 'sheet') loadActiveSheetTab(false); openCatalogManager(); }
+          else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
+    function confirmDeleteCategory(catId, catName) {
+      vib(16);
+      openMainModal(catName, `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('catDelAsk')(catName))}</div>`,
+        `<button type="button" class="btn muted" onclick="openCatalogManager()">${esc(t('cancel'))}</button>
+         <button type="button" class="btn danger" onclick="deleteCategoryNow('${escJs(catId)}',this)">${esc(t('del'))}</button>`);
+    }
+
+    async function deleteCategoryNow(catId, btnEl) {
+      await withBusy(btnEl, async () => {
+        try {
+          const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'DELETE_CATEGORY', p_payload: { category_id: catId } });
+          if (res?.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); openCatalogManager(); }
+          else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
     async function addCategoryNow(btnEl) {
       await withBusy(btnEl, async () => {
         try {
-          const n = document.getElementById('catNewName').value.trim(); if (!n) return;
+          const n = document.getElementById('catNewName').value.trim(); if (!n) { showToast(t('errInvalidInput'), 'warn'); return; }
           const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ADD_CATEGORY', p_payload: { name: n } });
           if (res?.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); openCatalogManager(); }
           else showToast(mapRpcError(res?.error), 'err');
@@ -9978,9 +10545,10 @@
     async function addItemNow(btnEl) {
       await withBusy(btnEl, async () => {
         try {
-          const n = formatSmartDim(document.getElementById('itNewName').value.trim()); if (!n) return;
+          const n = formatSmartDim(document.getElementById('itNewName').value.trim()); if (!n) { showToast(t('errInvalidInput'), 'warn'); return; }
           const op = Math.max(0, Math.floor(Number(document.getElementById('itNewOp').value || 0)));
-          const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPSERT_ITEM', p_payload: { name: n, category_id: document.getElementById('itNewCat').value, opening_qty: op } });
+          const catId = document.getElementById('itNewCat').value || guessCategoryIdForItem(n);
+          const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPSERT_ITEM', p_payload: { name: n, category_id: catId, opening_qty: op } });
           if (res.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); openCatalogManager(); }
           else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
@@ -10032,10 +10600,12 @@
     }
 
     function openRacksManager() {
+      if (!isBranchAdminNow()) { showToast(t('errPermDenied'), 'warn'); return; }
       const rks = whData.racks || [];
       openMainModal(t('mRacks'), `
         <div class="sub-card">
           <input id="rkOrigCode" type="hidden" value="">
+          <div id="rkEditBanner" class="edit-banner" style="display:none;"><span id="rkEditBannerTxt"></span><button type="button" class="pdf-pill" style="height:22px;font-size:10px;" onclick="resetRackEditForm()">${esc(t('cancel'))}</button></div>
           <div class="grid-2"><input id="rkCode" class="inp mono" placeholder="${esc(t('phRackCode'))}" style="text-transform:uppercase;"><input id="rkName" class="inp" placeholder="${esc(t('phRackName'))}"></div>
           <div class="grid-2"><input id="rkCols" type="number" class="inp mono" value="6" min="1" placeholder="${esc(t('phRackCols'))}"><input id="rkRows" type="number" class="inp mono" value="5" min="1" placeholder="${esc(t('phRackRows'))}"></div>
           <button type="button" class="btn teal" onclick="saveRackNow(this)">${ico('plus', 'ic-sm')}<span>${esc(t('save'))}</span></button>
@@ -10051,11 +10621,26 @@
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
+    function resetRackEditForm() {
+      vib(12);
+      const el = (id) => document.getElementById(id);
+      if (el('rkOrigCode')) el('rkOrigCode').value = '';
+      if (el('rkCode')) el('rkCode').value = '';
+      if (el('rkName')) el('rkName').value = '';
+      if (el('rkCols')) el('rkCols').value = '6';
+      if (el('rkRows')) el('rkRows').value = '5';
+      if (el('rkEditBanner')) el('rkEditBanner').style.display = 'none';
+    }
+
     function fillRackEdit(idx) {
       vib(15); const r = (whData.racks || [])[idx]; if (!r) return;
       const origEl = document.getElementById('rkOrigCode'); if (origEl) origEl.value = r.code;
       document.getElementById('rkCode').value = r.code; document.getElementById('rkName').value = r.name;
       document.getElementById('rkCols').value = r.cols; document.getElementById('rkRows').value = r.rows;
+      const bnr = document.getElementById('rkEditBanner'), txt = document.getElementById('rkEditBannerTxt');
+      if (txt) txt.textContent = t('editingBanner')(`${r.code} — ${r.name}`);
+      if (bnr) bnr.style.display = 'flex';
+      document.getElementById('modalBody')?.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function confirmDeleteRack(idx) {
@@ -10071,10 +10656,11 @@
           const origCode = (document.getElementById('rkOrigCode')?.value || '').trim().toUpperCase();
           const code = document.getElementById('rkCode').value.replace(/\s+/g, '').toUpperCase(), name = document.getElementById('rkName').value.trim() || code;
           const cols = Math.min(40, Math.max(1, Math.floor(Number(document.getElementById('rkCols').value || 6)))), rows = Math.min(40, Math.max(1, Math.floor(Number(document.getElementById('rkRows').value || 5))));
-          if (!code) return;
-          const list = (whData.racks || []).slice();
+          if (!code) { showToast(t('errInvalidInput'), 'warn'); return; }
+          const list = (whData.racks || []).map((r) => ({ code: r.code, name: r.name, cols: r.cols, rows: r.rows }));
           const ex = list.findIndex((r) => r.code === (origCode || code));
-          if (ex >= 0) list[ex] = { code, name, cols, rows }; else list.push({ code, name, cols, rows });
+          if (ex >= 0) list[ex] = { orig_code: origCode || list[ex].code, code, name, cols, rows };
+          else list.push({ code, name, cols, rows });
           const res = await callRpc('rpc_manage_racks', { p_token: session.token, p_warehouse_id: currentWhId, p_racks: list });
           if (res?.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); openRacksManager(); }
           else showToast(mapRpcError(res?.error), 'err');
@@ -10111,8 +10697,8 @@
     async function saveOwnPin(btnEl) {
       await withBusy(btnEl, async () => {
         try {
-          const oldPin = document.getElementById('pOld').value.trim(), newPin = document.getElementById('pNew').value.trim();
-          if (!oldPin) { showToast(t('errEmptyPin'), 'warn'); return; }
+          const oldPin = document.getElementById('pOld').value, newPin = document.getElementById('pNew').value.trim();
+          if (!oldPin || !oldPin.trim()) { showToast(t('errEmptyPin'), 'warn'); return; }
           if (!/^\d{4,6}$/.test(newPin)) { showToast(t('errPinShort'), 'warn'); return; }
           const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'CHANGE_OWN_PIN', p_payload: { old_pin: oldPin, new_pin: newPin } });
           if (res?.success) { closeMainModal(); showToast(t('savedOk'), 'ok'); } else showToast(mapRpcError(res?.error), 'err');
@@ -10123,8 +10709,10 @@
     // ==================== Smart Focus Mode + Clean Back History + WakeLock Resume ====================
     function openMainModal(title, bodyHtml, footHtml) {
       closeSheetMenu();
+      const mb = document.getElementById('modalBody');
       document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalBody').innerHTML = bodyHtml;
+      mb.innerHTML = bodyHtml;
+      mb.scrollTop = 0;
       document.getElementById('modalFoot').innerHTML = footHtml;
       document.getElementById('mainModal').classList.add('open');
       pushOverlayHistory();
