@@ -7414,7 +7414,7 @@
             <button type="button" class="btn muted" ${!isPhoto ? 'style="grid-column:span 2;"' : ''} onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
             ${isPhoto ? `<button type="button" class="btn muted" style="border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyActiveDocStudioCaption(this)">${ico('form', 'ic-sm')}<span>${esc(t('copyCapBtn'))}</span></button>` : ''}
             <button type="button" class="btn muted" style="grid-column:span 2;height:34px;border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly},docStudioState.onlyIds,${Boolean(s.balanceOnly)})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
-          </div>` : ''}
+          </div>` : ''}`;
 
       openMainModal(t('docStudioTitle'), bodyHtml, `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
       requestAnimationFrame(() => updateDocStudioLivePreview());
