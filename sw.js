@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v23-3';
+const CACHE = 'erp-shell-v23-4';
 const FAST_FALLBACK_MS = 4500;
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
@@ -131,7 +131,7 @@ self.addEventListener('fetch', (e) => {
     (async () => {
       const netPromise = fetchWithTimeout(req, { cache: 'no-store' }, NET_TIMEOUT_MS)
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type !== 'opaque') {
             const copy = res.clone();
             caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
           }

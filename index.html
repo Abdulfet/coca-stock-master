@@ -267,6 +267,9 @@
     .b-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .b-wt-pill { height: 24px; padding: 0 7px; border-radius: 12px; border: 1px solid rgba(20,184,166,0.38); background: var(--seg-teal-bg); color: var(--teal-ink); font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; white-space: nowrap; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; }
     .b-wt-pill.unit-mode { border-color: var(--alert-warn-brd); background: var(--alert-warn-bg); color: var(--alert-warn-clr); }
+    .b-slot-pill { height: 24px; padding: 0 7px; border-radius: 12px; border: 1px solid var(--primary); background: var(--seg-adj-bg); color: var(--primary-ink); font-family: ui-monospace, monospace; font-size: 9.5px; font-weight: 900; white-space: nowrap; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+    .b-slot-pill.need { border-color: var(--amber); background: var(--alert-warn-bg); color: var(--alert-warn-clr); }
+    .b-slot-pill.empty { border-style: dashed; border-color: var(--border-strong); background: var(--surface-deep); color: var(--muted); }
     .bin-hist-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 11px; font-weight: 800; }
     .bin-hist-row:last-child { border-bottom: none; }
     .bin-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 20px; padding: 0 5px; border-radius: 6px; font-size: 10px; font-weight: 900; flex-shrink: 0; }
@@ -701,7 +704,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.3</span>
+          <span class="ver-pill">v23.4</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1044,7 +1047,9 @@
 
     const DEFAULT_FORM_CFG = {
       outAutoPadLabel: true, outShowPad: true, outShowKg: false, outShowDriver: false, outShowPlate: false, outShowNote: false,
-      inShowDocNo: false, inShowKg: false, inShowNote: false, customFields: [],
+      inShowDocNo: false, inShowKg: false, inShowNote: false,
+      grnShowTime: false, grnShowSlot: false, grnShowWeight: false,
+      customFields: [],
     };
 
     const DEFAULT_TALLY_CFG = {
@@ -1066,7 +1071,7 @@
       mode: 'MOBILE', widthMm: 210, heightMm: 315, fontSizePx: 11, bold: true, italic: false, wrap: false,
       stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 6, numAlign: 'center', numPadX: 4,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin',
-      colPx: { doc: 75, item: 150, open: 78, inq: 60, outq: 60, bal: 65, party: 135, ref: 105, date: 82, rec: 96 },
+      colPx: { doc: 75, item: 150, open: 78, inq: 60, outq: 60, bal: 65, party: 120, ref: 130, date: 82, rec: 96 },
       colStyles: {},
       headerSub: '', footerNote: '', showSign: false, showOpening: true, showParty: true, showRef: true, showDate: true, showRecorder: true, includeOpeningInDaily: false,
     };
@@ -1091,7 +1096,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.3) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.4) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1204,7 +1209,7 @@
         mCatalog: 'ዕቃዎች', mRacks: 'መደርደሪያዎች',
         mAuditHub: 'ቁጥጥር እና ኦዲት', mApprovalsTab: 'የማስተካከያ ጥያቄዎች', mRiskTab: 'የስጋት ኦዲት',
         riskSendNowBtn: 'የስጋት ኦዲት አሁን ላክ', riskZeroHead: 'ዜሮ የሆኑ ዕቃዎች', riskLowHead: 'ለማለቅ የቀረቡ ዕቃዎች', riskAllGood: 'ሁሉም ዕቃዎች በጥሩ ክምችት ላይ ናቸው',
-        mMetalCalc: 'ሜታል ካልኩሌተር', mFormCfg: 'የቅጽ ቅንብር', mOfflineQueue: 'ያልተላኩ ሰነዶች', mPin: 'ፒን ቀይር', mHideNavToggle: 'የታች ዳሰሳ ደብቅ',
+        mMetalCalc: 'ሜታል ካልኩሌተር', mFormCfg: 'የቅጽ ቅንብር', mOfflineQueue: 'ያልተላኩ ሰነዶች', mPin: 'መገለጫ እና ፒን', mHideNavToggle: 'የታች ዳሰሳ ደብቅ',
         mcTitle: 'የብረት ክብደት ካልኩሌተር', mcPickItem: 'ከመጋዘን ዕቃ ምረጥ (አማራጭ)', mcMetalType: 'የብረት ዓይነት (እፍጋት g/cm³)',
         mcStdSize: 'መደበኛ መጠን (UPN / IPE)', mcManualSize: 'በራስ መለኪያ',
         mcLenM: 'ርዝመት (ሜትር)', mcQtyPcs: 'ብዛት (ፍሬ)', mcDensity: 'እፍጋት (g/cm³)',
@@ -1365,7 +1370,7 @@
         adjVoidTitle: 'ማስተካከያ ሰርዝ',
         phOldPinOrPass: 'የአሁኑ ፒን ወይም የይለፍ ቃል',
         errPinAutoGen: (p) => `ሰራተኛው ተመዝግቧል — ፒን: ${p}`,
-        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ'
+        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ'
       },
       en: {
         defaultBrand: 'Warehouse', defaultSub: 'Modern Inventory System', gateTitle: 'Sign In', gateSub: 'Warehouse Stock Control',
@@ -1384,7 +1389,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.3) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.4) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1497,7 +1502,7 @@
         mCatalog: 'Items', mRacks: 'Racks',
         mAuditHub: 'Control & Audit', mApprovalsTab: 'Adjustments', mRiskTab: 'Risk Audit',
         riskSendNowBtn: 'Send Risk Audit Now', riskZeroHead: 'Out of Stock Items', riskLowHead: 'Low Stock Items', riskAllGood: 'All items have healthy stock levels',
-        mMetalCalc: 'Metal Calculator', mFormCfg: 'Form Settings', mOfflineQueue: 'Unsent Queue', mPin: 'Change PIN', mHideNavToggle: 'Hide Bottom Nav',
+        mMetalCalc: 'Metal Calculator', mFormCfg: 'Form Settings', mOfflineQueue: 'Unsent Queue', mPin: 'Profile & PIN', mHideNavToggle: 'Hide Bottom Nav',
         mcTitle: 'Metal Weight Calculator', mcPickItem: 'Select Warehouse Item (Optional)', mcMetalType: 'Metal / Alloy (g/cm³)',
         mcStdSize: 'Standard Profile (UPN / IPE)', mcManualSize: 'Custom Dimensions',
         mcLenM: 'Length (m)', mcQtyPcs: 'Quantity (pcs)', mcDensity: 'Density (g/cm³)',
@@ -1658,7 +1663,7 @@
         adjVoidTitle: 'Void Adjustment',
         phOldPinOrPass: 'Current PIN or Password',
         errPinAutoGen: (p) => `Staff created — Generated PIN: ${p}`,
-        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override'
+        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch'
       }
     };
 
@@ -1723,6 +1728,8 @@
     let entryMode = 'OUT';
     let serverClockOffsetMs = 0;
     let chShowAllBranches = false;
+    let stShowAllBranches = false;
+    let lastPostedGrnText = '';
     let dailyLoadAll = false;
     let isExportingDoc = false;
     let cachedAllChannels = [];
@@ -2797,7 +2804,7 @@
               synced++;
               saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== job.id));
               if (job.params.p_doc_type === 'IN' && r.document_id && !r.idempotent_replay) {
-                callBot({ action: 'send_grn', warehouse_id: job.params.p_warehouse_id, document_id: r.document_id }).catch(() => {});
+                callBot({ action: 'send_grn', warehouse_id: job.params.p_warehouse_id, document_id: r.document_id, grn_opts: { include_time: Boolean(formCfg.grnShowTime), include_slot: Boolean(formCfg.grnShowSlot), include_weight: Boolean(formCfg.grnShowWeight) } }).catch(() => {});
               }
             } else {
               const isDup = Boolean(r?.duplicate_blocked);
@@ -2995,7 +3002,7 @@
       whData = EMPTY_WH_DATA();
       baskets = { OUT: [], IN: [] };
       dailyRows = []; stockRows = []; cachedChannels = []; cachedAllChannels = []; cachedOrgStaff = []; currentWhId = '';
-      serverClockOffsetMs = 0; chShowAllBranches = false; dailyLoadAll = false; ttsServerMissing = false;
+      serverClockOffsetMs = 0; chShowAllBranches = false; stShowAllBranches = false; lastPostedGrnText = ''; dailyLoadAll = false; ttsServerMissing = false;
       selectedPdfIds = {}; tickets = []; activeTicketId = '';
       freeCounts = [{ id: 'fr_1', label: '', target: 0, lockTarget: true, mult: 5, strokes: [] }]; activeFreeId = 'fr_1'; freeTally = freeCounts[0];
       auditTally = { itemId: '', strokes: [] };
@@ -3080,6 +3087,7 @@
 
     function applyWarehousePayload(res, whId) {
       if (res.server_now) { const srvMs = Date.parse(res.server_now); if (!isNaN(srvMs)) serverClockOffsetMs = srvMs - Date.now(); }
+      if (res.user_full_name && session?.user && session.user.full_name !== res.user_full_name) { session.user.full_name = res.user_full_name; saveJson(SESSION_KEY, session); }
       whData = applyPendingOfflineOverlays(res, whId);
       if (res.org_warehouses && res.org_warehouses.length) {
         const activeWhs = res.org_warehouses.filter((w) => w.is_active !== false);
@@ -3572,9 +3580,87 @@
       const curBasket = getBasket();
       const f = curBasket.find((x) => x.item_id === item_id);
       if (f) { f.qty += qty; if (tally_proof) f.tally_proof = tally_proof; }
-      else curBasket.push({ item_id, name, qty, tally_proof });
+      else {
+        const itObj = (whData.items || []).find((x) => x.id === item_id);
+        const sList = (itObj?.slots || []).filter(Boolean);
+        const defSlot = sList.length === 1 ? sList[0] : '';
+        curBasket.push({ item_id, name, qty, tally_proof, slot_code: defSlot });
+      }
       saveBasketDraft();
       vib(22); updateEntryModeButtons(); renderBasket(); renderTiles(); updateNavBadges();
+    }
+
+    function openBasketSlotPicker(bIdx) {
+      const curBasket = getBasket();
+      const b = curBasket[bIdx]; if (!b) return;
+      const it = (whData.items || []).find((x) => x.id === b.item_id);
+      const details = Array.isArray(it?.slot_details) ? it.slot_details : (it?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
+      vib(15);
+
+      if (entryMode === 'OUT') {
+        const curBtns = details.map((d) => {
+          const on = b.slot_code === d.slot_code;
+          const qtyTag = Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : '';
+          return `<button type="button" class="btn ${on ? 'teal' : 'muted'}" style="height:38px;justify-content:space-between;" onclick="setBasketItemSlot(${bIdx},'${escJs(d.slot_code)}')"><span>${ico('pin', 'ic-xs')} ${esc(d.slot_code)}${esc(qtyTag)}</span>${on ? ico('check', 'ic-xs') : ''}</button>`;
+        }).join('');
+        openMainModal(t('slotPickOutTitle'), `
+          <div class="sub-card">
+            <b style="font-size:12px;">${esc(b.name)} (${Number(b.qty || 0).toLocaleString()})</b>
+            ${curBtns}
+            <button type="button" class="btn ${!b.slot_code ? 'primary' : 'muted'}" style="height:34px;" onclick="setBasketItemSlot(${bIdx},'')">${esc(t('slotAutoBtn'))}</button>
+          </div>`,
+          `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+        return;
+      }
+
+      const curBtns = details.length ? `
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(t('slotCurHead'))}</span>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            ${details.map((d) => {
+              const on = b.slot_code === d.slot_code;
+              const qtyTag = Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : '';
+              return `<button type="button" class="pdf-pill" style="${on ? 'background:var(--teal);color:var(--btn-teal-clr);border-color:var(--teal);' : ''}" onclick="setBasketItemSlot(${bIdx},'${escJs(d.slot_code)}')">${ico('pin', 'ic-xs')}<span>${esc(d.slot_code + qtyTag)}</span></button>`;
+            }).join('')}
+          </div>
+        </div>` : '';
+
+      const allSlots = [];
+      (whData.racks || []).forEach((rk) => {
+        const total = Math.min(40, Math.max(1, Number(rk.cols || 6))) * Math.min(40, Math.max(1, Number(rk.rows || 5)));
+        for (let i = 1; i <= total; i++) {
+          const sid = `${rk.code}-${i < 10 ? '0' + i : i}`;
+          const used = (whData.slot_map?.[sid] || []).length > 0;
+          allSlots.push({ sid, used });
+        }
+      });
+      allSlots.sort((a, b2) => (a.used === b2.used ? a.sid.localeCompare(b2.sid) : (a.used ? 1 : -1)));
+
+      openMainModal(t('slotPickInTitle'), `
+        <div class="sub-card" style="font-size:12px;font-weight:900;">${esc(b.name)} (+${Number(b.qty || 0).toLocaleString()})</div>
+        ${curBtns}
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(t('slotPickEmptyHead'))}</span>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;max-height:200px;overflow-y:auto;">
+            ${allSlots.map((s) => {
+              const on = b.slot_code === s.sid;
+              const st = on ? 'background:var(--teal);color:var(--btn-teal-clr);border-color:var(--teal);' : (s.used ? 'opacity:0.65;' : 'border-color:var(--emerald);');
+              return `<button type="button" class="pdf-pill" style="${st}" onclick="setBasketItemSlot(${bIdx},'${escJs(s.sid)}')">${esc(s.sid)}</button>`;
+            }).join('')}
+          </div>
+        </div>`,
+        `<button type="button" class="btn muted" onclick="setBasketItemSlot(${bIdx},'')">${esc(t('slotAutoBtn'))}</button>
+         <button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+    }
+
+    function setBasketItemSlot(bIdx, slotCode) {
+      const curBasket = getBasket();
+      if (!curBasket[bIdx]) return;
+      curBasket[bIdx].slot_code = slotCode || '';
+      saveBasketDraft();
+      vib(16);
+      closeMainModal();
+      renderBasket();
     }
 
     function confirmClearBasket() {
@@ -3612,12 +3698,29 @@
         const wtHtml = unitKg > 0
           ? `<button type="button" class="b-wt-pill ${b._showUnit ? 'unit-mode' : ''}">${esc(fmtPill(unitKg, b.qty, b._showUnit))}</button>`
           : '';
+        const sDetails = Array.isArray(itemObj?.slot_details) ? itemObj.slot_details : (itemObj?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
+        const hasRacks = (whData.racks || []).length > 0;
+        let slotHtml = '';
+        if (entryMode === 'OUT') {
+          if (sDetails.length === 1) {
+            if (!b.slot_code) b.slot_code = sDetails[0].slot_code;
+            slotHtml = `<span class="b-slot-pill" style="cursor:default;">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code)}</span></span>`;
+          } else if (sDetails.length > 1) {
+            const needPick = !b.slot_code;
+            slotHtml = `<button type="button" class="b-slot-pill ${needPick ? 'need' : ''}" onclick="openBasketSlotPicker(${i})">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code || `${sDetails[0].slot_code} ▾`)}</span></button>`;
+          }
+        } else if (hasRacks) {
+          if (!b.slot_code && sDetails.length === 1) b.slot_code = sDetails[0].slot_code;
+          const slCls = b.slot_code ? '' : 'empty';
+          slotHtml = `<button type="button" class="b-slot-pill ${slCls}" onclick="openBasketSlotPicker(${i})">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code || `+${t('slotAddShort')}`)}</span></button>`;
+        }
         const isOver = entryMode === 'OUT' && itemObj && Number(b.qty || 0) > Number(itemObj.stock || 0);
         const row = document.createElement('div');
         row.className = 'b-row';
         row.innerHTML = `
           <span class="b-drag">${i + 1}</span>
           <span class="b-name">${esc(b.name)} ${b.tally_proof ? `<small style="color:var(--teal);">(${b.tally_proof.strokes.length})</small>` : ''}</span>
+          ${slotHtml}
           ${wtHtml}
           <input type="number" class="b-qty ${isOver ? 'over-stock' : ''}" value="${b.qty}" min="1" step="1" inputmode="numeric">
           <button type="button" class="b-del">${ico('close', 'ic-xs')}</button>`;
@@ -3879,7 +3982,7 @@
       const hdr = buildHeaderPayload(entryMode, readEntryRawFields());
       submitGenericDocument(
         entryMode, hdr.docNo, hdr.party, hdr.ref,
-        curBasket.map((b) => ({ item_id: b.item_id, qty: Math.floor(Number(b.qty || 0)), tally_proof: b.tally_proof || null })),
+        curBasket.map((b) => ({ item_id: b.item_id, qty: Math.floor(Number(b.qty || 0)), slot_code: b.slot_code || null, tally_proof: b.tally_proof || null })),
         () => clearEntryInputs(), btnEl
       );
     }
@@ -3952,9 +4055,11 @@
         if (!isSmallBackfill) {
           whData.last_doc_num = postedN;
           whData.next_doc_num = postedN + 1;
-          const rawCache = loadWhCache(currentWhId);
-          if (rawCache && rawCache.success) {
-            saveWhCache(currentWhId, { ...rawCache, last_doc_num: postedN, next_doc_num: postedN + 1 });
+          if (navigator.onLine) {
+            const rawCache = loadWhCache(currentWhId);
+            if (rawCache && rawCache.success) {
+              saveWhCache(currentWhId, { ...rawCache, last_doc_num: postedN, next_doc_num: postedN + 1 });
+            }
           }
         }
       }
@@ -3999,9 +4104,14 @@
           return;
         }
         vib([35, 30, 50]); playTone(680, 0.1, 'triangle');
+        const grnOptsPayload = {
+          include_time: Boolean(formCfg.grnShowTime),
+          include_slot: Boolean(formCfg.grnShowSlot),
+          include_weight: Boolean(formCfg.grnShowWeight),
+        };
         if (docType === 'IN' && res.document_id && !res.idempotent_replay && hasPerm('send_grn')) {
           const grnWh = currentWhId;
-          callBot({ action: 'send_grn', warehouse_id: grnWh, document_id: res.document_id })
+          callBot({ action: 'send_grn', warehouse_id: grnWh, document_id: res.document_id, grn_opts: grnOptsPayload })
             .then((gr) => {
               if (gr && gr.success === false && gr.error !== 'NO_ACTIVE_CHANNELS') {
                 showToast(t('grnBotWarn')(mapRpcError(gr.errors?.[0] || gr.error)), 'warn');
@@ -4009,10 +4119,31 @@
             })
             .catch(() => {});
         }
+        if (docType === 'IN' && Array.isArray(res.posted_lines) && res.posted_lines.length) {
+          lastPostedGrnText = buildGrnTextReport({
+            whName: whData.warehouse?.name || getActiveBrand(),
+            occurredAt: res.occurred_at || new Date().toISOString(),
+            docNo: res.doc_no || docNo || 'ገ',
+            partyName: party || '-',
+            refNo: ref || '-',
+            recorderName: session?.user?.full_name || '-',
+            lines: res.posted_lines,
+          });
+        }
         advanceLocalDocNumber(docType, docNo, false);
         if (onSuccess) onSuccess();
         advanceLocalDocNumber(docType, docNo, true);
-        showToast(t('savedOk') + (res.zero_out_items?.length ? ` · 0: ${res.zero_out_items.join(', ')}` : ''), 'ok');
+        if (docType === 'IN' && lastPostedGrnText) {
+          showToast(t('savedOk'), 'ok', {
+            label: t('grnCopyBtn'),
+            fn: () => {
+              copyTextSilent(lastPostedGrnText);
+              openTextShareModal(t('grnShareTitle'), lastPostedGrnText);
+            },
+          });
+        } else {
+          showToast(t('savedOk') + (res.zero_out_items?.length ? ` · 0: ${res.zero_out_items.join(', ')}` : ''), 'ok');
+        }
         loadWarehouseData(currentWhId);
       } catch (e) {
         if (String(e?.message).includes('UNAUTHORIZED')) return;
@@ -6625,7 +6756,7 @@
       const rowsHtml = lines.map((l) => `
         <div class="ed-line-row" data-lid="${l.ledger_id}" data-orig-id="${esc(l.item_id)}" data-orig-name="${esc(l.item_name)}" data-orig-qty="${l.qty_in || l.qty_out}" style="display:grid;grid-template-columns:${isBrAdm ? '1fr 64px 28px' : '1fr 68px'};gap:4px;align-items:center;">
           <select class="sel ed-item-sel">${allOpts(l.item_id, l.item_name)}</select>
-          <input type="number" class="inp mono ed-qty-inp" value="${l.qty_in || l.qty_out}" min="1">
+          <input type="number" class="inp mono ed-qty-inp" value="${l.qty_in || l.qty_out}" min="1" step="1" inputmode="numeric">
           ${isBrAdm ? `<button type="button" class="icon-btn" style="width:28px;height:32px;color:var(--rose);" onclick="markLineVoid(this,${l.ledger_id})">${ico('trash', 'ic-xs')}</button>` : ''}
         </div>`).join('');
 
@@ -6641,9 +6772,9 @@
         ${recMetaHtml}
         <div class="sub-card">
           <div class="grid-3">
-            <input type="text" id="edDocNo" class="inp mono" value="${esc(head.doc_no)}">
-            <input type="text" id="edParty" class="inp" value="${esc(head.party_name)}">
-            <input type="text" id="edRef" class="inp" value="${esc(rawRefVal)}">
+            <input type="text" id="edDocNo" class="inp mono" value="${esc(head.doc_no === '-' ? '' : (head.doc_no || ''))}">
+            <input type="text" id="edParty" class="inp" value="${esc(head.party_name === '-' ? '' : (head.party_name || ''))}" placeholder="${esc(head.doc_type === 'IN' ? t('partyInPh') : t('partyOutPh'))}">
+            <input type="text" id="edRef" class="inp" value="${esc(rawRefVal === '-' ? '' : rawRefVal)}" placeholder="${esc(head.doc_type === 'IN' ? t('platePh') : t('refOutPh'))}">
           </div>
           <div id="edLinesWrap" style="display:flex;flex-direction:column;gap:5px;margin-top:4px;">${rowsHtml}</div>
         </div>
@@ -6651,7 +6782,7 @@
           <span class="lbl-sm">+ ${esc(t('addForgotten'))}</span>
           <div style="display:grid;grid-template-columns:1fr 64px 36px;gap:4px;">
             <select id="edNewItemSel" class="sel">${allOpts('')}</select>
-            <input type="number" id="edNewItemQty" class="inp mono" min="1" placeholder="${esc(t('qtyPh'))}">
+            <input type="number" id="edNewItemQty" class="inp mono" min="1" step="1" inputmode="numeric" placeholder="${esc(t('qtyPh'))}">
             <button type="button" class="btn primary" style="height:34px;padding:0;" onclick="appendEditLine()">${ico('plus', 'ic-sm')}</button>
           </div>
           <div id="edAppendedWrap" style="display:flex;flex-direction:column;gap:4px;"></div>
@@ -6789,7 +6920,7 @@
     function openEditStockItemModal(itemId) {
       vib(18);
       const it = (whData.items || []).find((x) => x.id === itemId); if (!it) return;
-      const cats = (whData.categories || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+      const cats = (whData.categories || []).slice().sort((a, b) => (Number(a.sort_order ?? 500) - Number(b.sort_order ?? 500)) || a.name.localeCompare(b.name));
       const savedWt = Number(it.unit_weight_kg || 0);
       const estWt = getItemUnitWeightKg(it);
       const curBdl = Math.max(1, Number(it.pieces_per_bundle || 1));
@@ -6809,7 +6940,7 @@
             </div>
             <div>
               <span class="lbl-sm">${esc(t('mcBundleLbl'))}</span>
-              <input type="number" min="1" id="edStItemBdl" class="inp mono" style="margin-top:2px;" value="${curBdl}">
+              <input type="number" min="1" step="1" inputmode="numeric" id="edStItemBdl" class="inp mono" style="margin-top:2px;" value="${curBdl}">
             </div>
           </div>
           <span class="lbl-sm" style="color:var(--teal);">${esc(t('itemAdjHint'))}</span>
@@ -6896,11 +7027,107 @@
     // ==================== ፈጣን የቴሌግራም አፕ ጽሑፍ ማጋሪያ / ኮፒ ====================
     let lastShareTextBuf = '';
 
+    function parseGrnRefLocal(rawRef) {
+      const clean = String(rawRef || '').trim();
+      if (!clean || clean === '-') return { driver: '-', plate: '-', extra: '' };
+      const mainParts = clean.split('|').map((s) => s.trim()).filter(Boolean);
+      const first = mainParts[0] || '';
+      if (first.includes('/')) {
+        const [d, ...rest] = first.split('/');
+        return { driver: d.trim() || '-', plate: rest.join('/').trim() || '-', extra: mainParts.slice(1).join(' | ') };
+      }
+      return { driver: '-', plate: '-', extra: mainParts.join(' | ') };
+    }
+
+    function buildGrnTextReport(info) {
+      const LINE = '━━━━━━━━━━━━━━━';
+      const whName = info.whName || whData.warehouse?.name || getActiveBrand();
+      const dtObj = info.occurredAt ? new Date(info.occurredAt) : new Date(Date.now() + serverClockOffsetMs);
+      const dateStr = info.dateStr || getAddisDateStr(dtObj);
+      let timeStr = info.timeStr || '';
+      if (!timeStr && formCfg.grnShowTime && !isNaN(dtObj.getTime())) {
+        try {
+          const pts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(dtObj);
+          const hh = pts.find((p) => p.type === 'hour')?.value || '00';
+          const mm = pts.find((p) => p.type === 'minute')?.value || '00';
+          timeStr = `${hh}:${mm}`;
+        } catch {}
+      }
+      const dateDisp = (formCfg.grnShowTime && timeStr) ? `${dateStr} ${timeStr}` : dateStr;
+      const { driver, plate, extra } = parseGrnRefLocal(info.refNo);
+      const cleanDoc = String(info.docNo || '').trim();
+      const showDoc = cleanDoc !== '' && cleanDoc !== '-' && cleanDoc !== 'ገ';
+      const cleanParty = String(info.partyName || '').trim();
+      const showParty = cleanParty !== '' && cleanParty !== '-';
+      const showDriver = driver !== '' && driver !== '-';
+      const showPlate = plate !== '' && plate !== '-';
+
+      const linesArr = Array.isArray(info.lines) ? info.lines : [];
+      let totalQty = 0, totalKg = 0;
+      const blocks = linesArr.map((l, i) => {
+        const q = Number(l.qty || 0);
+        totalQty += q;
+        if (formCfg.grnShowWeight) {
+          const itObj = (whData.items || []).find((x) => x.id === l.item_id);
+          const uKg = Number(l.unit_weight_kg || 0) || (itObj ? getItemUnitWeightKg(itObj) : 0);
+          if (uKg > 0) totalKg += uKg * q;
+        }
+        const slotTag = (formCfg.grnShowSlot && l.slot_code) ? `  📍 ${l.slot_code}` : '';
+        return [
+          `◆ [${i + 1}] ${l.item_name || '-'}${slotTag}`,
+          `  - የመጋዘን መነሻ : ${Number(l.opening_bal || 0).toLocaleString()}`,
+          `  - ዛሬ የገባ : +${q.toLocaleString()}`,
+          `  - የወቅቱ ቀሪ : ${Number(l.closing_bal || 0).toLocaleString()}`,
+        ].join('\n');
+      });
+
+      const weightLine = (formCfg.grnShowWeight && totalKg > 0) ? `⚖️ ጠቅላላ ክብደት:- ${formatWeightShort(totalKg)}` : '';
+      return [
+        `📥 ወደ ${whName} የገቡ እቃዎች ሪፖርት (GRN)`,
+        LINE,
+        `📅 ቀን:- ${dateDisp}`,
+        showDoc ? `📄 ሰነድ ቁ.:- ${cleanDoc}` : '',
+        showParty ? `🏭 አቅራቢ:- ${cleanParty}` : '',
+        showDriver ? `👤 ሹፌር:- ${driver}` : '',
+        showPlate ? `🚚 የታርጋ ቁጥር:- ${plate}` : '',
+        extra ? `📝 ተጨማሪ:- ${extra}` : '',
+        LINE,
+        blocks.join(`\n${LINE}\n`),
+        LINE,
+        `📦 ጠቅላላ የገባ:- ${linesArr.length} ዓይነት (${totalQty.toLocaleString()} ፍሬ)`,
+        weightLine,
+        `✍️ መዝጋቢ:- ${info.recorderName || session?.user?.full_name || '-'}`,
+        `✅ ሁኔታ:- በተሟላ ሁኔታ ተመዝግቦ ገቢ ተደርጓል!`,
+      ].filter((x) => x !== '').join('\n');
+    }
+
     function buildDailyTextReport(rows) {
       const brand = whData.warehouse?.name || getActiveBrand();
       const dateStr = getAddisDateStr();
       const ordered = getSortedDailyRows(rows, true, true);
       if (!ordered.length) return '';
+
+      // If all rows belong to ONE active IN (GRN) document, format in the clean official GRN layout!
+      const nonVoid = ordered.filter((r) => !(r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID'));
+      const uniqueDocs = new Set(nonVoid.map((r) => String(r.document_id || '')));
+      if (nonVoid.length > 0 && nonVoid.length === ordered.length && uniqueDocs.size === 1 && nonVoid[0].doc_type === 'IN') {
+        const h = nonVoid[0];
+        return buildGrnTextReport({
+          whName: brand,
+          occurredAt: h.occurred_at,
+          dateStr: h.date_str,
+          timeStr: h.time_str,
+          docNo: h.doc_no,
+          partyName: h.party_name,
+          refNo: h.ref_no,
+          recorderName: h.recorder_name,
+          lines: nonVoid.map((r) => ({
+            item_id: r.item_id, item_name: r.item_name, opening_bal: r.opening_bal,
+            qty: r.qty_in, closing_bal: r.closing_bal, slot_code: r.slot_code,
+          })),
+        });
+      }
+
       const lines = [`📦 ${brand} — ${dateStr}`, `━━━━━━━━━━━━━━━`];
       let idx = 0, inKg = 0, outKg = 0;
       ordered.forEach((r) => {
@@ -6918,9 +7145,11 @@
         if (uKg > 0) { if (isIn) inKg += uKg * qty; else outKg += uKg * qty; }
         const balFlow = `${Number(r.opening_bal || 0).toLocaleString()} ➔ ${Number(r.closing_bal || 0).toLocaleString()}`;
         const partyPart = r.party_name && r.party_name !== '-' ? ` | ${r.party_name}` : '';
+        const refClean = displayRef(r.ref_no, r.doc_type);
+        const refPart = refClean && refClean !== '-' ? ` | ${refClean}` : '';
         const recPart = r.recorder_name && r.recorder_name !== '-' ? ` · ✍️ ${r.recorder_name}` : '';
         lines.push(`${idx}. ${pfx} ${r.doc_no} | ${r.item_name} (${isIn ? '+' : '-'}${qty.toLocaleString()})`);
-        lines.push(`   ${balFlow}${partyPart}${recPart}`);
+        lines.push(`   ${balFlow}${partyPart}${refPart}${recPart}`);
       });
       lines.push(`━━━━━━━━━━━━━━━`);
       if (inKg > 0 || outKg > 0) {
@@ -6989,7 +7218,7 @@
         showToast(t('mcCopied'), 'ok');
       } catch {
         const ta = document.getElementById('txtSharePreview');
-        if (ta) { ta.select(); try { document.execCommand('copy'); showToast(t('mcCopied'), 'ok'); } catch {} }
+        if (ta) { ta.focus(); ta.select(); try { ta.setSelectionRange(0, 99999); } catch {} try { document.execCommand('copy'); showToast(t('mcCopied'), 'ok'); } catch {} }
       }
     }
 
@@ -7909,8 +8138,8 @@
             const bg = isV ? (thm.rowVoidBg || thm.rowZeroBg) : (isIn ? thm.rowInBg : (isAdj ? thm.rowAdjBg : (isZeroOut ? (thm.rowDailyZeroBg || '#ffe599') : thm.rowNormalBg)));
             const clr = isV ? (thm.rowVoidClr || thm.rowZeroClr) : (isIn ? (thm.rowInClr || thm.rowNormalClr) : (isAdj ? (thm.rowAdjClr || thm.rowNormalClr) : (isZeroOut ? (thm.rowDailyZeroClr || thm.rowNormalClr) : thm.rowNormalClr)));
             const docDisp = same ? '↳' : (isIn && (!r.doc_no || r.doc_no === '-' || /^GRN/i.test(r.doc_no)) ? 'ገ' : (r.doc_no || (isIn ? 'ገ' : '-')));
-            const partyDisp = same ? '↳' : (isV ? (r.party_name && r.party_name !== t('voidLabel') ? r.party_name : t('pdfVoidFull')) : (r.party_name || '-'));
-            const refRaw = same ? '↳' : (isV ? '-' : (isSharp && r.doc_type === 'OUT' && !String(r.ref_no || '').includes('|') && !String(r.ref_no || '').includes(':') ? (stripPadPrefix(r.ref_no) || '-') : displayRef(r.ref_no, r.doc_type)));
+            const partyDisp = same ? '↳' : (isV ? (r.party_name && r.party_name !== 'VOID' && r.party_name !== t('voidLabel') ? r.party_name : t('voidLabel')) : (r.party_name || '-'));
+            const refRaw = same ? '↳' : (isV ? '-' : displayRef(r.ref_no, r.doc_type));
 
             const tds = cols.map((c) => {
               const isNum = !isTextSheetCol(c.k);
@@ -8039,15 +8268,24 @@
       });
       if (curRows.length) pages.push({ rows: curRows, usedH: curH, units: curUnits });
       if (!pages.length) pages.push({ rows: [], usedH: 0, units: [] });
-      if (pages[pages.length - 1].usedH > maxBodyLast) {
+      let overflowGuard = 0;
+      while (pages[pages.length - 1].usedH > maxBodyLast && overflowGuard < 12) {
+        overflowGuard++;
         const lastP = pages[pages.length - 1];
         if (lastP.units && lastP.units.length > 1) {
-          const carry = lastP.units.pop();
-          lastP.rows.pop();
-          lastP.usedH = Math.max(0, lastP.usedH - carry.h);
-          pages.push({ rows: [carry.cleanTop], usedH: carry.h, units: [carry] });
+          const movedUnits = [];
+          while (lastP.units.length > 1 && lastP.usedH > maxBodyLast) {
+            const c = lastP.units.pop();
+            lastP.rows.pop();
+            lastP.usedH = Math.max(0, lastP.usedH - c.h);
+            movedUnits.unshift(c);
+          }
+          const newRows = movedUnits.map((u, idx) => idx === 0 ? u.cleanTop : u.html);
+          const newH = movedUnits.reduce((s, u) => s + u.h, 0);
+          pages.push({ rows: newRows, usedH: newH, units: movedUnits });
         } else {
           pages.push({ rows: [], usedH: 0, units: [] });
+          break;
         }
       }
 
@@ -8403,10 +8641,12 @@
       grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
       const cells = [];
       for (let i = 1; i <= cols * rows; i++) {
-        const sid = `${rk.code}-${i < 10 ? '0' + i : i}`, list = whData.slot_map?.[sid] || [], names = list.map((x) => x.item_name);
+        const sid = `${rk.code}-${i < 10 ? '0' + i : i}`, list = whData.slot_map?.[sid] || [];
+        const names = list.map((x) => x.item_name);
+        const labels = list.map((x) => Number(x.qty || 0) > 0 ? `${x.item_name} (${Number(x.qty).toLocaleString()})` : x.item_name);
         const hl = q && names.some((n) => normalizeForSort(n).includes(q));
         const cls = bulkMapSlots[sid] ? 'sel' : (hl ? 'hl' : (names.length ? 'used' : ''));
-        cells.push(`<div class="bin ${cls}" onclick="onBinClick('${escJs(sid)}')"><span class="bin-id">${esc(sid)}</span><span class="bin-it">${names.length ? esc(names.join('፣ ')) : esc(t('emptySlot'))}</span></div>`);
+        cells.push(`<div class="bin ${cls}" onclick="onBinClick('${escJs(sid)}')"><span class="bin-id">${esc(sid)}</span><span class="bin-it">${labels.length ? esc(labels.join('፣ ')) : esc(t('emptySlot'))}</span></div>`);
       }
       grid.innerHTML = cells.join('');
     }
@@ -8436,14 +8676,14 @@
       if (!activeModalSlots.length) return;
       if (!hasPerm('can_map')) {
         const curList = singleSlot ? (whData.slot_map?.[singleSlot] || []) : [];
-        const rows = curList.length ? curList.map((x) => `<div class="sub-card"><b>• ${esc(x.item_name)}</b></div>`).join('') : `<div class="sub-card" style="text-align:center;color:var(--muted);">${esc(t('emptySlot'))}</div>`;
+        const rows = curList.length ? curList.map((x) => `<div class="sub-card"><b>• ${esc(x.item_name)}${Number(x.qty || 0) > 0 ? ` — ${Number(x.qty).toLocaleString()}` : ''}</b></div>`).join('') : `<div class="sub-card" style="text-align:center;color:var(--muted);">${esc(t('emptySlot'))}</div>`;
         openMainModal(activeModalSlots.join(', '), rows, `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
         return;
       }
       const curList = singleSlot ? (whData.slot_map?.[singleSlot] || []) : [];
       const curHtml = curList.map((x) => `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;">
-          <span>• ${esc(x.item_name)}</span>
+          <span>• ${esc(x.item_name)}${Number(x.qty || 0) > 0 ? ` <b style="color:var(--teal);">(${Number(x.qty).toLocaleString()})</b>` : ''}</span>
           <button type="button" class="icon-btn" style="width:24px;height:24px;color:var(--rose);" onclick="removeBinItem('${escJs(singleSlot)}','${escJs(x.item_id)}',this)">${ico('close', 'ic-xs')}</button>
         </div>`).join('');
       const sorted = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
@@ -8451,7 +8691,8 @@
       openMainModal(activeModalSlots.join(', '), `
         ${curHtml ? `<div class="sub-card">${curHtml}</div>` : ''}
         <input type="text" class="inp sm" placeholder="${esc(t('searchPh'))}" oninput="onSmartDimInput(this);filterBinItemSel(this.value)">
-        <select id="selBinIt" class="sel">${sorted.map((it) => `<option value="${esc(it.id)}">${esc(it.name)}</option>`).join('')}</select>
+        <select id="selBinIt" class="sel">${sorted.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${Number(it.stock || 0).toLocaleString()})</option>`).join('')}</select>
+        ${singleSlot ? `<input type="number" id="inpBinQty" class="inp sm mono" min="0" inputmode="numeric" placeholder="${esc(t('binQtyPh'))}">` : ''}
         <label class="chk-row"><input type="checkbox" id="chkBinApp" checked><span>${esc(t('appendSlot'))}</span></label>`,
         `${singleSlot ? `<button type="button" class="btn danger" onclick="confirmClearSingleBin('${escJs(singleSlot)}')">${esc(t('clearSlot'))}</button>` : `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>`}
          <button type="button" class="btn teal" onclick="saveBinAssign(this)">${esc(t('assignBtn'))}</button>`);
@@ -8467,8 +8708,11 @@
       await withBusy(btnEl, async () => {
         try {
           const itemId = document.getElementById('selBinIt').value, append = document.getElementById('chkBinApp').checked;
+          const rawQty = Math.max(0, Math.floor(Number(document.getElementById('inpBinQty')?.value || 0)));
+          const itObj = (whData.items || []).find((x) => x.id === itemId);
+          const autoQty = (!rawQty && activeModalSlots.length === 1 && !(itObj?.slots || []).length) ? Math.max(0, Number(itObj?.stock || 0)) : rawQty;
           if (!itemId || !activeModalSlots.length) return;
-          const res = await callRpc('rpc_manage_bin_slots', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ASSIGN', p_slots: activeModalSlots, p_item_id: itemId, p_append_mode: append });
+          const res = await callRpc('rpc_manage_bin_slots', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ASSIGN', p_slots: activeModalSlots, p_item_id: itemId, p_append_mode: append, p_qty: autoQty });
           if (res?.success) { closeMainModal(); if (bulkMapMode) toggleBulkMap(); showToast(t('savedOk'), 'ok'); loadWarehouseData(currentWhId); }
           else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
@@ -9643,6 +9887,12 @@
           <label class="chk-row"><input type="checkbox" id="cfgInNt" ${formCfg.inShowNote ? 'checked' : ''}><span>${esc(t('cfgShowNote'))}</span></label>
         </div>
         <div class="sub-card">
+          <b style="font-size:12px;color:var(--primary);">${esc(t('cfgGrnHead'))}</b>
+          <label class="chk-row"><input type="checkbox" id="cfgGrnTime" ${formCfg.grnShowTime ? 'checked' : ''}><span>${esc(t('cfgGrnTime'))}</span></label>
+          <label class="chk-row"><input type="checkbox" id="cfgGrnSlot" ${formCfg.grnShowSlot ? 'checked' : ''}><span>${esc(t('cfgGrnSlot'))}</span></label>
+          <label class="chk-row"><input type="checkbox" id="cfgGrnWeight" ${formCfg.grnShowWeight ? 'checked' : ''}><span>${esc(t('cfgGrnWeight'))}</span></label>
+        </div>
+        <div class="sub-card">
           <b style="font-size:12px;color:var(--teal);">${esc(t('cfgCustomHead'))}</b>
           <span class="lbl-sm">${esc(t('cfgCustomHint'))}</span>
           <input id="cfNewLabel" class="inp sm" placeholder="${esc(t('cfNamePh'))}">
@@ -9693,12 +9943,18 @@
 
     function saveFormCfg() {
       vib(20);
+      const pendingLbl = document.getElementById('cfNewLabel')?.value.trim();
+      if (pendingLbl) addDraftCustomField();
       formCfg = {
         outShowPad: document.getElementById('cfgOutPad').checked, outAutoPadLabel: document.getElementById('cfgAutoPad').checked,
         outShowKg: document.getElementById('cfgOutKg').checked, outShowDriver: document.getElementById('cfgOutDr').checked,
         outShowPlate: document.getElementById('cfgOutPl').checked, outShowNote: document.getElementById('cfgOutNt').checked,
         inShowDocNo: document.getElementById('cfgInDoc').checked, inShowKg: document.getElementById('cfgInKg').checked,
-        inShowNote: document.getElementById('cfgInNt').checked, customFields: formDraftCustom.slice(),
+        inShowNote: document.getElementById('cfgInNt').checked,
+        grnShowTime: Boolean(document.getElementById('cfgGrnTime')?.checked),
+        grnShowSlot: Boolean(document.getElementById('cfgGrnSlot')?.checked),
+        grnShowWeight: Boolean(document.getElementById('cfgGrnWeight')?.checked),
+        customFields: formDraftCustom.slice(),
       };
       saveJson(FORM_CFG_KEY, formCfg);
       renderDynamicFormFields(); if (currentView === 'sheet') renderSheet();
@@ -9828,22 +10084,30 @@
           </div>` : ''}`;
     }
 
+    function toggleStShowAllBranches() {
+      vib(14);
+      stShowAllBranches = !stShowAllBranches;
+      openStaffManager();
+    }
+
     async function openStaffManager() {
       if (!isOrgAdminNow()) { showToast(t('errPermDenied'), 'warn'); return; }
       const reqWh = currentWhId;
+      const orgId = whData.warehouse?.organization_id || session?.organization?.id;
       try {
-        const res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'LIST_ORG_STAFF', p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id } });
+        const res = await callRpc('rpc_manage_branch_access', { p_token: session.token, p_action: 'LIST_ORG_STAFF', p_payload: { organization_id: orgId } });
         if (reqWh !== currentWhId || !session) return;
         if (!res?.success) {
           if (!document.getElementById('mainModal')?.classList.contains('open')) popOverlayHistorySafely();
           showToast(mapRpcError(res?.error), 'err'); return;
         }
-        if (!cachedAllChannels.length && navigator.onLine && session?.token) {
+        if (navigator.onLine && session?.token) {
           try {
             const chRes = await callRpc('rpc_manage_notification_channels', {
               p_token: session.token, p_action: 'LIST',
-              p_payload: { organization_id: whData.warehouse?.organization_id || session?.organization?.id },
+              p_payload: { organization_id: orgId },
             });
+            if (reqWh !== currentWhId || !session) return;
             if (chRes?.success) cachedAllChannels = chRes.channels || [];
           } catch {}
         }
@@ -9853,16 +10117,22 @@
         cachedOrgStaff = staff;
         resetNewStaffDraft();
 
-        const staffCards = staff.map((s, sIdx) => {
+        const isStaffInBranch = (st, whId) => (st.role === 'ORG_ADMIN' || st.role === 'SUPER_ADMIN') || (st.branches || []).some((b) => b.warehouse_id === whId);
+        const visibleStaff = stShowAllBranches ? staff : staff.filter((s) => isStaffInBranch(s, reqWh));
+        const unassignedActiveStaff = staff.filter((s) => s.is_active !== false && s.role === 'STAFF' && !(s.branches || []).some((b) => b.warehouse_id === reqWh));
+
+        const staffCards = visibleStaff.map((s) => {
+          const sIdx = cachedOrgStaff.indexOf(s);
           const isOrgAdmUser = s.role === 'ORG_ADMIN' || s.role === 'SUPER_ADMIN';
           const isInact = s.is_active === false;
           const isSelf = s.id === session?.user?.id;
-          const firstAssignedWh = (s.branches || [])[0]?.warehouse_id || currentWhId || whs[0]?.id || '';
+          const displayWhs = stShowAllBranches ? whs : whs.filter((w) => w.id === reqWh);
+          const targetPermWh = displayWhs[0]?.id || reqWh || whs[0]?.id || '';
           const branchControls = isOrgAdmUser
             ? `<span class="lbl-sm" style="color:var(--teal);">${esc(t('stAllBranchAdm'))}</span>`
             : `<span class="lbl-sm" style="font-size:9.5px;">${esc(t('permTapHint'))}</span>
                <div style="display:flex;flex-wrap:wrap;gap:5px;">
-                ${whs.map((w) => {
+                ${displayWhs.map((w) => {
                   const br = (s.branches || []).find((b) => b.warehouse_id === w.id);
                   const has = Boolean(br);
                   const isBrA = br?.branch_role === 'BRANCH_ADMIN';
@@ -9878,7 +10148,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <div><b>${esc(s.full_name)}</b>${isInact ? ` <small style="color:var(--rose);">[${esc(t('stInactiveTag'))}]</small>` : ''}</div>
               <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
-                ${!isOrgAdmUser && firstAssignedWh ? `<button type="button" class="pdf-pill" style="height:26px;font-size:10px;border-color:var(--teal);color:var(--teal-ink);" onclick="openStaffBranchPermModal(${sIdx},'${escJs(firstAssignedWh)}')">${ico('shield', 'ic-xs')}<span>${esc(t('permBtnShort'))}</span></button>` : `<span style="color:var(--teal);font-size:10.5px;font-weight:900;">${esc(roleLabel(s.role))}</span>`}
+                ${!isOrgAdmUser && targetPermWh ? `<button type="button" class="pdf-pill" style="height:26px;font-size:10px;border-color:var(--teal);color:var(--teal-ink);" onclick="openStaffBranchPermModal(${sIdx},'${escJs(targetPermWh)}')">${ico('shield', 'ic-xs')}<span>${esc(t('permBtnShort'))}</span></button>` : `<span style="color:var(--teal);font-size:10.5px;font-weight:900;">${esc(roleLabel(s.role))}</span>`}
                 <button type="button" class="icon-btn" style="width:26px;height:26px;" onclick="openEditStaffModal(${sIdx})">${ico('edit', 'ic-xs')}</button>
                 ${!isSelf ? `<button type="button" class="pdf-pill" style="height:26px;font-size:10px;color:${isInact ? 'var(--emerald)' : 'var(--rose-ink)'};" onclick="toggleStaffActive('${escJs(s.id)}',${isInact},this)">${esc(isInact ? t('stReactBtn') : t('stDeactBtn'))}</button>` : ''}
               </div>
@@ -9888,21 +10158,39 @@
           </div>`;
         }).join('');
 
-        const whOpts = whs.map((w) => `<option value="${esc(w.id)}" ${w.id === currentWhId ? 'selected' : ''}>${esc(w.name)}</option>`).join('');
+        const otherStaffCnt = staff.length - visibleStaff.length;
+        const brFilterHtml = whs.length > 1 ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="lbl-sm" style="color:var(--teal);">${esc(stShowAllBranches ? t('chAllBranches') : (whData.warehouse?.name || ''))} (${visibleStaff.length})</span>
+            <button type="button" class="pdf-pill" style="height:24px;font-size:10px;" onclick="toggleStShowAllBranches()">${esc(stShowAllBranches ? t('stShowCurBr') : `${t('stShowAllBr')}${otherStaffCnt > 0 ? ` (+${otherStaffCnt})` : ''}`)}</button>
+          </div>` : '';
 
-        openMainModal(t('mStaff'), `
+        const assignExistingHtml = (!stShowAllBranches && unassignedActiveStaff.length > 0) ? `
+          <div class="sub-card">
+            <span class="lbl-sm">${esc(t('stAssignExistLbl'))} (${esc(whData.warehouse?.name || '')})</span>
+            <div style="display:flex;gap:5px;">
+              <select id="stAssignExistSel" class="sel sm">
+                ${unassignedActiveStaff.map((u) => `<option value="${cachedOrgStaff.indexOf(u)}">${esc(u.full_name)}</option>`).join('')}
+              </select>
+              <button type="button" class="btn primary" style="height:34px;flex-shrink:0;" onclick="openStaffBranchPermModal(Number(document.getElementById('stAssignExistSel').value),'${escJs(reqWh)}')">${esc(t('stAssignBtn'))}</button>
+            </div>
+          </div>` : '';
+
+        const whOpts = whs.map((w) => `<option value="${esc(w.id)}" ${w.id === reqWh ? 'selected' : ''}>${esc(w.name)}</option>`).join('');
+
+        openMainModal(`${t('mStaff')} · ${whData.warehouse?.name || ''}`, `
           <div class="sub-card">
             <div class="grid-2"><input id="stName" class="inp" placeholder="${esc(t('phStaffName'))}"><input id="stPin" class="inp mono" maxlength="6" inputmode="numeric" placeholder="${esc(t('phPin'))}"></div>
             <div class="grid-2"><input id="stEmail" type="email" class="inp" placeholder="${esc(t('emailPh'))}"><input id="stPass" type="password" class="inp" placeholder="${esc(t('passPh'))}"></div>
             <div class="grid-2">
               <select id="stRole" class="sel" onchange="onNewStaffSysRoleChange()"><option value="STAFF">${esc(t('roleStaff'))}</option><option value="ORG_ADMIN">${esc(t('roleOrgAdm'))}</option></select>
-              ${whs.length > 1 ? `<select id="stBranch" class="sel" onchange="newStaffDraftChannels=[];renderNewStaffPermBox()">${whOpts}</select>` : `<input id="stBranch" type="hidden" value="${esc(currentWhId || whs[0]?.id || '')}">`}
+              ${whs.length > 1 ? `<select id="stBranch" class="sel" onchange="newStaffDraftChannels=[];renderNewStaffPermBox()">${whOpts}</select>` : `<input id="stBranch" type="hidden" value="${esc(reqWh || whs[0]?.id || '')}">`}
             </div>
             <div id="stNewPermSection" style="display:flex;flex-direction:column;gap:6px;">
               <div id="stNewPermInner" style="display:flex;flex-direction:column;gap:6px;"></div>
             </div>
             <button type="button" class="btn teal" onclick="addStaffMember(this)">${ico('plus', 'ic-sm')}<span>${esc(t('add'))}</span></button>
-          </div>${staffCards}`,
+          </div>${assignExistingHtml}${brFilterHtml}${staffCards}`,
           `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
         renderNewStaffPermBox();
       } catch (e) {
@@ -9960,7 +10248,15 @@
           if (pin) payload.pin = pin;
           if (password) payload.password = password;
           const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'UPDATE', p_payload: payload });
-          if (res?.success) { showToast(t('savedOk'), 'ok'); await openStaffManager(); }
+          if (res?.success) {
+            if (staffId === session?.user?.id) {
+              session.user.full_name = fullName;
+              saveJson(SESSION_KEY, session);
+              const dn = document.getElementById('drawerUserName'); if (dn) dn.textContent = fullName;
+              docStudioState.preparedBy = fullName;
+            }
+            showToast(t('savedOk'), 'ok'); await openStaffManager();
+          }
           else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
@@ -10095,15 +10391,36 @@
       }
     }
 
+    function enableStaffBranchDraftAccess() {
+      if (!permEditDraft) return;
+      vib(16);
+      permEditDraft.hasAccess = true;
+      permEditDraft.branchRole = 'STAFF';
+      permEditDraft.preset = 'STOREKEEPER';
+      permEditDraft.perms = { ...STAFF_ROLE_PRESETS.STOREKEEPER.permissions };
+      renderStaffBranchPermModal();
+    }
+
     function renderStaffBranchPermModal() {
       const d = permEditDraft; if (!d) return;
       const p = d.perms || {};
       const rawWhs = (whData.org_warehouses?.length ? whData.org_warehouses : (session?.warehouses || []));
       const whs = rawWhs.filter((w) => w.is_active !== false);
-      const whSwitchHtml = whs.length > 1 ? `
+      const whSwitchHtml = (stShowAllBranches && whs.length > 1) ? `
         <div class="seg" style="margin-bottom:0;">
           ${whs.map((w) => `<button type="button" class="seg-btn ${w.id === d.warehouseId ? 'teal' : ''}" style="height:30px;font-size:10.5px;" onclick="openStaffBranchPermModal(${d.staffIdx},'${escJs(w.id)}')">${esc(w.name)}</button>`).join('')}
         </div>` : '';
+      if (!d.hasAccess) {
+        openMainModal(`${d.staffName} · ${d.whName}`, `
+          ${whSwitchHtml}
+          <div class="sub-card" style="text-align:center;gap:10px;padding:16px 10px;">
+            <div style="color:var(--amber);">${ico('lock', 'ic-lg')}</div>
+            <div style="font-size:12px;font-weight:900;color:var(--muted);">${esc(t('permLockedNote'))}</div>
+            <button type="button" class="btn teal" onclick="enableStaffBranchDraftAccess()">${ico('plus', 'ic-sm')}<span>${esc(t('permEnableBtn'))}</span></button>
+          </div>`,
+          `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="openStaffManager()">${esc(t('cancel'))}</button>`);
+        return;
+      }
       const opsList = [
         ['can_out', t('pCanOut')], ['can_in', t('pCanIn')], ['can_void', t('pCanVoid')], ['can_edit_own', t('pCanEditOwn')],
         ['can_tally', t('pCanTally')], ['can_map', t('pCanMap')], ['can_adjust_request', t('pCanAdjReq')], ['can_view_reports', t('pCanViewRep')],
@@ -10584,12 +10901,18 @@
             if (/^(የዕቃ|item|category|ካቴጎሪ)/i.test(c0) && /^(መነሻ|open)/i.test(c1)) return;
             const parseQtySafe = (s) => { const n = parseFloat(String(s || '').replace(/,/g, '').trim()); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
             const isNumStr = (s) => /^-?\d[\d,]*(?:\.\d+)?$/.test(String(s || '').trim());
-            if (parts.length >= 3 && c2 !== '') { if (c0) curCat = c0; if (c1) rows.push({ category: curCat, name: formatSmartDim(c1), opening_qty: parseQtySafe(c2) }); }
+            const resolveBulkCat = (itemNm) => {
+              if (curCat) return curCat;
+              const gId = guessCategoryIdForItem(itemNm);
+              if (!gId) return '';
+              return (whData.categories || []).find((c) => c.id === gId)?.name || '';
+            };
+            if (parts.length >= 3 && c2 !== '') { if (c0) curCat = c0; if (c1) { const nm = formatSmartDim(c1); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: parseQtySafe(c2) }); } }
             else if (parts.length >= 2 && c1 !== '') {
-              if (isNumStr(c1)) { if (c0) rows.push({ category: curCat, name: formatSmartDim(c0), opening_qty: parseQtySafe(c1) }); }
-              else { if (c0) curCat = c0; if (c1) rows.push({ category: curCat, name: formatSmartDim(c1), opening_qty: 0 }); }
+              if (isNumStr(c1)) { if (c0) { const nm = formatSmartDim(c0); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: parseQtySafe(c1) }); } }
+              else { if (c0) curCat = c0; if (c1) { const nm = formatSmartDim(c1); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: 0 }); } }
             } else if (parts.length >= 2 && c0 && !isNumStr(c0)) {
-              rows.push({ category: curCat, name: formatSmartDim(c0), opening_qty: 0 });
+              const nm = formatSmartDim(c0); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: 0 });
             } else if (c0 && !isNumStr(c0)) curCat = c0;
           });
           if (!rows.length) { showToast(t('noItems'), 'warn'); return; }
@@ -10682,26 +11005,57 @@
 
     function openOwnPinModal() {
       openMainModal(t('mPin'), `
-        <div class="inp-eye-wrap">
-          <input id="pOld" type="password" class="inp" placeholder="${esc(t('phOldPinOrPass'))}">
-          <button type="button" id="btnPOldEye" class="eye-btn" onclick="toggleSecretVisibility('pOld','btnPOldEye')">${ico('eye', 'ic-sm')}</button>
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(t('profNameSec'))}</span>
+          <input id="pOwnName" type="text" class="inp" value="${esc(session?.user?.full_name || '')}" placeholder="${esc(t('phStaffName'))}">
+          <button type="button" class="btn primary" style="height:36px;" onclick="saveOwnProfileName(this)">${ico('check', 'ic-xs')}<span>${esc(t('profSaveNameBtn'))}</span></button>
         </div>
-        <div class="inp-eye-wrap">
-          <input id="pNew" type="password" class="inp mono" maxlength="6" inputmode="numeric" placeholder="${esc(t('phNewPin'))}">
-          <button type="button" id="btnPNewEye" class="eye-btn" onclick="toggleSecretVisibility('pNew','btnPNewEye')">${ico('eye', 'ic-sm')}</button>
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(t('profPinSec'))}</span>
+          <div class="inp-eye-wrap">
+            <input id="pOld" type="password" class="inp" placeholder="${esc(t('phOldPinOrPass'))}">
+            <button type="button" id="btnPOldEye" class="eye-btn" onclick="toggleSecretVisibility('pOld','btnPOldEye')">${ico('eye', 'ic-sm')}</button>
+          </div>
+          <div class="inp-eye-wrap">
+            <input id="pNew" type="password" class="inp mono" maxlength="6" inputmode="numeric" placeholder="${esc(t('phNewPin'))}">
+            <button type="button" id="btnPNewEye" class="eye-btn" onclick="toggleSecretVisibility('pNew','btnPNewEye')">${ico('eye', 'ic-sm')}</button>
+          </div>
+          <button type="button" class="btn teal" style="height:36px;" onclick="saveOwnPin(this)">${ico('key', 'ic-xs')}<span>${esc(t('save'))}</span></button>
         </div>`,
-        `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
-         <button type="button" class="btn teal" onclick="saveOwnPin(this)">${esc(t('save'))}</button>`);
+        `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+    }
+
+    async function saveOwnProfileName(btnEl) {
+      await withBusy(btnEl, async () => {
+        try {
+          const fullName = document.getElementById('pOwnName')?.value.trim() || '';
+          if (!fullName) { showToast(t('errInvalidInput'), 'warn'); return; }
+          const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'UPDATE_OWN_PROFILE', p_payload: { full_name: fullName } });
+          if (res?.success) {
+            if (session?.user) { session.user.full_name = fullName; saveJson(SESSION_KEY, session); }
+            const dn = document.getElementById('drawerUserName'); if (dn) dn.textContent = fullName;
+            docStudioState.preparedBy = fullName;
+            showToast(t('savedOk'), 'ok');
+            if (currentView === 'sheet' && sheetTab === 'DAILY') loadDaily(false);
+          } else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
     }
 
     async function saveOwnPin(btnEl) {
       await withBusy(btnEl, async () => {
         try {
           const oldPin = document.getElementById('pOld').value, newPin = document.getElementById('pNew').value.trim();
+          const fullName = document.getElementById('pOwnName')?.value.trim() || '';
           if (!oldPin || !oldPin.trim()) { showToast(t('errEmptyPin'), 'warn'); return; }
           if (!/^\d{4,6}$/.test(newPin)) { showToast(t('errPinShort'), 'warn'); return; }
-          const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'CHANGE_OWN_PIN', p_payload: { old_pin: oldPin, new_pin: newPin } });
-          if (res?.success) { closeMainModal(); showToast(t('savedOk'), 'ok'); } else showToast(mapRpcError(res?.error), 'err');
+          const payload = { old_pin: oldPin, new_pin: newPin };
+          if (fullName) payload.full_name = fullName;
+          const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'CHANGE_OWN_PIN', p_payload: payload });
+          if (res?.success) {
+            if (fullName && session?.user) { session.user.full_name = fullName; saveJson(SESSION_KEY, session); const dn = document.getElementById('drawerUserName'); if (dn) dn.textContent = fullName; }
+            closeMainModal(); showToast(t('savedOk'), 'ok');
+          } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
