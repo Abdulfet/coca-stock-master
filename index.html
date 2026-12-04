@@ -270,6 +270,29 @@
     .b-slot-pill { height: 24px; padding: 0 7px; border-radius: 12px; border: 1px solid var(--primary); background: var(--seg-adj-bg); color: var(--primary-ink); font-family: ui-monospace, monospace; font-size: 9.5px; font-weight: 900; white-space: nowrap; flex-shrink: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
     .b-slot-pill.need { border-color: var(--amber); background: var(--alert-warn-bg); color: var(--alert-warn-clr); }
     .b-slot-pill.empty { border-style: dashed; border-color: var(--border-strong); background: var(--surface-deep); color: var(--muted); }
+    .b-slot-pill.picked { border-color: var(--emerald); background: var(--seg-in-bg); color: var(--emerald-ink); }
+    .mm-legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 800; color: var(--muted); padding: 2px 0; }
+    .mm-leg-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; vertical-align: middle; margin-right: 3px; }
+    .mm-rack-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .mm-rack-tabs::-webkit-scrollbar { display: none; }
+    .mm-rack-tab { height: 30px; padding: 0 9px; border-radius: 9px; border: 1.2px solid var(--border-strong); background: var(--surface-deep); color: var(--muted); font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; }
+    .mm-rack-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .mm-rack-tab.has-mine { border-color: var(--emerald); }
+    .mm-rack-badge { font-family: ui-monospace, monospace; font-size: 9.5px; padding: 1px 5px; border-radius: 7px; background: var(--emerald); color: #022c22; font-weight: 900; }
+    .mm-grid-wrap { overflow: auto; max-height: 225px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 6px; background: var(--surface-deep); }
+    .mm-grid { display: grid; gap: 4px; }
+    .mm-bin { min-height: 44px; border-radius: 7px; border: 1.2px solid var(--border-strong); background: var(--surface); padding: 3px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; overflow: hidden; }
+    .mm-bin.empty { border-style: dashed; border-color: rgba(16,185,129,0.45); background: var(--surface-deep); }
+    .mm-bin.other { opacity: 0.52; background: var(--surface-deep); }
+    .mm-bin.mine { border: 1.8px solid var(--emerald); background: var(--bin-used-bg); box-shadow: 0 0 0 1px rgba(16,185,129,0.28); }
+    .mm-bin.sel { border: 2px solid var(--primary) !important; background: var(--bin-sel-bg) !important; color: var(--bin-sel-clr) !important; opacity: 1 !important; box-shadow: 0 0 10px rgba(14,165,233,0.42); }
+    .mm-bin-id { font-family: ui-monospace, monospace; font-size: 9px; font-weight: 900; color: var(--primary); line-height: 1.1; }
+    .mm-bin.mine .mm-bin-id { color: var(--emerald-ink); }
+    .mm-bin.sel .mm-bin-id, .mm-bin.sel .mm-bin-sub { color: #fff !important; }
+    .mm-bin-sub { font-size: 8.5px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.1; }
+    .mm-bin.mine .mm-bin-sub { color: var(--amber-ink); font-family: ui-monospace, monospace; font-weight: 900; }
+    .mm-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border-strong); font-size: 11px; font-weight: 900; }
+    .mm-pick-qty { width: 66px; height: 28px; border-radius: 8px; border: 1.5px solid var(--primary); background: var(--surface-deep); color: var(--text); text-align: center; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 900; outline: none; }
     .bin-hist-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 11px; font-weight: 800; }
     .bin-hist-row:last-child { border-bottom: none; }
     .bin-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 20px; padding: 0 5px; border-radius: 6px; font-size: 10px; font-weight: 900; flex-shrink: 0; }
@@ -711,7 +734,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.8</span>
+          <span class="ver-pill">v23.9</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1104,7 +1127,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.8) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.9) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የሰነድ ቆጠራ', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ሰነድ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1378,7 +1401,7 @@
         adjVoidTitle: 'ማስተካከያ ሰርዝ',
         phOldPinOrPass: 'የአሁኑ ፒን ወይም የይለፍ ቃል',
         errPinAutoGen: (p) => `ሰራተኛው ተመዝግቧል — ፒን: ${p}`,
-        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ', outCopyBtn: 'ኮፒ', outShareTitle: 'የወጪ ሪፖርት', slotPromptInTitle: 'የመደርደሪያ ቦታ ምረጥ (ገቢ)', slotPromptOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPromptSkip: 'ያለ ቦታ ዝለል', slotPromptConfirm: 'መዝግብ', slotOptLbl: 'መደርደሪያ (አማራጭ)', slotNoneOpt: 'ያለ መደርደሪያ', catMoveBtn: 'አዛውር', catMoveTitle: 'ዕቃዎችን ወደ ካቴጎሪ አዛውር', catMoveAllBtn: 'ሁሉንም አዛውር', errTooManyItems: 'በአንድ ሰነድ ውስጥ ከ250 ዕቃ በላይ መመዝገብ አይቻልም', mSeqTab: 'ቅደም ተከተል', seqPadBadge: (p) => `ንቁ ፓድ #${p}`, seqMissingHead: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች', seqNoMissing: 'በአሁኑ ፓድ ውስጥ የተዘለለ ሰነድ የለም', seqOooHead: 'ቅደም ተከተላቸው የተዛባ ሰነዶች', seqNoOoo: 'ሁሉም ሰነዶች በትክክለኛ ቅደም ተከተል ላይ ናቸው', seqFixOrderBtn: 'ቅደም ተከተል እና ቀሪ አስተካክል', seqFixedToast: (n) => `${n} ሰነዶች በትክክለኛ ቅደም ተከተል ተስተካክለዋል`, seqStartPadHead: 'የጠፋ / ያለቀ ፓድ ዝጋና አዲስ ፓድ ጀምር', seqCloseRangePh: 'የቀረውን ፓድ ክልል (ለምሳሌ 2418-2450 — አማራጭ)', seqCloseReasonPh: 'ምክንያት (ለምሳሌ፦ የጠፋ ፓድ / የተበላሸ ፓድ)', seqStartPadBtn: 'አዲስ ፓድ ጀምር', seqStartedPadToast: (p) => `አዲስ ፓድ ዙር #${p} ተጀምሯል`, seqVoidsHead: 'የተበላሹ / የጠፉ ፓዶች (መቀስቀሻ)', seqReviveBtn: 'ቀስቅስ', seqReviveTitle: 'የተዘጋ ፓድ / ቅጠል ቀስቅስ', seqReviveWholeBtn: 'ሙሉውን ቀስቅስ', seqReviveLeafLbl: 'ወይም 1 ቅጠል ብቻ ከተገኘ ቁጥሩን ይጻፉ (ለምሳሌ 2419)', seqReviveLeafBtn: '1 ቅጠል ቀስቅስ', seqRevivedToast: (lbl) => `ሰነድ ${lbl} ተቀስቅሶ ለምዝገባ ዝግጁ ሆኗል`, seqAuditReviveTitle: 'የተዘጋ ፓድ ተቀስቅሷል', seqAuditNewPadTitle: 'አዲስ ፓድ ዙር ተጀምሯል', seqJumpStaffNote: 'ሌላ ሰራተኛ የተዘለሉትን ሰነዶች እየጫነ ከሆነ ሳጥኑን ሳይነኩ «አጽድቅ» ይበሉ — ሲመዘገቡ ሲስተሙ ራሱ ቅደም ተከተሉን ያስተካክላል።', dupNewPadChk: 'ይህ አዲስ ፓድ ነው (አዲስ ፓድ ዙር ጀምር — ከድሮው ጋር አይጋጭም)', voidDocNoPh: 'ሰነድ ቁ. ወይም ክልል (ለምሳሌ 2418-2450)', voidReasonPh: 'ምክንያት (ለምሳሌ፦ የተበላሸ / የጠፋ ፓድ)', pdfMissingBoxLbl: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች፦', reorderedTag: 'ቅደም ተከተል ተስተካክሏል', qrPermErr: 'የካሜራ ፈቃድ ተከልክሏል — ከስልክዎ ብራውዘር ቅንብር ካሜራ ይፍቀዱ ወይም ከታች ይጻፉ', qrNoDetErr: 'ይህ ብራውዘር ራስ-ሰር QR ንባብ አይደግፍም — ኮዱን ከታች ይጻፉ ወይም ይምረጡ', errAdjDisabled: 'የስቶክ ማስተካከያ ተቆልፏል — አድሚኑ በቁጥጥር እና ኦዲት ውስጥ ሲከፍተው ብቻ ይሠራል', adjLockHead: 'የስቶክ ማስተካከያ መቆለፊያ', adjLockOnTxt: 'ክፍት ነው — ማስተካከያ ተፈቅዷል', adjLockOffTxt: 'ተቆልፏል — ማንም ሂሳብ መቀየር አይችልም', adjLockOpenBtn: 'ማስተካከያ ክፈት', adjLockCloseBtn: 'ማስተካከያ ቆልፍ', auditAdjOpenTitle: 'የስቶክ ማስተካከያ ተከፍቷል', auditAdjCloseTitle: 'የስቶክ ማስተካከያ ተቆልፏል', auditAdjDirectTitle: 'ቀጥታ የስቶክ ማስተካከያ', adjReasonPh: 'የማስተካከያ ምክንያት (ግዴታ)', tkSecMode: '1. የቆጠራ ዓይነት', tkSecOpen: '2. የተከፈቱ ሰነዶች', tkSecInfo: '3. የሰነድ መረጃ', tkSecItems: '4. በዚህ ሰነድ ውስጥ ያሉ ዕቃዎች', tDocCountMode: 'የሰነድ ቆጠራ', pdfContLbl: 'ቀጣይ', catMisplacedHead: (n) => `የተዛባ ካቴጎሪ ውስጥ ያሉ ዕቃዎች (${n})`, catFixAllBtn: 'ሁሉንም አስተካክል', catFixedToast: (n) => `${n} ዕቃዎች ወደ ትክክለኛ ካቴጎሪ ተዛውረዋል`
+        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ', outCopyBtn: 'ኮፒ', outShareTitle: 'የወጪ ሪፖርት', slotPromptInTitle: 'የመደርደሪያ ቦታ ምረጥ (ገቢ)', slotPromptOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPromptSkip: 'ያለ ቦታ ዝለል', slotPromptConfirm: 'መዝግብ', slotOptLbl: 'መደርደሪያ (አማራጭ)', slotNoneOpt: 'ያለ መደርደሪያ', catMoveBtn: 'አዛውር', catMoveTitle: 'ዕቃዎችን ወደ ካቴጎሪ አዛውር', catMoveAllBtn: 'ሁሉንም አዛውር', errTooManyItems: 'በአንድ ሰነድ ውስጥ ከ250 ዕቃ በላይ መመዝገብ አይቻልም', mSeqTab: 'ቅደም ተከተል', seqPadBadge: (p) => `ንቁ ፓድ #${p}`, seqMissingHead: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች', seqNoMissing: 'በአሁኑ ፓድ ውስጥ የተዘለለ ሰነድ የለም', seqOooHead: 'ቅደም ተከተላቸው የተዛባ ሰነዶች', seqNoOoo: 'ሁሉም ሰነዶች በትክክለኛ ቅደም ተከተል ላይ ናቸው', seqFixOrderBtn: 'ቅደም ተከተል እና ቀሪ አስተካክል', seqFixedToast: (n) => `${n} ሰነዶች በትክክለኛ ቅደም ተከተል ተስተካክለዋል`, seqStartPadHead: 'የጠፋ / ያለቀ ፓድ ዝጋና አዲስ ፓድ ጀምር', seqCloseRangePh: 'የቀረውን ፓድ ክልል (ለምሳሌ 2418-2450 — አማራጭ)', seqCloseReasonPh: 'ምክንያት (ለምሳሌ፦ የጠፋ ፓድ / የተበላሸ ፓድ)', seqStartPadBtn: 'አዲስ ፓድ ጀምር', seqStartedPadToast: (p) => `አዲስ ፓድ ዙር #${p} ተጀምሯል`, seqVoidsHead: 'የተበላሹ / የጠፉ ፓዶች (መቀስቀሻ)', seqReviveBtn: 'ቀስቅስ', seqReviveTitle: 'የተዘጋ ፓድ / ቅጠል ቀስቅስ', seqReviveWholeBtn: 'ሙሉውን ቀስቅስ', seqReviveLeafLbl: 'ወይም 1 ቅጠል ብቻ ከተገኘ ቁጥሩን ይጻፉ (ለምሳሌ 2419)', seqReviveLeafBtn: '1 ቅጠል ቀስቅስ', seqRevivedToast: (lbl) => `ሰነድ ${lbl} ተቀስቅሶ ለምዝገባ ዝግጁ ሆኗል`, seqAuditReviveTitle: 'የተዘጋ ፓድ ተቀስቅሷል', seqAuditNewPadTitle: 'አዲስ ፓድ ዙር ተጀምሯል', seqJumpStaffNote: 'ሌላ ሰራተኛ የተዘለሉትን ሰነዶች እየጫነ ከሆነ ሳጥኑን ሳይነኩ «አጽድቅ» ይበሉ — ሲመዘገቡ ሲስተሙ ራሱ ቅደም ተከተሉን ያስተካክላል።', dupNewPadChk: 'ይህ አዲስ ፓድ ነው (አዲስ ፓድ ዙር ጀምር — ከድሮው ጋር አይጋጭም)', voidDocNoPh: 'ሰነድ ቁ. ወይም ክልል (ለምሳሌ 2418-2450)', voidReasonPh: 'ምክንያት (ለምሳሌ፦ የተበላሸ / የጠፋ ፓድ)', pdfMissingBoxLbl: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች፦', reorderedTag: 'ቅደም ተከተል ተስተካክሏል', qrPermErr: 'የካሜራ ፈቃድ ተከልክሏል — ከስልክዎ ብራውዘር ቅንብር ካሜራ ይፍቀዱ ወይም ከታች ይጻፉ', qrNoDetErr: 'ይህ ብራውዘር ራስ-ሰር QR ንባብ አይደግፍም — ኮዱን ከታች ይጻፉ ወይም ይምረጡ', errAdjDisabled: 'የስቶክ ማስተካከያ ተቆልፏል — አድሚኑ በቁጥጥር እና ኦዲት ውስጥ ሲከፍተው ብቻ ይሠራል', adjLockHead: 'የስቶክ ማስተካከያ መቆለፊያ', adjLockOnTxt: 'ክፍት ነው — ማስተካከያ ተፈቅዷል', adjLockOffTxt: 'ተቆልፏል — ማንም ሂሳብ መቀየር አይችልም', adjLockOpenBtn: 'ማስተካከያ ክፈት', adjLockCloseBtn: 'ማስተካከያ ቆልፍ', auditAdjOpenTitle: 'የስቶክ ማስተካከያ ተከፍቷል', auditAdjCloseTitle: 'የስቶክ ማስተካከያ ተቆልፏል', auditAdjDirectTitle: 'ቀጥታ የስቶክ ማስተካከያ', adjReasonPh: 'የማስተካከያ ምክንያት (ግዴታ)', tkSecMode: '1. የቆጠራ ዓይነት', tkSecOpen: '2. የተከፈቱ ሰነዶች', tkSecInfo: '3. የሰነድ መረጃ', tkSecItems: '4. በዚህ ሰነድ ውስጥ ያሉ ዕቃዎች', tDocCountMode: 'የሰነድ ቆጠራ', pdfContLbl: 'ቀጣይ', catMisplacedHead: (n) => `የተዛባ ካቴጎሪ ውስጥ ያሉ ዕቃዎች (${n})`, catFixAllBtn: 'ሁሉንም አስተካክል', catFixedToast: (n) => `${n} ዕቃዎች ወደ ትክክለኛ ካቴጎሪ ተዛውረዋል`, slotLegMine: 'የዚህ ዕቃ', slotLegSel: 'የተመረጠ', slotLegEmpty: 'ባዶ', slotLegOther: 'ሌላ ዕቃ', slotPickCountBadge: (n) => `${n} ቦታ`, slotSplitHead: 'የተመረጡ መደርደሪያዎች', slotSplitHint: 'ከ2+ ሳጥን ለማውጣት/ለማስገባት ሳጥኖቹን በጣትዎ ይንኩ', slotSplitMismatch: (a, b) => `ድምሩ (${a}) ከብዛቱ (${b}) ጋር እኩል መሆን አለበት`, slotOutUnassignedHint: 'ይህ ዕቃ ካርታ ላይ ገና ቦታ አልተመደበለትም — የወጣበትን ሳጥን ይንኩ', slotTapMapBtn: 'ካርታ'
       },
       en: {
         defaultBrand: 'Warehouse', defaultSub: 'Modern Inventory System', gateTitle: 'Sign In', gateSub: 'Warehouse Stock Control',
@@ -1397,7 +1420,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.8) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.9) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Document Count', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Doc', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1671,7 +1694,7 @@
         adjVoidTitle: 'Void Adjustment',
         phOldPinOrPass: 'Current PIN or Password',
         errPinAutoGen: (p) => `Staff created — Generated PIN: ${p}`,
-        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch', outCopyBtn: 'Copy', outShareTitle: 'Outgoing Report', slotPromptInTitle: 'Select Rack Slot (Receive)', slotPromptOutTitle: 'Issue from Which Slot?', slotPromptSkip: 'Skip & Post', slotPromptConfirm: 'Post Now', slotOptLbl: 'Rack Slot (Optional)', slotNoneOpt: 'No specific slot', catMoveBtn: 'Move', catMoveTitle: 'Move Items to Category', catMoveAllBtn: 'Move All', errTooManyItems: 'Maximum 250 items per document', mSeqTab: 'Sequence', seqPadBadge: (p) => `Active Pad #${p}`, seqMissingHead: 'Skipped / Pending Documents', seqNoMissing: 'No skipped documents in active pad', seqOooHead: 'Out-of-Order Documents', seqNoOoo: 'All documents are in exact order', seqFixOrderBtn: 'Fix Order & Balances', seqFixedToast: (n) => `Reordered ${n} document(s) cleanly`, seqStartPadHead: 'Close Lost/Finished Pad & Start New Pad', seqCloseRangePh: 'Remaining leaves to close (e.g. 2418-2450, optional)', seqCloseReasonPh: 'Reason (e.g. Lost Pad / Damaged Pad)', seqStartPadBtn: 'Start New Pad', seqStartedPadToast: (p) => `Started new pad cycle #${p}`, seqVoidsHead: 'Voided / Lost Pads (Revive)', seqReviveBtn: 'Revive', seqReviveTitle: 'Revive Voided Pad / Leaf', seqReviveWholeBtn: 'Revive Full Range', seqReviveLeafLbl: 'Or enter 1 recovered leaf number (e.g. 2419)', seqReviveLeafBtn: 'Revive 1 Leaf', seqRevivedToast: (lbl) => `Document ${lbl} revived and ready to use`, seqAuditReviveTitle: 'Voided Pad Revived', seqAuditNewPadTitle: 'New Pad Cycle Started', seqJumpStaffNote: 'If another colleague is still loading the skipped numbers, leave the box unchecked and confirm — the system will auto-order them when posted.', dupNewPadChk: 'This is a NEW pad (start new pad cycle cleanly)', voidDocNoPh: 'Doc No. or range (e.g. 2418-2450)', voidReasonPh: 'Reason (e.g. Void / Lost Pad)', pdfMissingBoxLbl: 'Skipped / Pending Docs:', reorderedTag: 'Auto-ordered', qrPermErr: 'Camera permission denied — allow camera in browser settings or type code below', qrNoDetErr: 'Auto QR detection unavailable in this browser — type or pick slot code below', errAdjDisabled: 'Stock adjustments are locked — Admin must enable them in Control & Audit', adjLockHead: 'Stock Adjustment Lock', adjLockOnTxt: 'UNLOCKED — Adjustments enabled', adjLockOffTxt: 'LOCKED — Stock protected from edits', adjLockOpenBtn: 'Enable Adjustments', adjLockCloseBtn: 'Lock Adjustments', auditAdjOpenTitle: 'Stock Adjustments Enabled', auditAdjCloseTitle: 'Stock Adjustments Locked', auditAdjDirectTitle: 'Direct Stock Adjustment', adjReasonPh: 'Adjustment reason (required)', tkSecMode: '1. Count Mode', tkSecOpen: '2. Open Documents', tkSecInfo: '3. Document Details', tkSecItems: '4. Items in Document', tDocCountMode: 'Document Count', pdfContLbl: 'Cont.', catMisplacedHead: (n) => `Misplaced Category Items (${n})`, catFixAllBtn: 'Fix All', catFixedToast: (n) => `Moved ${n} item(s) to their proper category`
+        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch', outCopyBtn: 'Copy', outShareTitle: 'Outgoing Report', slotPromptInTitle: 'Select Rack Slot (Receive)', slotPromptOutTitle: 'Issue from Which Slot?', slotPromptSkip: 'Skip & Post', slotPromptConfirm: 'Post Now', slotOptLbl: 'Rack Slot (Optional)', slotNoneOpt: 'No specific slot', catMoveBtn: 'Move', catMoveTitle: 'Move Items to Category', catMoveAllBtn: 'Move All', errTooManyItems: 'Maximum 250 items per document', mSeqTab: 'Sequence', seqPadBadge: (p) => `Active Pad #${p}`, seqMissingHead: 'Skipped / Pending Documents', seqNoMissing: 'No skipped documents in active pad', seqOooHead: 'Out-of-Order Documents', seqNoOoo: 'All documents are in exact order', seqFixOrderBtn: 'Fix Order & Balances', seqFixedToast: (n) => `Reordered ${n} document(s) cleanly`, seqStartPadHead: 'Close Lost/Finished Pad & Start New Pad', seqCloseRangePh: 'Remaining leaves to close (e.g. 2418-2450, optional)', seqCloseReasonPh: 'Reason (e.g. Lost Pad / Damaged Pad)', seqStartPadBtn: 'Start New Pad', seqStartedPadToast: (p) => `Started new pad cycle #${p}`, seqVoidsHead: 'Voided / Lost Pads (Revive)', seqReviveBtn: 'Revive', seqReviveTitle: 'Revive Voided Pad / Leaf', seqReviveWholeBtn: 'Revive Full Range', seqReviveLeafLbl: 'Or enter 1 recovered leaf number (e.g. 2419)', seqReviveLeafBtn: 'Revive 1 Leaf', seqRevivedToast: (lbl) => `Document ${lbl} revived and ready to use`, seqAuditReviveTitle: 'Voided Pad Revived', seqAuditNewPadTitle: 'New Pad Cycle Started', seqJumpStaffNote: 'If another colleague is still loading the skipped numbers, leave the box unchecked and confirm — the system will auto-order them when posted.', dupNewPadChk: 'This is a NEW pad (start new pad cycle cleanly)', voidDocNoPh: 'Doc No. or range (e.g. 2418-2450)', voidReasonPh: 'Reason (e.g. Void / Lost Pad)', pdfMissingBoxLbl: 'Skipped / Pending Docs:', reorderedTag: 'Auto-ordered', qrPermErr: 'Camera permission denied — allow camera in browser settings or type code below', qrNoDetErr: 'Auto QR detection unavailable in this browser — type or pick slot code below', errAdjDisabled: 'Stock adjustments are locked — Admin must enable them in Control & Audit', adjLockHead: 'Stock Adjustment Lock', adjLockOnTxt: 'UNLOCKED — Adjustments enabled', adjLockOffTxt: 'LOCKED — Stock protected from edits', adjLockOpenBtn: 'Enable Adjustments', adjLockCloseBtn: 'Lock Adjustments', auditAdjOpenTitle: 'Stock Adjustments Enabled', auditAdjCloseTitle: 'Stock Adjustments Locked', auditAdjDirectTitle: 'Direct Stock Adjustment', adjReasonPh: 'Adjustment reason (required)', tkSecMode: '1. Count Mode', tkSecOpen: '2. Open Documents', tkSecInfo: '3. Document Details', tkSecItems: '4. Items in Document', tDocCountMode: 'Document Count', pdfContLbl: 'Cont.', catMisplacedHead: (n) => `Misplaced Category Items (${n})`, catFixAllBtn: 'Fix All', catFixedToast: (n) => `Moved ${n} item(s) to their proper category`, slotLegMine: 'This Item', slotLegSel: 'Selected', slotLegEmpty: 'Empty', slotLegOther: 'Other Item', slotPickCountBadge: (n) => `${n} bins`, slotSplitHead: 'Selected Rack Slots', slotSplitHint: 'Tap 1 slot for exact pick, or 2+ slots to split quantity', slotSplitMismatch: (a, b) => `Split total (${a}) must equal line qty (${b})`, slotOutUnassignedHint: 'Item has no map location yet — tap the slot you took it from', slotTapMapBtn: 'Map'
       }
     };
 
@@ -3096,6 +3119,7 @@
       workerLastTap = [0, 0, 0, 0]; undoTallyBuf = null; tallyPaused = false; lastTriggerSig = '';
       bulkMapMode = false; bulkMapSlots = {}; activeRack = ''; zeroFilter = false; dailySort = 'DOC';
       editVoidIds = []; editAppendList = []; pendingStockFix = null;
+      mmState = null;
       mcState.itemId = ''; mcState.ltzWarn = false; mcState.loadList = [];
       docStudioState.channelId = ''; docStudioState.preparedBy = ''; docStudioState.approvedBy = ''; docStudioState.onlyIds = null; docStudioState.previewPage = 0; docStudioMovedThisWeek = null;
       localStorage.removeItem(SESSION_KEY);
@@ -3289,6 +3313,7 @@
       entryFilter = 'ALL'; docNoDirty = false;
       bulkMapMode = false; bulkMapSlots = {}; activeRack = '';
       tallyPaused = false; undoTallyBuf = null; lastTriggerSig = '';
+      mmState = null;
       mcState.itemId = ''; mcState.ltzWarn = false; mcState.loadList = [];
       docStudioState.channelId = ''; docStudioState.onlyIds = null; docStudioState.previewPage = 0; docStudioMovedThisWeek = null;
       resetAllWorkspaceInputs(false);
@@ -3703,105 +3728,312 @@
     function addToBasket(item_id, name, qty, tally_proof) {
       const curBasket = getBasket();
       const f = curBasket.find((x) => x.item_id === item_id);
-      if (f) { f.qty += qty; if (tally_proof) f.tally_proof = tally_proof; }
-      else {
+      if (f) {
+        f.qty += qty;
+        if (tally_proof) f.tally_proof = tally_proof;
+        if (Array.isArray(f.slot_picks) && f.slot_picks.length) {
+          f.slot_picks = rescaleLocalSlotPicks(f.slot_picks, f.qty);
+          syncRowSlotSummary(f);
+        }
+      } else {
         const itObj = (whData.items || []).find((x) => x.id === item_id);
         const sList = (itObj?.slots || []).filter(Boolean);
         const defSlot = sList.length === 1 ? sList[0] : '';
-        curBasket.push({ item_id, name, qty, tally_proof, slot_code: defSlot });
+        curBasket.push({ item_id, name, qty, tally_proof, slot_code: defSlot, slot_picks: [] });
       }
       saveBasketDraft();
       vib(22); updateEntryModeButtons(); renderBasket(); renderTiles(); updateNavBadges();
+    }
+
+    let mmState = null;
+
+    function getRackLabelForSlot(slotCode) {
+      const s = String(slotCode || '').trim().toUpperCase();
+      if (!s) return '';
+      const dash = s.lastIndexOf('-');
+      const code = dash > 0 ? s.slice(0, dash) : s;
+      const rk = (whData.racks || []).find((r) => String(r.code || '').toUpperCase() === code);
+      if (!rk) return s;
+      return rk.name && rk.name !== rk.code ? `${rk.name} · ${s}` : s;
+    }
+
+    function rescaleLocalSlotPicks(picks, newQty) {
+      if (!Array.isArray(picks) || !picks.length) return [];
+      let rem = Math.max(0, Math.floor(Number(newQty || 0)));
+      if (rem <= 0) return [];
+      const out = [];
+      picks.forEach((p, idx) => {
+        if (rem <= 0) return;
+        const sc = String(p.slot_code || '').trim().toUpperCase();
+        if (!sc) return;
+        const q = Math.max(0, Math.floor(Number(p.qty || 0)));
+        const take = idx === picks.length - 1 ? rem : Math.min(rem, q);
+        if (take > 0) { out.push({ slot_code: sc, qty: take }); rem -= take; }
+      });
+      return out;
+    }
+
+    function syncRowSlotSummary(row) {
+      if (!row) return;
+      if (Array.isArray(row.slot_picks) && row.slot_picks.length > 0) {
+        row.slot_picks = row.slot_picks.filter((p) => p && p.slot_code && Number(p.qty || 0) > 0);
+        if (row.slot_picks.length === 1) {
+          row.slot_code = row.slot_picks[0].slot_code;
+          row.slot_picks[0].qty = Math.max(1, Math.floor(Number(row.qty || 1)));
+        } else if (row.slot_picks.length > 1) {
+          row.slot_code = row.slot_picks.map((p) => p.slot_code).join(', ');
+        } else {
+          row.slot_picks = [];
+        }
+      }
     }
 
     function openBasketSlotPicker(bIdx) {
       const curBasket = getBasket();
       const b = curBasket[bIdx]; if (!b) return;
       const it = (whData.items || []).find((x) => x.id === b.item_id);
+      const racks = whData.racks || [];
+      if (!racks.length) return;
       const details = Array.isArray(it?.slot_details) ? it.slot_details : (it?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
+      const totalQty = Math.max(1, Math.floor(Number(b.qty || 1)));
       vib(15);
 
-      if (entryMode === 'OUT' && details.length > 0) {
-        const curBtns = details.map((d) => {
-          const on = b.slot_code === d.slot_code;
-          const qtyTag = Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : '';
-          return `<button type="button" class="btn ${on ? 'teal' : 'muted'}" style="height:38px;justify-content:space-between;" onclick="setBasketItemSlot(${bIdx},'${escJs(d.slot_code)}')"><span>${ico('pin', 'ic-xs')} ${esc(d.slot_code)}${esc(qtyTag)}</span>${on ? ico('check', 'ic-xs') : ''}</button>`;
-        }).join('');
-        openMainModal(t('slotPickOutTitle'), `
-          <div class="sub-card">
-            <b style="font-size:12px;">${esc(b.name)} (${Number(b.qty || 0).toLocaleString()})</b>
-            ${curBtns}
-            <button type="button" class="btn ${!b.slot_code ? 'primary' : 'muted'}" style="height:34px;" onclick="setBasketItemSlot(${bIdx},'')">${esc(t('slotAutoBtn'))}</button>
-          </div>`,
-          `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
-        return;
+      let initPicks = [];
+      if (Array.isArray(b.slot_picks) && b.slot_picks.length) {
+        initPicks = rescaleLocalSlotPicks(b.slot_picks, totalQty);
+      } else if (b.slot_code && !String(b.slot_code).includes(',')) {
+        initPicks = [{ slot_code: String(b.slot_code).trim().toUpperCase(), qty: totalQty }];
       }
 
-      const curBtns = details.length ? `
-        <div class="sub-card">
-          <span class="lbl-sm">${esc(t('slotCurHead'))}</span>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;">
-            ${details.map((d) => {
-              const on = b.slot_code === d.slot_code;
-              const qtyTag = Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : '';
-              return `<button type="button" class="pdf-pill" style="${on ? 'background:var(--teal);color:var(--btn-teal-clr);border-color:var(--teal);' : ''}" onclick="setBasketItemSlot(${bIdx},'${escJs(d.slot_code)}')">${ico('pin', 'ic-xs')}<span>${esc(d.slot_code + qtyTag)}</span></button>`;
-            }).join('')}
-          </div>
-        </div>` : '';
+      const mineMap = {};
+      details.forEach((d) => { mineMap[String(d.slot_code || '').toUpperCase()] = Number(d.qty || 0); });
+      const firstMineSlot = initPicks[0]?.slot_code || details[0]?.slot_code || '';
+      const firstRackCode = firstMineSlot && firstMineSlot.includes('-')
+        ? firstMineSlot.slice(0, firstMineSlot.lastIndexOf('-')).toUpperCase()
+        : '';
+      const initRack = racks.find((r) => String(r.code || '').toUpperCase() === firstRackCode)?.code || racks[0].code;
 
-      const allSlots = [];
-      (whData.racks || []).forEach((rk) => {
-        const total = Math.min(40, Math.max(1, Number(rk.cols || 6))) * Math.min(40, Math.max(1, Number(rk.rows || 5)));
-        for (let i = 1; i <= total; i++) {
-          const sid = `${rk.code}-${i < 10 ? '0' + i : i}`;
-          const used = (whData.slot_map?.[sid] || []).length > 0;
-          allSlots.push({ sid, used });
-        }
-      });
-      allSlots.sort((a, b2) => (a.used === b2.used ? a.sid.localeCompare(b2.sid) : (a.used ? 1 : -1)));
-
-      openMainModal(t('slotPickInTitle'), `
-        <div class="sub-card" style="font-size:12px;font-weight:900;">${esc(b.name)} (+${Number(b.qty || 0).toLocaleString()})</div>
-        ${curBtns}
-        <div class="sub-card">
-          <span class="lbl-sm">${esc(t('slotPickEmptyHead'))}</span>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;max-height:200px;overflow-y:auto;">
-            ${allSlots.map((s) => {
-              const on = b.slot_code === s.sid;
-              const st = on ? 'background:var(--teal);color:var(--btn-teal-clr);border-color:var(--teal);' : (s.used ? 'opacity:0.65;' : 'border-color:var(--emerald);');
-              return `<button type="button" class="pdf-pill" style="${st}" onclick="setBasketItemSlot(${bIdx},'${escJs(s.sid)}')">${esc(s.sid)}</button>`;
-            }).join('')}
-          </div>
-        </div>`,
-        `<button type="button" class="btn muted" onclick="setBasketItemSlot(${bIdx},'')">${esc(t('slotAutoBtn'))}</button>
-         <button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>`);
+      mmState = {
+        bIdx, mode: entryMode, itemId: b.item_id, itemName: b.name, totalQty,
+        activeRack: initRack, mineMap, hadExistingSlots: details.length > 0,
+        picks: initPicks,
+      };
+      renderMiniMapPickerModal();
     }
 
-    function setBasketItemSlot(bIdx, slotCode) {
+    function renderMiniMapPickerModal() {
+      if (!mmState) return;
+      const racks = whData.racks || [];
+      const rk = racks.find((r) => r.code === mmState.activeRack) || racks[0];
+      if (!rk) return;
+      mmState.activeRack = rk.code;
+
+      const isOut = mmState.mode === 'OUT';
+      const title = isOut ? t('slotPickOutTitle') : t('slotPickInTitle');
+      const qtySign = isOut ? '-' : '+';
+      const qtyClr = isOut ? 'var(--rose)' : 'var(--emerald)';
+      const pickMap = {};
+      mmState.picks.forEach((p) => { pickMap[p.slot_code] = Number(p.qty || 0); });
+
+      const tabsHtml = racks.map((r) => {
+        const prefix = String(r.code || '').toUpperCase() + '-';
+        const mineCnt = Object.keys(mmState.mineMap).filter((sc) => sc.startsWith(prefix)).length;
+        const lbl = r.name && r.name !== r.code ? `${r.name} (${r.code})` : r.code;
+        return `<button type="button" class="mm-rack-tab ${r.code === rk.code ? 'active' : ''} ${mineCnt > 0 ? 'has-mine' : ''}" onclick="switchMiniMapRack('${escJs(r.code)}')">
+          <span>${esc(lbl)}</span>${mineCnt > 0 ? `<span class="mm-rack-badge">📍${mineCnt}</span>` : ''}
+        </button>`;
+      }).join('');
+
+      const cols = Math.min(40, Math.max(1, Math.floor(Number(rk.cols) || 6)));
+      const rows = Math.min(40, Math.max(1, Math.floor(Number(rk.rows) || 5)));
+      const gridMinW = cols > 6 ? `${cols * 54}px` : '100%';
+      const cells = [];
+      for (let i = 1; i <= cols * rows; i++) {
+        const sid = `${rk.code}-${i < 10 ? '0' + i : i}`.toUpperCase();
+        const slotList = whData.slot_map?.[sid] || [];
+        const isMine = Object.prototype.hasOwnProperty.call(mmState.mineMap, sid);
+        const isSel = Object.prototype.hasOwnProperty.call(pickMap, sid);
+        const otherItems = slotList.filter((x) => x.item_id !== mmState.itemId);
+        const cls = isSel ? 'sel' : (isMine ? 'mine' : (otherItems.length ? 'other' : 'empty'));
+        let subTxt = t('emptySlot');
+        if (isSel) {
+          subTxt = mmState.picks.length > 1 ? `✓ ${pickMap[sid].toLocaleString()}` : (isMine && mmState.mineMap[sid] > 0 ? `✓ (${mmState.mineMap[sid].toLocaleString()})` : '✓');
+        } else if (isMine) {
+          subTxt = mmState.mineMap[sid] > 0 ? `📍 ${mmState.mineMap[sid].toLocaleString()}` : '📍';
+        } else if (otherItems.length) {
+          subTxt = String(otherItems[0].item_name || '').slice(0, 10);
+        }
+        cells.push(`<button type="button" class="mm-bin ${cls}" onclick="toggleMiniMapSlot('${escJs(sid)}')"><span class="mm-bin-id">${esc(sid)}</span><span class="mm-bin-sub">${esc(subTxt)}</span></button>`);
+      }
+
+      const pickSum = mmState.picks.reduce((s, p) => s + Math.max(0, Math.floor(Number(p.qty || 0))), 0);
+      const sumOk = mmState.picks.length === 0 || pickSum === mmState.totalQty;
+      const picksHtml = mmState.picks.length ? `
+        <div id="mmSplitCard" class="sub-card" style="gap:5px;border-color:${sumOk ? 'var(--emerald)' : 'var(--amber)'};">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="lbl-sm">${esc(t('slotSplitHead'))} (${mmState.picks.length})</span>
+            <span id="mmSplitSumLbl" style="font-family:ui-monospace,monospace;font-size:11px;font-weight:900;color:${sumOk ? 'var(--emerald)' : 'var(--amber)'};">${pickSum.toLocaleString()} / ${mmState.totalQty.toLocaleString()} ${sumOk ? '✓' : ''}</span>
+          </div>
+          ${mmState.picks.map((p, idx) => {
+            const avail = mmState.mineMap[p.slot_code];
+            const availTag = isOut && avail > 0 ? ` <small style="color:var(--muted);">(${avail.toLocaleString()})</small>` : '';
+            return `<div class="mm-pick-row">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📍 ${esc(getRackLabelForSlot(p.slot_code))}${availTag}</span>
+              <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                ${mmState.picks.length > 1
+                  ? `<input type="number" class="mm-pick-qty" min="1" max="${mmState.totalQty}" inputmode="numeric" value="${p.qty}" oninput="updateMiniMapSplitQty(${idx},this.value)">`
+                  : `<span style="font-family:ui-monospace,monospace;color:${qtyClr};">${qtySign}${p.qty.toLocaleString()}</span>`}
+                <button type="button" class="b-del" style="width:22px;height:22px;" onclick="toggleMiniMapSlot('${escJs(p.slot_code)}')">${ico('close', 'ic-xs')}</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>` : `<div style="font-size:10.5px;font-weight:800;color:var(--muted);text-align:center;">${esc(isOut && !mmState.hadExistingSlots ? t('slotOutUnassignedHint') : t('slotSplitHint'))}</div>`;
+
+      openMainModal(title, `
+        <div class="sub-card" style="gap:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:900;">
+            <span>${esc(mmState.itemName)}</span>
+            <span style="font-family:ui-monospace,monospace;color:${qtyClr};">${qtySign}${mmState.totalQty.toLocaleString()}</span>
+          </div>
+          <div class="mm-legend">
+            <span><i class="mm-leg-dot" style="background:var(--emerald);"></i>${esc(t('slotLegMine'))}</span>
+            <span><i class="mm-leg-dot" style="background:var(--primary);"></i>${esc(t('slotLegSel'))}</span>
+            <span><i class="mm-leg-dot" style="border:1px dashed var(--emerald);background:var(--surface-deep);"></i>${esc(t('slotLegEmpty'))}</span>
+            <span><i class="mm-leg-dot" style="background:var(--border-strong);opacity:0.65;"></i>${esc(t('slotLegOther'))}</span>
+          </div>
+        </div>
+        <div class="mm-rack-tabs">${tabsHtml}</div>
+        <div class="mm-grid-wrap"><div class="mm-grid" style="grid-template-columns:repeat(${cols}, minmax(46px, 1fr));min-width:${gridMinW};">${cells.join('')}</div></div>
+        ${picksHtml}`,
+        `<button type="button" class="btn muted" onclick="clearMiniMapSlots()">${esc(t('slotAutoBtn'))}</button>
+         <button type="button" class="btn teal" onclick="confirmMiniMapSlotSelection()">${ico('check', 'ic-sm')}<span>${esc(t('ok'))}</span></button>`);
+    }
+
+    function switchMiniMapRack(code) {
+      if (!mmState) return;
+      vib(14);
+      mmState.activeRack = code;
+      renderMiniMapPickerModal();
+    }
+
+    function toggleMiniMapSlot(slotCode) {
+      if (!mmState) return;
+      vib(15);
+      const sc = String(slotCode || '').trim().toUpperCase();
+      const idx = mmState.picks.findIndex((p) => p.slot_code === sc);
+      if (idx >= 0) {
+        mmState.picks.splice(idx, 1);
+        if (mmState.picks.length === 1) {
+          const only = mmState.picks[0];
+          const cap = mmState.mode === 'OUT' && mmState.mineMap[only.slot_code] > 0 ? mmState.mineMap[only.slot_code] : mmState.totalQty;
+          only.qty = Math.min(mmState.totalQty, Math.max(1, cap));
+        }
+      } else {
+        const usedSoFar = mmState.picks.reduce((s, p) => s + Math.max(0, Math.floor(Number(p.qty || 0))), 0);
+        const rem = Math.max(0, mmState.totalQty - usedSoFar);
+        const slotAvail = mmState.mode === 'OUT' && mmState.mineMap[sc] > 0 ? mmState.mineMap[sc] : 0;
+        let assignQ = 0;
+        if (mmState.picks.length === 0) {
+          const hasMultiMine = Object.keys(mmState.mineMap).length > 1;
+          assignQ = (mmState.mode === 'OUT' && hasMultiMine && slotAvail > 0 && slotAvail < mmState.totalQty) ? slotAvail : mmState.totalQty;
+        } else if (rem > 0) {
+          assignQ = (mmState.mode === 'OUT' && slotAvail > 0) ? Math.min(rem, slotAvail) : rem;
+        } else {
+          const last = mmState.picks[mmState.picks.length - 1];
+          const half = Math.max(1, Math.floor(Number(last.qty || 2) / 2));
+          if (last.qty > 1) {
+            last.qty = Math.max(1, last.qty - half);
+            assignQ = half;
+          } else {
+            assignQ = 1;
+          }
+        }
+        mmState.picks.push({ slot_code: sc, qty: Math.max(1, assignQ) });
+      }
+      renderMiniMapPickerModal();
+    }
+
+    function updateMiniMapSplitQty(idx, val) {
+      if (!mmState || !mmState.picks[idx]) return;
+      const q = Math.max(0, Math.floor(Number(val || 0)));
+      mmState.picks[idx].qty = q;
+      const sum = mmState.picks.reduce((s, p) => s + Math.max(0, Math.floor(Number(p.qty || 0))), 0);
+      const ok = sum === mmState.totalQty;
+      const lbl = document.getElementById('mmSplitSumLbl');
+      const card = document.getElementById('mmSplitCard');
+      if (lbl) {
+        lbl.textContent = `${sum.toLocaleString()} / ${mmState.totalQty.toLocaleString()} ${ok ? '✓' : ''}`;
+        lbl.style.color = ok ? 'var(--emerald)' : 'var(--amber)';
+      }
+      if (card) card.style.borderColor = ok ? 'var(--emerald)' : 'var(--amber)';
+    }
+
+    function clearMiniMapSlots() {
+      if (!mmState) { closeMainModal(); return; }
       const curBasket = getBasket();
-      const row = curBasket[bIdx];
-      if (!row) return;
-      const cleanSlot = String(slotCode || '').trim();
-      row.slot_code = cleanSlot;
-      saveBasketDraft();
+      const row = curBasket[mmState.bIdx];
+      if (row) { row.slot_code = ''; row.slot_picks = []; saveBasketDraft(); }
+      mmState = null;
       vib(16);
       closeMainModal();
       renderBasket();
-      // If assigning a brand-new location during OUT mode, also persist it to the warehouse map immediately
-      if (entryMode === 'OUT' && cleanSlot && hasPerm('can_map')) {
+    }
+
+    function confirmMiniMapSlotSelection() {
+      if (!mmState) { closeMainModal(); return; }
+      const cleanPicks = mmState.picks.filter((p) => p && p.slot_code && Math.floor(Number(p.qty || 0)) > 0)
+        .map((p) => ({ slot_code: p.slot_code, qty: Math.floor(Number(p.qty || 0)) }));
+      if (cleanPicks.length > 0) {
+        const sum = cleanPicks.reduce((s, p) => s + p.qty, 0);
+        if (sum !== mmState.totalQty) {
+          vib(35);
+          showToast(t('slotSplitMismatch')(sum.toLocaleString(), mmState.totalQty.toLocaleString()), 'warn');
+          return;
+        }
+      }
+      const curBasket = getBasket();
+      const row = curBasket[mmState.bIdx];
+      const st = { ...mmState };
+      mmState = null;
+      if (!row) { closeMainModal(); return; }
+
+      if (!cleanPicks.length) {
+        row.slot_code = ''; row.slot_picks = [];
+      } else if (cleanPicks.length === 1) {
+        row.slot_code = cleanPicks[0].slot_code;
+        row.slot_picks = cleanPicks;
+      } else {
+        row.slot_code = cleanPicks.map((p) => p.slot_code).join(', ');
+        row.slot_picks = cleanPicks;
+      }
+      saveBasketDraft();
+      vib(18);
+      closeMainModal();
+      renderBasket();
+
+      // If assigning a brand-new location during OUT mode for an unassigned item, also persist it to the map safely (never double-counting!)
+      if (st.mode === 'OUT' && !st.hadExistingSlots && cleanPicks.length > 0 && hasPerm('can_map')) {
         const it = (whData.items || []).find((x) => x.id === row.item_id);
-        const alreadyHas = it && Array.isArray(it.slots) && it.slots.includes(cleanSlot);
-        if (it && !alreadyHas) {
-          it.slots = [...(it.slots || []), cleanSlot].sort();
-          it.slot_details = [...(it.slot_details || []), { slot_code: cleanSlot, qty: Number(it.stock || 0) }];
+        if (it) {
+          const isSingle = cleanPicks.length === 1;
+          const totalStock = Math.max(0, Number(it.stock || 0));
+          cleanPicks.forEach((pk) => {
+            const assignQty = isSingle ? totalStock : Math.min(totalStock, pk.qty);
+            if (!Array.isArray(it.slots)) it.slots = [];
+            if (!it.slots.includes(pk.slot_code)) it.slots = [...it.slots, pk.slot_code].sort();
+            if (!Array.isArray(it.slot_details)) it.slot_details = [];
+            if (!it.slot_details.some((d) => d.slot_code === pk.slot_code)) {
+              it.slot_details.push({ slot_code: pk.slot_code, qty: assignQty });
+            }
+            if (navigator.onLine && session?.token && currentWhId) {
+              callRpc('rpc_manage_bin_slots', {
+                p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ASSIGN',
+                p_slots: [pk.slot_code], p_item_id: it.id, p_append_mode: true,
+                p_qty: assignQty,
+              }).then((r) => { if (r?.success) loadWarehouseData(currentWhId); }).catch(() => {});
+            }
+          });
           renderTiles();
-          if (navigator.onLine && session?.token && currentWhId) {
-            callRpc('rpc_manage_bin_slots', {
-              p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ASSIGN',
-              p_slots: [cleanSlot], p_item_id: it.id, p_append_mode: true,
-              p_qty: Math.max(0, Number(it.stock || 0)),
-            }).then((r) => { if (r?.success) loadWarehouseData(currentWhId); }).catch(() => {});
-          }
         }
       }
     }
@@ -3830,14 +4062,14 @@
       if (existingDetails.length) {
         opts.push(`<optgroup label="${esc(t('slotCurHead'))}">${existingDetails.map((d) => {
           const qt = Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : '';
-          return `<option value="${esc(d.slot_code)}" ${selectedSlot === d.slot_code ? 'selected' : ''}>📍 ${esc(d.slot_code + qt)}</option>`;
+          return `<option value="${esc(d.slot_code)}" ${selectedSlot === d.slot_code ? 'selected' : ''}>📍 ${esc(getRackLabelForSlot(d.slot_code) + qt)}</option>`;
         }).join('')}</optgroup>`);
       }
       if (emptySlots.length) {
-        opts.push(`<optgroup label="${esc(t('emptySlot'))}">${emptySlots.map((s) => `<option value="${esc(s.sid)}" ${selectedSlot === s.sid ? 'selected' : ''}>${esc(s.sid)} (${esc(t('emptySlot'))})</option>`).join('')}</optgroup>`);
+        opts.push(`<optgroup label="${esc(t('emptySlot'))}">${emptySlots.map((s) => `<option value="${esc(s.sid)}" ${selectedSlot === s.sid ? 'selected' : ''}>${esc(getRackLabelForSlot(s.sid))} (${esc(t('emptySlot'))})</option>`).join('')}</optgroup>`);
       }
       if (otherUsed.length) {
-        opts.push(`<optgroup label="${esc(t('slotPickEmptyHead'))}">${otherUsed.map((s) => `<option value="${esc(s.sid)}" ${selectedSlot === s.sid ? 'selected' : ''}>${esc(s.sid)} (${s.count})</option>`).join('')}</optgroup>`);
+        opts.push(`<optgroup label="${esc(t('slotPickEmptyHead'))}">${otherUsed.map((s) => `<option value="${esc(s.sid)}" ${selectedSlot === s.sid ? 'selected' : ''}>${esc(getRackLabelForSlot(s.sid))} (${s.count})</option>`).join('')}</optgroup>`);
       }
       return opts.join('');
     }
@@ -3850,15 +4082,16 @@
       itemsList.forEach((line, idx) => {
         const it = (whData.items || []).find((x) => x.id === line.item_id);
         const sDetails = Array.isArray(it?.slot_details) ? it.slot_details : (it?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
+        const hasPicked = Boolean(line.slot_code) || (Array.isArray(line.slot_picks) && line.slot_picks.length > 0);
         if (docType === 'IN') {
-          if (!line.slot_code) {
+          if (!hasPicked) {
             if (sDetails.length === 1) line.slot_code = sDetails[0].slot_code;
             else needPrompt.push({ idx, line, it, sDetails });
           }
         } else if (docType === 'OUT') {
-          if (!line.slot_code && sDetails.length > 1) {
+          if (!hasPicked && sDetails.length > 1) {
             needPrompt.push({ idx, line, it, sDetails });
-          } else if (!line.slot_code && sDetails.length === 1) {
+          } else if (!hasPicked && sDetails.length === 1) {
             line.slot_code = sDetails[0].slot_code;
           }
         }
@@ -3873,7 +4106,7 @@
         let selHtml = '';
         if (docType === 'OUT') {
           selHtml = `<select class="sel sm pre-slot-sel" data-line-idx="${p.idx}">
-            ${p.sDetails.map((d) => `<option value="${esc(d.slot_code)}">📍 ${esc(d.slot_code)}${Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : ''}</option>`).join('')}
+            ${p.sDetails.map((d) => `<option value="${esc(d.slot_code)}">📍 ${esc(getRackLabelForSlot(d.slot_code))}${Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : ''}</option>`).join('')}
             <option value="">${esc(t('slotAutoBtn'))}</option>
           </select>`;
         } else {
@@ -3948,22 +4181,29 @@
           : '';
         const sDetails = Array.isArray(itemObj?.slot_details) ? itemObj.slot_details : (itemObj?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
         const hasRacks = (whData.racks || []).length > 0;
+        const picksArr = Array.isArray(b.slot_picks) ? b.slot_picks.filter((p) => p && p.slot_code && Number(p.qty || 0) > 0) : [];
         let slotHtml = '';
         if (entryMode === 'OUT') {
-          if (sDetails.length === 1) {
-            if (!b.slot_code) b.slot_code = sDetails[0].slot_code;
-            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code)}</span></button>`;
+          if (picksArr.length > 1) {
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn picked">${ico('pin', 'ic-xs')}<span>${esc(t('slotPickCountBadge')(picksArr.length))} ✓</span></button>`;
+          } else if (b.slot_code) {
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn picked">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code)} ✓</span></button>`;
+          } else if (sDetails.length === 1) {
+            b.slot_code = sDetails[0].slot_code;
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn picked">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code)} ✓</span></button>`;
           } else if (sDetails.length > 1) {
-            const needPick = !b.slot_code;
-            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn ${needPick ? 'need' : ''}">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code || `${sDetails[0].slot_code} ▾`)}</span></button>`;
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn need">${ico('pin', 'ic-xs')}<span>${esc(t('slotPickCountBadge')(sDetails.length))} ▾</span></button>`;
           } else if (hasRacks) {
-            const slCls = b.slot_code ? '' : 'empty';
-            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn ${slCls}">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code || `+${t('slotAddShort')}`)}</span></button>`;
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn empty">${ico('pin', 'ic-xs')}<span>+${esc(t('slotAddShort'))}</span></button>`;
           }
         } else if (hasRacks) {
-          if (!b.slot_code && sDetails.length === 1) b.slot_code = sDetails[0].slot_code;
-          const slCls = b.slot_code ? '' : 'empty';
-          slotHtml = `<button type="button" class="b-slot-pill b-slot-btn ${slCls}">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code || `+${t('slotAddShort')}`)}</span></button>`;
+          if (picksArr.length > 1) {
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn picked">${ico('pin', 'ic-xs')}<span>${esc(t('slotPickCountBadge')(picksArr.length))} ✓</span></button>`;
+          } else {
+            if (!b.slot_code && sDetails.length === 1) b.slot_code = sDetails[0].slot_code;
+            const slCls = b.slot_code ? 'picked' : 'empty';
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn ${slCls}">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code ? `${b.slot_code} ✓` : `+${t('slotAddShort')}`)}</span></button>`;
+          }
         }
         const isOver = entryMode === 'OUT' && itemObj && Number(b.qty || 0) > Number(itemObj.stock || 0);
         const row = document.createElement('div');
@@ -4008,6 +4248,10 @@
           const isValidInt = raw !== '' && Number.isFinite(parsed) && Number.isInteger(parsed) && parsed > 0;
           const v = isValidInt ? parsed : (raw === '' ? 0 : -1);
           curBasket[curIdx].qty = v;
+          if (v > 0 && Array.isArray(curBasket[curIdx].slot_picks) && curBasket[curIdx].slot_picks.length) {
+            curBasket[curIdx].slot_picks = rescaleLocalSlotPicks(curBasket[curIdx].slot_picks, v);
+            syncRowSlotSummary(curBasket[curIdx]);
+          }
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
           const uKg = itO ? getItemUnitWeightKg(itO) : 0;
           if (wtPillEl && uKg > 0 && !curBasket[curIdx]._showUnit) wtPillEl.textContent = fmtPill(uKg, v, false);
@@ -4021,6 +4265,10 @@
           const curIdx = Array.from(list.children).indexOf(row);
           if (curIdx < 0) return;
           if (Number(curBasket[curIdx].qty || 0) <= 0) curBasket[curIdx].qty = 1;
+          if (Array.isArray(curBasket[curIdx].slot_picks) && curBasket[curIdx].slot_picks.length) {
+            curBasket[curIdx].slot_picks = rescaleLocalSlotPicks(curBasket[curIdx].slot_picks, curBasket[curIdx].qty);
+            syncRowSlotSummary(curBasket[curIdx]);
+          }
           e.target.value = String(curBasket[curIdx].qty);
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
           const uKg = itO ? getItemUnitWeightKg(itO) : 0;
@@ -4142,7 +4390,7 @@
       vib([25, 20, 30]);
       const raw = readEntryRawFields();
       const id = 'tk_' + Date.now() + '_' + Math.floor(Math.random() * 99);
-      const tkItems = curBasket.map((b) => ({ item_id: b.item_id, name: b.name, target: Math.max(1, Math.floor(Number(b.qty || 1))), slot_code: b.slot_code || '', strokes: [] }));
+      const tkItems = curBasket.map((b) => ({ item_id: b.item_id, name: b.name, target: Math.max(1, Math.floor(Number(b.qty || 1))), slot_code: b.slot_code || '', slot_picks: Array.isArray(b.slot_picks) ? b.slot_picks.slice() : [], strokes: [] }));
       const newTk = {
         id, dir: entryMode, docNo: raw.docNo, party: raw.party, pad: raw.pad,
         driver: raw.driver, plate: raw.plate, kg: raw.kg, note: raw.note,
@@ -4254,11 +4502,15 @@
           }
         }
       }
-      const itemsPayload = curBasket.map((b) => ({ item_id: b.item_id, name: b.name, qty: Math.floor(Number(b.qty || 0)), slot_code: b.slot_code || null, tally_proof: b.tally_proof || null }));
+      const itemsPayload = curBasket.map((b) => {
+        const q = Math.floor(Number(b.qty || 0));
+        const sp = Array.isArray(b.slot_picks) && b.slot_picks.length ? rescaleLocalSlotPicks(b.slot_picks, q) : null;
+        return { item_id: b.item_id, name: b.name, qty: q, slot_code: b.slot_code || null, slot_picks: sp && sp.length ? sp : null, tally_proof: b.tally_proof || null };
+      });
       ensureSlotsBeforePost(entryMode, itemsPayload, (finalItems) => {
         submitGenericDocument(
           entryMode, hdr.docNo, hdr.party, hdr.ref,
-          finalItems.map(({ item_id, qty, slot_code, tally_proof }) => ({ item_id, qty, slot_code: slot_code || null, tally_proof: tally_proof || null })),
+          finalItems.map(({ item_id, qty, slot_code, slot_picks, tally_proof }) => ({ item_id, qty, slot_code: slot_code || null, slot_picks: slot_picks || null, tally_proof: tally_proof || null })),
           () => clearEntryInputs(), btnEl
         );
       });
@@ -4833,7 +5085,7 @@
     function willTallyParkStripShow() {
       const showFree = shouldShowFreeChipsInStrip();
       const cnt = (tickets || []).length + (showFree ? freeCounts.length : 0);
-      return cnt >= 2 || (tallyTab === 'AUDIT' && (tickets || []).length > 0);
+      return (tickets || []).length >= 1 || cnt >= 2;
     }
 
     function renderTallyItemsStrip() {
@@ -4895,7 +5147,7 @@
         });
       }
 
-      if (chips.length >= 2 || (tallyTab === 'AUDIT' && chips.length >= 1)) {
+      if (chips.length >= 2 || tickets.length >= 1) {
         strip.innerHTML = chips.map((c) => c.html).join('');
         strip.classList.add('show');
         const actChip = strip.querySelector('.t-park-chip.active');
@@ -5594,7 +5846,11 @@
       const tk = getActiveTicket();
       if (!tk) return;
       const countedItems = tk.items
-        .map((x) => ({ item_id: x.item_id, name: x.name, qty: sumStrokes(x.strokes), slot_code: x.slot_code || null, tally_proof: { mode: tk.dir, strokes: x.strokes } }))
+        .map((x) => {
+          const q = sumStrokes(x.strokes);
+          const sp = Array.isArray(x.slot_picks) && x.slot_picks.length && q > 0 ? rescaleLocalSlotPicks(x.slot_picks, q) : null;
+          return { item_id: x.item_id, name: x.name, qty: q, slot_code: x.slot_code || null, slot_picks: sp && sp.length ? sp : null, tally_proof: { mode: tk.dir, strokes: x.strokes } };
+        })
         .filter((x) => x.qty > 0);
       if (!countedItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
 
@@ -5611,7 +5867,7 @@
         ensureSlotsBeforePost(tk.dir, countedItems, (finalItems) => {
           submitGenericDocument(
             tk.dir, hdr.docNo, hdr.party, hdr.ref,
-            finalItems.map(({ item_id, qty, slot_code, tally_proof }) => ({ item_id, qty, slot_code: slot_code || null, tally_proof: tally_proof || null })),
+            finalItems.map(({ item_id, qty, slot_code, slot_picks, tally_proof }) => ({ item_id, qty, slot_code: slot_code || null, slot_picks: slot_picks || null, tally_proof: tally_proof || null })),
             () => {
               if (keepUncounted && uncounted.length) {
                 tk.items = uncounted;
@@ -9329,9 +9585,10 @@
 
     function renderMap() {
       const racks = whData.racks || [];
-      document.getElementById('rackTabs').innerHTML = racks.map((r) =>
-        `<button type="button" class="rack-tab ${activeRack === r.code ? 'active' : ''}" onclick="activeRack='${escJs(r.code)}';vib(15);renderMap();">${esc(r.name)}</button>`
-      ).join('');
+      document.getElementById('rackTabs').innerHTML = racks.map((r) => {
+        const lbl = r.name && r.name !== r.code ? `${r.name} (${r.code})` : r.code;
+        return `<button type="button" class="rack-tab ${activeRack === r.code ? 'active' : ''}" onclick="activeRack='${escJs(r.code)}';vib(15);renderMap();">${esc(lbl)}</button>`;
+      }).join('');
       const rk = racks.find((r) => r.code === activeRack) || racks[0], grid = document.getElementById('rackGrid');
       if (!rk) { grid.innerHTML = ''; return; }
       const q = normalizeForSort(document.getElementById('inpMapSearch').value);

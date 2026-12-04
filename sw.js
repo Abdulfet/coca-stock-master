@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v23-8';
+const CACHE = 'erp-shell-v23-9';
 const FAST_FALLBACK_MS = 4500;
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
@@ -109,7 +109,7 @@ self.addEventListener('fetch', (e) => {
 
   if (url.hostname === 'cdnjs.cloudflare.com') {
     e.respondWith(
-      caches.match(req).then((hit) =>
+      caches.open(CACHE).then((c) => c.match(req)).then((hit) =>
         hit ||
         fetchWithTimeout(req, {}, CDN_TIMEOUT_MS)
           .then((res) => {
@@ -140,7 +140,8 @@ self.addEventListener('fetch', (e) => {
         })
         .catch(() => null);
 
-      const cached = await caches.match(req.mode === 'navigate' ? './index.html' : req, { ignoreSearch: true });
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(req.mode === 'navigate' ? './index.html' : req, { ignoreSearch: true });
       if (cached) {
         let timer;
         const raced = await Promise.race([
@@ -159,7 +160,7 @@ self.addEventListener('fetch', (e) => {
       if (res) return res;
 
       if (req.mode === 'navigate') {
-        const fallback = await caches.match('./index.html');
+        const fallback = await cache.match('./index.html');
         if (fallback) return fallback;
       }
       return new Response('Offline', { status: 503, statusText: 'Offline' });
