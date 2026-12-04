@@ -311,6 +311,13 @@
     .t-park-chip.dir-in.active { background: var(--seg-in-bg); border-color: var(--emerald); color: var(--emerald-ink); }
     .t-park-cnt { font-family: ui-monospace, monospace; font-size: 10px; padding: 1px 5px; border-radius: 8px; background: rgba(148,163,184,0.18); color: inherit; }
     .t-park-x { width: 17px; height: 17px; border-radius: 50%; border: none; background: rgba(239,68,68,0.18); color: var(--rose-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-left: 1px; }
+    .t-items-strip { display: none; gap: 5px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 5px; flex-shrink: 0; scrollbar-width: none; }
+    .t-items-strip::-webkit-scrollbar { display: none; }
+    .t-items-strip.show { display: flex; }
+    .t-item-chip { height: 28px; padding: 0 9px; border-radius: 9px; border: 1.2px solid var(--border-strong); background: var(--surface-deep); color: var(--text); font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; }
+    .t-item-chip.active { border-color: var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); box-shadow: 0 0 0 1px var(--teal); }
+    .t-item-chip.done { border-color: var(--emerald); background: var(--seg-in-bg); color: var(--emerald-ink); }
+    .t-item-chip.add { border-style: dashed; border-color: var(--amber); color: var(--amber); background: transparent; }
 
     .t-top-actions { display: grid; grid-template-columns: 0.78fr 0.78fr 0.8fr 1.64fr; gap: 5px; margin-bottom: 6px; flex-shrink: 0; transition: opacity 0.16s ease; }
     .t-top-actions.paused .t-lockable { opacity: 0.36; }
@@ -704,7 +711,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.6</span>
+          <span class="ver-pill">v23.7</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -795,6 +802,7 @@
     <section id="viewTally" class="view">
       <div id="tallyCapsuleBar" class="t-cap-bar"></div>
       <div id="tallyParkStrip" class="t-park-strip"></div>
+      <div id="tallyItemsStrip" class="t-items-strip"></div>
 
       <div id="tallyTopActions" class="t-top-actions">
         <button type="button" class="t-act-btn t-lockable" style="color:var(--rose-ink);" onclick="undoTally()"><span id="btnTUndoWrap"></span></button>
@@ -1096,7 +1104,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.6) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.7) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1207,7 +1215,7 @@
         mOrgHub: 'ድርጅት', mOrgBrandTab: 'ስም እና መግለጫ', mOrgListTab: 'ድርጅቶች',
         mBranches: 'ቅርንጫፎች', mStaff: 'ሰራተኞች', mChannels: 'መልዕክቶች',
         mCatalog: 'ዕቃዎች', mRacks: 'መደርደሪያዎች',
-        mAuditHub: 'ቁጥጥር እና ኦዲት', mApprovalsTab: 'የማስተካከያ ጥያቄዎች', mRiskTab: 'የስጋት ኦዲት',
+        mAuditHub: 'ቁጥጥር እና ኦዲት', mApprovalsTab: 'ማስተካከያ', mRiskTab: 'ስጋት',
         riskSendNowBtn: 'የስጋት ኦዲት አሁን ላክ', riskZeroHead: 'ዜሮ የሆኑ ዕቃዎች', riskLowHead: 'ለማለቅ የቀረቡ ዕቃዎች', riskAllGood: 'ሁሉም ዕቃዎች በጥሩ ክምችት ላይ ናቸው',
         mMetalCalc: 'ሜታል ካልኩሌተር', mFormCfg: 'የቅጽ ቅንብር', mOfflineQueue: 'ያልተላኩ ሰነዶች', mPin: 'መገለጫ እና ፒን', mHideNavToggle: 'የታች ዳሰሳ ደብቅ',
         mcTitle: 'የብረት ክብደት ካልኩሌተር', mcPickItem: 'ከመጋዘን ዕቃ ምረጥ (አማራጭ)', mcMetalType: 'የብረት ዓይነት (እፍጋት g/cm³)',
@@ -1370,7 +1378,7 @@
         adjVoidTitle: 'ማስተካከያ ሰርዝ',
         phOldPinOrPass: 'የአሁኑ ፒን ወይም የይለፍ ቃል',
         errPinAutoGen: (p) => `ሰራተኛው ተመዝግቧል — ፒን: ${p}`,
-        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ', outCopyBtn: 'ኮፒ', outShareTitle: 'የወጪ ሪፖርት', slotPromptInTitle: 'የመደርደሪያ ቦታ ምረጥ (ገቢ)', slotPromptOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPromptSkip: 'ያለ ቦታ ዝለል', slotPromptConfirm: 'መዝግብ', slotOptLbl: 'መደርደሪያ (አማራጭ)', slotNoneOpt: 'ያለ መደርደሪያ', catMoveBtn: 'አዛውር', catMoveTitle: 'ዕቃዎችን ወደ ካቴጎሪ አዛውር', catMoveAllBtn: 'ሁሉንም አዛውር', errTooManyItems: 'በአንድ ሰነድ ውስጥ ከ250 ዕቃ በላይ መመዝገብ አይቻልም', mSeqTab: 'ቅደም ተከተል', seqPadBadge: (p) => `ንቁ ፓድ #${p}`, seqMissingHead: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች', seqNoMissing: 'በአሁኑ ፓድ ውስጥ የተዘለለ ሰነድ የለም', seqOooHead: 'ቅደም ተከተላቸው የተዛባ ሰነዶች', seqNoOoo: 'ሁሉም ሰነዶች በትክክለኛ ቅደም ተከተል ላይ ናቸው', seqFixOrderBtn: 'ቅደም ተከተል እና ቀሪ አስተካክል', seqFixedToast: (n) => `${n} ሰነዶች በትክክለኛ ቅደም ተከተል ተስተካክለዋል`, seqStartPadHead: 'የጠፋ / ያለቀ ፓድ ዝጋና አዲስ ፓድ ጀምር', seqCloseRangePh: 'የቀረውን ፓድ ክልል (ለምሳሌ 2418-2450 — አማራጭ)', seqCloseReasonPh: 'ምክንያት (ለምሳሌ፦ የጠፋ ፓድ / የተበላሸ ፓድ)', seqStartPadBtn: 'አዲስ ፓድ ጀምር', seqStartedPadToast: (p) => `አዲስ ፓድ ዙር #${p} ተጀምሯል`, seqVoidsHead: 'የተበላሹ / የጠፉ ፓዶች (መቀስቀሻ)', seqReviveBtn: 'ቀስቅስ', seqReviveTitle: 'የተዘጋ ፓድ / ቅጠል ቀስቅስ', seqReviveWholeBtn: 'ሙሉውን ቀስቅስ', seqReviveLeafLbl: 'ወይም 1 ቅጠል ብቻ ከተገኘ ቁጥሩን ይጻፉ (ለምሳሌ 2419)', seqReviveLeafBtn: '1 ቅጠል ቀስቅስ', seqRevivedToast: (lbl) => `ሰነድ ${lbl} ተቀስቅሶ ለምዝገባ ዝግጁ ሆኗል`, seqAuditReviveTitle: 'የተዘጋ ፓድ ተቀስቅሷል', seqAuditNewPadTitle: 'አዲስ ፓድ ዙር ተጀምሯል', seqJumpStaffNote: 'ሌላ ሰራተኛ የተዘለሉትን ሰነዶች እየጫነ ከሆነ ሳጥኑን ሳይነኩ «አጽድቅ» ይበሉ — ሲመዘገቡ ሲስተሙ ራሱ ቅደም ተከተሉን ያስተካክላል።', dupNewPadChk: 'ይህ አዲስ ፓድ ነው (አዲስ ፓድ ዙር ጀምር — ከድሮው ጋር አይጋጭም)', voidDocNoPh: 'ሰነድ ቁ. ወይም ክልል (ለምሳሌ 2418-2450)', voidReasonPh: 'ምክንያት (ለምሳሌ፦ የተበላሸ / የጠፋ ፓድ)', pdfMissingBoxLbl: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች፦', reorderedTag: 'ቅደም ተከተል ተስተካክሏል', qrPermErr: 'የካሜራ ፈቃድ ተከልክሏል — ከስልክዎ ብራውዘር ቅንብር ካሜራ ይፍቀዱ ወይም ከታች ይጻፉ', qrNoDetErr: 'ይህ ብራውዘር ራስ-ሰር QR ንባብ አይደግፍም — ኮዱን ከታች ይጻፉ ወይም ይምረጡ'
+        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ', outCopyBtn: 'ኮፒ', outShareTitle: 'የወጪ ሪፖርት', slotPromptInTitle: 'የመደርደሪያ ቦታ ምረጥ (ገቢ)', slotPromptOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPromptSkip: 'ያለ ቦታ ዝለል', slotPromptConfirm: 'መዝግብ', slotOptLbl: 'መደርደሪያ (አማራጭ)', slotNoneOpt: 'ያለ መደርደሪያ', catMoveBtn: 'አዛውር', catMoveTitle: 'ዕቃዎችን ወደ ካቴጎሪ አዛውር', catMoveAllBtn: 'ሁሉንም አዛውር', errTooManyItems: 'በአንድ ሰነድ ውስጥ ከ250 ዕቃ በላይ መመዝገብ አይቻልም', mSeqTab: 'ቅደም ተከተል', seqPadBadge: (p) => `ንቁ ፓድ #${p}`, seqMissingHead: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች', seqNoMissing: 'በአሁኑ ፓድ ውስጥ የተዘለለ ሰነድ የለም', seqOooHead: 'ቅደም ተከተላቸው የተዛባ ሰነዶች', seqNoOoo: 'ሁሉም ሰነዶች በትክክለኛ ቅደም ተከተል ላይ ናቸው', seqFixOrderBtn: 'ቅደም ተከተል እና ቀሪ አስተካክል', seqFixedToast: (n) => `${n} ሰነዶች በትክክለኛ ቅደም ተከተል ተስተካክለዋል`, seqStartPadHead: 'የጠፋ / ያለቀ ፓድ ዝጋና አዲስ ፓድ ጀምር', seqCloseRangePh: 'የቀረውን ፓድ ክልል (ለምሳሌ 2418-2450 — አማራጭ)', seqCloseReasonPh: 'ምክንያት (ለምሳሌ፦ የጠፋ ፓድ / የተበላሸ ፓድ)', seqStartPadBtn: 'አዲስ ፓድ ጀምር', seqStartedPadToast: (p) => `አዲስ ፓድ ዙር #${p} ተጀምሯል`, seqVoidsHead: 'የተበላሹ / የጠፉ ፓዶች (መቀስቀሻ)', seqReviveBtn: 'ቀስቅስ', seqReviveTitle: 'የተዘጋ ፓድ / ቅጠል ቀስቅስ', seqReviveWholeBtn: 'ሙሉውን ቀስቅስ', seqReviveLeafLbl: 'ወይም 1 ቅጠል ብቻ ከተገኘ ቁጥሩን ይጻፉ (ለምሳሌ 2419)', seqReviveLeafBtn: '1 ቅጠል ቀስቅስ', seqRevivedToast: (lbl) => `ሰነድ ${lbl} ተቀስቅሶ ለምዝገባ ዝግጁ ሆኗል`, seqAuditReviveTitle: 'የተዘጋ ፓድ ተቀስቅሷል', seqAuditNewPadTitle: 'አዲስ ፓድ ዙር ተጀምሯል', seqJumpStaffNote: 'ሌላ ሰራተኛ የተዘለሉትን ሰነዶች እየጫነ ከሆነ ሳጥኑን ሳይነኩ «አጽድቅ» ይበሉ — ሲመዘገቡ ሲስተሙ ራሱ ቅደም ተከተሉን ያስተካክላል።', dupNewPadChk: 'ይህ አዲስ ፓድ ነው (አዲስ ፓድ ዙር ጀምር — ከድሮው ጋር አይጋጭም)', voidDocNoPh: 'ሰነድ ቁ. ወይም ክልል (ለምሳሌ 2418-2450)', voidReasonPh: 'ምክንያት (ለምሳሌ፦ የተበላሸ / የጠፋ ፓድ)', pdfMissingBoxLbl: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች፦', reorderedTag: 'ቅደም ተከተል ተስተካክሏል', qrPermErr: 'የካሜራ ፈቃድ ተከልክሏል — ከስልክዎ ብራውዘር ቅንብር ካሜራ ይፍቀዱ ወይም ከታች ይጻፉ', qrNoDetErr: 'ይህ ብራውዘር ራስ-ሰር QR ንባብ አይደግፍም — ኮዱን ከታች ይጻፉ ወይም ይምረጡ', errAdjDisabled: 'የስቶክ ማስተካከያ ተቆልፏል — አድሚኑ በቁጥጥር እና ኦዲት ውስጥ ሲከፍተው ብቻ ይሠራል', adjLockHead: 'የስቶክ ማስተካከያ መቆለፊያ', adjLockOnTxt: 'ክፍት ነው — ማስተካከያ ተፈቅዷል', adjLockOffTxt: 'ተቆልፏል — ማንም ሂሳብ መቀየር አይችልም', adjLockOpenBtn: 'ማስተካከያ ክፈት', adjLockCloseBtn: 'ማስተካከያ ቆልፍ', auditAdjOpenTitle: 'የስቶክ ማስተካከያ ተከፍቷል', auditAdjCloseTitle: 'የስቶክ ማስተካከያ ተቆልፏል', auditAdjDirectTitle: 'ቀጥታ የስቶክ ማስተካከያ', adjReasonPh: 'የማስተካከያ ምክንያት (ግዴታ)', tkSecMode: '1. የቆጠራ ዓይነት', tkSecOpen: '2. የተከፈቱ ሰነዶች', tkSecInfo: '3. የሰነድ መረጃ', tkSecItems: '4. በዚህ ሰነድ ውስጥ ያሉ ዕቃዎች', tDocCountMode: 'የሰነድ ቆጠራ', pdfContLbl: 'ቀጣይ', catMisplacedHead: (n) => `የተዛባ ካቴጎሪ ውስጥ ያሉ ዕቃዎች (${n})`, catFixAllBtn: 'ሁሉንም አስተካክል', catFixedToast: (n) => `${n} ዕቃዎች ወደ ትክክለኛ ካቴጎሪ ተዛውረዋል`
       },
       en: {
         defaultBrand: 'Warehouse', defaultSub: 'Modern Inventory System', gateTitle: 'Sign In', gateSub: 'Warehouse Stock Control',
@@ -1389,7 +1397,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.6) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.7) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1663,7 +1671,7 @@
         adjVoidTitle: 'Void Adjustment',
         phOldPinOrPass: 'Current PIN or Password',
         errPinAutoGen: (p) => `Staff created — Generated PIN: ${p}`,
-        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch', outCopyBtn: 'Copy', outShareTitle: 'Outgoing Report', slotPromptInTitle: 'Select Rack Slot (Receive)', slotPromptOutTitle: 'Issue from Which Slot?', slotPromptSkip: 'Skip & Post', slotPromptConfirm: 'Post Now', slotOptLbl: 'Rack Slot (Optional)', slotNoneOpt: 'No specific slot', catMoveBtn: 'Move', catMoveTitle: 'Move Items to Category', catMoveAllBtn: 'Move All', errTooManyItems: 'Maximum 250 items per document', mSeqTab: 'Sequence', seqPadBadge: (p) => `Active Pad #${p}`, seqMissingHead: 'Skipped / Pending Documents', seqNoMissing: 'No skipped documents in active pad', seqOooHead: 'Out-of-Order Documents', seqNoOoo: 'All documents are in exact order', seqFixOrderBtn: 'Fix Order & Balances', seqFixedToast: (n) => `Reordered ${n} document(s) cleanly`, seqStartPadHead: 'Close Lost/Finished Pad & Start New Pad', seqCloseRangePh: 'Remaining leaves to close (e.g. 2418-2450, optional)', seqCloseReasonPh: 'Reason (e.g. Lost Pad / Damaged Pad)', seqStartPadBtn: 'Start New Pad', seqStartedPadToast: (p) => `Started new pad cycle #${p}`, seqVoidsHead: 'Voided / Lost Pads (Revive)', seqReviveBtn: 'Revive', seqReviveTitle: 'Revive Voided Pad / Leaf', seqReviveWholeBtn: 'Revive Full Range', seqReviveLeafLbl: 'Or enter 1 recovered leaf number (e.g. 2419)', seqReviveLeafBtn: 'Revive 1 Leaf', seqRevivedToast: (lbl) => `Document ${lbl} revived and ready to use`, seqAuditReviveTitle: 'Voided Pad Revived', seqAuditNewPadTitle: 'New Pad Cycle Started', seqJumpStaffNote: 'If another colleague is still loading the skipped numbers, leave the box unchecked and confirm — the system will auto-order them when posted.', dupNewPadChk: 'This is a NEW pad (start new pad cycle cleanly)', voidDocNoPh: 'Doc No. or range (e.g. 2418-2450)', voidReasonPh: 'Reason (e.g. Void / Lost Pad)', pdfMissingBoxLbl: 'Skipped / Pending Docs:', reorderedTag: 'Auto-ordered', qrPermErr: 'Camera permission denied — allow camera in browser settings or type code below', qrNoDetErr: 'Auto QR detection unavailable in this browser — type or pick slot code below'
+        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch', outCopyBtn: 'Copy', outShareTitle: 'Outgoing Report', slotPromptInTitle: 'Select Rack Slot (Receive)', slotPromptOutTitle: 'Issue from Which Slot?', slotPromptSkip: 'Skip & Post', slotPromptConfirm: 'Post Now', slotOptLbl: 'Rack Slot (Optional)', slotNoneOpt: 'No specific slot', catMoveBtn: 'Move', catMoveTitle: 'Move Items to Category', catMoveAllBtn: 'Move All', errTooManyItems: 'Maximum 250 items per document', mSeqTab: 'Sequence', seqPadBadge: (p) => `Active Pad #${p}`, seqMissingHead: 'Skipped / Pending Documents', seqNoMissing: 'No skipped documents in active pad', seqOooHead: 'Out-of-Order Documents', seqNoOoo: 'All documents are in exact order', seqFixOrderBtn: 'Fix Order & Balances', seqFixedToast: (n) => `Reordered ${n} document(s) cleanly`, seqStartPadHead: 'Close Lost/Finished Pad & Start New Pad', seqCloseRangePh: 'Remaining leaves to close (e.g. 2418-2450, optional)', seqCloseReasonPh: 'Reason (e.g. Lost Pad / Damaged Pad)', seqStartPadBtn: 'Start New Pad', seqStartedPadToast: (p) => `Started new pad cycle #${p}`, seqVoidsHead: 'Voided / Lost Pads (Revive)', seqReviveBtn: 'Revive', seqReviveTitle: 'Revive Voided Pad / Leaf', seqReviveWholeBtn: 'Revive Full Range', seqReviveLeafLbl: 'Or enter 1 recovered leaf number (e.g. 2419)', seqReviveLeafBtn: 'Revive 1 Leaf', seqRevivedToast: (lbl) => `Document ${lbl} revived and ready to use`, seqAuditReviveTitle: 'Voided Pad Revived', seqAuditNewPadTitle: 'New Pad Cycle Started', seqJumpStaffNote: 'If another colleague is still loading the skipped numbers, leave the box unchecked and confirm — the system will auto-order them when posted.', dupNewPadChk: 'This is a NEW pad (start new pad cycle cleanly)', voidDocNoPh: 'Doc No. or range (e.g. 2418-2450)', voidReasonPh: 'Reason (e.g. Void / Lost Pad)', pdfMissingBoxLbl: 'Skipped / Pending Docs:', reorderedTag: 'Auto-ordered', qrPermErr: 'Camera permission denied — allow camera in browser settings or type code below', qrNoDetErr: 'Auto QR detection unavailable in this browser — type or pick slot code below', errAdjDisabled: 'Stock adjustments are locked — Admin must enable them in Control & Audit', adjLockHead: 'Stock Adjustment Lock', adjLockOnTxt: 'UNLOCKED — Adjustments enabled', adjLockOffTxt: 'LOCKED — Stock protected from edits', adjLockOpenBtn: 'Enable Adjustments', adjLockCloseBtn: 'Lock Adjustments', auditAdjOpenTitle: 'Stock Adjustments Enabled', auditAdjCloseTitle: 'Stock Adjustments Locked', auditAdjDirectTitle: 'Direct Stock Adjustment', adjReasonPh: 'Adjustment reason (required)', tkSecMode: '1. Count Mode', tkSecOpen: '2. Open Documents', tkSecInfo: '3. Document Details', tkSecItems: '4. Items in Document', tDocCountMode: 'Document Count', pdfContLbl: 'Cont.', catMisplacedHead: (n) => `Misplaced Category Items (${n})`, catFixAllBtn: 'Fix All', catFixedToast: (n) => `Moved ${n} item(s) to their proper category`
       }
     };
 
@@ -1850,13 +1858,79 @@
       }
     }
 
+    const STD_SHEET_LEN_SET = new Set([2, 2.44, 2.5, 3, 6]);
+    const EXACT_SHEET_W_SET = new Set([1, 1.2, 1.22, 1.23, 1.25, 1.5, 2]);
+
+    function fmtCleanNum(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return String(v || '');
+      return Number(n.toFixed(4)).toString();
+    }
+
+    function normalizeLamera3(a, b, c) {
+      const isStdL = (x) => STD_SHEET_LEN_SET.has(x);
+      const isExW = (x) => EXACT_SHEET_W_SET.has(x);
+      if (isExW(c) && !isExW(a) && isStdL(b) && c < b) return [c, b, a];
+      if (a >= 0.8 && a <= 2.2 && isStdL(b) && a < b) return [a, b, c];
+      if (isStdL(a) && b >= 0.8 && b <= 2.2 && b < a) return [b, a, c];
+      if (a >= 0.8 && a <= 2.2 && !isStdL(b) && isStdL(c) && a < c) return [a, c, b];
+      if ((a > 2.2 || a < 0.8) && b >= 0.8 && b <= 2.2 && isStdL(c) && b < c) return [b, c, a];
+      if (c >= 0.8 && c <= 2.2 && (a > 2.2 || a < 0.8) && (b > 2.2 || b < 0.8)) {
+        if (isStdL(a) && c < a) return [c, a, b];
+        if (isStdL(b) && c < b) return [c, b, a];
+      }
+      if (a < 0.8 && isStdL(b) && c >= 0.8 && c <= 2.2 && c < b) return [c, b, a];
+      return [a, b, c];
+    }
+
     function formatSmartDim(val) {
       let s = String(val || '');
       s = s.replace(/©/g, 'Ø');
       s = s.replace(/(\d(?:\.\d+)?)\s*[rR](?=$|\s|[xX*×])/g, '$1Ø');
-      s = s.replace(/(\d|Ø|[LTZD])\s*[xX*]\s*(?=\d|\.)/g, '$1×');
+      s = s.replace(/(\d|Ø|[LTZDltzd])\s*[xX*]\s*(?=\d|\.)/g, '$1×');
       s = s.replace(/(\d|Ø)\s*[xX*](?=$|\s)/g, '$1×');
       return s;
+    }
+
+    function canonicalizeMetalItemName(raw) {
+      let s = formatSmartDim(String(raw || '').replace(/\s+/g, ' ').trim());
+      if (!s) return '';
+      if (!/\d\s*×\s*\d/.test(s) && !/\bt\s*bar\b/i.test(s)) {
+        s = s.replace(/^(\d+(?:\.\d+)?)\s*([LTZltz])\s+(\d+(?:\.\d+)?)/, (_, a, l, t) => `${a} ${l.toUpperCase()}×${t}`);
+      }
+      const m3 = s.match(/(^|\s)(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)(?=\s|$)/);
+      if (m3) {
+        const a = parseFloat(m3[2]), b = parseFloat(m3[3]), c = parseFloat(m3[4]);
+        const bigCnt = (a >= 8 ? 1 : 0) + (b >= 8 ? 1 : 0) + (c >= 8 ? 1 : 0);
+        const isSheet = /(lamera|skr|riga|sheet|plate|cheq|ሪጋ|ላሜራ|\bmm\b)/i.test(s) || (
+          bigCnt <= 1 &&
+          !/(angle|flat|\bt\s*bar\b|channel|upn|beam|ipe|tondino|rebar|ø|አንግል|ፍላት|ቻናል|ቢም|ቶንዲኖ)/i.test(s) &&
+          Math.min(a, b, c) <= 2.2 && Math.max(a, b, c) <= 30 &&
+          (STD_SHEET_LEN_SET.has(a) || STD_SHEET_LEN_SET.has(b) || STD_SHEET_LEN_SET.has(c))
+        );
+        if (isSheet) {
+          const [w, l, th] = normalizeLamera3(a, b, c);
+          s = s.replace(m3[0], `${m3[1]}${fmtCleanNum(w)}×${fmtCleanNum(l)}×${fmtCleanNum(th)}`);
+        } else if (!/(angle|flat|\bt\s*bar\b|channel|upn|beam|ipe|tondino|rebar|አንግል|ፍላት|ቻናል|ቢም|ቶንዲኖ)/i.test(s) && a >= 8 && b >= 8 && a < b) {
+          s = s.replace(m3[0], `${m3[1]}${m3[3]}×${m3[2]}×${m3[4]}`);
+        }
+      } else {
+        const m2 = s.match(/(^|\s)(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)(?=\s|$)/);
+        if (m2 && /(angle|flat|china|አንግል|ፍላት)/i.test(s)) {
+          const a = parseFloat(m2[2]), b = parseFloat(m2[3]);
+          if (a < b) s = s.replace(m2[0], `${m2[1]}${m2[3]}×${m2[2]}`);
+        }
+      }
+      return s.replace(/\s+/g, ' ').trim();
+    }
+
+    function canonicalItemKey(raw) {
+      let s = canonicalizeMetalItemName(raw).toLowerCase();
+      s = s.replace(/\s*ø\s*/g, 'ø').replace(/\s*×\s*/g, '×');
+      s = s.replace(/(\d+\.\d*?[1-9])0+(?!\d)/g, '$1').replace(/(\d+)\.0+(?!\d)/g, '$1');
+      s = s.replace(/(\d)\s*mm\b/g, '$1 mm');
+      if (/\d×\d×\d/.test(s) && !/skr/.test(s)) s = s.replace(/\s*\bmm\b\s*$/, '');
+      return s.replace(/\s+/g, ' ').trim();
     }
 
     function onSmartDimInput(el) {
@@ -1873,10 +1947,10 @@
     }
 
     function parseLtzInfo(name) {
-      const m = String(name || '').trim().match(/^(\d+(?:\.\d+)?)\s*([LTZ])\s*[×x*]\s*(\d+(?:\.\d+)?)/i);
+      const m = String(name || '').trim().match(/^(\d+(?:\.\d+)?)\s*([LTZ])\s*(?:[×x*]\s*|\s+)(\d+(?:\.\d+)?)/i);
       if (!m) return null;
       const letterRank = { L: 1, T: 2, Z: 3 }[m[2].toUpperCase()] || 9;
-      return { size: parseFloat(m[1]), thick: parseFloat(m[3]), letterRank, groupKey: `${m[1]}_${m[3]}` };
+      return { size: parseFloat(m[1]), thick: parseFloat(m[3]), letterRank, groupKey: `${parseFloat(m[1])}_${parseFloat(m[3])}` };
     }
 
     function naturalTokens(str) { return normalizeForSort(str).match(/(\d+(?:\.\d+)?|\D+)/g) || []; }
@@ -1891,6 +1965,11 @@
           if (la.letterRank !== lb.letterRank) return la.letterRank - lb.letterRank;
         } else if (la) return -1;
         else if (lb) return 1;
+      }
+      if (/(lamera|sheet|plate|ላሜራ)/i.test(catName) && !/skr/i.test(catName)) {
+        const aMulti = /\d\s*[×x*]\s*\d/i.test(aName) ? 1 : 0;
+        const bMulti = /\d\s*[×x*]\s*\d/i.test(bName) ? 1 : 0;
+        if (aMulti !== bMulti) return aMulti - bMulti;
       }
       const ta = naturalTokens(aName), tb = naturalTokens(bName);
       const len = Math.max(ta.length, tb.length);
@@ -2470,7 +2549,7 @@
         permissions: {
           preset: 'STOREKEEPER',
           can_out: true, can_in: true, can_void: true, can_edit_own: true,
-          can_tally: true, can_map: true, can_adjust_request: true, can_view_reports: true,
+          can_tally: true, can_map: true, can_adjust_request: false, can_view_reports: true,
           send_grn: true, send_daily_today: true, send_daily_full: false, send_daily_selected: true,
           send_stock_bal_only: false, send_stock_week: false, send_stock_last_week: false,
           send_stock_month: false, send_stock_all: false, send_risk_audit: false,
@@ -2507,6 +2586,10 @@
 
     function isBranchAdminNow() {
       return Boolean(whData?.is_branch_admin || isOrgAdminNow());
+    }
+
+    function canUseStockAdjustNow() {
+      return Boolean(whData?.warehouse?.allow_stock_adjustment) && (isBranchAdminNow() || hasPerm('can_adjust_request', false));
     }
 
     function canViewStockPeriodTab(tabKey) {
@@ -2635,7 +2718,7 @@
       if (btnBulk) btnBulk.style.display = canMap ? 'inline-flex' : 'none';
       if (!canMap && bulkMapMode) toggleBulkMap();
       if (!canViewStockPeriodTab(sheetTab)) sheetTab = 'DAILY';
-      if (tallyTab === 'AUDIT' && !hasPerm('can_adjust_request')) { tallyTab = 'FREE'; saveTallyState(); }
+      if (tallyTab === 'AUDIT' && !canUseStockAdjustNow()) { tallyTab = 'FREE'; saveTallyState(); }
       if (currentView === 'tally' && !canTally) switchView('entry', false);
       if (currentView === 'sheet' && !canViewRep) switchView('entry', false);
     }
@@ -2693,6 +2776,7 @@
       if (c === 'INVALID_ITEM') return t('errInvalidItem');
       if (c === 'TOO_MANY_PHOTOS') return t('errTooManyPhotos');
       if (c === 'TOO_MANY_ITEMS') return t('errTooManyItems');
+      if (c === 'ADJUSTMENT_DISABLED') return t('errAdjDisabled');
       if (c === 'INVALID_INPUT' || c === 'EMPTY_CATEGORY' || c === 'INVALID_CATEGORY' || c === 'MISSING_FIELDS' || c === 'INVALID_MULTIPART' || c === 'INVALID_REPORT_TYPE' || c === 'EMPTY_DOCUMENT' || c === 'BALANCE_OVERFLOW') return t('errInvalidInput');
       if (c === 'PERMISSION_DENIED') return t('errPermDenied');
       if (c === 'ADMIN_ONLY' || c === 'ADMIN_ONLY_DELETE' || c === 'ADMIN_ONLY_UNVOID' || c === 'ADMIN_ONLY_VOID' || c === 'ORG_ADMIN_ONLY' || c === 'SUPER_ADMIN_ONLY' || c === 'FORBIDDEN') return t('authVerifyAdminMsg');
@@ -3462,8 +3546,9 @@
         return compareItemsSmart(a.name, b.name, a.category_name || '');
       });
 
+      const qCanon = q ? canonicalItemKey(q) : '';
       const filtered = sorted.filter((it) => {
-        if (q) return normalizeForSort(it.name).includes(q) || normalizeForSort(it.category_name || '').includes(q);
+        if (q) return normalizeForSort(it.name).includes(q) || normalizeForSort(it.category_name || '').includes(q) || (qCanon && canonicalItemKey(it.name).includes(qCanon));
         const bal = Number(it.stock || 0);
         if (entryFilter === 'IN_STOCK' && bal <= 0) return false;
         if (entryFilter === 'LOW' && (bal <= 0 || bal > lowLim)) return false;
@@ -3505,8 +3590,9 @@
     function quickAdd() {
       if (!hasPerm(entryMode === 'OUT' ? 'can_out' : 'can_in')) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(18);
-      const rawName = formatSmartDim(document.getElementById('inpSearch').value.trim());
+      const rawName = canonicalizeMetalItemName(document.getElementById('inpSearch').value.trim());
       const q = normalizeForSort(rawName);
+      const qKey = canonicalItemKey(rawName);
       const qtyInp = document.getElementById('inpQuickQty');
       const rawQtyVal = Number(qtyInp.value);
       const qty = Number.isFinite(rawQtyVal) ? rawQtyVal : 0;
@@ -3518,9 +3604,9 @@
       }
 
       const all = whData.items || [];
-      let it = all.find((x) => normalizeForSort(x.name) === q);
+      let it = all.find((x) => normalizeForSort(x.name) === q || (qKey && canonicalItemKey(x.name) === qKey));
       if (!it) {
-        const partials = all.filter((x) => normalizeForSort(x.name).includes(q));
+        const partials = all.filter((x) => normalizeForSort(x.name).includes(q) || (qKey && canonicalItemKey(x.name).includes(qKey)));
         const looksCompleteSpec = /\d+(?:\.\d+)?\s*×\s*\d+(?:\.\d+)?/.test(q) || /\d+ø/.test(q);
         if (partials.length === 1) {
           const pNorm = normalizeForSort(partials[0].name);
@@ -4643,6 +4729,42 @@
       showToast(t('tParkedToast'), 'ok');
     }
 
+    function getTicketDisplayLabel(tk, idx = 0) {
+      if (!tk) return `${t('tkShort')} ${idx + 1}`;
+      if (tk.dir === 'OUT') {
+        const dNo = String(tk.docNo || '').trim();
+        if (dNo) return `${t('docPh')} ${dNo}`;
+        const padClean = stripPadPrefix(tk.pad || '');
+        if (padClean) return `${t('padPrefix')} ${padClean}`;
+        return `${t('tkDirOut')} #${idx + 1}`;
+      }
+      const pName = String(tk.party || '').trim();
+      if (pName && pName !== '-') return `${t('tkDirIn')} · ${pName.slice(0, 10)}`;
+      const pl = String(tk.plate || '').trim();
+      if (pl && pl !== '-') return `${t('tkDirIn')} · ${pl.slice(0, 10)}`;
+      return `${t('tkDirIn')} #${idx + 1}`;
+    }
+
+    function renderTallyItemsStrip() {
+      const strip = document.getElementById('tallyItemsStrip'); if (!strip) return;
+      if (tallyTab !== 'TICKET' || !tickets.length) {
+        strip.innerHTML = ''; strip.classList.remove('show'); return;
+      }
+      const tk = getActiveTicket();
+      if (!tk || !tk.items.length) {
+        strip.innerHTML = ''; strip.classList.remove('show'); return;
+      }
+      const pills = tk.items.map((x) => {
+        const cnt = sumStrokes(x.strokes), isDone = x.target > 0 && cnt >= x.target;
+        const isAct = x.item_id === tk.activeItemId;
+        const cls = isAct ? 'active' : (isDone ? 'done' : '');
+        const stat = x.target > 0 ? `${cnt}/${x.target}` : String(cnt);
+        return `<button type="button" class="t-item-chip ${cls}" onclick="selectTicketItem('${escJs(x.item_id)}',false)">${isDone ? ico('check', 'ic-xs') : ''}<span>${esc(x.name)}</span><span class="t-park-cnt">${esc(stat)}</span></button>`;
+      }).join('') + `<button type="button" class="t-item-chip add" onclick="openTicketAddItemModal()">+ ${esc(t('tkAddItem'))}</button>`;
+      strip.innerHTML = pills;
+      strip.classList.add('show');
+    }
+
     function renderTallyParkStrip() {
       const strip = document.getElementById('tallyParkStrip'); if (!strip) return;
       syncActiveFreeRef();
@@ -4652,7 +4774,7 @@
         const isAct = tallyTab === 'TICKET' && tk.id === activeTicketId;
         const totCnt = (tk.items || []).reduce((s, it) => s + sumStrokes(it.strokes), 0);
         const totTrg = (tk.items || []).reduce((s, it) => s + Number(it.target || 0), 0);
-        const lbl = (tk.dir === 'OUT' && tk.docNo) ? tk.docNo : `${t('tkShort')} ${idx + 1}`;
+        const lbl = getTicketDisplayLabel(tk, idx);
         const stat = totTrg > 0 ? `${totCnt}/${totTrg}` : String(totCnt);
         const dirCls = tk.dir === 'OUT' ? 'dir-out' : 'dir-in';
         chips.push({
@@ -4663,13 +4785,13 @@
         });
       });
 
-      const showFreeChips = freeCounts.length > 1 || (tallyTab !== 'FREE' && freeCounts.some((f) => f.strokes.length > 0));
-      if (showFreeChips) {
+      const showStrip = tickets.length > 0 || freeCounts.length > 1;
+      if (showStrip) {
         freeCounts.forEach((f, idx) => {
           const isAct = tallyTab === 'FREE' && f.id === activeFreeId;
           const cnt = sumStrokes(f.strokes);
           const stat = f.target > 0 ? `${cnt}/${f.target}` : String(cnt);
-          const lbl = (f.label || '').trim() || `${t('tFreeShort')} ${idx + 1}`;
+          const lbl = (f.label || '').trim() || (freeCounts.length > 1 ? `${t('tFreeShort')} ${idx + 1}` : t('tFree'));
           const canClose = freeCounts.length > 1 || cnt > 0;
           chips.push({
             html: `<div class="t-park-chip ${isAct ? 'active' : ''}" onclick="selectFreeCount('${escJs(f.id)}',false)">
@@ -4680,13 +4802,14 @@
         });
       }
 
-      if (chips.length >= 2) {
+      if (showStrip && chips.length >= 2) {
         strip.innerHTML = chips.map((c) => c.html).join('');
         strip.classList.add('show');
       } else {
         strip.innerHTML = '';
         strip.classList.remove('show');
       }
+      renderTallyItemsStrip();
     }
 
     function sanitizeTicketsState() {
@@ -4811,22 +4934,18 @@
       if (tallyTab === 'TICKET' && tickets.length > 0) {
         const tk = getActiveTicket();
         const tkIdx = Math.max(0, tickets.findIndex((x) => x.id === tk.id));
-        const tkName = (tk.dir === 'OUT' && tk.docNo) ? tk.docNo : `${t('tkShort')} ${tkIdx + 1}`;
+        const tkName = getTicketDisplayLabel(tk, tkIdx);
         const item = getActiveTicketItem();
         const cnt = item ? sumStrokes(item.strokes) : 0;
         const stat = item ? (item.target > 0 ? `${cnt}/${item.target}` : String(cnt)) : `+ ${t('tkAddItem')}`;
-        const dirTag = tk.dir === 'OUT' ? t('tkDirOut') : t('tkDirIn');
         const dirCls = tk.dir === 'OUT' ? 'dir-out' : 'dir-in';
-        const hasMulti = tk.items.length > 1;
-        const itemPart = item ? `<span style="opacity:0.45;">·</span><span>${esc(item.name)}</span>` : '';
+        const itemPart = item ? `<span style="opacity:0.45;">·</span><span style="color:var(--teal-ink);">${esc(item.name)}</span>` : '';
 
         bar.innerHTML = `
-          ${hasMulti ? `<button type="button" class="t-cap-nav" onclick="cycleTicketItem(-1)">◀</button>` : ''}
           <button type="button" class="t-cap-main ${dirCls}" onclick="openTallyCapsuleModal()">
-            <span class="t-cap-txt">${ico('truck', 'ic-xs')}<span>${esc(tkName)}</span><span style="opacity:0.45;">·</span><span style="color:var(--muted);font-size:10px;">${esc(dirTag)}</span>${itemPart}</span>
+            <span class="t-cap-txt">${ico('truck', 'ic-xs')}<span>${esc(tkName)}</span>${itemPart}</span>
             <span class="t-cap-badges"><span class="t-cap-badge">${esc(stat)} ▾</span></span>
           </button>
-          ${hasMulti ? `<button type="button" class="t-cap-nav" onclick="cycleTicketItem(1)">▶</button>` : ''}
           ${plusBtn}${multBtn}`;
         renderTallyParkStrip();
         return;
@@ -4863,9 +4982,9 @@
       const hasTk = tickets.length > 0;
       return `
         <div class="seg" style="margin-bottom:2px;">
-          ${hasTk ? `<button type="button" class="seg-btn ${tallyTab === 'TICKET' ? 'teal' : ''}" onclick="setTallyTab('TICKET',true)">${ico('truck', 'ic-xs')}<span>${esc(t('tTicket'))}</span><span class="mode-badge">${tickets.length}</span></button>` : ''}
+          ${hasTk ? `<button type="button" class="seg-btn ${tallyTab === 'TICKET' ? 'teal' : ''}" onclick="setTallyTab('TICKET',true)">${ico('truck', 'ic-xs')}<span>${esc(t('tDocCountMode'))}</span><span class="mode-badge">${tickets.length}</span></button>` : ''}
           <button type="button" class="seg-btn ${tallyTab === 'FREE' ? 'in' : ''}" onclick="setTallyTab('FREE',true)">${esc(t('tFree'))}</button>
-          ${hasPerm('can_adjust_request') ? `<button type="button" class="seg-btn ${tallyTab === 'AUDIT' ? 'adj' : ''}" onclick="setTallyTab('AUDIT',true)">${esc(t('tAudit'))}</button>` : ''}
+          ${canUseStockAdjustNow() ? `<button type="button" class="seg-btn ${tallyTab === 'AUDIT' ? 'adj' : ''}" onclick="setTallyTab('AUDIT',true)">${esc(t('tAudit'))}</button>` : ''}
         </div>`;
     }
 
@@ -4877,8 +4996,8 @@
       if (tallyTab === 'TICKET' && tickets.length > 0) {
         const tk = getActiveTicket();
         const tkTabsHtml = tickets.map((x, i) => {
-          const label = (x.dir === 'OUT' && x.docNo) ? x.docNo : `${t('tkShort')} ${i + 1}`;
-          const sub = x.party ? ` · ${x.party.slice(0, 8)}` : '';
+          const label = getTicketDisplayLabel(x, i);
+          const sub = (x.dir === 'OUT' && x.party) ? ` · ${x.party.slice(0, 8)}` : '';
           return `<button type="button" class="tk-tab ${x.id === activeTicketId ? 'active' : ''}" onclick="selectTicket('${escJs(x.id)}')">${ico('truck', 'ic-xs')}<span>${esc(label + sub)}</span></button>`;
         }).join('');
 
@@ -4922,9 +5041,10 @@
 
         const tkBarWithAdd = tkTabsHtml + `<button type="button" class="tk-tab add" onclick="openQuickNewTallyModal()">${ico('plus', 'ic-xs')}<span>${esc(t('add'))}</span></button>`;
         openMainModal(t('tkManageTitle'), `
-          ${modeSwitchHtml}
-          <div class="sub-card"><div class="ticket-bar">${tkBarWithAdd}</div></div>
-          <div class="sub-card">
+          <div class="sub-card" style="gap:5px;"><span class="lbl-sm">${esc(t('tkSecMode'))}</span>${modeSwitchHtml}</div>
+          <div class="sub-card" style="gap:5px;"><span class="lbl-sm">${esc(t('tkSecOpen'))}</span><div class="ticket-bar">${tkBarWithAdd}</div></div>
+          <div class="sub-card" style="gap:6px;">
+            <span class="lbl-sm">${esc(t('tkSecInfo'))}</span>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               ${hasPerm('can_out') && hasPerm('can_in')
                 ? `<button type="button" class="seg-btn ${tk.dir === 'OUT' ? 'out' : 'in'}" style="max-width:110px;height:30px;" onclick="toggleTicketDir()">${esc(tk.dir === 'OUT' ? t('tkDirOut') : t('tkDirIn'))} ⇄</button>`
@@ -4933,7 +5053,7 @@
             </div>
             ${formInputsHtml}
           </div>
-          <div class="sub-card"><div class="tk-items">${pillsHtml}</div></div>`,
+          <div class="sub-card" style="gap:5px;"><span class="lbl-sm">${esc(t('tkSecItems'))}</span><div class="tk-items">${pillsHtml}</div></div>`,
           `<button type="button" class="btn teal" style="grid-column:span 2;" onclick="closeMainModal();renderTally(true);">${esc(t('ok'))}</button>`);
         return;
       }
@@ -5014,7 +5134,7 @@
       const it = (whData.items || []).find((x) => x.id === itemId); if (!it) return;
       // Route Auditor (no OUT/IN permission, has adjust permission) directly to Stock Audit for this item
       if (!hasPerm('can_out') && !hasPerm('can_in')) {
-        if (hasPerm('can_adjust_request')) {
+        if (canUseStockAdjustNow()) {
           saveCurrentSessionMult();
           if (tallyPaused) setTallyPausedState(false);
           tallyTab = 'AUDIT';
@@ -5331,19 +5451,39 @@
       }
 
       if (tallyTab === 'AUDIT') {
+        if (!canUseStockAdjustNow()) { showToast(t('errAdjDisabled'), 'warn'); setTallyTab('FREE'); return; }
         const it = (whData.items || []).find((x) => x.id === auditTally.itemId); if (!it) return;
         const total = sumStrokes(auditTally.strokes), diff = total - Number(it.stock || 0);
         if (diff === 0) { vib(18); showToast(t('exactMatch'), 'ok'); return; }
         const isZeroEmpty = auditTally.strokes.length === 0;
+        const defReason = total > Number(it.stock || 0) ? t('adjPlusReason') : t('adjMinusReason');
         const msg = isZeroEmpty
           ? t('auditZeroWarn')(it.name, Number(it.stock).toLocaleString())
           : t('auditConfirmMsg')(it.name, Number(it.stock).toLocaleString(), total.toLocaleString(), diff);
 
-        openMainModal(t('tAudit'), `<div class="sub-card" style="font-size:12.5px;font-weight:900;color:${isZeroEmpty ? 'var(--amber-ink)' : 'var(--text)'};">${esc(msg)}</div>`,
+        openMainModal(t('tAudit'), `
+          <div class="sub-card" style="font-size:12.5px;font-weight:900;color:${isZeroEmpty ? 'var(--amber-ink)' : 'var(--text)'};">
+            <div>${esc(msg)}</div>
+            <input type="text" id="inpAudReason" class="inp" value="${esc(defReason)}" placeholder="${esc(t('adjReasonPh'))}">
+          </div>`,
           `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
            <button type="button" class="btn ${isZeroEmpty ? 'danger' : 'teal'}" id="btnAudGo">${esc(t('ok'))}</button>`);
         let audFired = false;
-        document.getElementById('btnAudGo').onclick = () => { if (audFired) return; audFired = true; closeMainModal(); submitAuditAdjustmentNow(it, total, btnEl); };
+        document.getElementById('btnAudGo').onclick = () => {
+          if (audFired) return;
+          const reasonVal = (document.getElementById('inpAudReason')?.value || '').trim();
+          if (!reasonVal) { showToast(t('errInvalidInput'), 'warn'); document.getElementById('inpAudReason')?.focus(); return; }
+          audFired = true;
+          if (isBranchAdminNow()) {
+            closeMainModal(true);
+            promptSecurityVerify(true, async (actor) => {
+              await submitAuditAdjustmentNow(it, total, btnEl, reasonVal, actor.secret || '', actor.full_name || '');
+            });
+          } else {
+            closeMainModal();
+            submitAuditAdjustmentNow(it, total, btnEl, reasonVal, '', '');
+          }
+        };
         return;
       }
 
@@ -5395,16 +5535,21 @@
       postNow(false);
     }
 
-    async function submitAuditAdjustmentNow(it, total, btnEl) {
+    async function submitAuditAdjustmentNow(it, total, btnEl, reasonText = '', adminSecret = '', actorName = '') {
       await withBusy(btnEl, async () => {
         try {
+          const finalReason = reasonText || (total > it.stock ? t('adjPlusReason') : t('adjMinusReason'));
           const res = await callRpc('rpc_submit_adjustment', {
             p_token: session.token, p_warehouse_id: currentWhId, p_item_id: it.id, p_counted_qty: total,
-            p_reason: total > it.stock ? t('adjPlusReason') : t('adjMinusReason'),
+            p_reason: finalReason,
             p_tally_proof: { mode: 'AUDIT', strokes: auditTally.strokes },
+            p_admin_override_secret: adminSecret || null,
           });
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           callBot({ action: 'notify_adjustment', warehouse_id: currentWhId, adjustment_id: res.adjustment_id }).catch(() => {});
+          if (res.status === 'APPROVED') {
+            sendAuditLog(t('auditAdjDirectTitle'), it.name, `${Number(it.stock || 0).toLocaleString()} ➔ ${total.toLocaleString()} (${res.diff > 0 ? '+' : ''}${res.diff})\n📝 ${finalReason}`, actorName || session?.user?.full_name || '');
+          }
           auditTally.strokes = []; saveTallyState(); renderTally(false);
           showToast(res.status === 'APPROVED' ? t('adjApproved') : t('adjPending'), 'ok');
           loadWarehouseData(currentWhId);
@@ -7609,7 +7754,7 @@
     }
 
     function verifySaveStockItem(itemId, oldName) {
-      const newName = formatSmartDim(document.getElementById('edStItemName').value.trim()), newCat = document.getElementById('edStItemCat').value;
+      const newName = canonicalizeMetalItemName(document.getElementById('edStItemName').value.trim()), newCat = document.getElementById('edStItemCat').value;
       const rawWtStr = (document.getElementById('edStItemWt')?.value || '').trim();
       const newWt = rawWtStr === '' ? 0 : Math.max(0, Number(rawWtStr) || 0);
       const newBdl = Math.max(1, Math.floor(Number(document.getElementById('edStItemBdl')?.value || 1)));
@@ -8406,23 +8551,59 @@
 
         groups.forEach((grp, gIdx) => {
           const catTr = `<tr><td colspan="${cols.length}" style="height:${rowH}px;padding:2px 8px;border:${brd};background:${thm.catBg};color:${thm.catClr};text-align:left;vertical-align:middle;font-size:${(st.fPx * pdfFontScale).toFixed(1)}px;font-weight:900;">📁 ${esc(grp.cat)}</td></tr>`;
+          const contCatTr = `<tr><td colspan="${cols.length}" style="height:${rowH}px;padding:2px 8px;border:${brd};background:${thm.catBg};color:${thm.catClr};text-align:left;vertical-align:middle;font-size:${(st.fPx * pdfFontScale).toFixed(1)}px;font-weight:900;">📁 ${esc(grp.cat)} <span style="opacity:0.78;font-size:0.88em;">(${esc(t('pdfContLbl'))})</span></td></tr>`;
           const spTr = gIdx > 0 ? `<tr style="background:${thm.spacerBg};"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
+
+          // Build indivisible mini-blocks: LTZ items with same (size, thick) stay together (L/T/Z never split across pages!)
+          const miniBlocks = [];
           let prevLtzKey = null;
-          grp.items.forEach((r, idx) => {
+          grp.items.forEach((r) => {
             const ltz = parseLtzInfo(r.item_name);
-            const ltzSp = (ltz && prevLtzKey && ltz.groupKey !== prevLtzKey)
-              ? `<tr style="background:${thm.spacerBg};"><td colspan="${cols.length}" style="height:10px;border:${brd};padding:0;"></td></tr>` : '';
-            prevLtzKey = ltz ? ltz.groupKey : null;
             const itemTr = makeItemTr(r);
-            if (idx === 0) {
-              const bundle = [];
-              if (spTr) bundle.push(spTr);
-              bundle.push(catTr, itemTr);
-              units.push({ rows: bundle, noLeadSpacer: catTr + itemTr });
+            if (ltz && prevLtzKey && ltz.groupKey === prevLtzKey && miniBlocks.length) {
+              miniBlocks[miniBlocks.length - 1].trs.push(itemTr);
             } else {
-              units.push({ rows: ltzSp ? [ltzSp, itemTr] : [itemTr], noLeadSpacer: itemTr });
+              const leadSp = (ltz && prevLtzKey && ltz.groupKey !== prevLtzKey)
+                ? `<tr style="background:${thm.spacerBg};"><td colspan="${cols.length}" style="height:10px;border:${brd};padding:0;"></td></tr>` : '';
+              miniBlocks.push({ leadSp, trs: [itemTr] });
             }
+            prevLtzKey = ltz ? ltz.groupKey : null;
           });
+
+          const totalCatRows = grp.items.length;
+          if (totalCatRows <= 6) {
+            // Keep small categories completely together so 1-3 rows never dangle on the next page
+            const allRows = [];
+            if (spTr) allRows.push(spTr);
+            allRows.push(catTr);
+            const cleanRows = [catTr];
+            miniBlocks.forEach((mb, mIdx) => {
+              if (mIdx > 0 && mb.leadSp) { allRows.push(mb.leadSp); cleanRows.push(mb.leadSp); }
+              allRows.push(...mb.trs);
+              cleanRows.push(...mb.trs);
+            });
+            units.push({ rows: allRows, noLeadSpacer: cleanRows.join(''), hasCatHead: true, contCatTr: '' });
+          } else {
+            // Bundle category header + at least the first 3 rows (or first LTZ group) so a category never starts with 1-2 orphan rows
+            const headRows = [], headClean = [];
+            if (spTr) headRows.push(spTr);
+            headRows.push(catTr); headClean.push(catTr);
+            let bundledRowCnt = 0, nextIdx = 0;
+            while (nextIdx < miniBlocks.length && (bundledRowCnt < 3 || nextIdx === 0)) {
+              const mb = miniBlocks[nextIdx];
+              if (nextIdx > 0 && mb.leadSp) { headRows.push(mb.leadSp); headClean.push(mb.leadSp); }
+              headRows.push(...mb.trs); headClean.push(...mb.trs);
+              bundledRowCnt += mb.trs.length;
+              nextIdx++;
+            }
+            units.push({ rows: headRows, noLeadSpacer: headClean.join(''), hasCatHead: true, contCatTr: '' });
+
+            for (let k = nextIdx; k < miniBlocks.length; k++) {
+              const mb = miniBlocks[k];
+              const rowsArr = mb.leadSp ? [mb.leadSp, ...mb.trs] : mb.trs.slice();
+              units.push({ rows: rowsArr, noLeadSpacer: mb.trs.join(''), hasCatHead: false, contCatTr });
+            }
+          }
         });
 
         recordCount = totalItems;
@@ -8482,8 +8663,36 @@
 
         docGroups.forEach((gLines, gIdx) => {
           const spTr = gIdx > 0 ? `<tr style="background:${thm.dailySpacerBg};"><td colspan="${cols.length}" style="height:12px;border:${brd};padding:0;"></td></tr>` : '';
-          const trs = gLines.map((r, idx) => {
-            const same = idx > 0;
+          const buildDailyTr = (r, isSame, rowKg, isV, isIn, isAdj, isZeroOut, isContTop = false) => {
+            const bg = isV ? (thm.rowVoidBg || thm.rowZeroBg) : (isIn ? thm.rowInBg : (isAdj ? thm.rowAdjBg : (isZeroOut ? (thm.rowDailyZeroBg || '#ffe599') : thm.rowNormalBg)));
+            const clr = isV ? (thm.rowVoidClr || thm.rowZeroClr) : (isIn ? (thm.rowInClr || thm.rowNormalClr) : (isAdj ? (thm.rowAdjClr || thm.rowNormalClr) : (isZeroOut ? (thm.rowDailyZeroClr || thm.rowNormalClr) : thm.rowNormalClr)));
+            const baseDoc = isIn && (!r.doc_no || r.doc_no === '-' || /^GRN/i.test(r.doc_no)) ? 'ገ' : (r.doc_no || (isIn ? 'ገ' : '-'));
+            const docDisp = isContTop ? `${baseDoc} (${t('pdfContLbl')})` : (isSame ? '↳' : baseDoc);
+            const fullParty = isV ? (r.party_name && r.party_name !== 'VOID' && r.party_name !== t('voidLabel') ? r.party_name : t('voidLabel')) : (r.party_name || '-');
+            const partyDisp = (isSame && !isContTop) ? '↳' : fullParty;
+            const refRaw = (isSame && !isContTop) ? '↳' : (isV ? '-' : displayRef(r.ref_no, r.doc_type));
+            const recDisp = (isSame && !isContTop) ? '↳' : (r.recorder_name || '-');
+            const dtDisp = (isSame && !isContTop) ? '↳' : (r.date_str || dateStr);
+
+            const tds = cols.map((c) => {
+              const isNum = !isTextSheetCol(c.k);
+              const css = makeCellCss(c.k, isNum || isV || (c.k === 'party' && ((isSame && !isContTop) || partyDisp === '-')) || (c.k === 'rec' && (isSame && !isContTop)), isV, isNum ? 4 : 7);
+              if (c.k === 'doc') return `<td style="${css}">${esc(docDisp)}</td>`;
+              if (c.k === 'item') return `<td style="${css}">${esc(isV ? 'VOID' : r.item_name)}</td>`;
+              if (c.k === 'open') return `<td style="${css}">${isV ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
+              if (c.k === 'inq') return `<td style="${css}">${!isV && r.qty_in ? Number(r.qty_in).toLocaleString() : (isV ? '-' : '')}</td>`;
+              if (c.k === 'outq') return `<td style="${css}">${!isV && r.qty_out ? Number(r.qty_out).toLocaleString() : (isV ? '-' : '')}</td>`;
+              if (c.k === 'bal') return `<td style="${css}">${isV ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>`;
+              if (c.k === 'party') return `<td style="${css}">${esc(partyDisp)}</td>`;
+              if (c.k === 'ref') return `<td style="${css}">${esc(refRaw)}</td>`;
+              if (c.k === 'rec') return `<td style="${css}">${esc(recDisp)}</td>`;
+              if (c.k === 'wt') return `<td style="${css}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
+              return `<td style="${css}">${esc(dtDisp)}</td>`;
+            }).join('');
+            return `<tr style="background:${bg};color:${clr};">${tds}</tr>`;
+          };
+
+          const rowObjs = gLines.map((r, idx) => {
             const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
             const isIn = !isV && (r.doc_type === 'IN' || Number(r.qty_in || 0) > 0);
             const isAdj = !isV && r.doc_type === 'ADJ';
@@ -8497,34 +8706,14 @@
             const moveQty = isIn ? Number(r.qty_in || 0) : Number(r.qty_out || 0);
             const rowKg = itObj ? getItemUnitWeightKg(itObj) * moveQty : 0;
             if (rowKg > 0) { if (isIn) dailyInKg += rowKg; else dailyOutKg += rowKg; }
-
-            const isSem = isV || isIn || isAdj || isZeroOut;
-            const bg = isV ? (thm.rowVoidBg || thm.rowZeroBg) : (isIn ? thm.rowInBg : (isAdj ? thm.rowAdjBg : (isZeroOut ? (thm.rowDailyZeroBg || '#ffe599') : thm.rowNormalBg)));
-            const clr = isV ? (thm.rowVoidClr || thm.rowZeroClr) : (isIn ? (thm.rowInClr || thm.rowNormalClr) : (isAdj ? (thm.rowAdjClr || thm.rowNormalClr) : (isZeroOut ? (thm.rowDailyZeroClr || thm.rowNormalClr) : thm.rowNormalClr)));
-            const docDisp = same ? '↳' : (isIn && (!r.doc_no || r.doc_no === '-' || /^GRN/i.test(r.doc_no)) ? 'ገ' : (r.doc_no || (isIn ? 'ገ' : '-')));
-            const partyDisp = same ? '↳' : (isV ? (r.party_name && r.party_name !== 'VOID' && r.party_name !== t('voidLabel') ? r.party_name : t('voidLabel')) : (r.party_name || '-'));
-            const refRaw = same ? '↳' : (isV ? '-' : displayRef(r.ref_no, r.doc_type));
-
-            const tds = cols.map((c) => {
-              const isNum = !isTextSheetCol(c.k);
-              const css = makeCellCss(c.k, isNum || isV || (c.k === 'party' && (same || partyDisp === '-')) || (c.k === 'rec' && same), isV, isNum ? 4 : 7);
-              if (c.k === 'doc') return `<td style="${css}">${esc(docDisp)}</td>`;
-              if (c.k === 'item') return `<td style="${css}">${esc(isV ? 'VOID' : r.item_name)}</td>`;
-              if (c.k === 'open') return `<td style="${css}">${isV ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
-              if (c.k === 'inq') return `<td style="${css}">${!isV && r.qty_in ? Number(r.qty_in).toLocaleString() : (isV ? '-' : '')}</td>`;
-              if (c.k === 'outq') return `<td style="${css}">${!isV && r.qty_out ? Number(r.qty_out).toLocaleString() : (isV ? '-' : '')}</td>`;
-              if (c.k === 'bal') return `<td style="${css}">${isV ? '-' : Number(r.closing_bal || 0).toLocaleString()}</td>`;
-              if (c.k === 'party') return `<td style="${css}">${esc(partyDisp)}</td>`;
-              if (c.k === 'ref') return `<td style="${css}">${esc(refRaw)}</td>`;
-              if (c.k === 'rec') return `<td style="${css}">${esc(same ? '↳' : (r.recorder_name || '-'))}</td>`;
-              if (c.k === 'wt') return `<td style="${css}">${rowKg > 0 ? esc(formatWeightShort(rowKg)) : '-'}</td>`;
-              return `<td style="${css}">${esc(same ? '↳' : (r.date_str || dateStr))}</td>`;
-            }).join('');
-            return `<tr style="background:${bg};color:${clr};">${tds}</tr>`;
+            const normalTr = buildDailyTr(r, idx > 0, rowKg, isV, isIn, isAdj, isZeroOut, false);
+            const contTr = idx > 0 ? buildDailyTr(r, true, rowKg, isV, isIn, isAdj, isZeroOut, true) : normalTr;
+            return { normalTr, contTr };
           });
 
+          const trs = rowObjs.map((x) => x.normalTr);
           if (trs.length <= 8) units.push({ rows: spTr ? [spTr, ...trs] : trs, noLeadSpacer: trs.join('') });
-          else trs.forEach((tr, i) => units.push({ rows: (i === 0 && spTr) ? [spTr, tr] : [tr], noLeadSpacer: tr }));
+          else rowObjs.forEach((ro, i) => units.push({ rows: (i === 0 && spTr) ? [spTr, ro.normalTr] : [ro.normalTr], noLeadSpacer: ro.contTr }));
         });
 
         recordCount = activeRowsCnt || list.length;
@@ -8626,22 +8815,42 @@
       const measured = units.map((u, idx) => {
         const htmlStr = u.rows.join('');
         const el = probeBodies[idx];
-        return { html: htmlStr, cleanTop: u.noLeadSpacer || htmlStr, h: (el ? el.offsetHeight : 0) || rowH };
+        return {
+          html: htmlStr,
+          cleanTop: u.noLeadSpacer || htmlStr,
+          h: (el ? el.offsetHeight : 0) || rowH,
+          contCatTr: u.contCatTr || '',
+          hasCatHead: Boolean(u.hasCatHead),
+        };
       });
       stage.innerHTML = '';
+
+      const makePageTopUnit = (m, isFirstPage) => {
+        if (!isFirstPage && m.contCatTr && !m.hasCatHead) {
+          return { html: m.contCatTr + m.cleanTop, extraH: rowH };
+        }
+        return { html: m.cleanTop, extraH: 0 };
+      };
 
       const pages = [];
       let curRows = [], curH = 0, curUnits = [];
       measured.forEach((m) => {
         if (curRows.length > 0 && curH + m.h > maxBodyNormal) {
           pages.push({ rows: curRows, usedH: curH, units: curUnits });
-          curRows = [m.cleanTop];
+          const top = makePageTopUnit(m, false);
+          curRows = [top.html];
           curUnits = [m];
-          curH = m.h;
+          curH = m.h + top.extraH;
         } else {
-          curRows.push(curRows.length === 0 ? m.cleanTop : m.html);
+          if (curRows.length === 0) {
+            const top = makePageTopUnit(m, pages.length === 0);
+            curRows.push(top.html);
+            curH += m.h + top.extraH;
+          } else {
+            curRows.push(m.html);
+            curH += m.h;
+          }
           curUnits.push(m);
-          curH += m.h;
         }
       });
       if (curRows.length) pages.push({ rows: curRows, usedH: curH, units: curUnits });
@@ -8658,8 +8867,16 @@
             lastP.usedH = Math.max(0, lastP.usedH - c.h);
             movedUnits.unshift(c);
           }
-          const newRows = movedUnits.map((u, idx) => idx === 0 ? u.cleanTop : u.html);
-          const newH = movedUnits.reduce((s, u) => s + u.h, 0);
+          let extraTopH = 0;
+          const newRows = movedUnits.map((u, idx) => {
+            if (idx === 0) {
+              const top = makePageTopUnit(u, false);
+              extraTopH = top.extraH;
+              return top.html;
+            }
+            return u.html;
+          });
+          const newH = movedUnits.reduce((s, u) => s + u.h, 0) + extraTopH;
           pages.push({ rows: newRows, usedH: newH, units: movedUnits });
         } else {
           pages.push({ rows: [], usedH: 0, units: [] });
@@ -9550,8 +9767,20 @@
             showToast(mapRpcError(res?.error), 'err'); return;
           }
           const rows = res.rows || [];
+          const adjOn = Boolean(whData.warehouse?.allow_stock_adjustment);
+          const adjLockCard = `
+            <div class="sub-card" style="border-color:${adjOn ? 'var(--amber)' : 'var(--emerald)'};">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+                  <b style="font-size:12px;color:${adjOn ? 'var(--amber)' : 'var(--emerald)'};">${ico(adjOn ? 'zap' : 'lock', 'ic-xs')} ${esc(t('adjLockHead'))}</b>
+                  <span class="lbl-sm">${esc(adjOn ? t('adjLockOnTxt') : t('adjLockOffTxt'))}</span>
+                </div>
+                <button type="button" class="btn ${adjOn ? 'danger' : 'teal'}" style="height:32px;padding:0 10px;font-size:11px;flex-shrink:0;" onclick="verifyToggleStockAdjustment(${!adjOn})">${esc(adjOn ? t('adjLockCloseBtn') : t('adjLockOpenBtn'))}</button>
+              </div>
+            </div>`;
           openMainModal(t('mAuditHub'), `
             ${tabsHtml}
+            ${adjLockCard}
             ${rows.length ? rows.map((a) => `
               <div class="sub-card">
                 <b>${esc(a.item_name)} (${a.system_bal} ➔ ${a.counted_qty} | ${a.diff_qty > 0 ? '+' : ''}${a.diff_qty})</b>${a.current_bal !== undefined && Number(a.current_bal) !== Number(a.system_bal) ? `<div style="font-size:10.5px;color:var(--amber);font-weight:900;">⚠️ ${esc(t('tSysBal'))}: ${Number(a.current_bal).toLocaleString()}</div>` : ''}
@@ -9612,6 +9841,24 @@
             showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); await openAuditHubModal('APPROVALS');
           }
           else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
+    function verifyToggleStockAdjustment(enableVal) {
+      promptSecurityVerify(true, async (actor) => {
+        try {
+          const res = await callRpc('rpc_manage_warehouse', {
+            p_token: session.token, p_action: 'TOGGLE_ADJUSTMENT',
+            p_payload: { warehouse_id: currentWhId, allow: Boolean(enableVal), admin_override_secret: actor.secret || '' },
+          });
+          if (!res?.success) { showToast(mapRpcError(res?.error), 'err'); return; }
+          const nowOn = Boolean(res.allow_stock_adjustment);
+          if (whData.warehouse) whData.warehouse.allow_stock_adjustment = nowOn;
+          sendAuditLog(nowOn ? t('auditAdjOpenTitle') : t('auditAdjCloseTitle'), whData.warehouse?.name || '', nowOn ? t('adjLockOnTxt') : t('adjLockOffTxt'), actor.full_name);
+          showToast(nowOn ? t('adjLockOnTxt') : t('adjLockOffTxt'), nowOn ? 'warn' : 'ok');
+          await loadWarehouseData(currentWhId);
+          openAuditHubModal('APPROVALS');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
@@ -10038,10 +10285,14 @@
       const isSheet = /(lamera|skr|riga|sheet|plate|cheq|ሪጋ|ላሜራ)/.test(s) || /(lamera|skr|riga|sheet|plate|ሪጋ|ላሜራ)/.test(c);
       if (m3) {
         const n1 = parseFloat(m3[1]), n2 = parseFloat(m3[2]), n3 = parseFloat(m3[3]);
-        if (isSheet || (n1 <= 2.5 && n2 <= 6 && n3 <= 30 && (n1 <= 2 || n2 <= 3))) {
-          const wMm = n1 <= 10 ? Math.round(n1 * 1000) : Math.round(n1);
-          const lMm = n2 <= 20 ? Math.round(n2 * 1000) : Math.round(n2);
-          return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: n3 }, lengthM: 1 };
+        const bigCnt = (n1 >= 8 ? 1 : 0) + (n2 >= 8 ? 1 : 0) + (n3 >= 8 ? 1 : 0);
+        const looksSheet = bigCnt <= 1 && Math.min(n1, n2, n3) <= 2.2 && Math.max(n1, n2, n3) <= 30 &&
+          (STD_SHEET_LEN_SET.has(n1) || STD_SHEET_LEN_SET.has(n2) || STD_SHEET_LEN_SET.has(n3));
+        if (isSheet || looksSheet) {
+          const [wVal, lVal, tVal] = normalizeLamera3(n1, n2, n3);
+          const wMm = wVal <= 10 ? Math.round(wVal * 1000) : Math.round(wVal);
+          const lMm = lVal <= 20 ? Math.round(lVal * 1000) : Math.round(lVal);
+          return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: tVal }, lengthM: 1 };
         }
       }
       if (isSheet) {
@@ -11390,7 +11641,17 @@
           }).join('')}
         </div>` : '';
 
+      const misplaced = findMisplacedCategoryItems(cats);
+      const misCardHtml = misplaced.length ? `
+        <div class="sub-card" style="border-color:var(--amber);">
+          <b style="font-size:11.5px;color:var(--amber);">🔧 ${esc(t('catMisplacedHead')(misplaced.length))}</b>
+          ${misplaced.slice(0, 8).map((m) => `<div style="font-size:11px;font-weight:800;display:flex;justify-content:space-between;gap:6px;"><span>${esc(m.item.name)}</span><span style="color:var(--teal);">${esc(m.fromCat)} ➔ ${esc(m.toCatName)}</span></div>`).join('')}
+          ${misplaced.length > 8 ? `<span class="lbl-sm">+${misplaced.length - 8}...</span>` : ''}
+          <button type="button" class="btn teal" style="height:34px;" onclick="fixAllMisplacedCategoriesNow(this)">${ico('check', 'ic-xs')}<span>${esc(t('catFixAllBtn'))}</span></button>
+        </div>` : '';
+
       openMainModal(t('mCatalog'), `
+        ${misCardHtml}
         <div class="sub-card"><div style="display:flex;gap:5px;"><input id="catNewName" class="inp" placeholder="${esc(t('phCatName'))}"><button type="button" class="btn primary" onclick="addCategoryNow(this)">${ico('plus', 'ic-sm')}</button></div></div>
         <div class="sub-card">
           <input id="itNewName" class="inp" placeholder="${esc(t('phItemName'))}" oninput="onCatalogNewItemInput(this)">
@@ -11457,6 +11718,47 @@
           const res = await callRpc('rpc_manage_catalog', { p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ADD_CATEGORY', p_payload: { name: n } });
           if (res?.success) { showToast(t('savedOk'), 'ok'); await loadWarehouseData(currentWhId); openCatalogManager(); }
           else showToast(mapRpcError(res?.error), 'err');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
+    }
+
+    function findMisplacedCategoryItems(catsList = null) {
+      const cats = (catsList || whData.categories || []).slice();
+      if (cats.length < 2) return [];
+      const catById = new Map(cats.map((c) => [c.id, c.name]));
+      const out = [];
+      (whData.items || []).forEach((it) => {
+        const curName = catById.get(it.category_id) || it.category_name || '';
+        const isGeneric = /^(ጠቅላላ|ያልተመደበ|general)$/i.test(curName.trim());
+        const isTubeCat = /(rhs|shs|tubo)/i.test(curName) && !/ltz/i.test(curName);
+        if (!isGeneric && !isTubeCat) return;
+        const targetId = guessCategoryIdForItem(it.name, cats);
+        if (targetId && targetId !== it.category_id) {
+          out.push({ item: it, fromCat: curName || '-', toCatId: targetId, toCatName: catById.get(targetId) || '' });
+        }
+      });
+      return out;
+    }
+
+    async function fixAllMisplacedCategoriesNow(btnEl) {
+      const list = findMisplacedCategoryItems();
+      if (!list.length) { openCatalogManager(); return; }
+      await withBusy(btnEl, async () => {
+        try {
+          let fixed = 0;
+          for (const m of list) {
+            const res = await callRpc('rpc_manage_catalog', {
+              p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPDATE_ITEM',
+              p_payload: { item_id: m.item.id, category_id: m.toCatId },
+            });
+            if (res?.success) fixed++;
+          }
+          if (fixed > 0) {
+            showToast(t('catFixedToast')(fixed), 'ok');
+            await loadWarehouseData(currentWhId);
+            if (currentView === 'sheet') loadActiveSheetTab(false);
+          }
+          openCatalogManager();
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
       });
     }
@@ -11541,7 +11843,7 @@
     async function addItemNow(btnEl) {
       await withBusy(btnEl, async () => {
         try {
-          const n = formatSmartDim(document.getElementById('itNewName').value.trim()); if (!n) { showToast(t('errInvalidInput'), 'warn'); return; }
+          const n = canonicalizeMetalItemName(document.getElementById('itNewName').value.trim()); if (!n) { showToast(t('errInvalidInput'), 'warn'); return; }
           const op = Math.max(0, Math.floor(Number(document.getElementById('itNewOp').value || 0)));
           const catId = document.getElementById('itNewCat').value || guessCategoryIdForItem(n);
           const slotCode = (document.getElementById('itNewSlot')?.value || '').trim();
@@ -11590,12 +11892,12 @@
               if (!gId) return '';
               return (whData.categories || []).find((c) => c.id === gId)?.name || '';
             };
-            if (parts.length >= 3 && c2 !== '') { if (c0) curCat = c0; if (c1) { const nm = formatSmartDim(c1); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: parseQtySafe(c2) }); } }
+            if (parts.length >= 3 && c2 !== '') { if (c0) curCat = c0; if (c1) { const nm = canonicalizeMetalItemName(c1); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: parseQtySafe(c2) }); } }
             else if (parts.length >= 2 && c1 !== '') {
-              if (isNumStr(c1)) { if (c0) { const nm = formatSmartDim(c0); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: parseQtySafe(c1) }); } }
-              else { if (c0) curCat = c0; if (c1) { const nm = formatSmartDim(c1); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: 0 }); } }
+              if (isNumStr(c1)) { if (c0) { const nm = canonicalizeMetalItemName(c0); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: parseQtySafe(c1) }); } }
+              else { if (c0) curCat = c0; if (c1) { const nm = canonicalizeMetalItemName(c1); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: 0 }); } }
             } else if (parts.length >= 2 && c0 && !isNumStr(c0)) {
-              const nm = formatSmartDim(c0); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: 0 });
+              const nm = canonicalizeMetalItemName(c0); rows.push({ category: resolveBulkCat(nm), name: nm, opening_qty: 0 });
             } else if (c0 && !isNumStr(c0)) curCat = c0;
           });
           if (!rows.length) { showToast(t('noItems'), 'warn'); return; }

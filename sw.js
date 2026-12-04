@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v23-6';
+const CACHE = 'erp-shell-v23-7';
 const FAST_FALLBACK_MS = 4500;
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
@@ -133,13 +133,14 @@ self.addEventListener('fetch', (e) => {
         .then((res) => {
           if (res && res.ok && res.type !== 'opaque') {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            const cacheKey = req.mode === 'navigate' ? './index.html' : req;
+            caches.open(CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
           }
           return res;
         })
         .catch(() => null);
 
-      const cached = await caches.match(req, { ignoreSearch: true });
+      const cached = await caches.match(req.mode === 'navigate' ? './index.html' : req, { ignoreSearch: true });
       if (cached) {
         let timer;
         const raced = await Promise.race([
