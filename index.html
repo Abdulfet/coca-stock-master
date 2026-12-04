@@ -306,6 +306,14 @@
     .dock { width: 100%; height: 46px; background: var(--surface-glass); border: 1.5px solid var(--primary); border-radius: 23px; padding: 4px 6px 4px 8px; display: none; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; margin: 5px 0 max(8px, env(safe-area-inset-bottom)); box-shadow: 0 6px 18px var(--shadow); }
     .dock-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .dock-clr { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--seg-out-bg); color: var(--rose-ink); cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .dock-wt-btn { height: 24px; padding: 0 7px; border-radius: 12px; border: 1px solid rgba(20,184,166,0.45); background: var(--seg-teal-bg); color: var(--teal-ink); font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; }
+    .labor-rate-chip { height: 32px; padding: 0 10px; border-radius: 9px; border: 1.3px solid var(--border-strong); background: var(--surface-deep); color: var(--text); font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 900; cursor: pointer; }
+    .labor-rate-chip.on { background: var(--teal); border-color: var(--teal); color: var(--btn-teal-clr); }
+    .col-vis-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .col-vis-pill { height: 28px; padding: 0 9px; border-radius: 9px; border: 1.2px solid var(--emerald); background: var(--seg-in-bg); color: var(--emerald-ink); font-size: 10.5px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .col-vis-pill.off { border-style: dashed; border-color: var(--rose); background: var(--surface-deep); color: var(--muted); text-decoration: line-through; }
+    .health-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 11.5px; font-weight: 800; }
+    .health-row:last-child { border-bottom: none; }
     .dock-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .dock-btn { height: 35px; padding: 0 12px; border: none; border-radius: 18px; font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
     .dock-btn.tally { background: var(--seg-teal-bg); border: 1px solid var(--teal); color: var(--teal-ink); }
@@ -734,7 +742,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.9</span>
+          <span class="ver-pill">v23.10</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1080,6 +1088,7 @@
       outAutoPadLabel: true, outShowPad: true, outShowKg: false, outShowDriver: false, outShowPlate: false, outShowNote: false,
       inShowDocNo: false, inShowKg: false, inShowNote: false,
       grnShowTime: false, grnShowSlot: false, grnShowWeight: false,
+      weightUnit: 'QTL', laborRatePerQtl: 50,
       customFields: [],
     };
 
@@ -1094,7 +1103,7 @@
       stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 6, numAlign: 'center', numPadX: 5,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin', adjColMode: 'AUTO',
       colPx: { item: 185, open: 150, inq: 150, outq: 150, adj: 110, bal: 155 },
-      colStyles: {},
+      colStyles: {}, hiddenCols: [],
       headerSub: '', footerNote: '', showSign: false, showOpening: true, stockShowZero: false,
     };
 
@@ -1103,7 +1112,7 @@
       stylePreset: 'classic', headerBg: '', catBg: '', textAlign: 'left', textPadX: 6, numAlign: 'center', numPadX: 4,
       vAlign: 'middle', rowHeight: 27, borderStyle: 'thin',
       colPx: { doc: 75, item: 150, open: 78, inq: 60, outq: 60, bal: 65, party: 120, ref: 130, date: 82, rec: 96 },
-      colStyles: {},
+      colStyles: {}, hiddenCols: [],
       headerSub: '', footerNote: '', showSign: false, showOpening: true, showParty: true, showRef: true, showDate: true, showRecorder: true, includeOpeningInDaily: false,
     };
 
@@ -1127,7 +1136,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.9) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.10) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የሰነድ ቆጠራ', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ሰነድ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1401,7 +1410,7 @@
         adjVoidTitle: 'ማስተካከያ ሰርዝ',
         phOldPinOrPass: 'የአሁኑ ፒን ወይም የይለፍ ቃል',
         errPinAutoGen: (p) => `ሰራተኛው ተመዝግቧል — ፒን: ${p}`,
-        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ', outCopyBtn: 'ኮፒ', outShareTitle: 'የወጪ ሪፖርት', slotPromptInTitle: 'የመደርደሪያ ቦታ ምረጥ (ገቢ)', slotPromptOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPromptSkip: 'ያለ ቦታ ዝለል', slotPromptConfirm: 'መዝግብ', slotOptLbl: 'መደርደሪያ (አማራጭ)', slotNoneOpt: 'ያለ መደርደሪያ', catMoveBtn: 'አዛውር', catMoveTitle: 'ዕቃዎችን ወደ ካቴጎሪ አዛውር', catMoveAllBtn: 'ሁሉንም አዛውር', errTooManyItems: 'በአንድ ሰነድ ውስጥ ከ250 ዕቃ በላይ መመዝገብ አይቻልም', mSeqTab: 'ቅደም ተከተል', seqPadBadge: (p) => `ንቁ ፓድ #${p}`, seqMissingHead: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች', seqNoMissing: 'በአሁኑ ፓድ ውስጥ የተዘለለ ሰነድ የለም', seqOooHead: 'ቅደም ተከተላቸው የተዛባ ሰነዶች', seqNoOoo: 'ሁሉም ሰነዶች በትክክለኛ ቅደም ተከተል ላይ ናቸው', seqFixOrderBtn: 'ቅደም ተከተል እና ቀሪ አስተካክል', seqFixedToast: (n) => `${n} ሰነዶች በትክክለኛ ቅደም ተከተል ተስተካክለዋል`, seqStartPadHead: 'የጠፋ / ያለቀ ፓድ ዝጋና አዲስ ፓድ ጀምር', seqCloseRangePh: 'የቀረውን ፓድ ክልል (ለምሳሌ 2418-2450 — አማራጭ)', seqCloseReasonPh: 'ምክንያት (ለምሳሌ፦ የጠፋ ፓድ / የተበላሸ ፓድ)', seqStartPadBtn: 'አዲስ ፓድ ጀምር', seqStartedPadToast: (p) => `አዲስ ፓድ ዙር #${p} ተጀምሯል`, seqVoidsHead: 'የተበላሹ / የጠፉ ፓዶች (መቀስቀሻ)', seqReviveBtn: 'ቀስቅስ', seqReviveTitle: 'የተዘጋ ፓድ / ቅጠል ቀስቅስ', seqReviveWholeBtn: 'ሙሉውን ቀስቅስ', seqReviveLeafLbl: 'ወይም 1 ቅጠል ብቻ ከተገኘ ቁጥሩን ይጻፉ (ለምሳሌ 2419)', seqReviveLeafBtn: '1 ቅጠል ቀስቅስ', seqRevivedToast: (lbl) => `ሰነድ ${lbl} ተቀስቅሶ ለምዝገባ ዝግጁ ሆኗል`, seqAuditReviveTitle: 'የተዘጋ ፓድ ተቀስቅሷል', seqAuditNewPadTitle: 'አዲስ ፓድ ዙር ተጀምሯል', seqJumpStaffNote: 'ሌላ ሰራተኛ የተዘለሉትን ሰነዶች እየጫነ ከሆነ ሳጥኑን ሳይነኩ «አጽድቅ» ይበሉ — ሲመዘገቡ ሲስተሙ ራሱ ቅደም ተከተሉን ያስተካክላል።', dupNewPadChk: 'ይህ አዲስ ፓድ ነው (አዲስ ፓድ ዙር ጀምር — ከድሮው ጋር አይጋጭም)', voidDocNoPh: 'ሰነድ ቁ. ወይም ክልል (ለምሳሌ 2418-2450)', voidReasonPh: 'ምክንያት (ለምሳሌ፦ የተበላሸ / የጠፋ ፓድ)', pdfMissingBoxLbl: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች፦', reorderedTag: 'ቅደም ተከተል ተስተካክሏል', qrPermErr: 'የካሜራ ፈቃድ ተከልክሏል — ከስልክዎ ብራውዘር ቅንብር ካሜራ ይፍቀዱ ወይም ከታች ይጻፉ', qrNoDetErr: 'ይህ ብራውዘር ራስ-ሰር QR ንባብ አይደግፍም — ኮዱን ከታች ይጻፉ ወይም ይምረጡ', errAdjDisabled: 'የስቶክ ማስተካከያ ተቆልፏል — አድሚኑ በቁጥጥር እና ኦዲት ውስጥ ሲከፍተው ብቻ ይሠራል', adjLockHead: 'የስቶክ ማስተካከያ መቆለፊያ', adjLockOnTxt: 'ክፍት ነው — ማስተካከያ ተፈቅዷል', adjLockOffTxt: 'ተቆልፏል — ማንም ሂሳብ መቀየር አይችልም', adjLockOpenBtn: 'ማስተካከያ ክፈት', adjLockCloseBtn: 'ማስተካከያ ቆልፍ', auditAdjOpenTitle: 'የስቶክ ማስተካከያ ተከፍቷል', auditAdjCloseTitle: 'የስቶክ ማስተካከያ ተቆልፏል', auditAdjDirectTitle: 'ቀጥታ የስቶክ ማስተካከያ', adjReasonPh: 'የማስተካከያ ምክንያት (ግዴታ)', tkSecMode: '1. የቆጠራ ዓይነት', tkSecOpen: '2. የተከፈቱ ሰነዶች', tkSecInfo: '3. የሰነድ መረጃ', tkSecItems: '4. በዚህ ሰነድ ውስጥ ያሉ ዕቃዎች', tDocCountMode: 'የሰነድ ቆጠራ', pdfContLbl: 'ቀጣይ', catMisplacedHead: (n) => `የተዛባ ካቴጎሪ ውስጥ ያሉ ዕቃዎች (${n})`, catFixAllBtn: 'ሁሉንም አስተካክል', catFixedToast: (n) => `${n} ዕቃዎች ወደ ትክክለኛ ካቴጎሪ ተዛውረዋል`, slotLegMine: 'የዚህ ዕቃ', slotLegSel: 'የተመረጠ', slotLegEmpty: 'ባዶ', slotLegOther: 'ሌላ ዕቃ', slotPickCountBadge: (n) => `${n} ቦታ`, slotSplitHead: 'የተመረጡ መደርደሪያዎች', slotSplitHint: 'ከ2+ ሳጥን ለማውጣት/ለማስገባት ሳጥኖቹን በጣትዎ ይንኩ', slotSplitMismatch: (a, b) => `ድምሩ (${a}) ከብዛቱ (${b}) ጋር እኩል መሆን አለበት`, slotOutUnassignedHint: 'ይህ ዕቃ ካርታ ላይ ገና ቦታ አልተመደበለትም — የወጣበትን ሳጥን ይንኩ', slotTapMapBtn: 'ካርታ'
+        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ', outCopyBtn: 'ኮፒ', outShareTitle: 'የወጪ ሪፖርት', slotPromptInTitle: 'የመደርደሪያ ቦታ ምረጥ (ገቢ)', slotPromptOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPromptSkip: 'ያለ ቦታ ዝለል', slotPromptConfirm: 'መዝግብ', slotOptLbl: 'መደርደሪያ (አማራጭ)', slotNoneOpt: 'ያለ መደርደሪያ', catMoveBtn: 'አዛውር', catMoveTitle: 'ዕቃዎችን ወደ ካቴጎሪ አዛውር', catMoveAllBtn: 'ሁሉንም አዛውር', errTooManyItems: 'በአንድ ሰነድ ውስጥ ከ250 ዕቃ በላይ መመዝገብ አይቻልም', mSeqTab: 'ቅደም ተከተል', seqPadBadge: (p) => `ንቁ ፓድ #${p}`, seqMissingHead: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች', seqNoMissing: 'በአሁኑ ፓድ ውስጥ የተዘለለ ሰነድ የለም', seqOooHead: 'ቅደም ተከተላቸው የተዛባ ሰነዶች', seqNoOoo: 'ሁሉም ሰነዶች በትክክለኛ ቅደም ተከተል ላይ ናቸው', seqFixOrderBtn: 'ቅደም ተከተል እና ቀሪ አስተካክል', seqFixedToast: (n) => `${n} ሰነዶች በትክክለኛ ቅደም ተከተል ተስተካክለዋል`, seqStartPadHead: 'የጠፋ / ያለቀ ፓድ ዝጋና አዲስ ፓድ ጀምር', seqCloseRangePh: 'የቀረውን ፓድ ክልል (ለምሳሌ 2418-2450 — አማራጭ)', seqCloseReasonPh: 'ምክንያት (ለምሳሌ፦ የጠፋ ፓድ / የተበላሸ ፓድ)', seqStartPadBtn: 'አዲስ ፓድ ጀምር', seqStartedPadToast: (p) => `አዲስ ፓድ ዙር #${p} ተጀምሯል`, seqVoidsHead: 'የተበላሹ / የጠፉ ፓዶች (መቀስቀሻ)', seqReviveBtn: 'ቀስቅስ', seqReviveTitle: 'የተዘጋ ፓድ / ቅጠል ቀስቅስ', seqReviveWholeBtn: 'ሙሉውን ቀስቅስ', seqReviveLeafLbl: 'ወይም 1 ቅጠል ብቻ ከተገኘ ቁጥሩን ይጻፉ (ለምሳሌ 2419)', seqReviveLeafBtn: '1 ቅጠል ቀስቅስ', seqRevivedToast: (lbl) => `ሰነድ ${lbl} ተቀስቅሶ ለምዝገባ ዝግጁ ሆኗል`, seqAuditReviveTitle: 'የተዘጋ ፓድ ተቀስቅሷል', seqAuditNewPadTitle: 'አዲስ ፓድ ዙር ተጀምሯል', seqJumpStaffNote: 'ሌላ ሰራተኛ የተዘለሉትን ሰነዶች እየጫነ ከሆነ ሳጥኑን ሳይነኩ «አጽድቅ» ይበሉ — ሲመዘገቡ ሲስተሙ ራሱ ቅደም ተከተሉን ያስተካክላል።', dupNewPadChk: 'ይህ አዲስ ፓድ ነው (አዲስ ፓድ ዙር ጀምር — ከድሮው ጋር አይጋጭም)', voidDocNoPh: 'ሰነድ ቁ. ወይም ክልል (ለምሳሌ 2418-2450)', voidReasonPh: 'ምክንያት (ለምሳሌ፦ የተበላሸ / የጠፋ ፓድ)', pdfMissingBoxLbl: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች፦', reorderedTag: 'ቅደም ተከተል ተስተካክሏል', qrPermErr: 'የካሜራ ፈቃድ ተከልክሏል — ከስልክዎ ብራውዘር ቅንብር ካሜራ ይፍቀዱ ወይም ከታች ይጻፉ', qrNoDetErr: 'ይህ ብራውዘር ራስ-ሰር QR ንባብ አይደግፍም — ኮዱን ከታች ይጻፉ ወይም ይምረጡ', errAdjDisabled: 'የስቶክ ማስተካከያ ተቆልፏል — አድሚኑ በቁጥጥር እና ኦዲት ውስጥ ሲከፍተው ብቻ ይሠራል', adjLockHead: 'የስቶክ ማስተካከያ መቆለፊያ', adjLockOnTxt: 'ክፍት ነው — ማስተካከያ ተፈቅዷል', adjLockOffTxt: 'ተቆልፏል — ማንም ሂሳብ መቀየር አይችልም', adjLockOpenBtn: 'ማስተካከያ ክፈት', adjLockCloseBtn: 'ማስተካከያ ቆልፍ', auditAdjOpenTitle: 'የስቶክ ማስተካከያ ተከፍቷል', auditAdjCloseTitle: 'የስቶክ ማስተካከያ ተቆልፏል', auditAdjDirectTitle: 'ቀጥታ የስቶክ ማስተካከያ', adjReasonPh: 'የማስተካከያ ምክንያት (ግዴታ)', tkSecMode: '1. የቆጠራ ዓይነት', tkSecOpen: '2. የተከፈቱ ሰነዶች', tkSecInfo: '3. የሰነድ መረጃ', tkSecItems: '4. በዚህ ሰነድ ውስጥ ያሉ ዕቃዎች', tDocCountMode: 'የሰነድ ቆጠራ', pdfContLbl: 'ቀጣይ', catMisplacedHead: (n) => `የተዛባ ካቴጎሪ ውስጥ ያሉ ዕቃዎች (${n})`, catFixAllBtn: 'ሁሉንም አስተካክል', catFixedToast: (n) => `${n} ዕቃዎች ወደ ትክክለኛ ካቴጎሪ ተዛውረዋል`, slotLegMine: 'የዚህ ዕቃ', slotLegSel: 'የተመረጠ', slotLegEmpty: 'ባዶ', slotLegOther: 'ሌላ ዕቃ', slotPickCountBadge: (n) => `${n} ቦታ`, slotSplitHead: 'የተመረጡ መደርደሪያዎች', slotSplitHint: 'ከ2+ ሳጥን ለማውጣት/ለማስገባት ሳጥኖቹን በጣትዎ ይንኩ', slotSplitMismatch: (a, b) => `ድምሩ (${a}) ከብዛቱ (${b}) ጋር እኩል መሆን አለበት`, slotOutUnassignedHint: 'ይህ ዕቃ ካርታ ላይ ገና ቦታ አልተመደበለትም — የወጣበትን ሳጥን ይንኩ', slotTapMapBtn: 'ካርታ', slotFillRemBtn: (n) => `${n} ሙላ`, weightUnitLbl: 'የክብደት መለኪያ', wuQtl: 'ኩንታል (ነባሪ)', wuKg: 'ኪ.ግ', wuTon: 'ቶን', cfgWeightHead: 'የክብደት እና የተሸካሚ ክፍያ ቅንብር', cfgLaborRateLbl: 'ነባሪ የተሸካሚ ክፍያ (ብር / ኩንታል)', laborPayTitle: 'የተሸካሚዎች ክፍያ ስሌት', laborPayBtn: 'ክፍያ አስላ', laborRateLbl: 'በ1 ኩንታል ክፍያ (ብር)', laborWorkersLbl: 'የተሸካሚዎች ብዛት (ሰው)', laborTotalBirr: 'ጠቅላላ ክፍያ', laborPerWorker: 'ለእያንዳንዱ ሰው', laborBirr: 'ብር', laborCopyBtn: 'የክፍያ ዝርዝር ኮፒ', laborPrivacyNote: 'ይህ ስሌት ለውስጥ ሂሳብ ብቻ ነው — ወደ ደንበኛ ወይም ጉሩፕ በራሱ አይላክም', laborWeightLbl: 'ጠቅላላ ክብደት', shHideColBtn: 'ደብቅ', shHiddenColsBtn: (n) => `የተደበቁ (${n})`, shColsManageHead: 'የሚታዩ ዓምዶች (ለመደበቅ / ለመመለስ ይንኩ)', shShowAllColsBtn: 'ሁሉንም ዓምድ አሳይ', shHiddenAdjNote: (v) => `* የተደበቀ የማስተካከያ ልዩነት: ${v > 0 ? '+' : ''}${v.toLocaleString()}`, mHealthTab: 'ጤንነት', healthTitle: 'የሂሳብ ጤንነት ፍተሻ', healthCheckBtn: 'እንደገና ፈትሽ', healthRepairBtn: 'በራሱ አስተካክል (አድሚን)', healthOkTitle: '100% ጤናማ — 0 የሂሳብ ልዩነት', healthOkSub: (it, lg) => `${it.toLocaleString()} ዕቃዎች እና ${lg.toLocaleString()} የመዝገብ ረድፎች ተረጋግጠዋል`, healthWarnTitle: 'የሂሳብ ልዩነት ተገኝቷል — ማስተካከያ ያስፈልጋል', healthBalDrift: 'የቀሪ ክምችት ልዩነት (Balance vs Ledger)', healthChainDrift: 'የመነሻ/ቀሪ ሰንሰለት ልዩነት', healthVoidDrift: 'ያልተጣሩ የተበላሹ (VOID) ረድፎች', healthBinDrift: 'የመደርደሪያ ብዛት ልዩነት', healthNegStock: 'ከዜሮ በታች ቀሪ ያላቸው ዕቃዎች', healthOrphan: 'ባለቤት የሌላቸው መስመሮች', healthRepairedToast: (n) => `${n} ዕቃዎች ተጣርተው ተስተካክለዋል`, auditHealthRepairTitle: 'የሂሳብ ጤንነት ማስተካከያ', adjBalChangedTitle: 'ከቆጠራ በኋላ ስቶኩ ተቀይሯል', adjBalChangedMsg: (nm, oldB, curB, df, nwB) => `«${nm}» በቆጠራ ጊዜ ${oldB} ነበር፤ አሁን ${curB} ሆኗል። ልዩነቱ (${df > 0 ? '+' : ''}${df}) ሲተገበር አዲሱ ቀሪ ${nwB} ይሆናል። ላጽድቀው?`, errStorageFull: 'የስልኩ ማከማቻ ሞልቷል — ኢንተርኔት ሲገኝ ዳታውን ወዲያውኑ ይላኩ'
       },
       en: {
         defaultBrand: 'Warehouse', defaultSub: 'Modern Inventory System', gateTitle: 'Sign In', gateSub: 'Warehouse Stock Control',
@@ -1420,7 +1429,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.9) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.10) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Document Count', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Doc', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1694,7 +1703,7 @@
         adjVoidTitle: 'Void Adjustment',
         phOldPinOrPass: 'Current PIN or Password',
         errPinAutoGen: (p) => `Staff created — Generated PIN: ${p}`,
-        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch', outCopyBtn: 'Copy', outShareTitle: 'Outgoing Report', slotPromptInTitle: 'Select Rack Slot (Receive)', slotPromptOutTitle: 'Issue from Which Slot?', slotPromptSkip: 'Skip & Post', slotPromptConfirm: 'Post Now', slotOptLbl: 'Rack Slot (Optional)', slotNoneOpt: 'No specific slot', catMoveBtn: 'Move', catMoveTitle: 'Move Items to Category', catMoveAllBtn: 'Move All', errTooManyItems: 'Maximum 250 items per document', mSeqTab: 'Sequence', seqPadBadge: (p) => `Active Pad #${p}`, seqMissingHead: 'Skipped / Pending Documents', seqNoMissing: 'No skipped documents in active pad', seqOooHead: 'Out-of-Order Documents', seqNoOoo: 'All documents are in exact order', seqFixOrderBtn: 'Fix Order & Balances', seqFixedToast: (n) => `Reordered ${n} document(s) cleanly`, seqStartPadHead: 'Close Lost/Finished Pad & Start New Pad', seqCloseRangePh: 'Remaining leaves to close (e.g. 2418-2450, optional)', seqCloseReasonPh: 'Reason (e.g. Lost Pad / Damaged Pad)', seqStartPadBtn: 'Start New Pad', seqStartedPadToast: (p) => `Started new pad cycle #${p}`, seqVoidsHead: 'Voided / Lost Pads (Revive)', seqReviveBtn: 'Revive', seqReviveTitle: 'Revive Voided Pad / Leaf', seqReviveWholeBtn: 'Revive Full Range', seqReviveLeafLbl: 'Or enter 1 recovered leaf number (e.g. 2419)', seqReviveLeafBtn: 'Revive 1 Leaf', seqRevivedToast: (lbl) => `Document ${lbl} revived and ready to use`, seqAuditReviveTitle: 'Voided Pad Revived', seqAuditNewPadTitle: 'New Pad Cycle Started', seqJumpStaffNote: 'If another colleague is still loading the skipped numbers, leave the box unchecked and confirm — the system will auto-order them when posted.', dupNewPadChk: 'This is a NEW pad (start new pad cycle cleanly)', voidDocNoPh: 'Doc No. or range (e.g. 2418-2450)', voidReasonPh: 'Reason (e.g. Void / Lost Pad)', pdfMissingBoxLbl: 'Skipped / Pending Docs:', reorderedTag: 'Auto-ordered', qrPermErr: 'Camera permission denied — allow camera in browser settings or type code below', qrNoDetErr: 'Auto QR detection unavailable in this browser — type or pick slot code below', errAdjDisabled: 'Stock adjustments are locked — Admin must enable them in Control & Audit', adjLockHead: 'Stock Adjustment Lock', adjLockOnTxt: 'UNLOCKED — Adjustments enabled', adjLockOffTxt: 'LOCKED — Stock protected from edits', adjLockOpenBtn: 'Enable Adjustments', adjLockCloseBtn: 'Lock Adjustments', auditAdjOpenTitle: 'Stock Adjustments Enabled', auditAdjCloseTitle: 'Stock Adjustments Locked', auditAdjDirectTitle: 'Direct Stock Adjustment', adjReasonPh: 'Adjustment reason (required)', tkSecMode: '1. Count Mode', tkSecOpen: '2. Open Documents', tkSecInfo: '3. Document Details', tkSecItems: '4. Items in Document', tDocCountMode: 'Document Count', pdfContLbl: 'Cont.', catMisplacedHead: (n) => `Misplaced Category Items (${n})`, catFixAllBtn: 'Fix All', catFixedToast: (n) => `Moved ${n} item(s) to their proper category`, slotLegMine: 'This Item', slotLegSel: 'Selected', slotLegEmpty: 'Empty', slotLegOther: 'Other Item', slotPickCountBadge: (n) => `${n} bins`, slotSplitHead: 'Selected Rack Slots', slotSplitHint: 'Tap 1 slot for exact pick, or 2+ slots to split quantity', slotSplitMismatch: (a, b) => `Split total (${a}) must equal line qty (${b})`, slotOutUnassignedHint: 'Item has no map location yet — tap the slot you took it from', slotTapMapBtn: 'Map'
+        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch', outCopyBtn: 'Copy', outShareTitle: 'Outgoing Report', slotPromptInTitle: 'Select Rack Slot (Receive)', slotPromptOutTitle: 'Issue from Which Slot?', slotPromptSkip: 'Skip & Post', slotPromptConfirm: 'Post Now', slotOptLbl: 'Rack Slot (Optional)', slotNoneOpt: 'No specific slot', catMoveBtn: 'Move', catMoveTitle: 'Move Items to Category', catMoveAllBtn: 'Move All', errTooManyItems: 'Maximum 250 items per document', mSeqTab: 'Sequence', seqPadBadge: (p) => `Active Pad #${p}`, seqMissingHead: 'Skipped / Pending Documents', seqNoMissing: 'No skipped documents in active pad', seqOooHead: 'Out-of-Order Documents', seqNoOoo: 'All documents are in exact order', seqFixOrderBtn: 'Fix Order & Balances', seqFixedToast: (n) => `Reordered ${n} document(s) cleanly`, seqStartPadHead: 'Close Lost/Finished Pad & Start New Pad', seqCloseRangePh: 'Remaining leaves to close (e.g. 2418-2450, optional)', seqCloseReasonPh: 'Reason (e.g. Lost Pad / Damaged Pad)', seqStartPadBtn: 'Start New Pad', seqStartedPadToast: (p) => `Started new pad cycle #${p}`, seqVoidsHead: 'Voided / Lost Pads (Revive)', seqReviveBtn: 'Revive', seqReviveTitle: 'Revive Voided Pad / Leaf', seqReviveWholeBtn: 'Revive Full Range', seqReviveLeafLbl: 'Or enter 1 recovered leaf number (e.g. 2419)', seqReviveLeafBtn: 'Revive 1 Leaf', seqRevivedToast: (lbl) => `Document ${lbl} revived and ready to use`, seqAuditReviveTitle: 'Voided Pad Revived', seqAuditNewPadTitle: 'New Pad Cycle Started', seqJumpStaffNote: 'If another colleague is still loading the skipped numbers, leave the box unchecked and confirm — the system will auto-order them when posted.', dupNewPadChk: 'This is a NEW pad (start new pad cycle cleanly)', voidDocNoPh: 'Doc No. or range (e.g. 2418-2450)', voidReasonPh: 'Reason (e.g. Void / Lost Pad)', pdfMissingBoxLbl: 'Skipped / Pending Docs:', reorderedTag: 'Auto-ordered', qrPermErr: 'Camera permission denied — allow camera in browser settings or type code below', qrNoDetErr: 'Auto QR detection unavailable in this browser — type or pick slot code below', errAdjDisabled: 'Stock adjustments are locked — Admin must enable them in Control & Audit', adjLockHead: 'Stock Adjustment Lock', adjLockOnTxt: 'UNLOCKED — Adjustments enabled', adjLockOffTxt: 'LOCKED — Stock protected from edits', adjLockOpenBtn: 'Enable Adjustments', adjLockCloseBtn: 'Lock Adjustments', auditAdjOpenTitle: 'Stock Adjustments Enabled', auditAdjCloseTitle: 'Stock Adjustments Locked', auditAdjDirectTitle: 'Direct Stock Adjustment', adjReasonPh: 'Adjustment reason (required)', tkSecMode: '1. Count Mode', tkSecOpen: '2. Open Documents', tkSecInfo: '3. Document Details', tkSecItems: '4. Items in Document', tDocCountMode: 'Document Count', pdfContLbl: 'Cont.', catMisplacedHead: (n) => `Misplaced Category Items (${n})`, catFixAllBtn: 'Fix All', catFixedToast: (n) => `Moved ${n} item(s) to their proper category`, slotLegMine: 'This Item', slotLegSel: 'Selected', slotLegEmpty: 'Empty', slotLegOther: 'Other Item', slotPickCountBadge: (n) => `${n} bins`, slotSplitHead: 'Selected Rack Slots', slotSplitHint: 'Tap 1 slot for exact pick, or 2+ slots to split quantity', slotSplitMismatch: (a, b) => `Split total (${a}) must equal line qty (${b})`, slotOutUnassignedHint: 'Item has no map location yet — tap the slot you took it from', slotTapMapBtn: 'Map', slotFillRemBtn: (n) => `Fill ${n}`, weightUnitLbl: 'Weight Display Unit', wuQtl: 'Quintal (Default)', wuKg: 'kg', wuTon: 'Ton', cfgWeightHead: 'Weight & Labor Pay Settings', cfgLaborRateLbl: 'Default Labor Rate (ETB / Quintal)', laborPayTitle: 'Loader Pay Calculator', laborPayBtn: 'Labor Pay', laborRateLbl: 'Rate per Quintal (ETB)', laborWorkersLbl: 'Number of Workers', laborTotalBirr: 'Total Pay', laborPerWorker: 'Per Worker', laborBirr: 'ETB', laborCopyBtn: 'Copy Pay Sheet', laborPrivacyNote: 'Internal calculation only — never auto-sent to customer or group', laborWeightLbl: 'Total Weight', shHideColBtn: 'Hide', shHiddenColsBtn: (n) => `Hidden (${n})`, shColsManageHead: 'Visible Columns (Tap to Hide / Show)', shShowAllColsBtn: 'Show All Columns', shHiddenAdjNote: (v) => `* Hidden adjustment net: ${v > 0 ? '+' : ''}${v.toLocaleString()}`, mHealthTab: 'Health', healthTitle: 'Accounting Health Audit', healthCheckBtn: 'Re-Scan Now', healthRepairBtn: 'Auto-Repair (Admin)', healthOkTitle: '100% Healthy — 0 Discrepancies', healthOkSub: (it, lg) => `${it.toLocaleString()} items & ${lg.toLocaleString()} ledger rows verified`, healthWarnTitle: 'Discrepancies Detected — Repair Recommended', healthBalDrift: 'Stock Balance vs Ledger Drift', healthChainDrift: 'Opening/Closing Chain Continuity', healthVoidDrift: 'Unmarked Voided Rows', healthBinDrift: 'Bin Allocation Integrity', healthNegStock: 'Negative Stock Items', healthOrphan: 'Orphan Ledger Rows', healthRepairedToast: (n) => `Reconciled ${n} item chain(s)`, auditHealthRepairTitle: 'Accounting Health Auto-Repair', adjBalChangedTitle: 'Stock Changed Since Count', adjBalChangedMsg: (nm, oldB, curB, df, nwB) => `"${nm}" was ${oldB} at count, now ${curB}. Applying variance (${df > 0 ? '+' : ''}${df}) sets balance to ${nwB}. Approve?`, errStorageFull: 'Device storage is full — sync pending data once online'
       }
     };
 
@@ -1728,8 +1737,8 @@
       };
     };
     let sheetCfgs = savedSheetsV23 ? {
-      stock: { ...DEFAULT_SHEET_STOCK, ...(savedSheetsV23.stock || {}), colPx: { ...DEFAULT_SHEET_STOCK.colPx, ...(savedSheetsV23.stock?.colPx || {}) }, colStyles: { ...(savedSheetsV23.stock?.colStyles || {}) } },
-      daily: { ...DEFAULT_SHEET_DAILY, ...(savedSheetsV23.daily || {}), showRecorder: savedSheetsV23.daily?.showRecorder !== undefined ? Boolean(savedSheetsV23.daily.showRecorder) : true, colPx: { ...DEFAULT_SHEET_DAILY.colPx, ...(savedSheetsV23.daily?.colPx || {}) }, colStyles: { ...(savedSheetsV23.daily?.colStyles || {}) } },
+      stock: { ...DEFAULT_SHEET_STOCK, ...(savedSheetsV23.stock || {}), colPx: { ...DEFAULT_SHEET_STOCK.colPx, ...(savedSheetsV23.stock?.colPx || {}) }, colStyles: { ...(savedSheetsV23.stock?.colStyles || {}) }, hiddenCols: Array.isArray(savedSheetsV23.stock?.hiddenCols) ? savedSheetsV23.stock.hiddenCols.slice() : [] },
+      daily: { ...DEFAULT_SHEET_DAILY, ...(savedSheetsV23.daily || {}), showRecorder: savedSheetsV23.daily?.showRecorder !== undefined ? Boolean(savedSheetsV23.daily.showRecorder) : true, colPx: { ...DEFAULT_SHEET_DAILY.colPx, ...(savedSheetsV23.daily?.colPx || {}) }, colStyles: { ...(savedSheetsV23.daily?.colStyles || {}) }, hiddenCols: Array.isArray(savedSheetsV23.daily?.hiddenCols) ? savedSheetsV23.daily.hiddenCols.slice() : [] },
     } : {
       stock: migratePrev(DEFAULT_SHEET_STOCK, prevSheets?.stock),
       daily: migratePrev(DEFAULT_SHEET_DAILY, prevSheets?.daily),
@@ -1836,7 +1845,26 @@
     }
     function vib(p = 18) { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} }
     function loadJson(k, def) { try { const r = localStorage.getItem(k); if (r === null || r === '') return def; const v = JSON.parse(r); return v === null || v === undefined ? def : v; } catch { return def; } }
-    function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    function saveJson(k, v) {
+      const str = JSON.stringify(v);
+      try { localStorage.setItem(k, str); return true; }
+      catch {
+        // Evict expendable warehouse caches first so critical offline queue / drafts never get lost
+        try {
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const lk = localStorage.key(i);
+            if (lk && lk !== k && (lk.startsWith(WH_CACHE_PREFIX) || lk.startsWith('erp_wh_cache_'))) {
+              localStorage.removeItem(lk);
+            }
+          }
+          localStorage.setItem(k, str);
+          return true;
+        } catch {
+          if (k === QUEUE_KEY && typeof showToast === 'function') showToast(t('errStorageFull'), 'err');
+          return false;
+        }
+      }
+    }
     function roleLabel(r) { return r === 'SUPER_ADMIN' ? t('roleSuper') : (r === 'ORG_ADMIN' ? t('roleOrgAdm') : t('roleStaff')); }
     function docNumInt(v) {
       const s = String(v || '').trim();
@@ -1881,7 +1909,7 @@
       }
     }
 
-    const STD_SHEET_LEN_SET = new Set([2, 2.44, 2.5, 3, 6]);
+    const STD_SHEET_LEN_SET = new Set([2, 2.4, 2.44, 2.5, 3, 6]);
     const EXACT_SHEET_W_SET = new Set([1, 1.2, 1.22, 1.23, 1.25, 1.5, 2]);
 
     function fmtCleanNum(v) {
@@ -2902,9 +2930,13 @@
       if (!myJobs.length) return;
       isSyncingQueue = true;
       let synced = 0;
+      const blockedWhs = new Set();
       try {
         for (const job of myJobs) {
           if (!session?.token) break;
+          const jWh = job.params?.p_warehouse_id || '';
+          // Strict FIFO per warehouse: never jump over a failed earlier document in the same branch!
+          if (!onlyJobId && jWh && blockedWhs.has(jWh)) continue;
           try {
             const rpcArgs = { ...job.params, p_token: session.token };
             if (onlyJobId && overrideSecret) rpcArgs.p_admin_override_pin = overrideSecret;
@@ -2912,16 +2944,18 @@
             if (r && r.success) {
               synced++;
               saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== job.id));
-              if (job.params.p_doc_type === 'IN' && r.document_id && !r.idempotent_replay) {
-                callBot({ action: 'send_grn', warehouse_id: job.params.p_warehouse_id, document_id: r.document_id, grn_opts: { include_time: Boolean(formCfg.grnShowTime), include_slot: Boolean(formCfg.grnShowSlot), include_weight: Boolean(formCfg.grnShowWeight) } }).catch(() => {});
+              if (job.params.p_doc_type === 'IN' && r.document_id && !r.idempotent_replay && (jWh !== currentWhId || hasPerm('send_grn'))) {
+                callBot({ action: 'send_grn', warehouse_id: jWh, document_id: r.document_id, grn_opts: { include_time: Boolean(formCfg.grnShowTime), include_slot: Boolean(formCfg.grnShowSlot), include_weight: Boolean(formCfg.grnShowWeight), weight_unit: formCfg.weightUnit || 'QTL' } }).catch(() => {});
               }
             } else {
+              if (jWh) blockedWhs.add(jWh);
               const isDup = Boolean(r?.duplicate_blocked);
               const errMsg = isDup ? (overrideSecret ? t('authVerifyWrong') : t('dupTitle')) : mapRpcError(r?.error || 'FAILED');
               saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: errMsg, is_duplicate: isDup, existing_doc: r?.existing_doc || null } : x));
             }
           } catch (e) {
             if (String(e?.message).includes('UNAUTHORIZED') || !session?.token) break;
+            if (jWh) blockedWhs.add(jWh);
             const friendlyErr = isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message);
             saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: friendlyErr } : x));
           }
@@ -3880,8 +3914,8 @@
             return `<div class="mm-pick-row">
               <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📍 ${esc(getRackLabelForSlot(p.slot_code))}${availTag}</span>
               <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-                ${mmState.picks.length > 1
-                  ? `<input type="number" class="mm-pick-qty" min="1" max="${mmState.totalQty}" inputmode="numeric" value="${p.qty}" oninput="updateMiniMapSplitQty(${idx},this.value)">`
+                ${(mmState.picks.length > 1 || p.qty !== mmState.totalQty)
+                  ? `${(mmState.picks.length === 1 && p.qty < mmState.totalQty) ? `<button type="button" class="pdf-pill" style="height:26px;padding:0 7px;border-color:var(--emerald);color:var(--emerald-ink);font-size:10px;" onclick="fillMiniMapSingleSlot()">${esc(t('slotFillRemBtn')(mmState.totalQty.toLocaleString()))}</button>` : ''}<input type="number" class="mm-pick-qty" min="1" max="${mmState.totalQty}" inputmode="numeric" value="${p.qty}" oninput="updateMiniMapSplitQty(${idx},this.value)">`
                   : `<span style="font-family:ui-monospace,monospace;color:${qtyClr};">${qtySign}${p.qty.toLocaleString()}</span>`}
                 <button type="button" class="b-del" style="width:22px;height:22px;" onclick="toggleMiniMapSlot('${escJs(p.slot_code)}')">${ico('close', 'ic-xs')}</button>
               </div>
@@ -3968,6 +4002,13 @@
       if (card) card.style.borderColor = ok ? 'var(--emerald)' : 'var(--amber)';
     }
 
+    function fillMiniMapSingleSlot() {
+      if (!mmState || mmState.picks.length !== 1) return;
+      vib(15);
+      mmState.picks[0].qty = mmState.totalQty;
+      renderMiniMapPickerModal();
+    }
+
     function clearMiniMapSlots() {
       if (!mmState) { closeMainModal(); return; }
       const curBasket = getBasket();
@@ -4011,31 +4052,7 @@
       closeMainModal();
       renderBasket();
 
-      // If assigning a brand-new location during OUT mode for an unassigned item, also persist it to the map safely (never double-counting!)
-      if (st.mode === 'OUT' && !st.hadExistingSlots && cleanPicks.length > 0 && hasPerm('can_map')) {
-        const it = (whData.items || []).find((x) => x.id === row.item_id);
-        if (it) {
-          const isSingle = cleanPicks.length === 1;
-          const totalStock = Math.max(0, Number(it.stock || 0));
-          cleanPicks.forEach((pk) => {
-            const assignQty = isSingle ? totalStock : Math.min(totalStock, pk.qty);
-            if (!Array.isArray(it.slots)) it.slots = [];
-            if (!it.slots.includes(pk.slot_code)) it.slots = [...it.slots, pk.slot_code].sort();
-            if (!Array.isArray(it.slot_details)) it.slot_details = [];
-            if (!it.slot_details.some((d) => d.slot_code === pk.slot_code)) {
-              it.slot_details.push({ slot_code: pk.slot_code, qty: assignQty });
-            }
-            if (navigator.onLine && session?.token && currentWhId) {
-              callRpc('rpc_manage_bin_slots', {
-                p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ASSIGN',
-                p_slots: [pk.slot_code], p_item_id: it.id, p_append_mode: true,
-                p_qty: assignQty,
-              }).then((r) => { if (r?.success) loadWarehouseData(currentWhId); }).catch(() => {});
-            }
-          });
-          renderTiles();
-        }
-      }
+      // Unassigned OUT item slots are persisted atomically with exact post-OUT balance inside rpc_post_document (zero network race!)
     }
 
     function getAllRackSlotEntries() {
@@ -4251,6 +4268,10 @@
           if (v > 0 && Array.isArray(curBasket[curIdx].slot_picks) && curBasket[curIdx].slot_picks.length) {
             curBasket[curIdx].slot_picks = rescaleLocalSlotPicks(curBasket[curIdx].slot_picks, v);
             syncRowSlotSummary(curBasket[curIdx]);
+            if (slotBtnEl) {
+              const pLen = curBasket[curIdx].slot_picks.length;
+              slotBtnEl.innerHTML = `${ico('pin', 'ic-xs')}<span>${esc(pLen > 1 ? `${t('slotPickCountBadge')(pLen)} ✓` : `${curBasket[curIdx].slot_code} ✓`)}</span>`;
+            }
           }
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
           const uKg = itO ? getItemUnitWeightKg(itO) : 0;
@@ -4268,6 +4289,10 @@
           if (Array.isArray(curBasket[curIdx].slot_picks) && curBasket[curIdx].slot_picks.length) {
             curBasket[curIdx].slot_picks = rescaleLocalSlotPicks(curBasket[curIdx].slot_picks, curBasket[curIdx].qty);
             syncRowSlotSummary(curBasket[curIdx]);
+            if (slotBtnEl) {
+              const pLen = curBasket[curIdx].slot_picks.length;
+              slotBtnEl.innerHTML = `${ico('pin', 'ic-xs')}<span>${esc(pLen > 1 ? `${t('slotPickCountBadge')(pLen)} ✓` : `${curBasket[curIdx].slot_code} ✓`)}</span>`;
+            }
           }
           e.target.value = String(curBasket[curIdx].qty);
           const itO = (whData.items || []).find((x) => x.id === curBasket[curIdx].item_id);
@@ -4295,8 +4320,10 @@
         const uw = it ? getItemUnitWeightKg(it) : 0;
         if (uw > 0) totKg += uw * Math.max(0, Number(b.qty || 0));
       });
-      const wtPart = totKg > 0 ? ` · ${formatWeightShort(totKg)}` : '';
-      document.getElementById('lblDockTot').textContent = t('dockTot')(curBasket.length, tot.toLocaleString()) + wtPart;
+      const wtBtnHtml = totKg > 0
+        ? ` <button type="button" class="dock-wt-btn" onclick="openBasketLaborPayModal()">${esc(formatWeightShort(totKg))}</button>`
+        : '';
+      document.getElementById('lblDockTot').innerHTML = `<span>${esc(t('dockTot')(curBasket.length, tot.toLocaleString()))}</span>${wtBtnHtml}`;
       document.getElementById('btnSendToTally').innerHTML = `${ico('tally', 'ic-xs')}<span>${esc(t('btnToTally'))}</span>`;
       const btn = document.getElementById('btnCommitDoc');
       btn.className = 'dock-btn ' + (entryMode === 'OUT' ? 'out' : 'in');
@@ -4649,6 +4676,7 @@
           include_time: Boolean(formCfg.grnShowTime),
           include_slot: Boolean(formCfg.grnShowSlot),
           include_weight: Boolean(formCfg.grnShowWeight),
+          weight_unit: formCfg.weightUnit || 'QTL',
         };
         if (docType === 'IN' && res.document_id && !res.idempotent_replay && hasPerm('send_grn')) {
           const grnWh = currentWhId;
@@ -6466,7 +6494,7 @@
     function cloneSheetCfg(cfg) {
       const cs = {};
       Object.entries(cfg.colStyles || {}).forEach(([k, v]) => { cs[k] = { ...v }; });
-      return { ...cfg, colPx: { ...(cfg.colPx || {}) }, colStyles: cs };
+      return { ...cfg, colPx: { ...(cfg.colPx || {}) }, colStyles: cs, hiddenCols: Array.isArray(cfg.hiddenCols) ? cfg.hiddenCols.slice() : [] };
     }
 
     function setSheetLoading(on) {
@@ -6632,7 +6660,7 @@
         if (!dailyLoadAll) {
           rpcParams.p_start = new Date(Date.now() + serverClockOffsetMs - 30 * 86400000).toISOString();
         }
-        const res = await callRpc('rpc_get_daily_ledger', rpcParams);
+        const res = await callRpc('rpc_get_daily_ledger', rpcParams, dailyLoadAll ? 45000 : 18000);
         if (mySeq !== dailyLoadSeq || myWh !== currentWhId) return;
         if (res.success) {
           dailyRows = res.rows || [];
@@ -6709,28 +6737,126 @@
       return colKey === 'item' || colKey === 'party' || colKey === 'rec';
     }
 
+    function isSheetColHidden(cfg, k, isDaily) {
+      const h = Array.isArray(cfg?.hiddenCols) ? cfg.hiddenCols : [];
+      if (k === 'item') return false;
+      if (h.includes(k)) return true;
+      if (k === 'open' && !cfg.showOpening) return true;
+      if (isDaily) {
+        if (k === 'party' && !cfg.showParty) return true;
+        if (k === 'ref' && !cfg.showRef) return true;
+        if (k === 'date' && !cfg.showDate) return true;
+        if (k === 'rec' && cfg.showRecorder === false) return true;
+      } else {
+        if (k === 'adj' && cfg.adjColMode === 'HIDE') return true;
+      }
+      return false;
+    }
+
+    function getAllSheetColDefs(isDaily) {
+      if (isDaily) {
+        const dm = t('dPdfMap');
+        return [
+          { k: 'doc', lbl: dm.doc }, { k: 'item', lbl: dm.item }, { k: 'open', lbl: dm.open },
+          { k: 'inq', lbl: dm.inq }, { k: 'outq', lbl: dm.outq }, { k: 'bal', lbl: dm.bal },
+          { k: 'party', lbl: dm.party }, { k: 'ref', lbl: dm.ref }, { k: 'date', lbl: dm.date }, { k: 'rec', lbl: dm.rec },
+        ];
+      }
+      const sm = t('sPdfMap');
+      return [
+        { k: 'item', lbl: sm.item }, { k: 'open', lbl: sm.open }, { k: 'inq', lbl: sm.inq },
+        { k: 'outq', lbl: sm.outq }, { k: 'adj', lbl: sm.adj }, { k: 'bal', lbl: sm.bal },
+      ];
+    }
+
+    function countHiddenSheetCols(cfg, isDaily) {
+      return getAllSheetColDefs(isDaily).filter((c) => c.k !== 'item' && isSheetColHidden(cfg, c.k, isDaily)).length;
+    }
+
+    function toggleSheetColVisibility(colKey) {
+      if (!colKey || colKey === 'item') return;
+      vib(15); pushSheetUndo();
+      const isDaily = sheetTab === 'DAILY';
+      const cfg = getActiveSheetCfg();
+      if (!Array.isArray(cfg.hiddenCols)) cfg.hiddenCols = [];
+      const nowHidden = isSheetColHidden(cfg, colKey, isDaily);
+      if (nowHidden) {
+        cfg.hiddenCols = cfg.hiddenCols.filter((x) => x !== colKey);
+        if (colKey === 'open') cfg.showOpening = true;
+        if (isDaily) {
+          if (colKey === 'party') cfg.showParty = true;
+          if (colKey === 'ref') cfg.showRef = true;
+          if (colKey === 'date') cfg.showDate = true;
+          if (colKey === 'rec') cfg.showRecorder = true;
+        } else if (colKey === 'adj') {
+          cfg.adjColMode = 'AUTO';
+        }
+      } else {
+        if (!cfg.hiddenCols.includes(colKey)) cfg.hiddenCols.push(colKey);
+        if (colKey === 'open') cfg.showOpening = false;
+        if (isDaily) {
+          if (colKey === 'party') cfg.showParty = false;
+          if (colKey === 'ref') cfg.showRef = false;
+          if (colKey === 'date') cfg.showDate = false;
+          if (colKey === 'rec') cfg.showRecorder = false;
+        } else if (colKey === 'adj') {
+          cfg.adjColMode = 'HIDE';
+        }
+        if (selectedColKey === colKey) selectedColKey = null;
+      }
+      saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
+      if (activeFmtSub) renderSheetFmtPanel();
+    }
+
+    function hideSelectedSheetCol() {
+      if (!selectedColKey || selectedColKey === 'item') return;
+      if (!isSheetColHidden(getActiveSheetCfg(), selectedColKey, sheetTab === 'DAILY')) {
+        toggleSheetColVisibility(selectedColKey);
+      }
+    }
+
+    function showAllSheetCols() {
+      vib(16); pushSheetUndo();
+      const isDaily = sheetTab === 'DAILY';
+      const cfg = getActiveSheetCfg();
+      cfg.hiddenCols = [];
+      cfg.showOpening = true;
+      if (isDaily) {
+        cfg.showParty = true; cfg.showRef = true; cfg.showDate = true; cfg.showRecorder = true;
+      } else {
+        cfg.adjColMode = 'AUTO';
+      }
+      saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
+      if (activeFmtSub) renderSheetFmtPanel();
+    }
+
     function getActiveDailyCols(cfg, includeAct = false) {
       const dm = t('dPdfMap');
-      const cols = [{ k: 'doc', lbl: dm.doc }, { k: 'item', lbl: dm.item }];
-      if (cfg.showOpening) cols.push({ k: 'open', lbl: dm.open });
-      cols.push({ k: 'inq', lbl: dm.inq }, { k: 'outq', lbl: dm.outq }, { k: 'bal', lbl: dm.bal });
-      if (cfg.showParty) cols.push({ k: 'party', lbl: dm.party });
-      if (cfg.showRef) cols.push({ k: 'ref', lbl: dm.ref });
-      if (cfg.showDate) cols.push({ k: 'date', lbl: dm.date });
-      if (cfg.showRecorder !== false) cols.push({ k: 'rec', lbl: dm.rec });
+      const cols = [];
+      if (!isSheetColHidden(cfg, 'doc', true)) cols.push({ k: 'doc', lbl: dm.doc });
+      cols.push({ k: 'item', lbl: dm.item });
+      if (!isSheetColHidden(cfg, 'open', true)) cols.push({ k: 'open', lbl: dm.open });
+      if (!isSheetColHidden(cfg, 'inq', true)) cols.push({ k: 'inq', lbl: dm.inq });
+      if (!isSheetColHidden(cfg, 'outq', true)) cols.push({ k: 'outq', lbl: dm.outq });
+      if (!isSheetColHidden(cfg, 'bal', true)) cols.push({ k: 'bal', lbl: dm.bal });
+      if (!isSheetColHidden(cfg, 'party', true)) cols.push({ k: 'party', lbl: dm.party });
+      if (!isSheetColHidden(cfg, 'ref', true)) cols.push({ k: 'ref', lbl: dm.ref });
+      if (!isSheetColHidden(cfg, 'date', true)) cols.push({ k: 'date', lbl: dm.date });
+      if (!isSheetColHidden(cfg, 'rec', true)) cols.push({ k: 'rec', lbl: dm.rec });
       if (includeAct) cols.push({ k: 'act', lbl: '' });
       return cols;
     }
 
     function getActiveStockCols(cfg, list, includeAct = false) {
       const hasAdjData = (list || []).some((r) => Number(r.adj_net_qty || 0) !== 0);
-      const showAdjCol = cfg.adjColMode === 'SHOW' || (cfg.adjColMode !== 'HIDE' && hasAdjData);
+      const showAdjCol = !isSheetColHidden(cfg, 'adj', false) && (cfg.adjColMode === 'SHOW' || (cfg.adjColMode !== 'HIDE' && hasAdjData));
       const sm = t('sPdfMap');
       const cols = [{ k: 'item', lbl: sm.item }];
-      if (cfg.showOpening) cols.push({ k: 'open', lbl: sm.open });
-      cols.push({ k: 'inq', lbl: sm.inq }, { k: 'outq', lbl: sm.outq });
+      if (!isSheetColHidden(cfg, 'open', false)) cols.push({ k: 'open', lbl: sm.open });
+      if (!isSheetColHidden(cfg, 'inq', false)) cols.push({ k: 'inq', lbl: sm.inq });
+      if (!isSheetColHidden(cfg, 'outq', false)) cols.push({ k: 'outq', lbl: sm.outq });
       if (showAdjCol) cols.push({ k: 'adj', lbl: sm.adj });
-      cols.push({ k: 'bal', lbl: sm.bal });
+      if (!isSheetColHidden(cfg, 'bal', false)) cols.push({ k: 'bal', lbl: sm.bal });
       if (includeAct) cols.push({ k: 'act', lbl: '' });
       return cols;
     }
@@ -6870,7 +6996,7 @@
           if (!q && lastDoc && lastDoc !== docKey) bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">${rn++}</td><td colspan="${cols.length}"></td></tr>`);
           const same = (!q && lastDoc === docKey); lastDoc = docKey;
           const isVoid = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
-          if (isVoid) vCnt++; else { inT += Number(r.qty_in || 0); outT += Number(r.qty_out || 0); }
+          if (isVoid) vCnt++; else if (r.doc_type === 'IN') inT += Number(r.qty_in || 0); else if (r.doc_type === 'OUT') outT += Number(r.qty_out || 0);
 
           const selKey = String(r.ledger_id || r.document_id);
           const isSel = pdfSelectType === 'daily' && Boolean(selectedPdfIds[selKey]);
@@ -7066,6 +7192,17 @@
       vib(12); pushSheetUndo();
       const cfg = getActiveSheetCfg();
       cfg[key] = val;
+      if (!Array.isArray(cfg.hiddenCols)) cfg.hiddenCols = [];
+      const syncFlagCol = (k, visible) => {
+        if (visible) cfg.hiddenCols = cfg.hiddenCols.filter((x) => x !== k);
+        else { if (!cfg.hiddenCols.includes(k)) cfg.hiddenCols.push(k); if (selectedColKey === k) selectedColKey = null; }
+      };
+      if (key === 'showOpening') syncFlagCol('open', Boolean(val));
+      if (key === 'showParty') syncFlagCol('party', Boolean(val));
+      if (key === 'showRef') syncFlagCol('ref', Boolean(val));
+      if (key === 'showDate') syncFlagCol('date', Boolean(val));
+      if (key === 'showRecorder') syncFlagCol('rec', Boolean(val));
+      if (key === 'adjColMode') syncFlagCol('adj', val !== 'HIDE');
       if (key === 'stylePreset') { cfg.headerBg = ''; cfg.catBg = ''; }
       saveSheetCfgs(); renderSheet(); renderSheetFmtBar();
       if (rerenderSub && activeFmtSub) renderSheetFmtPanel();
@@ -7204,6 +7341,8 @@
         <button type="button" class="gs-btn" onclick="cycleSheetAlign()">${ico(alIc, 'ic-sm')}</button>
         <button type="button" class="gs-btn ${cfg.wrap?'on':''}" onclick="updateSheetProp('wrap',!getActiveSheetCfg().wrap)">${ico('wrap', 'ic-sm')}</button>
         <button type="button" class="gs-btn ${activeFmtSub==='color'?'on':''}" onclick="toggleSheetFmtSub('color')">${ico('palette', 'ic-sm')}</button>
+        ${selectedColKey && selectedColKey !== 'item' ? `<button type="button" class="gs-btn" style="border-color:var(--rose);color:var(--rose-ink);font-size:11px;" onclick="hideSelectedSheetCol()">${ico('eyeOff', 'ic-xs')}<span>${esc(t('shHideColBtn'))}</span></button>` : ''}
+        ${(() => { const hc = countHiddenSheetCols(cfg, sheetTab === 'DAILY'); return hc > 0 ? `<button type="button" class="gs-btn ${activeFmtSub==='cols'?'on':''}" style="border-color:var(--amber);color:var(--amber-ink);font-size:10.5px;" onclick="toggleSheetFmtSub('cols')">${ico('eye', 'ic-xs')}<span>${esc(t('shHiddenColsBtn')(hc))}</span></button>` : ''; })()}
         <button type="button" class="gs-btn ${activeFmtSub==='page'?'on':''}" onclick="toggleSheetFmtSub('page')">${ico('form', 'ic-sm')}</button>
         <button type="button" class="gs-btn" style="background:var(--seg-in-bg);border-color:var(--emerald);color:var(--emerald-ink);" onclick="${expFn}">${ico('send', 'ic-xs')}<span>${esc(t('fmtExport'))}</span></button>`;
     }
@@ -7291,7 +7430,28 @@
         return;
       }
 
+      const allColDefs = getAllSheetColDefs(isDaily).filter((c) => c.k !== 'item');
+      const colsToggleCard = `
+        <div style="display:flex;flex-direction:column;gap:5px;padding:7px 8px;background:var(--surface-deep);border:1px solid var(--border-strong);border-radius:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="lbl-sm" style="color:var(--teal);">${esc(t('shColsManageHead'))}</span>
+            ${countHiddenSheetCols(cfg, isDaily) > 0 ? `<button type="button" class="pdf-pill" style="height:24px;font-size:10px;border-color:var(--emerald);color:var(--emerald-ink);" onclick="showAllSheetCols()">${esc(t('shShowAllColsBtn'))}</button>` : ''}
+          </div>
+          <div class="col-vis-grid">
+            ${allColDefs.map((c) => {
+              const hidden = isSheetColHidden(cfg, c.k, isDaily);
+              return `<button type="button" class="col-vis-pill ${hidden ? 'off' : ''}" onclick="toggleSheetColVisibility('${escJs(c.k)}')">${ico(hidden ? 'eyeOff' : 'eye', 'ic-xs')}<span>${esc(c.lbl)}</span></button>`;
+            }).join('')}
+          </div>
+        </div>`;
+
+      if (activeFmtSub === 'cols') {
+        panel.innerHTML = colsToggleCard;
+        return;
+      }
+
       panel.innerHTML = `
+        ${colsToggleCard}
         <span class="lbl-sm">${esc(t('pdfModeLbl'))}</span>
         <select class="sel" onchange="updateSheetProp('mode',this.value)">
           <option value="MOBILE" ${cfg.mode==='MOBILE'?'selected':''}>${esc(t('pdfModeMob'))}</option>
@@ -7744,8 +7904,8 @@
         .filter((r) => !r.is_voided && r.status !== 'VOIDED' && r.doc_type !== 'VOID')
         .slice()
         .reverse();
-      const inTot = moves.reduce((s, r) => s + (String(r.doc_no || '').trim().toUpperCase() === 'OPENING' ? 0 : Number(r.qty_in || 0)), 0);
-      const outTot = moves.reduce((s, r) => s + Number(r.qty_out || 0), 0);
+      const inTot = moves.reduce((s, r) => s + (r.doc_type === 'IN' ? Number(r.qty_in || 0) : 0), 0);
+      const outTot = moves.reduce((s, r) => s + (r.doc_type === 'OUT' ? Number(r.qty_out || 0) : 0), 0);
       const curStock = Number(it.stock || 0);
       const unitKg = getItemUnitWeightKg(it);
       const totKg = unitKg > 0 ? unitKg * curStock : 0;
@@ -8276,7 +8436,8 @@
 
     function csvCell(v) {
       let s = String(v ?? '');
-      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      const isPureNegNum = /^-\d+(?:\.\d+)?$/.test(s);
+      if (/^[=+@\t\r]/.test(s) || (s.startsWith('-') && !isPureNegNum)) s = "'" + s;
       s = s.replace(/"/g, '""');
       return /[",\n\r]/.test(s) ? `"${s}"` : s;
     }
@@ -8291,7 +8452,7 @@
       if (!isStock && !selIds && !todayOnly && !dailyLoadAll && navigator.onLine && session?.token && currentWhId) {
         try {
           showToast(t('busyTxt'));
-          const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId });
+          const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId }, 45000);
           if (fullRes?.success) { dailyRows = fullRes.rows || []; dailyLoadAll = true; }
         } catch {}
       }
@@ -8683,7 +8844,7 @@
     function ensureDocStudioFullDailyPreview() {
       if (docStudioState.isStock || docStudioState.onlyIds || docStudioState.todayOnly || dailyLoadAll || !navigator.onLine || !session?.token || !currentWhId) return;
       const reqWh = currentWhId;
-      callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: reqWh })
+      callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: reqWh }, 45000)
         .then((fullRes) => {
           if (reqWh !== currentWhId || !fullRes?.success) return;
           dailyRows = fullRes.rows || [];
@@ -8889,8 +9050,8 @@
         const makeItemTr = (r) => {
           const opV = Number(r.opening_qty || 0), inV = Number(r.in_qty || 0), outV = Number(r.out_qty || 0), adjV = Number(r.adj_net_qty || 0), clV = Number(r.closing_qty || 0);
           totalItems++; opT += opV; inT += inV; outT += outV; adjT += adjV; clT += clV;
-          const itObj = (whData.items || []).find((x) => x.id === r.item_id);
-          const rowKg = itObj ? getItemUnitWeightKg(itObj) * Math.max(0, clV) : 0;
+          const itObj = (whData.items || []).find((x) => x.id === r.item_id) || { id: r.item_id, name: r.item_name, category_name: r.category_name };
+          const rowKg = getItemUnitWeightKg(itObj) * Math.max(0, clV);
           if (rowKg > 0) totalWeightKg += rowKg;
 
           const isSem = clV <= 0 || clV <= lowLim;
@@ -8982,7 +9143,10 @@
           if (c.k === 'wt') return `<td style="${baseF}text-align:center;color:${thm.footBalClr};">${totalWeightKg > 0 ? esc(formatWeightShort(totalWeightKg)) : '-'}</td>`;
           return `<td style="${baseF}text-align:center;color:${thm.footBalClr};">${clT.toLocaleString()}</td>`;
         }).join('');
-        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thm.footBg};">${footTds}</tr></tbody></table>`;
+        const hiddenAdjNoteHtml = (!balanceOnly && !cols.some((c) => c.k === 'adj') && adjT !== 0)
+          ? `<div style="margin-top:4px;font-size:9.5px;font-weight:800;color:${thm.footAdjClr};text-align:right;">${esc(t('shHiddenAdjNote')(adjT))}</div>`
+          : '';
+        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thm.footBg};">${footTds}</tr></tbody></table>${hiddenAdjNoteHtml}`;
 
         var sharedColgroup = colgroupHtml;
       } else {
@@ -9054,18 +9218,19 @@
 
           const rowObjs = gLines.map((r, idx) => {
             const isV = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
-            const isIn = !isV && (r.doc_type === 'IN' || Number(r.qty_in || 0) > 0);
             const isAdj = !isV && r.doc_type === 'ADJ';
-            const isZeroOut = !isV && !isIn && (r.is_zero_stock || Number(r.closing_bal) === 0);
+            const isIn = !isV && !isAdj && r.doc_type === 'IN';
+            const isOut = !isV && !isAdj && r.doc_type === 'OUT';
+            const isZeroOut = isOut && (r.is_zero_stock || Number(r.closing_bal) === 0);
             if (!isV) {
-              inT += Number(r.qty_in || 0);
-              outT += Number(r.qty_out || 0);
+              if (isIn) inT += Number(r.qty_in || 0);
+              else if (isOut) outT += Number(r.qty_out || 0);
               activeRowsCnt++;
             }
-            const itObj = !isV ? (whData.items || []).find((x) => x.id === r.item_id) : null;
-            const moveQty = isIn ? Number(r.qty_in || 0) : Number(r.qty_out || 0);
-            const rowKg = itObj ? getItemUnitWeightKg(itObj) * moveQty : 0;
-            if (rowKg > 0) { if (isIn) dailyInKg += rowKg; else dailyOutKg += rowKg; }
+            const itObj = !isV ? ((whData.items || []).find((x) => x.id === r.item_id) || { id: r.item_id, name: r.item_name }) : null;
+            const moveQty = isIn ? Number(r.qty_in || 0) : (isOut ? Number(r.qty_out || 0) : 0);
+            const rowKg = (itObj && moveQty > 0) ? getItemUnitWeightKg(itObj) * moveQty : 0;
+            if (rowKg > 0) { if (isIn) dailyInKg += rowKg; else if (isOut) dailyOutKg += rowKg; }
             const normalTr = buildDailyTr(r, idx > 0, rowKg, isV, isIn, isAdj, isZeroOut, false);
             const contTr = idx > 0 ? buildDailyTr(r, true, rowKg, isV, isIn, isAdj, isZeroOut, true) : normalTr;
             return { normalTr, contTr };
@@ -9083,22 +9248,30 @@
 
         const inIdx = cols.findIndex((c) => c.k === 'inq');
         const outIdx = cols.findIndex((c) => c.k === 'outq');
-        const rightSpan = cols.length - outIdx - 1;
         const totLbl = onlyIds ? t('pdfSelTotLabel') : t('pdfTotLabel');
         const wtBits = [];
         if (includeWeight && dailyInKg > 0) wtBits.push(`+${formatWeightShort(dailyInKg)}`);
         if (includeWeight && dailyOutKg > 0) wtBits.push(`-${formatWeightShort(dailyOutKg)}`);
         const rowsLbl = (onlyIds ? t('pdfSelRowsCount')(activeRowsCnt) : t('pdfRowsCount')(activeRowsCnt)) + (wtBits.length ? ` · ${wtBits.join(' / ')}` : '');
         const fBase = `height:31px;padding:3px 5px;border:${brd};vertical-align:middle;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
-        const rightCellsHtml = rightSpan >= 3
-          ? `<td colspan="${rightSpan - 1}" style="${fBase}text-align:center;color:${thm.footAdjClr};">${esc(rowsLbl)}</td><td style="${fBase}text-align:center;color:${thm.footBalClr};">${dateStr}</td>`
-          : (rightSpan > 0 ? `<td colspan="${rightSpan}" style="${fBase}text-align:center;color:${thm.footBalClr};">${esc(rightSpan === 2 ? `${rowsLbl} · ${dateStr}` : dateStr)}</td>` : '');
-        footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thm.footBg};">
-          <td colspan="${inIdx}" style="${fBase}text-align:center;color:${thm.footClr};">${esc(totLbl)}</td>
-          <td style="${fBase}text-align:center;color:${thm.footInClr};">${inT.toLocaleString()}</td>
-          <td style="${fBase}text-align:center;color:${thm.footOutClr};">${outT.toLocaleString()}</td>
-          ${rightCellsHtml}
-        </tr></tbody></table>`;
+        if (inIdx > 0 && outIdx === inIdx + 1) {
+          const rightSpan = cols.length - outIdx - 1;
+          const rightCellsHtml = rightSpan >= 3
+            ? `<td colspan="${rightSpan - 1}" style="${fBase}text-align:center;color:${thm.footAdjClr};">${esc(rowsLbl)}</td><td style="${fBase}text-align:center;color:${thm.footBalClr};">${dateStr}</td>`
+            : (rightSpan > 0 ? `<td colspan="${rightSpan}" style="${fBase}text-align:center;color:${thm.footBalClr};">${esc(rightSpan === 2 ? `${rowsLbl} · ${dateStr}` : dateStr)}</td>` : '');
+          footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thm.footBg};">
+            <td colspan="${inIdx}" style="${fBase}text-align:center;color:${thm.footClr};">${esc(totLbl)}</td>
+            <td style="${fBase}text-align:center;color:${thm.footInClr};">${inT.toLocaleString()}</td>
+            <td style="${fBase}text-align:center;color:${thm.footOutClr};">${outT.toLocaleString()}</td>
+            ${rightCellsHtml}
+          </tr></tbody></table>`;
+        } else {
+          // Resilient dynamic footer when IN or OUT column is hidden
+          const sumTxt = `${totLbl}: +${inT.toLocaleString()} / -${outT.toLocaleString()} · ${rowsLbl} · ${dateStr}`;
+          footTableHtml = `<table style="width:100%;border-collapse:collapse;font-size:${st.fSize};table-layout:fixed;">${colgroupHtml}<tbody><tr style="background:${thm.footBg};">
+            <td colspan="${cols.length}" style="${fBase}text-align:center;color:${thm.footClr};">${esc(sumTxt)}</td>
+          </tr></tbody></table>`;
+        }
 
         var sharedColgroup = colgroupHtml;
       }
@@ -9388,7 +9561,7 @@
         try {
           if (!isStock && !onlyIds && !todayOnly && !dailyLoadAll && navigator.onLine && session?.token && currentWhId) {
             try {
-              const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId });
+              const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId }, 45000);
               if (fullRes?.success) { dailyRows = fullRes.rows || []; dailyLoadAll = true; }
             } catch {}
           }
@@ -10031,8 +10204,50 @@
           <button type="button" class="seg-btn ${tab === 'RISK' ? 'teal' : ''}" onclick="openAuditHubModal('RISK')">${esc(t('mRiskTab'))}</button>
           <button type="button" class="seg-btn ${tab === 'SEQ' ? 'teal' : ''}" onclick="openAuditHubModal('SEQ')"><span>${esc(t('mSeqTab'))}</span>${missCnt ? `<span class="mode-badge">${missCnt}</span>` : ''}</button>
           <button type="button" class="seg-btn ${tab === 'APPROVALS' ? 'teal' : ''}" onclick="openAuditHubModal('APPROVALS')"><span>${esc(t('mApprovalsTab'))}</span>${pendCnt ? `<span class="mode-badge">${pendCnt}</span>` : ''}</button>
+          <button type="button" class="seg-btn ${tab === 'HEALTH' ? 'teal' : ''}" onclick="openAuditHubModal('HEALTH')">${esc(t('mHealthTab'))}</button>
           ${isOrgAdm ? `<button type="button" class="seg-btn ${tab === 'LOCK' ? 'teal' : ''}" onclick="openAuditHubModal('LOCK')">${ico('lock', 'ic-xs')}</button>` : ''}
         </div>` : '';
+
+      if (tab === 'HEALTH' && isBrAdm) {
+        try {
+          const res = await callRpc('rpc_verify_accounting_health', {
+            p_token: session.token, p_warehouse_id: reqWh, p_auto_repair: false, p_admin_override_secret: null,
+          }, 30000);
+          if (reqWh !== currentWhId || !session) return;
+          if (!res?.success) { showToast(mapRpcError(res?.error), 'err'); return; }
+          const ok = Boolean(res.healthy);
+          const mkRow = (lbl, cnt) => {
+            const bad = Number(cnt || 0) > 0;
+            return `<div class="health-row"><span>${esc(lbl)}</span><span style="font-family:ui-monospace,monospace;font-weight:900;color:${bad ? 'var(--rose)' : 'var(--emerald)'};">${bad ? `⚠️ ${cnt}` : '✅ 0'}</span></div>`;
+          };
+          const balDrifts = Array.isArray(res.balance_drifts) ? res.balance_drifts : [];
+          const binDrifts = Array.isArray(res.bin_drifts) ? res.bin_drifts : [];
+          const driftDetails = (balDrifts.length || binDrifts.length) ? `
+            <div class="sub-card" style="border-color:var(--rose);">
+              ${balDrifts.slice(0, 10).map((d) => `<div class="risk-row"><span>${esc(d.item_name)}</span><span style="font-family:ui-monospace,monospace;color:var(--rose);">${d.stored_bal} ≠ ${d.ledger_bal}</span></div>`).join('')}
+              ${binDrifts.slice(0, 10).map((d) => `<div class="risk-row"><span>📍 ${esc(d.item_name)}</span><span style="font-family:ui-monospace,monospace;color:var(--amber);">${d.bin_sum} / ${d.stock_bal}</span></div>`).join('')}
+            </div>` : '';
+
+          openMainModal(t('mAuditHub'), `
+            ${tabsHtml}
+            <div class="sub-card" style="border-color:${ok ? 'var(--emerald)' : 'var(--rose)'};">
+              <b style="font-size:12.5px;color:${ok ? 'var(--emerald)' : 'var(--rose)'};">${ok ? '✅' : '⚠️'} ${esc(ok ? t('healthOkTitle') : t('healthWarnTitle'))}</b>
+              <span class="lbl-sm">${esc(t('healthOkSub')(Number(res.total_items || 0), Number(res.total_ledger_rows || 0)))}</span>
+            </div>
+            <div class="sub-card">
+              ${mkRow(t('healthBalDrift'), res.balance_drift_count)}
+              ${mkRow(t('healthChainDrift'), res.chain_drift_count)}
+              ${mkRow(t('healthVoidDrift'), res.void_drift_count)}
+              ${mkRow(t('healthBinDrift'), res.bin_drift_count)}
+              ${mkRow(t('healthNegStock'), res.negative_count)}
+              ${mkRow(t('healthOrphan'), res.orphan_ledger_count)}
+            </div>
+            ${driftDetails}`,
+            `<button type="button" class="btn muted" onclick="openAuditHubModal('HEALTH')">${ico('refresh', 'ic-xs')}<span>${esc(t('healthCheckBtn'))}</span></button>
+             <button type="button" class="btn ${ok ? 'muted' : 'teal'}" onclick="verifyRunAccountingRepair()">${ico('shield', 'ic-xs')}<span>${esc(t('healthRepairBtn'))}</span></button>`);
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+        return;
+      }
 
       if (tab === 'SEQ' && isBrAdm) {
         try {
@@ -10147,7 +10362,7 @@
               <div class="sub-card">
                 <b>${esc(a.item_name)} (${a.system_bal} ➔ ${a.counted_qty} | ${a.diff_qty > 0 ? '+' : ''}${a.diff_qty})</b>${a.current_bal !== undefined && Number(a.current_bal) !== Number(a.system_bal) ? `<div style="font-size:10.5px;color:var(--amber);font-weight:900;">⚠️ ${esc(t('tSysBal'))}: ${Number(a.current_bal).toLocaleString()}</div>` : ''}
                 <span class="lbl-sm">${esc(a.requested_by)} — ${esc(a.reason)}</span>
-                <div class="grid-2"><button type="button" class="btn teal" onclick="reviewAdj('${escJs(a.id)}',true,this)">${esc(t('approve'))}</button><button type="button" class="btn danger" onclick="reviewAdj('${escJs(a.id)}',false,this)">${esc(t('reject'))}</button></div>
+                <div class="grid-2"><button type="button" class="btn teal" onclick="confirmReviewAdj('${escJs(a.id)}',true,this,${Number(a.system_bal || 0)},${Number(a.current_bal ?? a.system_bal ?? 0)},${Number(a.diff_qty || 0)},'${escJs(a.item_name || '')}')">${esc(t('approve'))}</button><button type="button" class="btn danger" onclick="reviewAdj('${escJs(a.id)}',false,this)">${esc(t('reject'))}</button></div>
               </div>`).join('') : `<div class="sub-card" style="text-align:center;color:var(--muted);">${esc(t('noItems'))}</div>`}`,
             `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
         } catch (e) {
@@ -10192,6 +10407,38 @@
       openMainModal(t('mAuditHub'), `${tabsHtml}${lowHtml}${zeroHtml}${emptyHtml}`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
          <button type="button" class="btn teal" onclick="sendRiskAuditNow(this)">${ico('send', 'ic-sm')}<span>${esc(t('riskSendNowBtn'))}</span></button>`);
+    }
+
+    function confirmReviewAdj(id, approve, btnEl, sysBal, curBal, diffQty, itemName) {
+      if (approve && Number(curBal) !== Number(sysBal)) {
+        const newBal = Number(curBal) + Number(diffQty);
+        vib(22);
+        openMainModal(t('adjBalChangedTitle'), `
+          <div class="sub-card" style="font-size:12px;font-weight:800;border-color:var(--amber);">
+            <div>${esc(t('adjBalChangedMsg')(itemName, Number(sysBal).toLocaleString(), Number(curBal).toLocaleString(), Number(diffQty), newBal.toLocaleString()))}</div>
+          </div>`,
+          `<button type="button" class="btn muted" onclick="openAuditHubModal('APPROVALS')">${esc(t('cancel'))}</button>
+           <button type="button" class="btn teal" id="btnAdjBalGo">${esc(t('approve'))}</button>`);
+        document.getElementById('btnAdjBalGo').onclick = () => reviewAdj(id, true, document.getElementById('btnAdjBalGo'));
+        return;
+      }
+      reviewAdj(id, approve, btnEl);
+    }
+
+    function verifyRunAccountingRepair() {
+      promptSecurityVerify(true, async (actor) => {
+        try {
+          const res = await callRpc('rpc_verify_accounting_health', {
+            p_token: session.token, p_warehouse_id: currentWhId,
+            p_auto_repair: true, p_admin_override_secret: actor.secret || '',
+          }, 45000);
+          if (!res?.success) { showToast(mapRpcError(res?.error), 'err'); return; }
+          sendAuditLog(t('auditHealthRepairTitle'), whData.warehouse?.name || '', `${res.repaired_items} items · ${res.repaired_bins} bins`, actor.full_name);
+          showToast(t('healthRepairedToast')(Number(res.repaired_items || 0)), 'ok');
+          await loadWarehouseData(currentWhId);
+          openAuditHubModal('HEALTH');
+        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+      });
     }
 
     async function reviewAdj(id, approve, btnEl) {
@@ -10494,10 +10741,160 @@
       renderBasket();
     }
 
-    function formatWeightShort(kg) {
+    function formatWeightShort(kg, forceUnit = null) {
       const n = Number(kg || 0);
-      if (n >= 1000) return `${(n / 1000).toFixed(2)} ${t('mcTon')}`;
-      return `${n.toFixed(1)} ${t('kgUnit')}`;
+      if (!Number.isFinite(n) || n <= 0) return `0 ${t('kgUnit')}`;
+      const unit = forceUnit || formCfg.weightUnit || 'QTL';
+      if (unit === 'KG') return `${Number(n.toFixed(1)).toLocaleString()} ${t('kgUnit')}`;
+      if (unit === 'TON') {
+        if (n >= 1000) return `${Number((n / 1000).toFixed(2)).toLocaleString()} ${t('mcTon')}`;
+        return `${Number(n.toFixed(1)).toLocaleString()} ${t('kgUnit')}`;
+      }
+      // Default: Quintal (ኩንታል) for >= 100 kg, kg below 100 kg
+      if (n >= 100) return `${Number((n / 100).toFixed(2)).toLocaleString()} ${t('mcQuintal')}`;
+      return `${Number(n.toFixed(1)).toLocaleString()} ${t('kgUnit')}`;
+    }
+
+    let laborPayState = { kg: 0, rate: 50, workers: 1, title: '', itemsText: '' };
+
+    function openBasketLaborPayModal() {
+      const curBasket = getBasket();
+      let totKg = 0;
+      const lines = [];
+      curBasket.forEach((b, i) => {
+        const it = (whData.items || []).find((x) => x.id === b.item_id);
+        const uw = it ? getItemUnitWeightKg(it) : 0;
+        const rowKg = uw * Math.max(0, Number(b.qty || 0));
+        if (rowKg > 0) {
+          totKg += rowKg;
+          lines.push(`${i + 1}. ${b.name} (${b.qty}) — ${(rowKg / 100).toFixed(2)} ${t('mcQuintal')}`);
+        }
+      });
+      if (totKg <= 0) return;
+      openLaborPayModal(totKg, `${whData.warehouse?.name || getActiveBrand()} · ${entryMode === 'IN' ? t('modeIn') : t('modeOut')}`, lines.join('\n'));
+    }
+
+    function openMcLaborPayModal(useLoadList = false) {
+      let kg = 0, lines = '';
+      if (useLoadList && mcState.loadList.length) {
+        kg = mcState.loadList.reduce((s, r) => s + Number(r.totalKg || 0), 0);
+        lines = mcState.loadList.map((r, i) => `${i + 1}. ${r.label} × ${r.qty} — ${(r.totalKg / 100).toFixed(2)} ${t('mcQuintal')}`).join('\n');
+      } else {
+        const res = computeMetalCalc();
+        if (!res.ok || res.totalKg <= 0) return;
+        kg = res.totalKg;
+        lines = `${describeMcCurrentLine()} × ${res.qty} — ${(kg / 100).toFixed(2)} ${t('mcQuintal')}`;
+      }
+      openLaborPayModal(kg, t('mcTitle'), lines);
+    }
+
+    function openLaborPayModal(totalKg, titleHint = '', itemsText = '') {
+      vib(16);
+      laborPayState = {
+        kg: Math.max(0, Number(totalKg || 0)),
+        rate: Math.max(1, Number(formCfg.laborRatePerQtl || 50)),
+        workers: Math.max(1, Number(laborPayState.workers || 1)),
+        title: titleHint || t('laborPayTitle'),
+        itemsText: itemsText || '',
+      };
+      renderLaborPayModal();
+    }
+
+    function renderLaborPayModal() {
+      const qtl = laborPayState.kg / 100;
+      const ton = laborPayState.kg / 1000;
+      const rate = Math.max(0, Number(laborPayState.rate || 0));
+      const workers = Math.max(1, Math.floor(Number(laborPayState.workers || 1)));
+      const totalBirr = Math.round(qtl * rate);
+      const perWorker = Math.round(totalBirr / workers);
+      const presets = [50, 60, 70, 80, 100];
+
+      openMainModal(t('laborPayTitle'), `
+        <div class="sub-card" style="border-color:var(--teal);">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;">
+            <span>${esc(t('laborWeightLbl'))}</span>
+            <span style="font-family:ui-monospace,monospace;color:var(--teal);font-size:14px;">${qtl.toFixed(2)} ${esc(t('mcQuintal'))}</span>
+          </div>
+          <div class="lbl-sm" style="display:flex;justify-content:space-between;">
+            <span>${Number(laborPayState.kg.toFixed(1)).toLocaleString()} ${esc(t('kgUnit'))}</span>
+            <span>${ton.toFixed(3)} ${esc(t('mcTon'))}</span>
+          </div>
+        </div>
+        <div class="sub-card">
+          <span class="lbl-sm">${esc(t('laborRateLbl'))}</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${presets.map((r) => `<button type="button" class="labor-rate-chip ${rate === r ? 'on' : ''}" onclick="setLaborPayRate(${r})">${r} ${esc(t('laborBirr'))}</button>`).join('')}
+          </div>
+          <div class="grid-2" style="margin-top:4px;">
+            <div class="calc-fld">
+              <span class="lbl-sm">${esc(t('laborRateLbl'))}</span>
+              <input type="number" id="inpLaborRate" class="inp sm mono" min="0" step="any" value="${rate}" oninput="onLaborPayInput('rate',this.value)">
+            </div>
+            <div class="calc-fld">
+              <span class="lbl-sm">${esc(t('laborWorkersLbl'))}</span>
+              <input type="number" id="inpLaborWorkers" class="inp sm mono" min="1" max="50" value="${workers}" oninput="onLaborPayInput('workers',this.value)">
+            </div>
+          </div>
+        </div>
+        <div class="calc-res-box" id="laborPayOutBox">
+          <div class="grid-2">
+            <div class="calc-kpi">
+              <span class="calc-kpi-lbl">${esc(t('laborTotalBirr'))}</span>
+              <span class="calc-kpi-val hi" id="valLaborTot">${totalBirr.toLocaleString()} ${esc(t('laborBirr'))}</span>
+            </div>
+            <div class="calc-kpi">
+              <span class="calc-kpi-lbl">${esc(t('laborPerWorker'))} (${workers})</span>
+              <span class="calc-kpi-val" id="valLaborEach">${perWorker.toLocaleString()} ${esc(t('laborBirr'))}</span>
+            </div>
+          </div>
+          <div class="lbl-sm" style="text-align:center;" id="valLaborFormula">${qtl.toFixed(2)} ${esc(t('mcQuintal'))} × ${rate} ${esc(t('laborBirr'))} = ${totalBirr.toLocaleString()} ${esc(t('laborBirr'))}</div>
+        </div>
+        <div class="lbl-sm" style="text-align:center;color:var(--muted);">🔒 ${esc(t('laborPrivacyNote'))}</div>`,
+        `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button>
+         <button type="button" class="btn teal" onclick="copyLaborPaySummary()">${ico('share', 'ic-xs')}<span>${esc(t('laborCopyBtn'))}</span></button>`);
+    }
+
+    function setLaborPayRate(r) {
+      vib(14);
+      laborPayState.rate = Number(r || 50);
+      renderLaborPayModal();
+    }
+
+    function onLaborPayInput(k, v) {
+      if (k === 'rate') laborPayState.rate = Math.max(0, Number(v || 0));
+      if (k === 'workers') laborPayState.workers = Math.max(1, Math.floor(Number(v || 1)));
+      const qtl = laborPayState.kg / 100;
+      const totalBirr = Math.round(qtl * laborPayState.rate);
+      const perWorker = Math.round(totalBirr / Math.max(1, laborPayState.workers));
+      const elTot = document.getElementById('valLaborTot');
+      const elEach = document.getElementById('valLaborEach');
+      const elForm = document.getElementById('valLaborFormula');
+      if (elTot) elTot.textContent = `${totalBirr.toLocaleString()} ${t('laborBirr')}`;
+      if (elEach) {
+        elEach.textContent = `${perWorker.toLocaleString()} ${t('laborBirr')}`;
+        const lbl = elEach.previousElementSibling;
+        if (lbl) lbl.textContent = `${t('laborPerWorker')} (${laborPayState.workers})`;
+      }
+      if (elForm) elForm.textContent = `${qtl.toFixed(2)} ${t('mcQuintal')} × ${laborPayState.rate} ${t('laborBirr')} = ${totalBirr.toLocaleString()} ${t('laborBirr')}`;
+    }
+
+    async function copyLaborPaySummary() {
+      const qtl = laborPayState.kg / 100;
+      const rate = Math.max(0, Number(laborPayState.rate || 0));
+      const workers = Math.max(1, Math.floor(Number(laborPayState.workers || 1)));
+      const totalBirr = Math.round(qtl * rate);
+      const perWorker = Math.round(totalBirr / workers);
+      const txt = [
+        `💰 ${t('laborPayTitle')} — ${laborPayState.title}`,
+        `📅 ${getAddisDateStr()}`,
+        laborPayState.itemsText ? `━━━━━━━━━━━━━━━\n${laborPayState.itemsText}` : '',
+        `━━━━━━━━━━━━━━━`,
+        `⚖️ ${t('laborWeightLbl')}: ${qtl.toFixed(2)} ${t('mcQuintal')} (${Number(laborPayState.kg.toFixed(1)).toLocaleString()} ${t('kgUnit')})`,
+        `💵 ${qtl.toFixed(2)} × ${rate} ${t('laborBirr')} = ${totalBirr.toLocaleString()} ${t('laborBirr')}`,
+        workers > 1 ? `👥 ${workers} ሰው ➔ ${perWorker.toLocaleString()} ${t('laborBirr')} / ሰው` : '',
+      ].filter(Boolean).join('\n');
+      const ok = await copyTextSilent(txt);
+      showToast(ok ? t('mcCopied') : `${totalBirr.toLocaleString()} ${t('laborBirr')}`, 'ok');
     }
 
     const MC_UPN_STD = {
@@ -10902,7 +11299,7 @@
         `⚖️ ${t('mcLoadHead')}`,
         ...mcState.loadList.map((r, i) => `${i + 1}. ${r.label} × ${r.qty} = ${r.totalKg.toFixed(2)} ${t('kgUnit')}`),
         `━━━━━━━━━━━━━━━`,
-        `${t('mcTotalKg')}: ${totKg.toFixed(2)} ${t('kgUnit')} (${(totKg / 100).toFixed(2)} ${t('mcQuintal')} | ${(totKg / 1000).toFixed(3)} ${t('mcTon')})`,
+        `${t('laborWeightLbl')}: ${(totKg / 100).toFixed(2)} ${t('mcQuintal')} (${totKg.toFixed(1)} ${t('kgUnit')} | ${(totKg / 1000).toFixed(3)} ${t('mcTon')})`,
       ].join('\n');
       const ok = await copyTextSilent(lines);
       showToast(ok ? t('mcCopied') : `${totKg.toFixed(2)} ${t('kgUnit')}`, 'ok');
@@ -10948,10 +11345,22 @@
       renderMetalCalcModal();
     }
 
+    function setGlobalWeightUnit(unit) {
+      vib(14);
+      formCfg.weightUnit = (unit === 'KG' || unit === 'TON') ? unit : 'QTL';
+      saveJson(FORM_CFG_KEY, formCfg);
+      renderBasket();
+      if (document.getElementById('mcResWrap')) renderMetalCalcModal();
+    }
+
     function buildMcResultHtml() {
       const res = computeMetalCalc();
       if (!res.ok) return `<div class="calc-err">${esc(res.err)}</div>`;
       const qtl = res.totalKg / 100, ton = res.totalKg / 1000;
+      const wu = formCfg.weightUnit || 'QTL';
+      const mainLbl = wu === 'QTL' ? t('mcQuintal') : (wu === 'TON' ? t('mcTon') : t('mcTotalKg'));
+      const mainVal = wu === 'QTL' ? qtl.toFixed(2) : (wu === 'TON' ? ton.toFixed(3) : res.totalKg.toFixed(2));
+      const estPay = Math.round(qtl * Number(formCfg.laborRatePerQtl || 50));
       return `
         <div class="calc-res-box">
           <div class="calc-res-grid">
@@ -10964,13 +11373,13 @@
               <span class="calc-kpi-val">${res.kgPerPc.toFixed(3)}</span>
             </div>
             <div class="calc-kpi">
-              <span class="calc-kpi-lbl">${esc(t('mcTotalKg'))}</span>
-              <span class="calc-kpi-val hi">${res.totalKg.toFixed(2)}</span>
+              <span class="calc-kpi-lbl">${esc(mainLbl)}</span>
+              <span class="calc-kpi-val hi">${mainVal}</span>
             </div>
           </div>
           <div class="calc-res-sub">
-            <span>${esc(t('mcQuintal'))}: <b>${qtl.toFixed(2)}</b></span>
-            <span>${esc(t('mcTon'))}: <b>${ton.toFixed(3)}</b></span>
+            <span>${esc(t('mcQuintal'))}: <b>${qtl.toFixed(2)}</b> · ${res.totalKg.toFixed(1)} ${esc(t('kgUnit'))} · ${ton.toFixed(3)} ${esc(t('mcTon'))}</span>
+            <button type="button" class="pdf-pill" style="height:24px;border-color:var(--amber);color:var(--amber-ink);font-size:10px;" onclick="openMcLaborPayModal(false)">💰 ${estPay.toLocaleString()} ${esc(t('laborBirr'))}</button>
           </div>
         </div>`;
     }
@@ -11007,6 +11416,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <b style="font-size:11.5px;color:var(--teal);">${esc(t('mcLoadHead'))} (${mcState.loadList.length})</b>
             <div style="display:flex;gap:4px;">
+              <button type="button" class="pdf-pill" style="border-color:var(--amber);color:var(--amber-ink);" onclick="openMcLaborPayModal(true)">💰 ${esc(t('laborPayBtn'))}</button>
               <button type="button" class="pdf-pill" onclick="copyMcLoadSummary()">${esc(t('mcCopyLoad'))}</button>
               <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="clearMcLoadList()">${esc(t('clear'))}</button>
             </div>
@@ -11038,6 +11448,11 @@
             </select>
           </div>` : ''}
         ${mcState.ltzWarn ? `<div class="calc-warn">${esc(t('mcLtzNote'))}</div>` : ''}
+        <div class="seg" style="margin-bottom:0;">
+          <button type="button" class="seg-btn ${(formCfg.weightUnit || 'QTL') === 'QTL' ? 'teal' : ''}" style="height:30px;font-size:11px;" onclick="setGlobalWeightUnit('QTL')">${esc(t('wuQtl'))}</button>
+          <button type="button" class="seg-btn ${formCfg.weightUnit === 'KG' ? 'teal' : ''}" style="height:30px;font-size:11px;" onclick="setGlobalWeightUnit('KG')">${esc(t('wuKg'))}</button>
+          <button type="button" class="seg-btn ${formCfg.weightUnit === 'TON' ? 'teal' : ''}" style="height:30px;font-size:11px;" onclick="setGlobalWeightUnit('TON')">${esc(t('wuTon'))}</button>
+        </div>
         <div class="calc-shape-grid">${shapesHtml}</div>
         <div class="sub-card">
           ${stdMap ? `
@@ -11106,6 +11521,23 @@
           <label class="chk-row"><input type="checkbox" id="cfgGrnWeight" ${formCfg.grnShowWeight ? 'checked' : ''}><span>${esc(t('cfgGrnWeight'))}</span></label>
         </div>
         <div class="sub-card">
+          <b style="font-size:12px;color:var(--amber);">${esc(t('cfgWeightHead'))}</b>
+          <div class="grid-2">
+            <div class="calc-fld">
+              <span class="lbl-sm">${esc(t('weightUnitLbl'))}</span>
+              <select id="cfgWeightUnit" class="sel sm">
+                <option value="QTL" ${(formCfg.weightUnit || 'QTL') === 'QTL' ? 'selected' : ''}>${esc(t('wuQtl'))}</option>
+                <option value="KG" ${formCfg.weightUnit === 'KG' ? 'selected' : ''}>${esc(t('wuKg'))}</option>
+                <option value="TON" ${formCfg.weightUnit === 'TON' ? 'selected' : ''}>${esc(t('wuTon'))}</option>
+              </select>
+            </div>
+            <div class="calc-fld">
+              <span class="lbl-sm">${esc(t('cfgLaborRateLbl'))}</span>
+              <input type="number" id="cfgLaborRate" class="inp sm mono" min="0" step="any" value="${Number(formCfg.laborRatePerQtl || 50)}">
+            </div>
+          </div>
+        </div>
+        <div class="sub-card">
           <b style="font-size:12px;color:var(--teal);">${esc(t('cfgCustomHead'))}</b>
           <span class="lbl-sm">${esc(t('cfgCustomHint'))}</span>
           <input id="cfNewLabel" class="inp sm" placeholder="${esc(t('cfNamePh'))}">
@@ -11167,10 +11599,12 @@
         grnShowTime: Boolean(document.getElementById('cfgGrnTime')?.checked),
         grnShowSlot: Boolean(document.getElementById('cfgGrnSlot')?.checked),
         grnShowWeight: Boolean(document.getElementById('cfgGrnWeight')?.checked),
+        weightUnit: document.getElementById('cfgWeightUnit')?.value || 'QTL',
+        laborRatePerQtl: Math.max(0, Number(document.getElementById('cfgLaborRate')?.value || 50)),
         customFields: formDraftCustom.slice(),
       };
       saveJson(FORM_CFG_KEY, formCfg);
-      renderDynamicFormFields(); if (currentView === 'sheet') renderSheet();
+      renderDynamicFormFields(); renderBasket(); if (currentView === 'sheet') renderSheet();
       closeMainModal(); showToast(t('savedOk'), 'ok');
     }
 
