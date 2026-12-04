@@ -711,7 +711,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.7</span>
+          <span class="ver-pill">v23.8</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1104,12 +1104,12 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.7) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.8) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
-        tTicket: 'የጭነት ቲኬት', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
-        tkShort: 'ቲኬት', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
-        tkManageTitle: 'የቆጠራ ዘዴ እና ቲኬት', freeManageTitle: 'የቆጠራ ዘዴ እና ነጻ ቆጠራ', auditManageTitle: 'የቆጠራ ዘዴ እና ስቶክ ማስተካከያ',
-        tkAddModalTitle: 'ወደ ቲኬት ዕቃዎች ጨምር', tkTargetPh: 'ዒላማ ብዛት (0 = ክፍት)',
+        tTicket: 'የሰነድ ቆጠራ', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
+        tkShort: 'ሰነድ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
+        tkManageTitle: 'የቆጠራ ዘዴ እና ሰነድ', freeManageTitle: 'የቆጠራ ዘዴ እና ነጻ ቆጠራ', auditManageTitle: 'የቆጠራ ዘዴ እና ስቶክ ማስተካከያ',
+        tkAddModalTitle: 'ወደ ሰነዱ ዕቃዎች ጨምር', tkTargetPh: 'ዒላማ ብዛት (0 = ክፍት)',
         unitPc: 'ፍሬ',
         mLockTab: 'ጊዜ መቆለፊያ',
         lockStatusLocked: (d) => `እስከ ${d} ድረስ ተቆልፏል`,
@@ -1123,7 +1123,7 @@
         txtShareBtn: 'ጽሑፍ', txtShareTitle: 'በጽሑፍ አጋራ',
         tgAppShareBtn: 'ቴሌግራም አፕ', copyTextBtn: 'ኮፒ አድርግ',
         tkUncountedTitle: 'ያልተቆጠሩ ዕቃዎች አሉ',
-        tkUncountedAsk: (n) => `በዚህ ቲኬት ውስጥ ገና ያልተቆጠሩ ${n} ዕቃዎች አሉ። የተቆጠሩትን ብቻ መዝግቤ የቀሩትን ቲኬት ውስጥ ላስቀምጥ?`,
+        tkUncountedAsk: (n) => `በዚህ ሰነድ ውስጥ ገና ያልተቆጠሩ ${n} ዕቃዎች አሉ። የተቆጠሩትን ብቻ መዝግቤ የቀሩትን ሰነዱ ውስጥ ላስቀምጥ?`,
         freeLabelPh: 'ማስታወሻ (አማራጭ)', freeTargetPh: 'ዒላማ ብዛት (0 = ክፍት)', freeLockLbl: 'ግቡ ሲሞላ በራሱ ይቆም',
         postDirect: 'ቀጥታ መዝግብ', sendEntry: 'ወደ መመዝገቢያ', applyAdj: 'ማስተካከያ ላክ',
         btnToTally: 'ቆጠራ', sentToTally: 'ወደ ቆጠራ ገጽ ተልኳል',
@@ -1196,7 +1196,7 @@
         docSendBot: 'ቴሌግራም (ቦት)', docAllChOpt: 'ሁሉም የቴሌግራም ቻናሎች',
         docDownPhoto: 'ፎቶ አውርድ', docPhotoLoading: 'HD ፎቶ በመዘጋጀት ላይ...', docPhotoSaved: 'ፎቶው ስልኩ ላይ ወርዷል',
         photoCapCopied: 'መግለጫው ኮፒ ሆኗል — ቴሌግራም ላይ Paste ያድርጉ (Copy image አይንኩ)', photoCapBtn: 'መግለጫ ላክ', copyCapBtn: 'መግለጫ ኮፒ',
-        tNewCountTitle: 'አዲስ ቆጠራ ጀምር (ያሁኑ ሳይጠፋ)', tNewFreeBtn: 'ፈጣን ነጻ ቆጠራ ጀምር', tNewTicketBtn: 'አዲስ የጭነት ቲኬት ጀምር', tParkedToast: 'ያሁኑ ቆጠራ ተቀምጧል — አዲስ ተጀምሯል', tFreeShort: 'ነጻ',
+        tNewCountTitle: 'አዲስ ቆጠራ ጀምር (ያሁኑ ሳይጠፋ)', tNewFreeBtn: 'ፈጣን ነጻ ቆጠራ ጀምር', tNewTicketBtn: 'አዲስ የሰነድ ቆጠራ ጀምር', tParkedToast: 'ያሁኑ ቆጠራ ተቀምጧል — አዲስ ተጀምሯል', tFreeShort: 'ነጻ',
         docColTxtClr: 'የተመረጠው አምድ ጽሑፍ ቀለም', docResetColFmt: 'የአምድ ቅርጸት አጽዳ', pdfCatClrLbl: 'የካቴጎሪ ቀለም', pdfBrdLbl: 'የመስመር ውፍረት',
         pdfPhotoBtn: 'ፎቶ',
         pdfTodayBtn: 'የዛሬው ብቻ', pdfFullBtn: 'ሙሉ ታሪክ',
@@ -1397,12 +1397,12 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.7) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.8) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
-        tTicket: 'Loading Ticket', tFree: 'Free Count', tAudit: 'Stock Audit',
-        tkShort: 'Ticket', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
-        tkManageTitle: 'Tally Mode & Ticket', freeManageTitle: 'Tally Mode & Free Count', auditManageTitle: 'Tally Mode & Stock Audit',
-        tkAddModalTitle: 'Add Items to Ticket', tkTargetPh: 'Target Qty (0 = Open)',
+        tTicket: 'Document Count', tFree: 'Free Count', tAudit: 'Stock Audit',
+        tkShort: 'Doc', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
+        tkManageTitle: 'Tally Mode & Document', freeManageTitle: 'Tally Mode & Free Count', auditManageTitle: 'Tally Mode & Stock Audit',
+        tkAddModalTitle: 'Add Items to Document', tkTargetPh: 'Target Qty (0 = Open)',
         unitPc: 'pc',
         mLockTab: 'Period Lock',
         lockStatusLocked: (d) => `Locked through ${d}`,
@@ -1416,7 +1416,7 @@
         txtShareBtn: 'Text', txtShareTitle: 'Share Text Report',
         tgAppShareBtn: 'Telegram App', copyTextBtn: 'Copy Text',
         tkUncountedTitle: 'Uncounted Items Remaining',
-        tkUncountedAsk: (n) => `${n} item(s) in this ticket are still uncounted. Post only counted items and keep the remaining items in this ticket?`,
+        tkUncountedAsk: (n) => `${n} item(s) in this document are still uncounted. Post only counted items and keep the remaining items in this document?`,
         freeLabelPh: 'Note (optional)', freeTargetPh: 'Target Qty (0 = Open)', freeLockLbl: 'Stop automatically at target',
         postDirect: 'Post Directly', sendEntry: 'Copy to Entry', applyAdj: 'Submit Adjustment',
         btnToTally: 'Tally', sentToTally: 'Queued in Tally screen',
@@ -1489,7 +1489,7 @@
         docSendBot: 'Telegram (Bot)', docAllChOpt: 'All Telegram Channels',
         docDownPhoto: 'Download Photo', docPhotoLoading: 'Rendering HD Photo...', docPhotoSaved: 'Photo saved locally',
         photoCapCopied: 'Caption copied — Tap Telegram & Paste (do not tap Copy image)', photoCapBtn: 'Send Caption', copyCapBtn: 'Copy Caption',
-        tNewCountTitle: 'Start New Count (Keep Current)', tNewFreeBtn: 'Quick Free Count', tNewTicketBtn: 'New Loading Ticket', tParkedToast: 'Previous count parked — New count ready', tFreeShort: 'Free',
+        tNewCountTitle: 'Start New Count (Keep Current)', tNewFreeBtn: 'Quick Free Count', tNewTicketBtn: 'New Document Count', tParkedToast: 'Previous count parked — New count ready', tFreeShort: 'Free',
         docColTxtClr: 'Selected Column Text Color', docResetColFmt: 'Clear Column Style', pdfCatClrLbl: 'Category Row Color', pdfBrdLbl: 'Grid Borders',
         pdfPhotoBtn: 'Photo',
         pdfTodayBtn: 'Today Only', pdfFullBtn: 'Full History',
@@ -1929,7 +1929,7 @@
       s = s.replace(/\s*ø\s*/g, 'ø').replace(/\s*×\s*/g, '×');
       s = s.replace(/(\d+\.\d*?[1-9])0+(?!\d)/g, '$1').replace(/(\d+)\.0+(?!\d)/g, '$1');
       s = s.replace(/(\d)\s*mm\b/g, '$1 mm');
-      if (/\d×\d×\d/.test(s) && !/skr/.test(s)) s = s.replace(/\s*\bmm\b\s*$/, '');
+      if (/\d+(?:\.\d+)?×\d+(?:\.\d+)?×\d+(?:\.\d+)?/.test(s) && !/skr/.test(s)) s = s.replace(/\s*\bmm\b\s*$/, '');
       return s.replace(/\s+/g, ' ').trim();
     }
 
@@ -3472,23 +3472,25 @@
       const cats = (catsList || whData.categories || []).slice();
       if (!cats.length || !String(rawName || '').trim()) return '';
       const s = normalizeForMetal(rawName);
-      const findCat = (specificRe, fallbackRe = null) => {
-        const hit1 = cats.find((c) => specificRe.test(String(c.name || '')));
+      const findCat = (specificRe, fallbackRe = null, excludeRe = null) => {
+        const hit1 = cats.find((c) => specificRe.test(String(c.name || '')) && (!excludeRe || !excludeRe.test(String(c.name || ''))));
         if (hit1) return hit1.id;
         if (fallbackRe) {
-          const hit2 = cats.find((c) => fallbackRe.test(String(c.name || '')));
+          const hit2 = cats.find((c) => fallbackRe.test(String(c.name || '')) && (!excludeRe || !excludeRe.test(String(c.name || ''))));
           if (hit2) return hit2.id;
         }
         return '';
       };
 
       const m3 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
+      const m2 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
       if (/(angle|አንግል)/i.test(s)) { const id = findCat(/angle|አንግል/i); if (id) return id; }
       if (/(flat|ፍላት)/i.test(s)) { const id = findCat(/flat|ፍላት/i); if (id) return id; }
-      if (/\bt\s*bar\b/i.test(s)) { const id = findCat(/t\s*-?\s*bar/i); if (id) return id; }
+      if (/\bt\s*-?\s*bar\b/i.test(s)) { const id = findCat(/\bt\s*-?\s*bar\b/i); if (id) return id; }
       if (/\b\d+(?:\.\d+)?\s*(?:ltz|[ltz])\s*(?:×|\s)+\d/i.test(s) || /\bltz\b/i.test(s)) { const id = findCat(/ltz/i); if (id) return id; }
       if (/\d+(?:\.\d+)?\s*d(?:\s*×|\s+\d|\s*$)/i.test(s)) { const id = findCat(/d\s*-?\s*pipe/i); if (id) return id; }
-      if (/(lamera|skr|riga|sheet|plate|cheq|ሪጋ|ላሜራ)/i.test(s)) { const id = findCat(/skr|lamera|riga|sheet|plate|ላሜራ|ሪጋ/i); if (id) return id; }
+      if (/(\bskr\b|cheq|ሪጋ)/i.test(s)) { const id = findCat(/\bskr\b|cheq|ሪጋ/i, /lamera|sheet|plate|ላሜራ/i); if (id) return id; }
+      if (/(lamera|riga|sheet|plate|ላሜራ)/i.test(s)) { const id = findCat(/lamera|riga|sheet|plate|ላሜራ/i, /lamera|sheet|plate/i, /\bskr\b/i); if (id) return id; }
       if (/(channel|upn|ቻናል|\bu\s*ch)/i.test(s)) { const id = findCat(/channel|upn|ቻናል/i); if (id) return id; }
       if (/(ipe|beam|hea|heb|ቢም)/i.test(s)) { const id = findCat(/beam|ipe|ቢም/i); if (id) return id; }
       if (/(torno|ቶርኖ)/i.test(s)) { const id = findCat(/torno|ቶርኖ/i); if (id) return id; }
@@ -3500,7 +3502,13 @@
       if (/(tondino|rebar|deformed|round\s*bar|ቶንዲኖ|በርጋ|ፌሮ)/i.test(s)) { const id = findCat(/tondino|rebar|round\s*bar|ቶንዲኖ|ፌሮ/i); if (id) return id; }
       if (/(hex|ሄክስ)/i.test(s)) { const id = findCat(/hex|ሄክስ/i); if (id) return id; }
       if (m3) {
-        const a = parseFloat(m3[1]), b = parseFloat(m3[2]);
+        const a = parseFloat(m3[1]), b = parseFloat(m3[2]), c = parseFloat(m3[3]);
+        const bigCnt = (a >= 8 ? 1 : 0) + (b >= 8 ? 1 : 0) + (c >= 8 ? 1 : 0);
+        const looksSheet = /\bmm\b/i.test(s) || (bigCnt <= 1 && Math.min(a, b, c) <= 2.2 && Math.max(a, b, c) <= 30 && (STD_SHEET_LEN_SET.has(a) || STD_SHEET_LEN_SET.has(b) || STD_SHEET_LEN_SET.has(c)));
+        if (looksSheet) {
+          const id = findCat(/lamera|sheet|plate|ላሜራ/i, /lamera|sheet|plate/i, /\bskr\b/i);
+          if (id) return id;
+        }
         if (Math.abs(a - b) < 1e-6) {
           const id = findCat(/\bshs\b|square\s*tube/i, /tubo/i);
           if (id) return id;
@@ -3508,6 +3516,15 @@
           const id = findCat(/\brhs\b|rect/i, /tubo/i);
           if (id) return id;
         }
+      }
+      if (m2 && /\bchina\b/i.test(s)) {
+        const a = parseFloat(m2[1]), b = parseFloat(m2[2]);
+        const id = Math.abs(a - b) < 1e-6 ? findCat(/\bshs\b|square\s*tube/i, /tubo/i) : findCat(/\brhs\b|rect/i, /tubo/i);
+        if (id) return id;
+      }
+      if (/^\d+(?:\.\d+)?\s*mm\b/i.test(s)) {
+        const id = findCat(/lamera|sheet|plate|ላሜራ/i, /lamera|sheet|plate/i, /\bskr\b/i);
+        if (id) return id;
       }
       const words = s.split(/[\s×\/-]+/).filter((w) => w.length >= 3 && !/^\d+(?:\.\d+)?$/.test(w));
       if (words.length) {
@@ -3704,7 +3721,7 @@
       const details = Array.isArray(it?.slot_details) ? it.slot_details : (it?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
       vib(15);
 
-      if (entryMode === 'OUT') {
+      if (entryMode === 'OUT' && details.length > 0) {
         const curBtns = details.map((d) => {
           const on = b.slot_code === d.slot_code;
           const qtyTag = Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : '';
@@ -3762,12 +3779,31 @@
 
     function setBasketItemSlot(bIdx, slotCode) {
       const curBasket = getBasket();
-      if (!curBasket[bIdx]) return;
-      curBasket[bIdx].slot_code = slotCode || '';
+      const row = curBasket[bIdx];
+      if (!row) return;
+      const cleanSlot = String(slotCode || '').trim();
+      row.slot_code = cleanSlot;
       saveBasketDraft();
       vib(16);
       closeMainModal();
       renderBasket();
+      // If assigning a brand-new location during OUT mode, also persist it to the warehouse map immediately
+      if (entryMode === 'OUT' && cleanSlot && hasPerm('can_map')) {
+        const it = (whData.items || []).find((x) => x.id === row.item_id);
+        const alreadyHas = it && Array.isArray(it.slots) && it.slots.includes(cleanSlot);
+        if (it && !alreadyHas) {
+          it.slots = [...(it.slots || []), cleanSlot].sort();
+          it.slot_details = [...(it.slot_details || []), { slot_code: cleanSlot, qty: Number(it.stock || 0) }];
+          renderTiles();
+          if (navigator.onLine && session?.token && currentWhId) {
+            callRpc('rpc_manage_bin_slots', {
+              p_token: session.token, p_warehouse_id: currentWhId, p_action: 'ASSIGN',
+              p_slots: [cleanSlot], p_item_id: it.id, p_append_mode: true,
+              p_qty: Math.max(0, Number(it.stock || 0)),
+            }).then((r) => { if (r?.success) loadWarehouseData(currentWhId); }).catch(() => {});
+          }
+        }
+      }
     }
 
     function getAllRackSlotEntries() {
@@ -3916,10 +3952,13 @@
         if (entryMode === 'OUT') {
           if (sDetails.length === 1) {
             if (!b.slot_code) b.slot_code = sDetails[0].slot_code;
-            slotHtml = `<span class="b-slot-pill" style="cursor:default;">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code)}</span></span>`;
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code)}</span></button>`;
           } else if (sDetails.length > 1) {
             const needPick = !b.slot_code;
             slotHtml = `<button type="button" class="b-slot-pill b-slot-btn ${needPick ? 'need' : ''}">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code || `${sDetails[0].slot_code} ▾`)}</span></button>`;
+          } else if (hasRacks) {
+            const slCls = b.slot_code ? '' : 'empty';
+            slotHtml = `<button type="button" class="b-slot-pill b-slot-btn ${slCls}">${ico('pin', 'ic-xs')}<span>${esc(b.slot_code || `+${t('slotAddShort')}`)}</span></button>`;
           }
         } else if (hasRacks) {
           if (!b.slot_code && sDetails.length === 1) b.slot_code = sDetails[0].slot_code;
@@ -4607,11 +4646,19 @@
     }
 
     function confirmCloseFreeCount(id) {
-      const f = freeCounts.find((x) => x.id === id);
+      const idx = freeCounts.findIndex((x) => x.id === id);
+      const f = idx >= 0 ? freeCounts[idx] : null;
       if (!f) return;
+      const cnt = sumStrokes(f.strokes);
       if (!f.strokes.length) { removeFreeCountNow(id); return; }
+      const lbl = (f.label || '').trim() || (freeCounts.length > 1 ? `${t('tFreeShort')} ${idx + 1}` : t('tFree'));
+      const stat = f.target > 0 ? `${cnt}/${f.target}` : String(cnt);
       vib(18);
-      openMainModal(t('del'), `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('confirmDelAsk'))}</div>`,
+      openMainModal(t('del'), `
+        <div class="sub-card" style="font-size:12px;font-weight:800;">
+          <b style="color:var(--amber);">«${esc(lbl)}» (${esc(stat)})</b>
+          <div>${esc(t('confirmDelAsk'))}</div>
+        </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn danger" onclick="removeFreeCountNow('${escJs(id)}')">${esc(t('del'))}</button>`);
     }
@@ -4619,9 +4666,11 @@
     function removeFreeCountNow(id) {
       vib(20);
       undoTallyBuf = null;
-      if (freeCounts.length <= 1) {
+      const hadSingle = freeCounts.length <= 1;
+      if (hadSingle) {
         freeCounts = [normalizeFreeCount({ id: 'fr_1', mult: carryMult }, 0)];
         activeFreeId = freeCounts[0].id;
+        if (tickets.length > 0 && tallyTab === 'FREE') tallyTab = 'TICKET';
       } else {
         freeCounts = freeCounts.filter((x) => x.id !== id);
         if (activeFreeId === id) activeFreeId = freeCounts[freeCounts.length - 1].id;
@@ -4634,12 +4683,21 @@
     }
 
     function confirmCloseTicketById(tkId) {
-      const tk = tickets.find((x) => x.id === tkId);
+      const idx = tickets.findIndex((x) => x.id === tkId);
+      const tk = idx >= 0 ? tickets[idx] : null;
       if (!tk) return;
       const hasStrokes = (tk.items || []).some((x) => (x.strokes || []).length > 0);
       if (!hasStrokes) { deleteTicketByIdNow(tkId); return; }
+      const lbl = getTicketDisplayLabel(tk, idx);
+      const totCnt = (tk.items || []).reduce((s, it) => s + sumStrokes(it.strokes), 0);
+      const totTrg = (tk.items || []).reduce((s, it) => s + Number(it.target || 0), 0);
+      const stat = totTrg > 0 ? `${totCnt}/${totTrg}` : String(totCnt);
       vib(18);
-      openMainModal(t('del'), `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('confirmDelAsk'))}</div>`,
+      openMainModal(t('del'), `
+        <div class="sub-card" style="font-size:12px;font-weight:800;">
+          <b style="color:var(--rose);">«${esc(lbl)}» (${esc(stat)})</b>
+          <div>${esc(t('confirmDelAsk'))}</div>
+        </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn danger" onclick="deleteTicketByIdNow('${escJs(tkId)}')">${esc(t('del'))}</button>`);
     }
@@ -4659,31 +4717,52 @@
     function onTallyQuickPlus() {
       vib(18);
       syncActiveFreeRef();
-      if (tallyTab === 'FREE' && (freeTally.strokes || []).length > 0) {
-        startNewParkedFreeCount(false);
-        return;
-      }
       openQuickNewTallyModal();
+    }
+
+    function buildQuickNewTkItemOpts(q = '', dir = 'OUT') {
+      const clean = normalizeForSort(q);
+      const cleanKey = clean ? canonicalItemKey(clean) : '';
+      const isOut = dir !== 'IN';
+      return (whData.items || [])
+        .filter((it) => !clean || normalizeForSort(it.name).includes(clean) || (cleanKey && canonicalItemKey(it.name).includes(cleanKey)))
+        .sort((a, b) => {
+          if (isOut) {
+            const ah = Number(a.stock || 0) > 0 ? 0 : 1, bh = Number(b.stock || 0) > 0 ? 0 : 1;
+            if (ah !== bh) return ah - bh;
+          }
+          return compareItemsSmart(a.name, b.name, a.category_name || '');
+        })
+        .map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${Number(it.stock || 0).toLocaleString()})</option>`).join('');
+    }
+
+    function onQuickNewTkDirChange() {
+      const dir = document.getElementById('qTkDir')?.value === 'IN' ? 'IN' : 'OUT';
+      const docInp = document.getElementById('qTkDoc');
+      const row = document.getElementById('qTkDirRow');
+      if (docInp) docInp.style.display = dir === 'OUT' ? '' : 'none';
+      if (row) row.className = dir === 'OUT' ? 'grid-2' : '';
+      filterQuickNewTkSel(document.getElementById('qTkSearch')?.value || '');
     }
 
     function openQuickNewTallyModal() {
       vib(16);
       const canOut = hasPerm('can_out'), canIn = hasPerm('can_in'), canAnyTk = canOut || canIn;
-      const sorted = (whData.items || []).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
-      const itemOpts = sorted.map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.stock})</option>`).join('');
+      const initDir = canOut ? 'OUT' : 'IN';
+      const itemOpts = buildQuickNewTkItemOpts('', initDir);
       const maxDoc = tickets.reduce((m, x) => Math.max(m, docNumInt(x.docNo)), Number(whData.last_doc_num || 0));
       const nextDocSug = maxDoc > 0 ? String(maxDoc + 1) : String(whData.next_doc_num || '');
       const dirOpts = `${canOut ? `<option value="OUT">${esc(t('tkDirOut'))}</option>` : ''}${canIn ? `<option value="IN">${esc(t('tkDirIn'))}</option>` : ''}`;
       openMainModal(t('tNewCountTitle'), `
         <button type="button" class="btn teal" style="height:44px;" onclick="startNewParkedFreeCount(false)">${ico('plus', 'ic-sm')}<span>${esc(t('tNewFreeBtn'))}</span></button>
-        ${sorted.length && canAnyTk ? `
+        ${(whData.items || []).length && canAnyTk ? `
           <div class="sub-card">
             <b style="font-size:11.5px;color:var(--primary);">${ico('truck', 'ic-xs')} ${esc(t('tNewTicketBtn'))}</b>
-            <div class="${canOut ? 'grid-2' : ''}">
-              <select id="qTkDir" class="sel sm">${dirOpts}</select>
-              ${canOut ? `<input id="qTkDoc" class="inp sm mono" value="${esc(nextDocSug)}" placeholder="${esc(t('docPh'))}">` : `<input id="qTkDoc" type="hidden" value="">`}
+            <div id="qTkDirRow" class="${initDir === 'OUT' ? 'grid-2' : ''}">
+              <select id="qTkDir" class="sel sm" onchange="onQuickNewTkDirChange()">${dirOpts}</select>
+              <input id="qTkDoc" class="inp sm mono" style="${initDir === 'OUT' ? '' : 'display:none;'}" value="${esc(nextDocSug)}" placeholder="${esc(t('docPh'))}">
             </div>
-            <input type="text" class="inp sm" placeholder="${esc(t('searchPh'))}" oninput="onSmartDimInput(this); filterQuickNewTkSel(this.value)">
+            <input type="text" id="qTkSearch" class="inp sm" placeholder="${esc(t('searchPh'))}" oninput="onSmartDimInput(this); filterQuickNewTkSel(this.value)">
             <select id="qTkItemSel" class="sel sm">${itemOpts}</select>
             <div class="grid-2">
               <input type="number" id="qTkTrg" class="inp sm mono" min="0" inputmode="numeric" placeholder="${esc(t('tkTargetPh'))}">
@@ -4694,12 +4773,9 @@
     }
 
     function filterQuickNewTkSel(q) {
-      const clean = normalizeForSort(q);
       const sel = document.getElementById('qTkItemSel'); if (!sel) return;
-      sel.innerHTML = (whData.items || [])
-        .filter((it) => !clean || normalizeForSort(it.name).includes(clean))
-        .sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''))
-        .map((it) => `<option value="${esc(it.id)}">${esc(it.name)} (${it.stock})</option>`).join('');
+      const dir = document.getElementById('qTkDir')?.value === 'IN' ? 'IN' : 'OUT';
+      sel.innerHTML = buildQuickNewTkItemOpts(q, dir);
     }
 
     function createQuickUrgentTicket() {
@@ -4710,6 +4786,11 @@
       const it = (whData.items || []).find((x) => x.id === itemId);
       if (!it) return;
       const target = Math.max(0, Math.floor(Number(document.getElementById('qTkTrg')?.value || 0)));
+      if (dir === 'OUT') {
+        const avail = Number(it.stock || 0);
+        if (avail <= 0) { showToast(t('errStockExceed')(it.name, '0'), 'err'); return; }
+        if (target > avail) { showToast(t('errStockExceed')(it.name, avail.toLocaleString()), 'err'); return; }
+      }
       saveCurrentSessionMult();
       if (tallyPaused) setTallyPausedState(false);
       const id = 'tk_' + Date.now() + '_' + Math.floor(Math.random() * 99);
@@ -4745,6 +4826,16 @@
       return `${t('tkDirIn')} #${idx + 1}`;
     }
 
+    function shouldShowFreeChipsInStrip() {
+      return tallyTab === 'FREE' || freeCounts.length > 1 || freeCounts.some((f) => (f.strokes || []).length > 0 || (f.label || '').trim() || Number(f.target || 0) > 0);
+    }
+
+    function willTallyParkStripShow() {
+      const showFree = shouldShowFreeChipsInStrip();
+      const cnt = (tickets || []).length + (showFree ? freeCounts.length : 0);
+      return cnt >= 2 || (tallyTab === 'AUDIT' && (tickets || []).length > 0);
+    }
+
     function renderTallyItemsStrip() {
       const strip = document.getElementById('tallyItemsStrip'); if (!strip) return;
       if (tallyTab !== 'TICKET' || !tickets.length) {
@@ -4763,6 +4854,8 @@
       }).join('') + `<button type="button" class="t-item-chip add" onclick="openTicketAddItemModal()">+ ${esc(t('tkAddItem'))}</button>`;
       strip.innerHTML = pills;
       strip.classList.add('show');
+      const actEl = strip.querySelector('.t-item-chip.active');
+      if (actEl) try { actEl.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }); } catch {}
     }
 
     function renderTallyParkStrip() {
@@ -4785,14 +4878,14 @@
         });
       });
 
-      const showStrip = tickets.length > 0 || freeCounts.length > 1;
-      if (showStrip) {
+      const showFree = shouldShowFreeChipsInStrip();
+      if (showFree) {
         freeCounts.forEach((f, idx) => {
           const isAct = tallyTab === 'FREE' && f.id === activeFreeId;
           const cnt = sumStrokes(f.strokes);
           const stat = f.target > 0 ? `${cnt}/${f.target}` : String(cnt);
           const lbl = (f.label || '').trim() || (freeCounts.length > 1 ? `${t('tFreeShort')} ${idx + 1}` : t('tFree'));
-          const canClose = freeCounts.length > 1 || cnt > 0;
+          const canClose = freeCounts.length > 1 || cnt > 0 || tickets.length > 0;
           chips.push({
             html: `<div class="t-park-chip ${isAct ? 'active' : ''}" onclick="selectFreeCount('${escJs(f.id)}',false)">
               ${ico('tally', 'ic-xs')}<span>${esc(lbl)}</span><span class="t-park-cnt">${esc(stat)}</span>
@@ -4802,9 +4895,11 @@
         });
       }
 
-      if (showStrip && chips.length >= 2) {
+      if (chips.length >= 2 || (tallyTab === 'AUDIT' && chips.length >= 1)) {
         strip.innerHTML = chips.map((c) => c.html).join('');
         strip.classList.add('show');
+        const actChip = strip.querySelector('.t-park-chip.active');
+        if (actChip) try { actChip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }); } catch {}
       } else {
         strip.innerHTML = '';
         strip.classList.remove('show');
@@ -4853,7 +4948,16 @@
       const tk = getActiveTicket(); if (!tk) return;
       const hasStrokes = (tk.items || []).some((x) => (x.strokes || []).length > 0);
       if (!hasStrokes) { deleteActiveTicketNow(); return; }
-      openMainModal(t('del'), `<div class="sub-card" style="font-size:12px;font-weight:800;">${esc(t('confirmDelAsk'))}</div>`,
+      const idx = Math.max(0, tickets.findIndex((x) => x.id === tk.id));
+      const lbl = getTicketDisplayLabel(tk, idx);
+      const totCnt = (tk.items || []).reduce((s, it) => s + sumStrokes(it.strokes), 0);
+      const totTrg = (tk.items || []).reduce((s, it) => s + Number(it.target || 0), 0);
+      const stat = totTrg > 0 ? `${totCnt}/${totTrg}` : String(totCnt);
+      openMainModal(t('del'), `
+        <div class="sub-card" style="font-size:12px;font-weight:800;">
+          <b style="color:var(--rose);">«${esc(lbl)}» (${esc(stat)})</b>
+          <div>${esc(t('confirmDelAsk'))}</div>
+        </div>`,
         `<button type="button" class="btn muted" onclick="openTallyCapsuleModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn danger" onclick="deleteActiveTicketNow()">${esc(t('del'))}</button>`);
     }
@@ -4927,7 +5031,7 @@
       syncActiveFreeRef();
       const plusBtn = `<button type="button" class="t-cap-add" onclick="onTallyQuickPlus()" aria-label="New count">${ico('plus', 'ic-sm')}</button>`;
       const multBtn = `<button type="button" class="t-cap-mult" onclick="openCarryMultModal()">×${carryMult} ▾</button>`;
-      const pendingTkBadge = tickets.length > 0
+      const pendingTkBadge = (tickets.length > 0 && !willTallyParkStripShow())
         ? `<span class="t-cap-tk-pill">${ico('truck', 'ic-xs')}<span>${tickets.length}</span></span>`
         : '';
 
@@ -5083,7 +5187,7 @@
         <div class="sub-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span class="lbl-sm">${esc(t('tFree'))}</span>
-            ${freeCounts.length > 1 ? `<button type="button" class="pdf-pill" style="height:24px;color:var(--rose-ink);" onclick="confirmCloseFreeCount('${escJs(activeFreeId)}')">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>` : ''}
+            ${(freeCounts.length > 1 || tickets.length > 0 || sumStrokes(freeTally.strokes) > 0) ? `<button type="button" class="pdf-pill" style="height:24px;color:var(--rose-ink);" onclick="confirmCloseFreeCount('${escJs(activeFreeId)}')">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>` : ''}
           </div>
           <input type="text" id="modFreeLbl" class="inp" value="${esc(freeTally.label || '')}" placeholder="${esc(t('freeLabelPh'))}">
           <input type="number" id="modFreeTrg" class="inp mono" min="0" inputmode="numeric" value="${freeTally.target > 0 ? freeTally.target : ''}" placeholder="${esc(t('freeTargetPh'))}">
@@ -9531,7 +9635,8 @@
         pushSepIf();
         items.push({ ic: 'box', lbl: t('mCatalog'), fn: 'openCatalogManager()' });
         items.push({ ic: 'grid', lbl: t('mRacks'), fn: 'openRacksManager()' });
-        items.push({ ic: 'shield', lbl: t('mAuditHub'), fn: `openAuditHubModal('${pendCnt > 0 ? 'APPROVALS' : 'RISK'}')`, badge: pendCnt });
+        const adjOpen = Boolean(whData.warehouse?.allow_stock_adjustment);
+        items.push({ ic: 'shield', lbl: t('mAuditHub'), fn: `openAuditHubModal('${(pendCnt > 0 || adjOpen) ? 'APPROVALS' : 'RISK'}')`, badge: pendCnt || (adjOpen ? 'ON' : 0), amber: !pendCnt && adjOpen });
         items.push({ ic: 'form', lbl: t('mFormCfg'), fn: 'openFormCfgModal()' });
       } else if (hasPerm('send_risk_audit', false)) {
         pushSepIf();
