@@ -251,7 +251,7 @@
     .tiles.has-basket .tile { padding: 5px 7px; gap: 2px; border-radius: 9px; }
     .view.basket-expanded .tiles { flex: 0 0 0 !important; min-height: 0 !important; height: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important; }
     .view.basket-expanded .filter-strip { display: none !important; }
-    .view.basket-dragging .tiles { min-height: 0 !important; }
+    .view.basket-dragging .tiles, .view.basket-custom .tiles { flex: 1 1 0 !important; min-height: 0 !important; }
     .tile { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: opacity 0.12s ease, border-color 0.12s ease; }
     .tile.out-zero { opacity: 0.56; }
     .tile.picked { opacity: 1; border-color: var(--emerald); background: var(--tile-picked-bg); }
@@ -272,8 +272,8 @@
     .basket-handle-lbl { position: absolute; right: 6px; font-size: 9.5px; font-weight: 900; color: var(--teal); pointer-events: none; letter-spacing: 0.1px; }
     .basket-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; padding: 2px 0; }
     @media (max-height: 520px) {
-      .tiles { min-height: 40px; }
-      .basket-wrap:not(.expanded) { max-height: 28dvh; }
+      .tiles { min-height: 36px; }
+      .basket-wrap:not(.expanded) { max-height: 34dvh !important; }
     }
     .b-row { min-height: 42px; background: var(--surface-glass); border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 21px; padding: 4px 7px 4px 6px; display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-shrink: 0; }
     .b-row.dragging { border-color: var(--teal); background: var(--seg-teal-bg); transform: scale(1.02); }
@@ -760,7 +760,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.13</span>
+          <span class="ver-pill">v23.14</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1155,7 +1155,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.13) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.14) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የሰነድ ቆጠራ', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ሰነድ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1448,7 +1448,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.13) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.14) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Document Count', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Doc', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -4201,13 +4201,15 @@
       const lbl = document.getElementById('basketHandleLbl');
       if (!wrap || !ve) return;
       const isExp = Boolean(basketExpanded);
+      const isCustom = !isExp && basketCustomPx > 0;
       ve.classList.toggle('basket-expanded', isExp);
+      ve.classList.toggle('basket-custom', isCustom);
       wrap.classList.toggle('expanded', isExp);
       if (isExp) {
         wrap.classList.remove('custom-h');
         wrap.style.height = '';
         wrap.style.maxHeight = '';
-      } else if (basketCustomPx > 0) {
+      } else if (isCustom) {
         wrap.classList.add('custom-h');
         wrap.style.height = `${basketCustomPx}px`;
         wrap.style.maxHeight = `${basketCustomPx}px`;
@@ -4241,15 +4243,23 @@
       const handle = document.getElementById('basketHandle');
       if (!handle || handle.dataset.bound === '1') return;
       handle.dataset.bound = '1';
-      let dragging = false, startY = 0, startH = 0, maxH = 300, movedPx = 0;
+      let dragging = false, startY = 0, startH = 0, maxWithFilter = 300, maxFull = 340, movedPx = 0;
 
-      const computeMaxAvail = () => {
+      const computeBounds = () => {
         const qRow = document.getElementById('entryQuickRow');
+        const flt = document.getElementById('entryFilterBar');
         const dock = document.getElementById('submitDock');
-        if (!qRow || !dock) return Math.round(window.innerHeight * 0.65);
-        const topEdge = qRow.getBoundingClientRect().bottom + 4;
+        if (!qRow || !dock) {
+          const fb = Math.round(window.innerHeight * 0.65);
+          return { withFilter: fb, full: fb };
+        }
         const botEdge = dock.getBoundingClientRect().top - 4;
-        return Math.max(180, Math.floor(botEdge - topEdge));
+        const fullTop = qRow.getBoundingClientRect().bottom + 4;
+        const fullH = Math.max(180, Math.floor(botEdge - fullTop));
+        const fltVisible = flt && flt.offsetHeight > 0;
+        const fltTop = fltVisible ? (flt.getBoundingClientRect().bottom + 4) : (fullTop + 31);
+        const withFltH = Math.max(150, Math.min(fullH, Math.floor(botEdge - fltTop)));
+        return { withFilter: withFltH, full: fullH };
       };
 
       const onMove = (ev) => {
@@ -4260,11 +4270,25 @@
         const wrap = document.getElementById('basketWrap');
         const ve = document.getElementById('viewEntry');
         if (!wrap || !ve) return;
+        const rawH = Math.round(startH + dy);
+        // If user drags all the way past the filter strip to the ceiling, smoothly preview full expanded mode
+        if (rawH >= maxFull - 14) {
+          ve.classList.add('basket-dragging');
+          ve.classList.add('basket-expanded');
+          ve.classList.remove('basket-custom');
+          wrap.classList.add('expanded');
+          wrap.classList.remove('custom-h');
+          wrap.style.height = '';
+          wrap.style.maxHeight = '';
+          basketCustomPx = maxFull;
+          return;
+        }
         ve.classList.add('basket-dragging');
         ve.classList.remove('basket-expanded');
+        ve.classList.add('basket-custom');
         wrap.classList.remove('expanded');
         wrap.classList.add('custom-h');
-        const nextH = Math.max(88, Math.min(maxH, Math.round(startH + dy)));
+        const nextH = Math.max(88, Math.min(maxWithFilter, rawH));
         wrap.style.height = `${nextH}px`;
         wrap.style.maxHeight = `${nextH}px`;
         basketCustomPx = nextH;
@@ -4279,19 +4303,19 @@
         window.removeEventListener('pointerup', onEnd);
         window.removeEventListener('pointercancel', onEnd);
 
+        // Simple 1-tap toggle on handle
         if (movedPx < 8) {
           vib(16);
           setBasketExpanded(!basketExpanded);
           return;
         }
-        if (basketCustomPx >= maxH * 0.74) {
+        // Only enter full-screen expanded mode if user explicitly pulled all the way to the ceiling!
+        if (basketCustomPx >= maxFull - 14) {
           vib(18);
           setBasketExpanded(true);
-        } else if (basketCustomPx <= Math.max(150, maxH * 0.34)) {
-          vib(14);
-          resetBasketSheetSize();
         } else {
-          vib(12);
+          // Stay at the EXACT height where the user released their finger (no sudden jump up or down!)
+          vib(10);
           basketExpanded = false;
           updateBasketHandleUi();
         }
@@ -4306,7 +4330,9 @@
         movedPx = 0;
         startY = e.clientY;
         startH = wrap.getBoundingClientRect().height;
-        maxH = computeMaxAvail();
+        const b = computeBounds();
+        maxWithFilter = b.withFilter;
+        maxFull = b.full;
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onEnd);
         window.addEventListener('pointercancel', onEnd);
