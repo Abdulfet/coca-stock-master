@@ -9516,8 +9516,8 @@
           <div class="doc-deliv-grid">
             ${canBotSend && availChs.length ? `<button type="button" class="btn teal" onclick="runDocStudioDelivery('bot',this)">${ico('send', 'ic-sm')}<span>${esc(t('docSendBot'))}</span></button>` : ''}
             <button type="button" class="btn primary" ${!(canBotSend && availChs.length) ? 'style="grid-column:span 2;"' : ''} onclick="runDocStudioDelivery('share',this)">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>
-            <button type="button" class="btn muted" ${!isPhoto ? 'style="grid-column:span 2;"' : ''} onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
-            ${isPhoto ? `<button type="button" class="btn muted" style="border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyActiveDocStudioCaption(this)">${ico('form', 'ic-sm')}<span>${esc(t('copyCapBtn'))}</span></button>` : ''}
+            <button type="button" class="btn muted" onclick="runDocStudioDelivery('download',this)">${ico('download', 'ic-sm')}<span>${esc(isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>
+            <button type="button" class="btn muted" style="border:1px solid var(--teal);color:var(--teal-ink);" onclick="copyActiveDocStudioCaption(this)">${ico('form', 'ic-sm')}<span>${esc(t('copyCapBtn'))}</span></button>
             <button type="button" class="btn muted" style="grid-column:span 2;height:34px;border:1px solid var(--emerald);color:var(--emerald-ink);" onclick="closeMainModal();exportSheetCsv(${s.isStock},${s.todayOnly},docStudioState.onlyIds,${Boolean(s.balanceOnly)})">${ico('table', 'ic-sm')}<span>${esc(t('csvExportBtn'))}</span></button>
           </div>` : ''}`;
 
@@ -9583,15 +9583,16 @@
 
     async function invokeNativeFilesShare(files, title, caption, isPhoto) {
       if (!navigator.canShare || !navigator.canShare({ files })) return { ok: false, unsupported: true };
-      const primary = isPhoto ? { files, title, text: caption } : { files, title };
+      const cleanCap = String(caption || '').trim();
+      const primary = cleanCap ? { files, title, text: cleanCap } : { files, title };
       try {
         await navigator.share(primary);
         return { ok: true };
       } catch (err) {
         if (err && err.name === 'AbortError') return { ok: false, aborted: true };
         if (err && err.name === 'NotAllowedError') return { ok: false, expired: true };
-        // Some Android browsers reject files+text together -> retry with files only
-        if (isPhoto) {
+        // Some Android/iOS browsers reject files+text together -> retry with files only
+        if (cleanCap) {
           try {
             await navigator.share({ files, title });
             return { ok: true };
@@ -9608,14 +9609,14 @@
       const c = docReadyShareCache;
       if (!c || !c.files || !c.files.length) return;
       vib(18);
-      if (c.isPhoto && c.caption) copyTextSilent(c.caption);
+      if (c.caption) copyTextSilent(c.caption);
       const res = await invokeNativeFilesShare(c.files, c.title, c.caption, c.isPhoto);
       if (res.ok) {
         docReadyShareCache = null;
         vib([25, 25, 35]);
         if (document.getElementById('docPrevViewport')) renderDocStudioModalBody();
         else closeMainModal();
-        if (c.isPhoto) showToast(t('photoCapCopied'), 'ok');
+        if (c.caption) showToast(t('photoCapCopied'), 'ok');
       } else if (!res.aborted) {
         showToast(t('docShareUnsup'), 'warn');
       }
@@ -10496,13 +10497,13 @@
       const countLbl = isPhoto ? (files.length > 1 ? `${files.length} HD` : '1 HD') : 'PDF';
       const inStudio = Boolean(document.getElementById('docPrevViewport'));
 
-      // Always try direct 1-tap native Share immediately (no artificial 1200ms cutoff!)
-      if (isPhoto && plan.tgCaption) { try { copyTextSilent(plan.tgCaption); } catch {} }
+      // Always try direct 1-tap native Share immediately (with full formatted caption for BOTH PDF & Photo!)
+      if (plan.tgCaption) { try { copyTextSilent(plan.tgCaption); } catch {} }
       const shRes = await invokeNativeFilesShare(files, files[0].name, plan.tgCaption, isPhoto);
       if (shRes.ok) {
         docReadyShareCache = null;
         vib([25, 25, 35]);
-        if (isPhoto) showToast(t('photoCapCopied'), 'ok');
+        if (plan.tgCaption) showToast(t('photoCapCopied'), 'ok');
         return true;
       }
       if (shRes.aborted) {
@@ -10512,7 +10513,7 @@
 
       // Only show compact 1-button Ready bar if render took >5s (Android gesture expired) or browser lacks Share
       docReadyShareCache = {
-        files, caption: isPhoto ? plan.tgCaption : '', title: files[0].name, isPhoto,
+        files, caption: plan.tgCaption || '', title: files[0].name, isPhoto,
         summary: `${countLbl} · ${formatBytesShort(totalBytes)}`,
       };
       vib([20, 20, 30]);
