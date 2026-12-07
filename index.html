@@ -554,12 +554,6 @@
     tr.sg-sp td.sh-rn { height: var(--sg-sp-h, 12px) !important; }
     .act-pair { display: inline-flex; gap: 3px; align-items: center; justify-content: center; }
 
-    .sh-zoom-pill { position: fixed; right: 10px; bottom: calc(54px + env(safe-area-inset-bottom)); z-index: 46; display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 2px 4px; border-radius: 16px; background: var(--surface-glass); border: 1.3px solid var(--border-strong); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 6px 16px var(--shadow); }
-    .sh-zoom-pill button { height: 26px; min-width: 26px; padding: 0 6px; border: none; border-radius: 13px; background: transparent; color: var(--text); font-size: 13px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .sh-zoom-pill button:active { background: var(--border); }
-    .sh-zoom-pill .sh-z-val { min-width: 44px; font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--teal); border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-radius: 0; }
-    .sh-zoom-pill .sh-z-val.fitted { color: var(--emerald); }
-    .view.sh-editing .sh-zoom-pill, .sh-zoom-pill.hide { display: none !important; }
     .sh-tab-bar { height: calc(46px + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--border-strong); display: flex; align-items: center; gap: 5px; overflow-x: auto; flex-shrink: 0; z-index: 45; }
     .view.sh-editing .sh-tab-bar { display: none; }
     .sh-tab { height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; }
@@ -775,7 +769,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.16</span>
+          <span class="ver-pill">v23.17</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -952,11 +946,6 @@
         </table>
       </div>
 
-      <div id="shZoomPill" class="sh-zoom-pill">
-        <button type="button" onclick="stepSheetZoom(-0.12)" aria-label="Zoom out">−</button>
-        <button type="button" id="btnShZoomLbl" class="sh-z-val" onclick="toggleFitSheetZoom()">100%</button>
-        <button type="button" onclick="stepSheetZoom(0.12)" aria-label="Zoom in">+</button>
-      </div>
       <div id="shFmtPanel" class="sh-fmt-panel"></div>
       <div id="shFmtBar" class="sh-fmt-bar"></div>
       <div id="shTabBar" class="sh-tab-bar"></div>
@@ -1041,6 +1030,7 @@
     const SESSION_KEY = 'erp_session_v4';
     const QUEUE_KEY = 'erp_offline_queue_v4';
     const WH_CACHE_PREFIX = 'erp_wh_cache_v22_';
+    const SHEET_CACHE_PREFIX = 'erp_sheet_cache_v23_';
     const BASKET_DRAFT_PREFIX = 'erp_basket_draft_v22_';
     const LANG_KEY = 'erp_lang_v4';
     const THEME_KEY = 'erp_theme_v16';
@@ -1175,7 +1165,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.16) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.17) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የሰነድ ቆጠራ', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ሰነድ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1449,7 +1439,7 @@
         adjVoidTitle: 'ማስተካከያ ሰርዝ',
         phOldPinOrPass: 'የአሁኑ ፒን ወይም የይለፍ ቃል',
         errPinAutoGen: (p) => `ሰራተኛው ተመዝግቧል — ፒን: ${p}`,
-        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ', outCopyBtn: 'ኮፒ', outShareTitle: 'የወጪ ሪፖርት', slotPromptInTitle: 'የመደርደሪያ ቦታ ምረጥ (ገቢ)', slotPromptOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPromptSkip: 'ያለ ቦታ ዝለል', slotPromptConfirm: 'መዝግብ', slotOptLbl: 'መደርደሪያ (አማራጭ)', slotNoneOpt: 'ያለ መደርደሪያ', catMoveBtn: 'አዛውር', catMoveTitle: 'ዕቃዎችን ወደ ካቴጎሪ አዛውር', catMoveAllBtn: 'ሁሉንም አዛውር', errTooManyItems: 'በአንድ ሰነድ ውስጥ ከ250 ዕቃ በላይ መመዝገብ አይቻልም', mSeqTab: 'ቅደም ተከተል', seqPadBadge: (p) => `ንቁ ፓድ #${p}`, seqMissingHead: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች', seqNoMissing: 'በአሁኑ ፓድ ውስጥ የተዘለለ ሰነድ የለም', seqOooHead: 'ቅደም ተከተላቸው የተዛባ ሰነዶች', seqNoOoo: 'ሁሉም ሰነዶች በትክክለኛ ቅደም ተከተል ላይ ናቸው', seqFixOrderBtn: 'ቅደም ተከተል እና ቀሪ አስተካክል', seqFixedToast: (n) => `${n} ሰነዶች በትክክለኛ ቅደም ተከተል ተስተካክለዋል`, seqStartPadHead: 'የጠፋ / ያለቀ ፓድ ዝጋና አዲስ ፓድ ጀምር', seqCloseRangePh: 'የቀረውን ፓድ ክልል (ለምሳሌ 2418-2450 — አማራጭ)', seqCloseReasonPh: 'ምክንያት (ለምሳሌ፦ የጠፋ ፓድ / የተበላሸ ፓድ)', seqStartPadBtn: 'አዲስ ፓድ ጀምር', seqStartedPadToast: (p) => `አዲስ ፓድ ዙር #${p} ተጀምሯል`, seqVoidsHead: 'የተበላሹ / የጠፉ ፓዶች (መቀስቀሻ)', seqReviveBtn: 'ቀስቅስ', seqReviveTitle: 'የተዘጋ ፓድ / ቅጠል ቀስቅስ', seqReviveWholeBtn: 'ሙሉውን ቀስቅስ', seqReviveLeafLbl: 'ወይም 1 ቅጠል ብቻ ከተገኘ ቁጥሩን ይጻፉ (ለምሳሌ 2419)', seqReviveLeafBtn: '1 ቅጠል ቀስቅስ', seqRevivedToast: (lbl) => `ሰነድ ${lbl} ተቀስቅሶ ለምዝገባ ዝግጁ ሆኗል`, seqAuditReviveTitle: 'የተዘጋ ፓድ ተቀስቅሷል', seqAuditNewPadTitle: 'አዲስ ፓድ ዙር ተጀምሯል', seqJumpStaffNote: 'ሌላ ሰራተኛ የተዘለሉትን ሰነዶች እየጫነ ከሆነ ሳጥኑን ሳይነኩ «አጽድቅ» ይበሉ — ሲመዘገቡ ሲስተሙ ራሱ ቅደም ተከተሉን ያስተካክላል።', dupNewPadChk: 'ይህ አዲስ ፓድ ነው (አዲስ ፓድ ዙር ጀምር — ከድሮው ጋር አይጋጭም)', voidDocNoPh: 'ሰነድ ቁ. ወይም ክልል (ለምሳሌ 2418-2450)', voidReasonPh: 'ምክንያት (ለምሳሌ፦ የተበላሸ / የጠፋ ፓድ)', pdfMissingBoxLbl: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች፦', reorderedTag: 'ቅደም ተከተል ተስተካክሏል', qrPermErr: 'የካሜራ ፈቃድ ተከልክሏል — ከስልክዎ ብራውዘር ቅንብር ካሜራ ይፍቀዱ ወይም ከታች ይጻፉ', qrNoDetErr: 'ይህ ብራውዘር ራስ-ሰር QR ንባብ አይደግፍም — ኮዱን ከታች ይጻፉ ወይም ይምረጡ', errAdjDisabled: 'የስቶክ ማስተካከያ ተቆልፏል — አድሚኑ በቁጥጥር እና ኦዲት ውስጥ ሲከፍተው ብቻ ይሠራል', adjLockHead: 'የስቶክ ማስተካከያ መቆለፊያ', adjLockOnTxt: 'ክፍት ነው — ማስተካከያ ተፈቅዷል', adjLockOffTxt: 'ተቆልፏል — ማንም ሂሳብ መቀየር አይችልም', adjLockOpenBtn: 'ማስተካከያ ክፈት', adjLockCloseBtn: 'ማስተካከያ ቆልፍ', auditAdjOpenTitle: 'የስቶክ ማስተካከያ ተከፍቷል', auditAdjCloseTitle: 'የስቶክ ማስተካከያ ተቆልፏል', auditAdjDirectTitle: 'ቀጥታ የስቶክ ማስተካከያ', adjReasonPh: 'የማስተካከያ ምክንያት (ግዴታ)', tkSecMode: '1. የቆጠራ ዓይነት', tkSecOpen: '2. የተከፈቱ ሰነዶች', tkSecInfo: '3. የሰነድ መረጃ', tkSecItems: '4. በዚህ ሰነድ ውስጥ ያሉ ዕቃዎች', tDocCountMode: 'የሰነድ ቆጠራ', pdfContLbl: 'ቀጣይ', catMisplacedHead: (n) => `የተዛባ ካቴጎሪ ውስጥ ያሉ ዕቃዎች (${n})`, catFixAllBtn: 'ሁሉንም አስተካክል', catFixedToast: (n) => `${n} ዕቃዎች ወደ ትክክለኛ ካቴጎሪ ተዛውረዋል`, slotLegMine: 'የዚህ ዕቃ', slotLegSel: 'የተመረጠ', slotLegEmpty: 'ባዶ', slotLegOther: 'ሌላ ዕቃ', slotPickCountBadge: (n) => `${n} ቦታ`, slotSplitHead: 'የተመረጡ መደርደሪያዎች', slotSplitHint: 'ከ2+ ሳጥን ለማውጣት/ለማስገባት ሳጥኖቹን በጣትዎ ይንኩ', slotSplitMismatch: (a, b) => `ድምሩ (${a}) ከብዛቱ (${b}) ጋር እኩል መሆን አለበት`, slotOutUnassignedHint: 'ይህ ዕቃ ካርታ ላይ ገና ቦታ አልተመደበለትም — የወጣበትን ሳጥን ይንኩ', slotTapMapBtn: 'ካርታ', slotFillRemBtn: (n) => `${n} ሙላ`, weightUnitLbl: 'የክብደት መለኪያ', wuQtl: 'ኩንታል (ነባሪ)', wuKg: 'ኪ.ግ', wuTon: 'ቶን', cfgWeightHead: 'የክብደት እና የተሸካሚ ክፍያ ቅንብር', cfgLaborRateLbl: 'ነባሪ የተሸካሚ ክፍያ (ብር / ኩንታል)', laborPayTitle: 'የተሸካሚዎች ክፍያ ስሌት', laborPayBtn: 'ክፍያ አስላ', laborRateLbl: 'በ1 ኩንታል ክፍያ (ብር)', laborWorkersLbl: 'የተሸካሚዎች ብዛት (ሰው)', laborTotalBirr: 'ጠቅላላ ክፍያ', laborPerWorker: 'ለእያንዳንዱ ሰው', laborBirr: 'ብር', laborCopyBtn: 'የክፍያ ዝርዝር ኮፒ', laborPrivacyNote: 'ይህ ስሌት ለውስጥ ሂሳብ ብቻ ነው — ወደ ደንበኛ ወይም ጉሩፕ በራሱ አይላክም', laborWeightLbl: 'ጠቅላላ ክብደት', shHideColBtn: 'ደብቅ', shHiddenColsBtn: (n) => `የተደበቁ (${n})`, shColsManageHead: 'የሚታዩ ዓምዶች (ለመደበቅ / ለመመለስ ይንኩ)', shShowAllColsBtn: 'ሁሉንም ዓምድ አሳይ', shHiddenAdjNote: (v) => `* የተደበቀ የማስተካከያ ልዩነት: ${v > 0 ? '+' : ''}${v.toLocaleString()}`, mHealthTab: 'ጤንነት', healthTitle: 'የሂሳብ ጤንነት ፍተሻ', healthCheckBtn: 'እንደገና ፈትሽ', healthRepairBtn: 'በራሱ አስተካክል (አድሚን)', healthOkTitle: '100% ጤናማ — 0 የሂሳብ ልዩነት', healthOkSub: (it, lg) => `${it.toLocaleString()} ዕቃዎች እና ${lg.toLocaleString()} የመዝገብ ረድፎች ተረጋግጠዋል`, healthWarnTitle: 'የሂሳብ ልዩነት ተገኝቷል — ማስተካከያ ያስፈልጋል', healthBalDrift: 'የቀሪ ክምችት ልዩነት (Balance vs Ledger)', healthChainDrift: 'የመነሻ/ቀሪ ሰንሰለት ልዩነት', healthVoidDrift: 'ያልተጣሩ የተበላሹ (VOID) ረድፎች', healthBinDrift: 'የመደርደሪያ ብዛት ልዩነት', healthNegStock: 'ከዜሮ በታች ቀሪ ያላቸው ዕቃዎች', healthOrphan: 'ባለቤት የሌላቸው መስመሮች', healthRepairedToast: (n) => `${n} ዕቃዎች ተጣርተው ተስተካክለዋል`, auditHealthRepairTitle: 'የሂሳብ ጤንነት ማስተካከያ', adjBalChangedTitle: 'ከቆጠራ በኋላ ስቶኩ ተቀይሯል', adjBalChangedMsg: (nm, oldB, curB, df, nwB) => `«${nm}» በቆጠራ ጊዜ ${oldB} ነበር፤ አሁን ${curB} ሆኗል። ልዩነቱ (${df > 0 ? '+' : ''}${df}) ሲተገበር አዲሱ ቀሪ ${nwB} ይሆናል። ላጽድቀው?`, errStorageFull: 'የስልኩ ማከማቻ ሞልቷል — ኢንተርኔት ሲገኝ ዳታውን ወዲያውኑ ይላኩ', laborWorkLoad: 'ጭነት (ወጪ)', laborWorkUnload: 'ማራገፍ (ገቢ)', laborWorkMixed: 'ጭነት እና ማራገፍ', laborNotePh: 'ማስታወሻ / ምክንያት (አማራጭ — ለምሳሌ፦ ከባድ 10mm ላሜራ)', laborExpandDocBtn: (n) => `+ ሙሉ ሰነዱን (${n} ዓይነት) አካትት`, laborShareHead: 'የክፍያ ደረሰኝ ማጋሪያ አማራጮች', laborBtnPhoto: 'HD ፎቶ', laborBtnPdf: 'PDF ደረሰኝ', laborBtnTextTg: 'ጽሑፍ / ቴሌግራም', laborBtnCopy: 'ፈጣን ኮፒ', laborWorkerUnit: 'ሰው', laborNoWeightErr: 'በተመረጡት መስመሮች ላይ ክብደት ያለው ንቁ ገቢ/ወጪ ዕቃ አልተገኘም', laborBtnShort: 'ክፍያ', laborVoucherSub: 'የተሸካሚዎች ክፍያ ደረሰኝ', laborSignPrep: 'ያዘጋጀው', laborSignRecv: 'የተረከበው', laborSignApp: 'ያጸደቀው', laborModeInt: 'ለውስጥ / ካሸር', laborModeCliPay: 'ለደንበኛ (ክፍያ)', laborModeCliWt: 'ለደንበኛ (ክብደት)', laborCliPayTitle: 'የጭነት ክፍያ ደረሰኝ', laborCliWtTitle: 'የዕቃ እና ክብደት ዝርዝር', laborPrivInt: 'ለውስጥ ካሸር / ኃላፊ (ሙሉ ዝርዝር) — እስኪልኩት ድረስ በራሱ አይላክም', laborPrivCliPay: 'ለደንበኛ የተዘጋጀ — የሰራተኛ ክፍፍልና የውስጥ ማስታወሻ ተደብቋል', laborPrivCliWt: 'ለደንበኛ ክብደት ብቻ — የብር መጠን እና የውስጥ ዝርዝር ተደብቋል', laborShareReadyToast: 'ዝግጁ ነው — ከታች «በስልክ አጋራ» ወይም «አውርድ» ይንኩ', basketExpandLbl: '▲ ዘርጋ', basketCollapseLbl: '▼ ጠብብ', clearSlotsBulk: (n) => `ሳጥኖቹን አጽዳ (${n})`, removeItemBulk: 'ከተመረጡት ሳጥኖች አንሳ', bulkClearAsk: (n) => `በተመረጡት ${n} ሳጥኖች ውስጥ ያሉትን ሁሉንም ዕቃዎች ላጽዳ?`, errZeroStockBin: 'ቀሪው 0 የሆነ ዕቃ ካርታ ላይ መመደብ አይቻልም — መጀመሪያ ገቢ ያድርጉ', tNewFreeModalTitle: 'አዲስ ነጻ ቆጠራ', tStartFreeBtn: 'ቆጠራ ጀምር', dimAutoFixed: (o, n) => `አፃፃፍ ተስተካከለ: ${o} ➔ ${n}`, dimImpossibleErr: 'የተሳሳተ የብረት ልኬት — ውፍረቱ ከጎኑ ግማሽ መብለጥ አይችልም', dimSimilarFound: 'ተመሳሳይ ዕቃ መጋዘን ውስጥ አለ — ከታች ይምረጡ፦', csvCatCol: 'ካቴጎሪ', csvTotLbl: 'ጠቅላላ ድምር', healthWarnSuffix: (n) => ` · ⚠️ ${n} ማስተካከያ አልቻለም`, dScopeDayTab: 'የዕለት / ቀን', dScopeSeasonTab: 'ወቅት / ሙሉ ታሪክ', dOptToday: 'ዛሬ', dOptYesterday: 'ትናንት', dOptPickDate: 'ቀን ምረጥ', dOptThisWeek: 'ይህ ሳምንት', dOptLastWeek: 'ያለፈው ሳምንት', dOptThisMonth: 'ይህ ወር', dOptLastMonth: 'ያለፈው ወር', dOptQuarter: '3 ወር', dOptRange: 'ከ... እስከ...', dOptAll: 'ሁሉም ታሪክ', dSubDay: (d) => `የ${d} ዕለታዊ ሪፖርት`, dSubSeason: (lbl, rng) => `${lbl} ዕለታዊ ሪፖርት (${rng})`, dDateFromLbl: 'ከቀን', dDateToLbl: 'እስከ ቀን', dupItemsHead: (n) => `ተመሳሳይ / የተደገሙ ዕቃዎች (${n})`, mergeBtn: 'አዋህድ', mergeIntoBtn: 'ወደ ሌላ ዕቃ አዋህድ (Merge)', mergeModalTitle: 'ዕቃን ወደ ሌላ ዕቃ አዋህድ', mergeTargetLbl: 'መድረሻ ትክክለኛው ዕቃ', mergeWarnTxt: (src, dst) => `«${src}» ያለው ሁሉም የመዝገብ ታሪክና ቀሪ ወደ «${dst}» ተዛውሮ «${src}» ይታገዳል። አንድም ፍሬ አይጠፋም — ይቀጥሉ?`, mergeDoneToast: (dst, bal) => `ተዋህዷል ➔ «${dst}» አዲስ ቀሪ: ${bal}`, auditMapAssign: 'የመደርደሪያ ቦታ ምደባ', auditMapRemove: 'ከመደርደሪያ ዕቃ ተነስቷል', auditMapClear: 'መደርደሪያ ጸድቷል', iosInstallBtn: 'iPhone ላይ ጫን', iosInstallTitle: 'iPhone / iPad ላይ መጫኛ መመሪያ', iosInstallBody: '1. በSafari ታችኛው አሞሌ ላይ ያለውን የShare (↑) ምልክት ይንኩ።\n2. ወደ ታች ዝቅ ብለው «Add to Home Screen» ን ይንኩ።\n3. ከላይ «Add» ሲሉ እንደ ሙሉ አፕ ይጫናል።', permSecPages: 'የሚያያቸው ገፆች (በተናጠል ይክፈቱ / ይዝጉ)', pPageEntry: 'መመዝገቢያ ገጽ', pPageTally: 'ቆጠራ ገጽ', pPageDaily: 'ዕለታዊ መዝገብ', pPageStock: 'ክምችት (ስቶክ)', pPageStockAll: 'ሁሉም የክምችት ጊዜያት', pPageMap: 'ካርታ ገጽ (እይታ)', pCanExportLocal: 'PDF / ፎቶ / ኤክሴል ማጋራት', permPreViewer: 'ክምችት እና ሪፖርት', permPreEntryOnly: 'መመዝገቢያ ብቻ', permPreTallyOnly: 'ቆጠራ ብቻ', permPreMapOnly: 'ካርታ ብቻ (እይታ)', permShortViewer: 'ክምችት', permShortEntry: 'መመዝገቢያ', permShortTally: 'ቆጠራ', permShortMap: 'ካርታ', shZoomFitToast: 'ሙሉ ዓምዶች በ1 ስክሪን (Fit)', shZoomResetToast: 'መደበኛ እይታ (100%)', shZoomMenuLbl: 'ሙሉ ስክሪን / 100% ዙም'
+        tgCopiedFallback: 'ጽሑፉ ረጅም ስለሆነ ኮፒ ተደርጓል — ቴሌግራም ላይ Paste ያድርጉ', pasteBtn: 'ለጥፍ', pastedOk: 'ተለጥፏል', editingBanner: (nm) => `በማስተካከል ላይ፦ ${nm}`, chShowAllBr: 'የሁሉንም ቅርንጫፎች ቻናል አሳይ', chShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', chMigratedNote: (cid) => `የጉሩፕ መለያ በራሱ ወደ ${cid} ታድሷል`, grnBotWarn: (e) => `ገቢ ተመዝግቧል — ነገር ግን ቴሌግራም አልተላከም: ${e}`, partialSendWarn: (ok, tot, err) => `${ok}/${tot} ቻናል ተላከ — ያልተላከ: ${err}`, catListHead: 'ካቴጎሪዎች (ስም ቀይር / አጥፋ)', catRenameTitle: 'የካቴጎሪ ስም ቀይር', catDelAsk: (nm) => `«${nm}» ካቴጎሪን ላጥፋው?`, errCatExists: 'ይህ የካቴጎሪ ስም ቀድሞ አለ', errCatNotEmpty: 'ውስጡ ዕቃ ያለውን ካቴጎሪ ማጥፋት አይቻልም — መጀመሪያ ዕቃዎቹን ያዛውሩ', errLastBranch: 'ብቸኛውን ንቁ ቅርንጫፍ ማገድ አይቻልም', errDupRack: 'ይህ የመደርደሪያ ኮድ ተደግሟል', errInvalidItem: 'ዕቃው አልተገኘም ወይም ታግዷል', errTooManyPhotos: 'በአንድ ጊዜ ከ25 ፎቶ በላይ መላክ አይቻልም', errInvalidInput: 'እባክዎ አስፈላጊዎቹን መስኮች በትክክል ይሙሉ', genPinModalTitle: 'አዲስ የሰራተኛ ፒን ተፈጥሯል', genPinModalSub: 'ይህን 6-አሃዝ ፒን ኮፒ አድርገው ለሰራተኛው ይስጡ (በኋላ እንደገና አይታይም)፦', offOverrideBtn: 'በአድሚን ፒን ላክ', cfgGrnHead: 'የገቢ መልዕክት (GRN) አማራጮች', cfgGrnTime: 'ሰዓት አሳይ (ለምሳሌ 21:30)', cfgGrnSlot: 'የገባበትን መደርደሪያ (📍) አሳይ', cfgGrnWeight: 'ጠቅላላ ግምታዊ ክብደት (⚖️) አሳይ', grnCopyBtn: 'GRN ኮፒ', grnShareTitle: 'የገቢ ሪፖርት (GRN)', slotPickOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPickInTitle: 'የትኛው መደርደሪያ ላይ ይቀመጥ?', slotAutoBtn: 'በራሱ (ያለ መምረጥ)', slotPickEmptyHead: 'ባዶ / ሌሎች ሳጥኖች', slotCurHead: 'የዚህ ዕቃ ነባር ቦታዎች', slotAddShort: 'ቦታ', binQtyPh: 'በዚህ ሳጥን ውስጥ ያለ ብዛት (0 = በራሱ)', profNameSec: 'የመዝጋቢ ስም (በመዝገብና ሪፖርት የሚታይ)', profSaveNameBtn: 'ስም አስቀምጥ', profPinSec: 'የመግቢያ ፒን ቀይር', stShowAllBr: 'የሁሉንም ቅርንጫፎች ሰራተኞች አሳይ', stShowCurBr: 'የዚህ ቅርንጫፍ ብቻ', stAssignExistLbl: 'ነባር ሰራተኛ ወደዚህ ቅርንጫፍ መድብ', stAssignBtn: 'መድብ', permLockedNote: 'ይህ ሰራተኛ ለዚህ ቅርንጫፍ ገና ፈቃድ አልተሰጠውም', permEnableBtn: 'ለዚህ ቅርንጫፍ ፍቀድ', outCopyBtn: 'ኮፒ', outShareTitle: 'የወጪ ሪፖርት', slotPromptInTitle: 'የመደርደሪያ ቦታ ምረጥ (ገቢ)', slotPromptOutTitle: 'ከየትኛው መደርደሪያ ይውጣ?', slotPromptSkip: 'ያለ ቦታ ዝለል', slotPromptConfirm: 'መዝግብ', slotOptLbl: 'መደርደሪያ (አማራጭ)', slotNoneOpt: 'ያለ መደርደሪያ', catMoveBtn: 'አዛውር', catMoveTitle: 'ዕቃዎችን ወደ ካቴጎሪ አዛውር', catMoveAllBtn: 'ሁሉንም አዛውር', errTooManyItems: 'በአንድ ሰነድ ውስጥ ከ250 ዕቃ በላይ መመዝገብ አይቻልም', mSeqTab: 'ቅደም ተከተል', seqPadBadge: (p) => `ንቁ ፓድ #${p}`, seqMissingHead: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች', seqNoMissing: 'በአሁኑ ፓድ ውስጥ የተዘለለ ሰነድ የለም', seqOooHead: 'ቅደም ተከተላቸው የተዛባ ሰነዶች', seqNoOoo: 'ሁሉም ሰነዶች በትክክለኛ ቅደም ተከተል ላይ ናቸው', seqFixOrderBtn: 'ቅደም ተከተል እና ቀሪ አስተካክል', seqFixedToast: (n) => `${n} ሰነዶች በትክክለኛ ቅደም ተከተል ተስተካክለዋል`, seqStartPadHead: 'የጠፋ / ያለቀ ፓድ ዝጋና አዲስ ፓድ ጀምር', seqCloseRangePh: 'የቀረውን ፓድ ክልል (ለምሳሌ 2418-2450 — አማራጭ)', seqCloseReasonPh: 'ምክንያት (ለምሳሌ፦ የጠፋ ፓድ / የተበላሸ ፓድ)', seqStartPadBtn: 'አዲስ ፓድ ጀምር', seqStartedPadToast: (p) => `አዲስ ፓድ ዙር #${p} ተጀምሯል`, seqVoidsHead: 'የተበላሹ / የጠፉ ፓዶች (መቀስቀሻ)', seqReviveBtn: 'ቀስቅስ', seqReviveTitle: 'የተዘጋ ፓድ / ቅጠል ቀስቅስ', seqReviveWholeBtn: 'ሙሉውን ቀስቅስ', seqReviveLeafLbl: 'ወይም 1 ቅጠል ብቻ ከተገኘ ቁጥሩን ይጻፉ (ለምሳሌ 2419)', seqReviveLeafBtn: '1 ቅጠል ቀስቅስ', seqRevivedToast: (lbl) => `ሰነድ ${lbl} ተቀስቅሶ ለምዝገባ ዝግጁ ሆኗል`, seqAuditReviveTitle: 'የተዘጋ ፓድ ተቀስቅሷል', seqAuditNewPadTitle: 'አዲስ ፓድ ዙር ተጀምሯል', seqJumpStaffNote: 'ሌላ ሰራተኛ የተዘለሉትን ሰነዶች እየጫነ ከሆነ ሳጥኑን ሳይነኩ «አጽድቅ» ይበሉ — ሲመዘገቡ ሲስተሙ ራሱ ቅደም ተከተሉን ያስተካክላል።', dupNewPadChk: 'ይህ አዲስ ፓድ ነው (አዲስ ፓድ ዙር ጀምር — ከድሮው ጋር አይጋጭም)', voidDocNoPh: 'ሰነድ ቁ. ወይም ክልል (ለምሳሌ 2418-2450)', voidReasonPh: 'ምክንያት (ለምሳሌ፦ የተበላሸ / የጠፋ ፓድ)', pdfMissingBoxLbl: 'የተዘለሉ / ገና ያልተመዘገቡ ሰነዶች፦', reorderedTag: 'ቅደም ተከተል ተስተካክሏል', qrPermErr: 'የካሜራ ፈቃድ ተከልክሏል — ከስልክዎ ብራውዘር ቅንብር ካሜራ ይፍቀዱ ወይም ከታች ይጻፉ', qrNoDetErr: 'ይህ ብራውዘር ራስ-ሰር QR ንባብ አይደግፍም — ኮዱን ከታች ይጻፉ ወይም ይምረጡ', errAdjDisabled: 'የስቶክ ማስተካከያ ተቆልፏል — አድሚኑ በቁጥጥር እና ኦዲት ውስጥ ሲከፍተው ብቻ ይሠራል', adjLockHead: 'የስቶክ ማስተካከያ መቆለፊያ', adjLockOnTxt: 'ክፍት ነው — ማስተካከያ ተፈቅዷል', adjLockOffTxt: 'ተቆልፏል — ማንም ሂሳብ መቀየር አይችልም', adjLockOpenBtn: 'ማስተካከያ ክፈት', adjLockCloseBtn: 'ማስተካከያ ቆልፍ', auditAdjOpenTitle: 'የስቶክ ማስተካከያ ተከፍቷል', auditAdjCloseTitle: 'የስቶክ ማስተካከያ ተቆልፏል', auditAdjDirectTitle: 'ቀጥታ የስቶክ ማስተካከያ', adjReasonPh: 'የማስተካከያ ምክንያት (ግዴታ)', tkSecMode: '1. የቆጠራ ዓይነት', tkSecOpen: '2. የተከፈቱ ሰነዶች', tkSecInfo: '3. የሰነድ መረጃ', tkSecItems: '4. በዚህ ሰነድ ውስጥ ያሉ ዕቃዎች', tDocCountMode: 'የሰነድ ቆጠራ', pdfContLbl: 'ቀጣይ', catMisplacedHead: (n) => `የተዛባ ካቴጎሪ ውስጥ ያሉ ዕቃዎች (${n})`, catFixAllBtn: 'ሁሉንም አስተካክል', catFixedToast: (n) => `${n} ዕቃዎች ወደ ትክክለኛ ካቴጎሪ ተዛውረዋል`, slotLegMine: 'የዚህ ዕቃ', slotLegSel: 'የተመረጠ', slotLegEmpty: 'ባዶ', slotLegOther: 'ሌላ ዕቃ', slotPickCountBadge: (n) => `${n} ቦታ`, slotSplitHead: 'የተመረጡ መደርደሪያዎች', slotSplitHint: 'ከ2+ ሳጥን ለማውጣት/ለማስገባት ሳጥኖቹን በጣትዎ ይንኩ', slotSplitMismatch: (a, b) => `ድምሩ (${a}) ከብዛቱ (${b}) ጋር እኩል መሆን አለበት`, slotOutUnassignedHint: 'ይህ ዕቃ ካርታ ላይ ገና ቦታ አልተመደበለትም — የወጣበትን ሳጥን ይንኩ', slotTapMapBtn: 'ካርታ', slotFillRemBtn: (n) => `${n} ሙላ`, weightUnitLbl: 'የክብደት መለኪያ', wuQtl: 'ኩንታል (ነባሪ)', wuKg: 'ኪ.ግ', wuTon: 'ቶን', cfgWeightHead: 'የክብደት እና የተሸካሚ ክፍያ ቅንብር', cfgLaborRateLbl: 'ነባሪ የተሸካሚ ክፍያ (ብር / ኩንታል)', laborPayTitle: 'የተሸካሚዎች ክፍያ ስሌት', laborPayBtn: 'ክፍያ አስላ', laborRateLbl: 'በ1 ኩንታል ክፍያ (ብር)', laborWorkersLbl: 'የተሸካሚዎች ብዛት (ሰው)', laborTotalBirr: 'ጠቅላላ ክፍያ', laborPerWorker: 'ለእያንዳንዱ ሰው', laborBirr: 'ብር', laborCopyBtn: 'የክፍያ ዝርዝር ኮፒ', laborPrivacyNote: 'ይህ ስሌት ለውስጥ ሂሳብ ብቻ ነው — ወደ ደንበኛ ወይም ጉሩፕ በራሱ አይላክም', laborWeightLbl: 'ጠቅላላ ክብደት', shHideColBtn: 'ደብቅ', shHiddenColsBtn: (n) => `የተደበቁ (${n})`, shColsManageHead: 'የሚታዩ ዓምዶች (ለመደበቅ / ለመመለስ ይንኩ)', shShowAllColsBtn: 'ሁሉንም ዓምድ አሳይ', shHiddenAdjNote: (v) => `* የተደበቀ የማስተካከያ ልዩነት: ${v > 0 ? '+' : ''}${v.toLocaleString()}`, mHealthTab: 'ጤንነት', healthTitle: 'የሂሳብ ጤንነት ፍተሻ', healthCheckBtn: 'እንደገና ፈትሽ', healthRepairBtn: 'በራሱ አስተካክል (አድሚን)', healthOkTitle: '100% ጤናማ — 0 የሂሳብ ልዩነት', healthOkSub: (it, lg) => `${it.toLocaleString()} ዕቃዎች እና ${lg.toLocaleString()} የመዝገብ ረድፎች ተረጋግጠዋል`, healthWarnTitle: 'የሂሳብ ልዩነት ተገኝቷል — ማስተካከያ ያስፈልጋል', healthBalDrift: 'የቀሪ ክምችት ልዩነት (Balance vs Ledger)', healthChainDrift: 'የመነሻ/ቀሪ ሰንሰለት ልዩነት', healthVoidDrift: 'ያልተጣሩ የተበላሹ (VOID) ረድፎች', healthBinDrift: 'የመደርደሪያ ብዛት ልዩነት', healthNegStock: 'ከዜሮ በታች ቀሪ ያላቸው ዕቃዎች', healthOrphan: 'ባለቤት የሌላቸው መስመሮች', healthRepairedToast: (n) => `${n} ዕቃዎች ተጣርተው ተስተካክለዋል`, auditHealthRepairTitle: 'የሂሳብ ጤንነት ማስተካከያ', adjBalChangedTitle: 'ከቆጠራ በኋላ ስቶኩ ተቀይሯል', adjBalChangedMsg: (nm, oldB, curB, df, nwB) => `«${nm}» በቆጠራ ጊዜ ${oldB} ነበር፤ አሁን ${curB} ሆኗል። ልዩነቱ (${df > 0 ? '+' : ''}${df}) ሲተገበር አዲሱ ቀሪ ${nwB} ይሆናል። ላጽድቀው?`, errStorageFull: 'የስልኩ ማከማቻ ሞልቷል — ኢንተርኔት ሲገኝ ዳታውን ወዲያውኑ ይላኩ', laborWorkLoad: 'ጭነት (ወጪ)', laborWorkUnload: 'ማራገፍ (ገቢ)', laborWorkMixed: 'ጭነት እና ማራገፍ', laborNotePh: 'ማስታወሻ / ምክንያት (አማራጭ — ለምሳሌ፦ ከባድ 10mm ላሜራ)', laborExpandDocBtn: (n) => `+ ሙሉ ሰነዱን (${n} ዓይነት) አካትት`, laborShareHead: 'የክፍያ ደረሰኝ ማጋሪያ አማራጮች', laborBtnPhoto: 'HD ፎቶ', laborBtnPdf: 'PDF ደረሰኝ', laborBtnTextTg: 'ጽሑፍ / ቴሌግራም', laborBtnCopy: 'ፈጣን ኮፒ', laborWorkerUnit: 'ሰው', laborNoWeightErr: 'በተመረጡት መስመሮች ላይ ክብደት ያለው ንቁ ገቢ/ወጪ ዕቃ አልተገኘም', laborBtnShort: 'ክፍያ', laborVoucherSub: 'የተሸካሚዎች ክፍያ ደረሰኝ', laborSignPrep: 'ያዘጋጀው', laborSignRecv: 'የተረከበው', laborSignApp: 'ያጸደቀው', laborModeInt: 'ለውስጥ / ካሸር', laborModeCliPay: 'ለደንበኛ (ክፍያ)', laborModeCliWt: 'ለደንበኛ (ክብደት)', laborCliPayTitle: 'የጭነት ክፍያ ደረሰኝ', laborCliWtTitle: 'የዕቃ እና ክብደት ዝርዝር', laborPrivInt: 'ለውስጥ ካሸር / ኃላፊ (ሙሉ ዝርዝር) — እስኪልኩት ድረስ በራሱ አይላክም', laborPrivCliPay: 'ለደንበኛ የተዘጋጀ — የሰራተኛ ክፍፍልና የውስጥ ማስታወሻ ተደብቋል', laborPrivCliWt: 'ለደንበኛ ክብደት ብቻ — የብር መጠን እና የውስጥ ዝርዝር ተደብቋል', laborShareReadyToast: 'ዝግጁ ነው — ከታች «በስልክ አጋራ» ወይም «አውርድ» ይንኩ', basketExpandLbl: '▲ ዘርጋ', basketCollapseLbl: '▼ ጠብብ', clearSlotsBulk: (n) => `ሳጥኖቹን አጽዳ (${n})`, removeItemBulk: 'ከተመረጡት ሳጥኖች አንሳ', bulkClearAsk: (n) => `በተመረጡት ${n} ሳጥኖች ውስጥ ያሉትን ሁሉንም ዕቃዎች ላጽዳ?`, errZeroStockBin: 'ቀሪው 0 የሆነ ዕቃ ካርታ ላይ መመደብ አይቻልም — መጀመሪያ ገቢ ያድርጉ', tNewFreeModalTitle: 'አዲስ ነጻ ቆጠራ', tStartFreeBtn: 'ቆጠራ ጀምር', dimAutoFixed: (o, n) => `አፃፃፍ ተስተካከለ: ${o} ➔ ${n}`, dimImpossibleErr: 'የተሳሳተ የብረት ልኬት — ውፍረቱ ከጎኑ ግማሽ መብለጥ አይችልም', dimSimilarFound: 'ተመሳሳይ ዕቃ መጋዘን ውስጥ አለ — ከታች ይምረጡ፦', csvCatCol: 'ካቴጎሪ', csvTotLbl: 'ጠቅላላ ድምር', healthWarnSuffix: (n) => ` · ⚠️ ${n} ማስተካከያ አልቻለም`, dScopeDayTab: 'የዕለት / ቀን', dScopeSeasonTab: 'ወቅት / ሙሉ ታሪክ', dOptToday: 'ዛሬ', dOptYesterday: 'ትናንት', dOptPickDate: 'ቀን ምረጥ', dOptThisWeek: 'ይህ ሳምንት', dOptLastWeek: 'ያለፈው ሳምንት', dOptThisMonth: 'ይህ ወር', dOptLastMonth: 'ያለፈው ወር', dOptQuarter: '3 ወር', dOptRange: 'ከ... እስከ...', dOptAll: 'ሁሉም ታሪክ', dSubDay: (d) => `የ${d} ዕለታዊ ሪፖርት`, dSubSeason: (lbl, rng) => `${lbl} ዕለታዊ ሪፖርት (${rng})`, dDateFromLbl: 'ከቀን', dDateToLbl: 'እስከ ቀን', dupItemsHead: (n) => `ተመሳሳይ / የተደገሙ ዕቃዎች (${n})`, mergeBtn: 'አዋህድ', mergeIntoBtn: 'ወደ ሌላ ዕቃ አዋህድ (Merge)', mergeModalTitle: 'ዕቃን ወደ ሌላ ዕቃ አዋህድ', mergeTargetLbl: 'መድረሻ ትክክለኛው ዕቃ', mergeWarnTxt: (src, dst) => `«${src}» ያለው ሁሉም የመዝገብ ታሪክና ቀሪ ወደ «${dst}» ተዛውሮ «${src}» ይታገዳል። አንድም ፍሬ አይጠፋም — ይቀጥሉ?`, mergeDoneToast: (dst, bal) => `ተዋህዷል ➔ «${dst}» አዲስ ቀሪ: ${bal}`, auditMapAssign: 'የመደርደሪያ ቦታ ምደባ', auditMapRemove: 'ከመደርደሪያ ዕቃ ተነስቷል', auditMapClear: 'መደርደሪያ ጸድቷል', iosInstallBtn: 'iPhone ላይ ጫን', iosInstallTitle: 'iPhone / iPad ላይ መጫኛ መመሪያ', iosInstallBody: '1. በSafari ታችኛው አሞሌ ላይ ያለውን የShare (↑) ምልክት ይንኩ።\n2. ወደ ታች ዝቅ ብለው «Add to Home Screen» ን ይንኩ።\n3. ከላይ «Add» ሲሉ እንደ ሙሉ አፕ ይጫናል።', permSecPages: 'የሚያያቸው ገፆች (በተናጠል ይክፈቱ / ይዝጉ)', pPageEntry: 'መመዝገቢያ ገጽ', pPageTally: 'ቆጠራ ገጽ', pPageDaily: 'ዕለታዊ መዝገብ', pPageStock: 'ክምችት (ስቶክ)', pPageStockAll: 'ሁሉም የክምችት ጊዜያት', pPageMap: 'ካርታ ገጽ (እይታ)', pCanExportLocal: 'PDF / ፎቶ / ኤክሴል ማጋራት', permPreViewer: 'ክምችት እና ሪፖርት', permPreEntryOnly: 'መመዝገቢያ ብቻ', permPreTallyOnly: 'ቆጠራ ብቻ', permPreMapOnly: 'ካርታ ብቻ (እይታ)', permShortViewer: 'ክምችት', permShortEntry: 'መመዝገቢያ', permShortTally: 'ቆጠራ', permShortMap: 'ካርታ', shZoomFitToast: 'ሙሉ ዓምዶች በ1 ስክሪን (Fit)', shZoomResetToast: 'መደበኛ እይታ (100%)', shZoomMenuLbl: 'ሙሉ ስክሪን / 100% ዙም', offCachedView: 'ኢንተርኔት የለም — የመጨረሻ የተቀመጠ መዝገብ እየታየ ነው', laborRemTag: (r) => `+${r} ቀሪ`, laborMissingWtWarn: (n) => `⚠️ ${n} ዕቃ ክብደቱ ስላልታወቀ በድምሩ ውስጥ አልተካተተም`, errDupOfflineQueue: 'ይህ የሰነድ ቁጥር ቀድሞ ያልተላኩ ሰነዶች ውስጥ ተይዟል'
       },
       en: {
         defaultBrand: 'Warehouse', defaultSub: 'Modern Inventory System', gateTitle: 'Sign In', gateSub: 'Warehouse Stock Control',
@@ -1468,7 +1458,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.16) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.17) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Document Count', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Doc', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -1742,7 +1732,7 @@
         adjVoidTitle: 'Void Adjustment',
         phOldPinOrPass: 'Current PIN or Password',
         errPinAutoGen: (p) => `Staff created — Generated PIN: ${p}`,
-        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch', outCopyBtn: 'Copy', outShareTitle: 'Outgoing Report', slotPromptInTitle: 'Select Rack Slot (Receive)', slotPromptOutTitle: 'Issue from Which Slot?', slotPromptSkip: 'Skip & Post', slotPromptConfirm: 'Post Now', slotOptLbl: 'Rack Slot (Optional)', slotNoneOpt: 'No specific slot', catMoveBtn: 'Move', catMoveTitle: 'Move Items to Category', catMoveAllBtn: 'Move All', errTooManyItems: 'Maximum 250 items per document', mSeqTab: 'Sequence', seqPadBadge: (p) => `Active Pad #${p}`, seqMissingHead: 'Skipped / Pending Documents', seqNoMissing: 'No skipped documents in active pad', seqOooHead: 'Out-of-Order Documents', seqNoOoo: 'All documents are in exact order', seqFixOrderBtn: 'Fix Order & Balances', seqFixedToast: (n) => `Reordered ${n} document(s) cleanly`, seqStartPadHead: 'Close Lost/Finished Pad & Start New Pad', seqCloseRangePh: 'Remaining leaves to close (e.g. 2418-2450, optional)', seqCloseReasonPh: 'Reason (e.g. Lost Pad / Damaged Pad)', seqStartPadBtn: 'Start New Pad', seqStartedPadToast: (p) => `Started new pad cycle #${p}`, seqVoidsHead: 'Voided / Lost Pads (Revive)', seqReviveBtn: 'Revive', seqReviveTitle: 'Revive Voided Pad / Leaf', seqReviveWholeBtn: 'Revive Full Range', seqReviveLeafLbl: 'Or enter 1 recovered leaf number (e.g. 2419)', seqReviveLeafBtn: 'Revive 1 Leaf', seqRevivedToast: (lbl) => `Document ${lbl} revived and ready to use`, seqAuditReviveTitle: 'Voided Pad Revived', seqAuditNewPadTitle: 'New Pad Cycle Started', seqJumpStaffNote: 'If another colleague is still loading the skipped numbers, leave the box unchecked and confirm — the system will auto-order them when posted.', dupNewPadChk: 'This is a NEW pad (start new pad cycle cleanly)', voidDocNoPh: 'Doc No. or range (e.g. 2418-2450)', voidReasonPh: 'Reason (e.g. Void / Lost Pad)', pdfMissingBoxLbl: 'Skipped / Pending Docs:', reorderedTag: 'Auto-ordered', qrPermErr: 'Camera permission denied — allow camera in browser settings or type code below', qrNoDetErr: 'Auto QR detection unavailable in this browser — type or pick slot code below', errAdjDisabled: 'Stock adjustments are locked — Admin must enable them in Control & Audit', adjLockHead: 'Stock Adjustment Lock', adjLockOnTxt: 'UNLOCKED — Adjustments enabled', adjLockOffTxt: 'LOCKED — Stock protected from edits', adjLockOpenBtn: 'Enable Adjustments', adjLockCloseBtn: 'Lock Adjustments', auditAdjOpenTitle: 'Stock Adjustments Enabled', auditAdjCloseTitle: 'Stock Adjustments Locked', auditAdjDirectTitle: 'Direct Stock Adjustment', adjReasonPh: 'Adjustment reason (required)', tkSecMode: '1. Count Mode', tkSecOpen: '2. Open Documents', tkSecInfo: '3. Document Details', tkSecItems: '4. Items in Document', tDocCountMode: 'Document Count', pdfContLbl: 'Cont.', catMisplacedHead: (n) => `Misplaced Category Items (${n})`, catFixAllBtn: 'Fix All', catFixedToast: (n) => `Moved ${n} item(s) to their proper category`, slotLegMine: 'This Item', slotLegSel: 'Selected', slotLegEmpty: 'Empty', slotLegOther: 'Other Item', slotPickCountBadge: (n) => `${n} bins`, slotSplitHead: 'Selected Rack Slots', slotSplitHint: 'Tap 1 slot for exact pick, or 2+ slots to split quantity', slotSplitMismatch: (a, b) => `Split total (${a}) must equal line qty (${b})`, slotOutUnassignedHint: 'Item has no map location yet — tap the slot you took it from', slotTapMapBtn: 'Map', slotFillRemBtn: (n) => `Fill ${n}`, weightUnitLbl: 'Weight Display Unit', wuQtl: 'Quintal (Default)', wuKg: 'kg', wuTon: 'Ton', cfgWeightHead: 'Weight & Labor Pay Settings', cfgLaborRateLbl: 'Default Labor Rate (ETB / Quintal)', laborPayTitle: 'Loader Pay Calculator', laborPayBtn: 'Labor Pay', laborRateLbl: 'Rate per Quintal (ETB)', laborWorkersLbl: 'Number of Workers', laborTotalBirr: 'Total Pay', laborPerWorker: 'Per Worker', laborBirr: 'ETB', laborCopyBtn: 'Copy Pay Sheet', laborPrivacyNote: 'Internal calculation only — never auto-sent to customer or group', laborWeightLbl: 'Total Weight', shHideColBtn: 'Hide', shHiddenColsBtn: (n) => `Hidden (${n})`, shColsManageHead: 'Visible Columns (Tap to Hide / Show)', shShowAllColsBtn: 'Show All Columns', shHiddenAdjNote: (v) => `* Hidden adjustment net: ${v > 0 ? '+' : ''}${v.toLocaleString()}`, mHealthTab: 'Health', healthTitle: 'Accounting Health Audit', healthCheckBtn: 'Re-Scan Now', healthRepairBtn: 'Auto-Repair (Admin)', healthOkTitle: '100% Healthy — 0 Discrepancies', healthOkSub: (it, lg) => `${it.toLocaleString()} items & ${lg.toLocaleString()} ledger rows verified`, healthWarnTitle: 'Discrepancies Detected — Repair Recommended', healthBalDrift: 'Stock Balance vs Ledger Drift', healthChainDrift: 'Opening/Closing Chain Continuity', healthVoidDrift: 'Unmarked Voided Rows', healthBinDrift: 'Bin Allocation Integrity', healthNegStock: 'Negative Stock Items', healthOrphan: 'Orphan Ledger Rows', healthRepairedToast: (n) => `Reconciled ${n} item chain(s)`, auditHealthRepairTitle: 'Accounting Health Auto-Repair', adjBalChangedTitle: 'Stock Changed Since Count', adjBalChangedMsg: (nm, oldB, curB, df, nwB) => `"${nm}" was ${oldB} at count, now ${curB}. Applying variance (${df > 0 ? '+' : ''}${df}) sets balance to ${nwB}. Approve?`, errStorageFull: 'Device storage is full — sync pending data once online', laborWorkLoad: 'Loading (OUT)', laborWorkUnload: 'Unloading (IN)', laborWorkMixed: 'Loading & Unloading', laborNotePh: 'Note / Reason (optional — e.g. Heavy 10mm sheet)', laborExpandDocBtn: (n) => `+ Include full doc (${n} items)`, laborShareHead: 'Share Payment Voucher', laborBtnPhoto: 'HD Photo', laborBtnPdf: 'PDF Voucher', laborBtnTextTg: 'Text / Telegram', laborBtnCopy: 'Quick Copy', laborWorkerUnit: 'workers', laborNoWeightErr: 'No active IN/OUT items with known weight in selection', laborBtnShort: 'Pay', laborVoucherSub: 'Loader Payment Voucher', laborSignPrep: 'Prepared by', laborSignRecv: 'Received by', laborSignApp: 'Approved by', laborModeInt: 'Internal / Cashier', laborModeCliPay: 'Client (Fee)', laborModeCliWt: 'Client (Weight)', laborCliPayTitle: 'Loading Fee Receipt', laborCliWtTitle: 'Cargo & Weight Summary', laborPrivInt: 'Internal cashier / manager sheet (full details) — never auto-sent', laborPrivCliPay: 'Client receipt — crew split & internal notes are hidden', laborPrivCliWt: 'Client packing & weight list — all money figures are hidden', laborShareReadyToast: 'Ready — tap Share via Phone or Download below', basketExpandLbl: '▲ Expand', basketCollapseLbl: '▼ Collapse', clearSlotsBulk: (n) => `Clear Slots (${n})`, removeItemBulk: 'Remove from Selected', bulkClearAsk: (n) => `Clear all items from the ${n} selected slot(s)?`, errZeroStockBin: 'Cannot assign 0-stock item to map — receive stock first', tNewFreeModalTitle: 'New Free Count', tStartFreeBtn: 'Start Count', dimAutoFixed: (o, n) => `Normalized: ${o} ➔ ${n}`, dimImpossibleErr: 'Invalid metal dimension — thickness cannot exceed half of width', dimSimilarFound: 'Similar item(s) already in catalog — pick below:', csvCatCol: 'Category', csvTotLbl: 'Total', healthWarnSuffix: (n) => ` · ⚠️ ${n} could not auto-repair`, dScopeDayTab: 'Day / Date', dScopeSeasonTab: 'Season / All History', dOptToday: 'Today', dOptYesterday: 'Yesterday', dOptPickDate: 'Pick Date', dOptThisWeek: 'This Week', dOptLastWeek: 'Last Week', dOptThisMonth: 'This Month', dOptLastMonth: 'Last Month', dOptQuarter: '3 Months', dOptRange: 'Custom Range', dOptAll: 'All Time', dSubDay: (d) => `Daily Report — ${d}`, dSubSeason: (lbl, rng) => `${lbl} Daily Report (${rng})`, dDateFromLbl: 'From', dDateToLbl: 'To', dupItemsHead: (n) => `Duplicate / Typo Items (${n})`, mergeBtn: 'Merge', mergeIntoBtn: 'Merge Into Another Item', mergeModalTitle: 'Merge Item Into Target', mergeTargetLbl: 'Target Canonical Item', mergeWarnTxt: (src, dst) => `All ledger history & stock of "${src}" will safely move into "${dst}", and "${src}" will be deactivated. Zero stock is lost — continue?`, mergeDoneToast: (dst, bal) => `Merged ➔ "${dst}" new balance: ${bal}`, auditMapAssign: 'Rack Slot Assigned', auditMapRemove: 'Item Removed from Rack', auditMapClear: 'Rack Slots Cleared', iosInstallBtn: 'Install on iPhone', iosInstallTitle: 'Install on iPhone / iPad', iosInstallBody: '1. Tap the Share (↑) button in Safari.\n2. Scroll down and tap "Add to Home Screen".\n3. Tap "Add" to install as a full-screen app.', permSecPages: 'Visible Pages (Enable / Hide Individually)', pPageEntry: 'Entry Page', pPageTally: 'Tally Page', pPageDaily: 'Daily Ledger', pPageStock: 'Stock Balance', pPageStockAll: 'All Stock Periods', pPageMap: 'Map Page (View)', pCanExportLocal: 'Share PDF / Photo / Excel', permPreViewer: 'Stock & Reports', permPreEntryOnly: 'Entry Only', permPreTallyOnly: 'Tally Only', permPreMapOnly: 'Map Only (View)', permShortViewer: 'Stock', permShortEntry: 'Entry', permShortTally: 'Tally', permShortMap: 'Map', shZoomFitToast: 'Fit All Columns to Screen', shZoomResetToast: 'Normal View (100%)', shZoomMenuLbl: 'Fit Screen / 100% Zoom'
+        tgCopiedFallback: 'Message copied (too long for direct link) — paste in Telegram', pasteBtn: 'Paste', pastedOk: 'Pasted', editingBanner: (nm) => `Editing: ${nm}`, chShowAllBr: 'Show all branches', chShowCurBr: 'Current branch only', chMigratedNote: (cid) => `Group ID auto-updated to ${cid}`, grnBotWarn: (e) => `Receipt saved — Telegram failed: ${e}`, partialSendWarn: (ok, tot, err) => `Sent to ${ok}/${tot} channels — Failed: ${err}`, catListHead: 'Categories (Rename / Delete)', catRenameTitle: 'Rename Category', catDelAsk: (nm) => `Delete empty category "${nm}"?`, errCatExists: 'Category name already exists', errCatNotEmpty: 'Cannot delete a category that still has items — move items first', errLastBranch: 'Cannot deactivate the only active branch', errDupRack: 'Duplicate rack code', errInvalidItem: 'Item not found or inactive', errTooManyPhotos: 'Maximum 25 photos per upload', errInvalidInput: 'Please fill in the required fields', genPinModalTitle: 'Generated Staff PIN', genPinModalSub: 'Copy and give this 6-digit PIN to the staff member (it cannot be viewed again):', offOverrideBtn: 'Admin PIN Override', cfgGrnHead: 'GRN Message Options', cfgGrnTime: 'Include timestamp (e.g. 21:30)', cfgGrnSlot: 'Include bin location (📍)', cfgGrnWeight: 'Include total weight (⚖️)', grnCopyBtn: 'Copy GRN', grnShareTitle: 'Incoming Receipt (GRN)', slotPickOutTitle: 'Issue from which rack slot?', slotPickInTitle: 'Place into which rack slot?', slotAutoBtn: 'Auto (No specific slot)', slotPickEmptyHead: 'Empty / Other Slots', slotCurHead: 'Current Slots for Item', slotAddShort: 'Bin', binQtyPh: 'Qty in this slot (0 = auto)', profNameSec: 'Display Name (shown on Ledger & Reports)', profSaveNameBtn: 'Save Name', profPinSec: 'Change Login PIN', stShowAllBr: 'Show all branches', stShowCurBr: 'Current branch only', stAssignExistLbl: 'Assign existing staff to this branch', stAssignBtn: 'Assign', permLockedNote: 'This staff member does not have access to this branch yet', permEnableBtn: 'Enable Access for Branch', outCopyBtn: 'Copy', outShareTitle: 'Outgoing Report', slotPromptInTitle: 'Select Rack Slot (Receive)', slotPromptOutTitle: 'Issue from Which Slot?', slotPromptSkip: 'Skip & Post', slotPromptConfirm: 'Post Now', slotOptLbl: 'Rack Slot (Optional)', slotNoneOpt: 'No specific slot', catMoveBtn: 'Move', catMoveTitle: 'Move Items to Category', catMoveAllBtn: 'Move All', errTooManyItems: 'Maximum 250 items per document', mSeqTab: 'Sequence', seqPadBadge: (p) => `Active Pad #${p}`, seqMissingHead: 'Skipped / Pending Documents', seqNoMissing: 'No skipped documents in active pad', seqOooHead: 'Out-of-Order Documents', seqNoOoo: 'All documents are in exact order', seqFixOrderBtn: 'Fix Order & Balances', seqFixedToast: (n) => `Reordered ${n} document(s) cleanly`, seqStartPadHead: 'Close Lost/Finished Pad & Start New Pad', seqCloseRangePh: 'Remaining leaves to close (e.g. 2418-2450, optional)', seqCloseReasonPh: 'Reason (e.g. Lost Pad / Damaged Pad)', seqStartPadBtn: 'Start New Pad', seqStartedPadToast: (p) => `Started new pad cycle #${p}`, seqVoidsHead: 'Voided / Lost Pads (Revive)', seqReviveBtn: 'Revive', seqReviveTitle: 'Revive Voided Pad / Leaf', seqReviveWholeBtn: 'Revive Full Range', seqReviveLeafLbl: 'Or enter 1 recovered leaf number (e.g. 2419)', seqReviveLeafBtn: 'Revive 1 Leaf', seqRevivedToast: (lbl) => `Document ${lbl} revived and ready to use`, seqAuditReviveTitle: 'Voided Pad Revived', seqAuditNewPadTitle: 'New Pad Cycle Started', seqJumpStaffNote: 'If another colleague is still loading the skipped numbers, leave the box unchecked and confirm — the system will auto-order them when posted.', dupNewPadChk: 'This is a NEW pad (start new pad cycle cleanly)', voidDocNoPh: 'Doc No. or range (e.g. 2418-2450)', voidReasonPh: 'Reason (e.g. Void / Lost Pad)', pdfMissingBoxLbl: 'Skipped / Pending Docs:', reorderedTag: 'Auto-ordered', qrPermErr: 'Camera permission denied — allow camera in browser settings or type code below', qrNoDetErr: 'Auto QR detection unavailable in this browser — type or pick slot code below', errAdjDisabled: 'Stock adjustments are locked — Admin must enable them in Control & Audit', adjLockHead: 'Stock Adjustment Lock', adjLockOnTxt: 'UNLOCKED — Adjustments enabled', adjLockOffTxt: 'LOCKED — Stock protected from edits', adjLockOpenBtn: 'Enable Adjustments', adjLockCloseBtn: 'Lock Adjustments', auditAdjOpenTitle: 'Stock Adjustments Enabled', auditAdjCloseTitle: 'Stock Adjustments Locked', auditAdjDirectTitle: 'Direct Stock Adjustment', adjReasonPh: 'Adjustment reason (required)', tkSecMode: '1. Count Mode', tkSecOpen: '2. Open Documents', tkSecInfo: '3. Document Details', tkSecItems: '4. Items in Document', tDocCountMode: 'Document Count', pdfContLbl: 'Cont.', catMisplacedHead: (n) => `Misplaced Category Items (${n})`, catFixAllBtn: 'Fix All', catFixedToast: (n) => `Moved ${n} item(s) to their proper category`, slotLegMine: 'This Item', slotLegSel: 'Selected', slotLegEmpty: 'Empty', slotLegOther: 'Other Item', slotPickCountBadge: (n) => `${n} bins`, slotSplitHead: 'Selected Rack Slots', slotSplitHint: 'Tap 1 slot for exact pick, or 2+ slots to split quantity', slotSplitMismatch: (a, b) => `Split total (${a}) must equal line qty (${b})`, slotOutUnassignedHint: 'Item has no map location yet — tap the slot you took it from', slotTapMapBtn: 'Map', slotFillRemBtn: (n) => `Fill ${n}`, weightUnitLbl: 'Weight Display Unit', wuQtl: 'Quintal (Default)', wuKg: 'kg', wuTon: 'Ton', cfgWeightHead: 'Weight & Labor Pay Settings', cfgLaborRateLbl: 'Default Labor Rate (ETB / Quintal)', laborPayTitle: 'Loader Pay Calculator', laborPayBtn: 'Labor Pay', laborRateLbl: 'Rate per Quintal (ETB)', laborWorkersLbl: 'Number of Workers', laborTotalBirr: 'Total Pay', laborPerWorker: 'Per Worker', laborBirr: 'ETB', laborCopyBtn: 'Copy Pay Sheet', laborPrivacyNote: 'Internal calculation only — never auto-sent to customer or group', laborWeightLbl: 'Total Weight', shHideColBtn: 'Hide', shHiddenColsBtn: (n) => `Hidden (${n})`, shColsManageHead: 'Visible Columns (Tap to Hide / Show)', shShowAllColsBtn: 'Show All Columns', shHiddenAdjNote: (v) => `* Hidden adjustment net: ${v > 0 ? '+' : ''}${v.toLocaleString()}`, mHealthTab: 'Health', healthTitle: 'Accounting Health Audit', healthCheckBtn: 'Re-Scan Now', healthRepairBtn: 'Auto-Repair (Admin)', healthOkTitle: '100% Healthy — 0 Discrepancies', healthOkSub: (it, lg) => `${it.toLocaleString()} items & ${lg.toLocaleString()} ledger rows verified`, healthWarnTitle: 'Discrepancies Detected — Repair Recommended', healthBalDrift: 'Stock Balance vs Ledger Drift', healthChainDrift: 'Opening/Closing Chain Continuity', healthVoidDrift: 'Unmarked Voided Rows', healthBinDrift: 'Bin Allocation Integrity', healthNegStock: 'Negative Stock Items', healthOrphan: 'Orphan Ledger Rows', healthRepairedToast: (n) => `Reconciled ${n} item chain(s)`, auditHealthRepairTitle: 'Accounting Health Auto-Repair', adjBalChangedTitle: 'Stock Changed Since Count', adjBalChangedMsg: (nm, oldB, curB, df, nwB) => `"${nm}" was ${oldB} at count, now ${curB}. Applying variance (${df > 0 ? '+' : ''}${df}) sets balance to ${nwB}. Approve?`, errStorageFull: 'Device storage is full — sync pending data once online', laborWorkLoad: 'Loading (OUT)', laborWorkUnload: 'Unloading (IN)', laborWorkMixed: 'Loading & Unloading', laborNotePh: 'Note / Reason (optional — e.g. Heavy 10mm sheet)', laborExpandDocBtn: (n) => `+ Include full doc (${n} items)`, laborShareHead: 'Share Payment Voucher', laborBtnPhoto: 'HD Photo', laborBtnPdf: 'PDF Voucher', laborBtnTextTg: 'Text / Telegram', laborBtnCopy: 'Quick Copy', laborWorkerUnit: 'workers', laborNoWeightErr: 'No active IN/OUT items with known weight in selection', laborBtnShort: 'Pay', laborVoucherSub: 'Loader Payment Voucher', laborSignPrep: 'Prepared by', laborSignRecv: 'Received by', laborSignApp: 'Approved by', laborModeInt: 'Internal / Cashier', laborModeCliPay: 'Client (Fee)', laborModeCliWt: 'Client (Weight)', laborCliPayTitle: 'Loading Fee Receipt', laborCliWtTitle: 'Cargo & Weight Summary', laborPrivInt: 'Internal cashier / manager sheet (full details) — never auto-sent', laborPrivCliPay: 'Client receipt — crew split & internal notes are hidden', laborPrivCliWt: 'Client packing & weight list — all money figures are hidden', laborShareReadyToast: 'Ready — tap Share via Phone or Download below', basketExpandLbl: '▲ Expand', basketCollapseLbl: '▼ Collapse', clearSlotsBulk: (n) => `Clear Slots (${n})`, removeItemBulk: 'Remove from Selected', bulkClearAsk: (n) => `Clear all items from the ${n} selected slot(s)?`, errZeroStockBin: 'Cannot assign 0-stock item to map — receive stock first', tNewFreeModalTitle: 'New Free Count', tStartFreeBtn: 'Start Count', dimAutoFixed: (o, n) => `Normalized: ${o} ➔ ${n}`, dimImpossibleErr: 'Invalid metal dimension — thickness cannot exceed half of width', dimSimilarFound: 'Similar item(s) already in catalog — pick below:', csvCatCol: 'Category', csvTotLbl: 'Total', healthWarnSuffix: (n) => ` · ⚠️ ${n} could not auto-repair`, dScopeDayTab: 'Day / Date', dScopeSeasonTab: 'Season / All History', dOptToday: 'Today', dOptYesterday: 'Yesterday', dOptPickDate: 'Pick Date', dOptThisWeek: 'This Week', dOptLastWeek: 'Last Week', dOptThisMonth: 'This Month', dOptLastMonth: 'Last Month', dOptQuarter: '3 Months', dOptRange: 'Custom Range', dOptAll: 'All Time', dSubDay: (d) => `Daily Report — ${d}`, dSubSeason: (lbl, rng) => `${lbl} Daily Report (${rng})`, dDateFromLbl: 'From', dDateToLbl: 'To', dupItemsHead: (n) => `Duplicate / Typo Items (${n})`, mergeBtn: 'Merge', mergeIntoBtn: 'Merge Into Another Item', mergeModalTitle: 'Merge Item Into Target', mergeTargetLbl: 'Target Canonical Item', mergeWarnTxt: (src, dst) => `All ledger history & stock of "${src}" will safely move into "${dst}", and "${src}" will be deactivated. Zero stock is lost — continue?`, mergeDoneToast: (dst, bal) => `Merged ➔ "${dst}" new balance: ${bal}`, auditMapAssign: 'Rack Slot Assigned', auditMapRemove: 'Item Removed from Rack', auditMapClear: 'Rack Slots Cleared', iosInstallBtn: 'Install on iPhone', iosInstallTitle: 'Install on iPhone / iPad', iosInstallBody: '1. Tap the Share (↑) button in Safari.\n2. Scroll down and tap "Add to Home Screen".\n3. Tap "Add" to install as a full-screen app.', permSecPages: 'Visible Pages (Enable / Hide Individually)', pPageEntry: 'Entry Page', pPageTally: 'Tally Page', pPageDaily: 'Daily Ledger', pPageStock: 'Stock Balance', pPageStockAll: 'All Stock Periods', pPageMap: 'Map Page (View)', pCanExportLocal: 'Share PDF / Photo / Excel', permPreViewer: 'Stock & Reports', permPreEntryOnly: 'Entry Only', permPreTallyOnly: 'Tally Only', permPreMapOnly: 'Map Only (View)', permShortViewer: 'Stock', permShortEntry: 'Entry', permShortTally: 'Tally', permShortMap: 'Map', shZoomFitToast: 'Fit All Columns to Screen', shZoomResetToast: 'Normal View (100%)', shZoomMenuLbl: 'Fit Screen / 100% Zoom', offCachedView: 'Offline — showing last saved ledger snapshot', laborRemTag: (r) => `+${r} rem`, laborMissingWtWarn: (n) => `⚠️ ${n} item(s) have unknown weight and were excluded`, errDupOfflineQueue: 'This document number is already in your offline queue'
       }
     };
 
@@ -1902,7 +1892,7 @@
         try {
           for (let i = localStorage.length - 1; i >= 0; i--) {
             const lk = localStorage.key(i);
-            if (lk && lk !== k && (lk.startsWith(WH_CACHE_PREFIX) || lk.startsWith('erp_wh_cache_'))) {
+            if (lk && lk !== k && (lk.startsWith(SHEET_CACHE_PREFIX) || lk.startsWith(WH_CACHE_PREFIX) || lk.startsWith('erp_wh_cache_'))) {
               localStorage.removeItem(lk);
             }
           }
@@ -2295,10 +2285,11 @@
       } catch {}
     }
 
-    // ==================== ፈጣን የወንድ/ሴት አማርኛ ድምፅ ሞተር (./voice/ + IndexedDB + Silence Trim + 0ms Pre-emption) ====================
+    // ==================== ፈጣን የወንድ/ሴት አማርኛ ድምፅ ሞተር v23 (./voice/ + Clean IDB + GainNode 0ms Pre-emption) ====================
     let voiceDbPromise = null;
     const decodedVoiceMem = new Map();
     let activeVoiceNodes = [];
+    let activeVoiceGains = [];
     let voicePlaySeq = 0;
     let ttsServerMissing = false;
     let ttsPreloadingGender = null;
@@ -2308,7 +2299,11 @@
       voiceDbPromise = new Promise((resolve) => {
         if (!('indexedDB' in window)) return resolve(null);
         try {
-          const req = indexedDB.open('erp_voice_pack_v22', 1);
+          // Purge legacy voice pack DBs so old cached audio clips can never blend with v23 clips
+          ['erp_voice_pack_v22', 'erp_voice_pack_v21', 'erp_voice_pack_v20', 'erp_voice_pack_v1'].forEach((oldDb) => {
+            try { indexedDB.deleteDatabase(oldDb); } catch {}
+          });
+          const req = indexedDB.open('erp_voice_pack_v23', 1);
           req.onupgradeneeded = () => {
             const db = req.result;
             if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
@@ -2497,7 +2492,13 @@
 
     function stopAllVoiceNow() {
       voicePlaySeq++;
-      activeVoiceNodes.forEach((n) => { try { n.stop(); } catch {} });
+      activeVoiceGains.forEach((g) => {
+        try { g.gain.cancelScheduledValues(0); g.gain.value = 0; g.disconnect(); } catch {}
+      });
+      activeVoiceGains = [];
+      activeVoiceNodes.forEach((n) => {
+        try { n.onended = null; n.stop(0); n.disconnect(); } catch {}
+      });
       activeVoiceNodes = [];
       if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
@@ -2546,21 +2547,39 @@
               try { await ctx.resume(); } catch {}
               if (mySeq !== voicePlaySeq) return;
             }
-            let startAt = ctx.currentTime + 0.025;
+            const masterGain = ctx.createGain();
+            masterGain.gain.setValueAtTime(1.0, ctx.currentTime);
+            masterGain.connect(ctx.destination);
+            activeVoiceGains.push(masterGain);
+
+            let startAt = ctx.currentTime + 0.018;
+            let remaining = buffers.length;
             for (const buf of buffers) {
               const src = ctx.createBufferSource();
               src.buffer = buf;
               src.playbackRate.value = speed;
-              src.connect(ctx.destination);
-              src.onended = () => { try { src.disconnect(); } catch {} activeVoiceNodes = activeVoiceNodes.filter((n) => n !== src); };
+              src.connect(masterGain);
+              src.onended = () => {
+                try { src.disconnect(); } catch {}
+                activeVoiceNodes = activeVoiceNodes.filter((n) => n !== src);
+                remaining--;
+                if (remaining <= 0) {
+                  try { masterGain.disconnect(); } catch {}
+                  activeVoiceGains = activeVoiceGains.filter((g) => g !== masterGain);
+                }
+              };
               src.start(startAt);
               activeVoiceNodes.push(src);
-              startAt += Math.max(0.08, (buf.duration / speed) - 0.015);
+              startAt += Math.max(0.08, (buf.duration / speed) - 0.012);
             }
             return;
           }
-        } else if (!ttsServerMissing && navigator.onLine && !ttsPreloadingGender) {
-          preloadAmharicVoicePack(gender).catch(() => {});
+        } else {
+          if (!ttsServerMissing && navigator.onLine && !ttsPreloadingGender) {
+            preloadAmharicVoicePack(gender).catch(() => {});
+          }
+          // Never fall back to robotic speechSynthesis while Amharic MP3 pack is loading (prevents double/mixed voice!)
+          if (!ttsServerMissing) return;
         }
       }
 
@@ -2668,6 +2687,7 @@
         const it = whData.items.find((x) => x.id === p.item_id);
         if (it) it.stock = Math.max(0, Number(it.stock || 0) + sign * Number(p.qty || 0));
       });
+      itemByIdMap = new Map((whData.items || []).map((it) => [it.id, it]));
       renderEntryFilterChips();
       renderTiles();
     }
@@ -3140,7 +3160,22 @@
       else pill.style.display = 'none';
     }
 
-    async function syncOfflineQueue(onlyJobId = null, overrideSecret = null) {
+    function hasPendingOfflineDocNo(whId, docNo) {
+      const clean = String(docNo || '').trim().toUpperCase();
+      if (!clean || !whId) return false;
+      const n = docNumInt(clean);
+      return getMyOfflineQueue().some((j) => {
+        const p = j.params || {};
+        if (p.p_warehouse_id !== whId) return false;
+        if (p.p_doc_type !== 'OUT' && p.p_doc_type !== 'VOID') return false;
+        const jDoc = String(p.p_doc_no || '').trim().toUpperCase();
+        if (jDoc === clean) return true;
+        if (n > 0 && docNumInt(jDoc) === n) return true;
+        return false;
+      });
+    }
+
+    async function syncOfflineQueue(onlyJobId = null, overrideSecret = null, startNewPad = false) {
       if (isSyncingQueue || !navigator.onLine || !session?.token) return;
       const myJobs = getMyOfflineQueue().filter((j) => !onlyJobId || j.id === onlyJobId);
       if (!myJobs.length) return;
@@ -3154,8 +3189,15 @@
           // Strict FIFO per warehouse: never jump over a failed earlier document in the same branch!
           if (!onlyJobId && jWh && blockedWhs.has(jWh)) continue;
           try {
-            const rpcArgs = { ...job.params, p_token: session.token };
-            if (onlyJobId && overrideSecret) rpcArgs.p_admin_override_pin = overrideSecret;
+            const rpcArgs = {
+              ...job.params,
+              p_token: session.token,
+              p_occurred_at: job.params?.p_occurred_at || (job.ts ? new Date(job.ts).toISOString() : null),
+            };
+            if (onlyJobId && overrideSecret) {
+              rpcArgs.p_admin_override_pin = overrideSecret;
+              if (startNewPad) rpcArgs.p_start_new_pad = true;
+            }
             const r = await callRpc('rpc_post_document', rpcArgs, 15000);
             if (r && r.success) {
               synced++;
@@ -3220,8 +3262,8 @@
     function overrideOfflineDuplicateJob(jobId) {
       const job = getMyOfflineQueue().find((x) => x.id === jobId);
       if (!job) return;
-      openDuplicateModal(job.params?.p_doc_no || '', job.existing_doc || {}, async (adminPin) => {
-        await syncOfflineQueue(jobId, adminPin);
+      openDuplicateModal(job.params?.p_doc_no || '', job.existing_doc || {}, async (adminPin, _btn, startNewPad) => {
+        await syncOfflineQueue(jobId, adminPin, Boolean(startNewPad));
         openOfflineQueueModal();
       });
     }
@@ -3255,6 +3297,7 @@
           const rawCache = loadWhCache(currentWhId);
           if (rawCache && rawCache.success) {
             whData = applyPendingOfflineOverlays(rawCache, currentWhId);
+            itemByIdMap = new Map((whData.items || []).map((it) => [it.id, it]));
             const inp = document.getElementById('inpDocNo');
             if (inp && !docNoDirty && whData.next_doc_num) inp.value = String(whData.next_doc_num);
             renderEntryFilterChips(); renderTiles(); renderBasket();
@@ -3379,7 +3422,7 @@
       try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const k = localStorage.key(i);
-          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith(RECENT_PARTIES_PREFIX) || k === ITEM_WEIGHTS_KEY || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
+          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith(SHEET_CACHE_PREFIX) || k.startsWith(RECENT_PARTIES_PREFIX) || k === ITEM_WEIGHTS_KEY || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
         }
       } catch {}
       closeDrawer(true); closeSheetMenu(); closeMainModal(true); exitSheetEditMode();
@@ -4869,6 +4912,9 @@
       const validItems = (itemsPayload || []).filter((p) => Number(p.qty || 0) > 0);
       if (!validItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
       if (docType === 'OUT' && !docNo) { showToast(t('errNeedDoc'), 'err'); return; }
+      if (docType === 'OUT' && !navigator.onLine && hasPendingOfflineDocNo(currentWhId, docNo)) {
+        vib([60, 35, 60]); showToast(t('errDupOfflineQueue'), 'err'); return;
+      }
 
       if (docType === 'OUT') {
         const reqByItem = {};
@@ -5057,6 +5103,7 @@
         p_start_new_pad: Boolean(startNewPad),
       };
       if (!navigator.onLine) {
+        params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
         enqueueOfflineJob(params);
         advanceLocalDocNumber(docType, docNo, false);
         if (onSuccess) onSuccess();
@@ -5138,6 +5185,7 @@
       } catch (e) {
         if (String(e?.message).includes('UNAUTHORIZED')) return;
         if (isNetworkError(e)) {
+          params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
           enqueueOfflineJob(params);
           advanceLocalDocNumber(docType, docNo, false);
           if (onSuccess) onSuccess();
@@ -5183,7 +5231,9 @@
       };
       await withBusy(null, async () => {
         if (!navigator.onLine) {
+          if (hasPendingOfflineDocNo(currentWhId, docNo)) { vib([60, 35, 60]); showToast(t('errDupOfflineQueue'), 'err'); return; }
           docNoDirty = false;
+          params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
           enqueueOfflineJob(params);
           advanceLocalDocNumber('VOID', docNo, true);
           showToast(t('offlineSaved'), 'warn');
@@ -5203,6 +5253,7 @@
           if (String(e?.message).includes('UNAUTHORIZED')) return;
           if (isNetworkError(e)) {
             docNoDirty = false;
+            params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
             enqueueOfflineJob(params);
             advanceLocalDocNumber('VOID', docNo, true);
             showToast(t('offlineSaved'), 'warn');
@@ -6114,6 +6165,7 @@
       if (trig) trig.classList.toggle('paused', tallyPaused);
       if (topAct) topAct.classList.toggle('paused', tallyPaused);
       if (tallyPaused) {
+        stopAllVoiceNow();
         const ctx = getActiveStrokeContext();
         document.getElementById('icoPauseMask').innerHTML = ico('lock', 'ic-lg');
         document.getElementById('lblPauseTitle').textContent = t('pauseTitle');
@@ -6185,16 +6237,17 @@
       const remLoads = Math.ceil(rem / Math.max(1, carryMult));
       const strong = Boolean(tallyCfg.strongHaptics), isBatch10 = loads % 10 === 0, isFive = loads % 5 === 0;
 
+      const muteTapBeep = Boolean(tallyCfg.voiceCallout);
       if (ctx.hardStop && ctx.target > 0 && newTotal >= ctx.target) {
         vib([110, 50, 110, 50, 180]); playTone(880, 0.15, 'square'); setTimeout(() => playTone(1175, 0.22, 'square'), 160);
       } else if (ctx.target > 0 && rem > 0 && remLoads <= 3) {
-        vib(strong ? [70, 35, 70] : [45, 30, 45]); playTone(780, 0.09, 'sawtooth', 0.14);
+        vib(strong ? [70, 35, 70] : [45, 30, 45]); if (!muteTapBeep) playTone(780, 0.09, 'sawtooth', 0.14);
       } else if (isBatch10) {
-        vib(strong ? [80, 40, 120] : [50, 30, 75]); playTone(760, 0.1, 'triangle');
+        vib(strong ? [80, 40, 120] : [50, 30, 75]); if (!muteTapBeep) playTone(760, 0.1, 'triangle');
       } else if (isFive) {
-        vib(strong ? [65, 30, 65] : [40, 25, 45]); playTone(680, 0.07, 'triangle');
+        vib(strong ? [65, 30, 65] : [40, 25, 45]); if (!muteTapBeep) playTone(680, 0.07, 'triangle');
       } else {
-        vib(strong ? 55 : 24); playTone(520, 0.05);
+        vib(strong ? 55 : 24); if (!muteTapBeep) playTone(520, 0.05);
       }
 
       triggerStageGlow(isBatch10);
@@ -6208,6 +6261,7 @@
     function undoTally() {
       if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
       const ctx = getActiveStrokeContext(); if (!ctx.strokes.length) return;
+      stopAllVoiceNow();
       ctx.strokes.pop(); vib(24); saveTallyState();
       renderTallyCapsule(); renderTallyVisual(); renderTallyStats(); renderTallyTrigger(false); updateCadenceStrip();
       if (tallyCfg.carriers >= 2) updateMultiCarrierCounts();
@@ -6225,6 +6279,7 @@
     function clearTallyUndoable() {
       if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
       if (!hasTallyClearableData()) return;
+      stopAllVoiceNow();
       const ctx = getActiveStrokeContext();
       if (tallyTab === 'FREE') {
         undoTallyBuf = { mode: 'FREE', freeId: activeFreeId, strokes: freeTally.strokes.slice(), label: freeTally.label || '', target: Number(freeTally.target || 0) };
@@ -6877,6 +6932,7 @@
 
     function saveTallyCfg() {
       vib(22);
+      stopAllVoiceNow();
       tallyCfg = {
         triggerMode: document.getElementById('tcTrig').value,
         visualMode: document.getElementById('tcVis').value,
@@ -7136,10 +7192,38 @@
       loadDaily(false);
     }
 
+    function saveSheetCache(whId, tabKey, rows) {
+      if (!whId || !tabKey || !Array.isArray(rows)) return;
+      // Keep last 400 rows for daily so localStorage stays lean and fast
+      const trimmed = tabKey === 'DAILY' && rows.length > 400 ? rows.slice(-400) : rows;
+      saveJson(`${SHEET_CACHE_PREFIX}${whId}_${tabKey}`, { ts: Date.now(), rows: trimmed });
+    }
+    function loadSheetCache(whId, tabKey) {
+      const c = loadJson(`${SHEET_CACHE_PREFIX}${whId}_${tabKey}`, null);
+      return c && Array.isArray(c.rows) ? c.rows : null;
+    }
+
     async function loadDaily(scrollBottom = true) {
       const myWh = currentWhId;
       if (!session?.token || !myWh) return;
       const mySeq = ++dailyLoadSeq;
+      if (!navigator.onLine) {
+        const cached = loadSheetCache(myWh, 'DAILY');
+        if (cached) {
+          dailyRows = cached;
+          if (sheetTab === 'DAILY') {
+            renderSheet();
+            if (scrollBottom) {
+              const wrap = document.getElementById('shGridWrap');
+              if (wrap) requestAnimationFrame(() => { wrap.scrollTop = wrap.scrollHeight; });
+            }
+          }
+          showToast(t('offCachedView'), 'warn');
+        } else {
+          showToast(t('errOfflineOnly'), 'err');
+        }
+        return;
+      }
       setSheetLoading(true);
       try {
         const rpcParams = { p_token: session.token, p_warehouse_id: myWh };
@@ -7153,6 +7237,7 @@
         if (mySeq !== dailyLoadSeq || myWh !== currentWhId) return;
         if (res.success) {
           dailyRows = res.rows || [];
+          saveSheetCache(myWh, 'DAILY', dailyRows);
           if (sheetTab === 'DAILY') {
             renderSheet();
             if (scrollBottom) {
@@ -7162,7 +7247,15 @@
           }
         }
       } catch (e) {
-        if (!String(e?.message).includes('UNAUTHORIZED')) showToast(navigator.onLine ? t('errGeneric') : t('errOfflineOnly'), 'err');
+        if (String(e?.message).includes('UNAUTHORIZED')) return;
+        const cached = loadSheetCache(myWh, 'DAILY');
+        if (cached && isNetworkError(e)) {
+          dailyRows = cached;
+          if (sheetTab === 'DAILY') renderSheet();
+          showToast(t('offCachedView'), 'warn');
+        } else {
+          showToast(navigator.onLine ? t('errGeneric') : t('errOfflineOnly'), 'err');
+        }
       } finally {
         if (mySeq === dailyLoadSeq) setSheetLoading(false);
       }
@@ -7193,14 +7286,33 @@
       const myWh = currentWhId;
       if (!session?.token || !myWh) return;
       const mySeq = ++stockLoadSeq;
+      if (!navigator.onLine) {
+        const cached = loadSheetCache(myWh, period);
+        if (cached) {
+          stockRows = cached;
+          if (sheetTab === period) renderSheet();
+          showToast(t('offCachedView'), 'warn');
+        } else {
+          showToast(t('errOfflineOnly'), 'err');
+        }
+        return;
+      }
       setSheetLoading(true);
       try {
         const b = getPeriodBounds(period);
         const res = await callRpc('rpc_get_period_stock_report', { p_token: session.token, p_warehouse_id: myWh, p_start: b.start, p_end: b.end, p_active_only: false });
         if (mySeq !== stockLoadSeq || myWh !== currentWhId || sheetTab !== period) return;
-        if (res.success) { stockRows = res.rows || []; renderSheet(); }
+        if (res.success) { stockRows = res.rows || []; saveSheetCache(myWh, period, stockRows); renderSheet(); }
       } catch (e) {
-        if (!String(e?.message).includes('UNAUTHORIZED')) showToast(navigator.onLine ? t('errGeneric') : t('errOfflineOnly'), 'err');
+        if (String(e?.message).includes('UNAUTHORIZED')) return;
+        const cached = loadSheetCache(myWh, period);
+        if (cached && isNetworkError(e)) {
+          stockRows = cached;
+          if (sheetTab === period) renderSheet();
+          showToast(t('offCachedView'), 'warn');
+        } else {
+          showToast(navigator.onLine ? t('errGeneric') : t('errOfflineOnly'), 'err');
+        }
       } finally {
         if (mySeq === stockLoadSeq) setSheetLoading(false);
       }
@@ -7390,14 +7502,27 @@
       return { bold, extraBold, weight, italic, align, color, fontSize };
     }
 
+    function getSheetFitZoom() {
+      const wrap = document.getElementById('shGridWrap');
+      let rawSum = 32;
+      document.querySelectorAll('#shColgroup col[data-base-px]').forEach((colEl) => {
+        rawSum += Number(colEl.dataset.basePx || 70);
+      });
+      if (rawSum <= 40) return 0.5;
+      const availW = Math.max(260, (wrap && wrap.clientWidth > 60 ? wrap.clientWidth : window.innerWidth) - 2);
+      return Math.max(0.38, Math.min(1.0, availW / rawSum));
+    }
+
     function getActiveSheetZoom() {
       const k = sheetTab === 'DAILY' ? 'dailyZoom' : 'stockZoom';
       const v = Number(uiCfg[k] || 1);
-      return Number.isFinite(v) ? Math.max(0.32, Math.min(1.5, v)) : 1;
+      const minZ = getSheetFitZoom();
+      return Number.isFinite(v) ? Math.max(minZ, Math.min(1.5, v)) : 1;
     }
 
     function applySheetZoomOnly(zVal, persist = false) {
-      const z = Math.max(0.32, Math.min(1.5, Number(zVal) || 1));
+      const minZ = getSheetFitZoom();
+      const z = Math.max(minZ, Math.min(1.5, Number(zVal) || 1));
       const k = sheetTab === 'DAILY' ? 'dailyZoom' : 'stockZoom';
       uiCfg[k] = Number(z.toFixed(3));
       if (persist) saveJson(UI_CFG_KEY, uiCfg);
@@ -7409,64 +7534,39 @@
       if (wrap) {
         const rnW = Math.max(16, Math.round(32 * z));
         const letH = Math.max(14, Math.round(24 * z));
-        const rowH = Math.max(15, Math.round(st.rowH * z));
+        const rowH = Math.max(16, Math.round(st.rowH * z));
         const padY = Math.max(1, Math.round(st.padY * z));
         const padX = Math.max(1, Math.round((parseFloat(st.txtPadX) || 6) * z));
         const spH = Math.max(5, Math.round(12 * z));
         wrap.style.setProperty('--sg-z', z.toFixed(3));
-        wrap.style.setProperty('--sg-font', `${Math.max(5.5, st.fPx * z).toFixed(1)}px`);
+        wrap.style.setProperty('--sg-font', `${Math.max(6, st.fPx * z).toFixed(1)}px`);
         wrap.style.setProperty('--sg-row-h', `${rowH}px`);
         wrap.style.setProperty('--sg-pad-y', `${padY}px`);
         wrap.style.setProperty('--sg-pad-x', `${padX}px`);
         wrap.style.setProperty('--sg-rn-w', `${rnW}px`);
-        wrap.style.setProperty('--sg-rn-f', `${Math.max(5.5, 10 * z).toFixed(1)}px`);
+        wrap.style.setProperty('--sg-rn-f', `${Math.max(6, 10 * z).toFixed(1)}px`);
         wrap.style.setProperty('--sg-let-h', `${letH}px`);
-        wrap.style.setProperty('--sg-let-f', `${Math.max(6, 10.5 * z).toFixed(1)}px`);
+        wrap.style.setProperty('--sg-let-f', `${Math.max(6.5, 10.5 * z).toFixed(1)}px`);
         wrap.style.setProperty('--sg-sp-h', `${spH}px`);
       }
 
-      let rawSum = 32;
       let scaledSum = Math.max(16, Math.round(32 * z));
       const rnCol = document.querySelector('#shColgroup col[data-rn-col="1"]');
       if (rnCol) rnCol.style.width = `${scaledSum}px`;
       document.querySelectorAll('#shColgroup col[data-base-px]').forEach((colEl) => {
         const basePx = Number(colEl.dataset.basePx || 70);
-        rawSum += basePx;
-        const sw = Math.max(14, Math.round(basePx * z));
+        const sw = Math.max(16, Math.round(basePx * z));
         colEl.style.width = `${sw}px`;
         scaledSum += sw;
       });
       if (tbl && scaledSum > 30) tbl.style.width = `${scaledSum}px`;
-
-      const lbl = document.getElementById('btnShZoomLbl');
-      if (lbl) {
-        const pct = Math.round(z * 100);
-        const fitZ = wrap && rawSum > 40 ? Math.min(1, (wrap.clientWidth - 2) / rawSum) : 1;
-        const isFitted = z < 0.96 && Math.abs(z - fitZ) <= 0.04;
-        lbl.textContent = isFitted ? 'FIT' : `${pct}%`;
-        lbl.classList.toggle('fitted', isFitted);
-      }
-      const pill = document.getElementById('shZoomPill');
-      if (pill) pill.classList.toggle('hide', Boolean(sheetEditMode || Object.keys(selectedPdfIds).length > 0));
-    }
-
-    function stepSheetZoom(delta) {
-      vib(12);
-      const cur = getActiveSheetZoom();
-      const next = Math.max(0.32, Math.min(1.5, Math.round((cur + delta) * 100) / 100));
-      applySheetZoomOnly(next, true);
     }
 
     function toggleFitSheetZoom() {
       vib(16);
       const wrap = document.getElementById('shGridWrap');
       const cur = getActiveSheetZoom();
-      let rawSum = 32;
-      document.querySelectorAll('#shColgroup col[data-base-px]').forEach((colEl) => {
-        rawSum += Number(colEl.dataset.basePx || 70);
-      });
-      const availW = Math.max(240, (wrap ? wrap.clientWidth : window.innerWidth) - 2);
-      const fitZ = Math.max(0.32, Math.min(1.0, availW / Math.max(100, rawSum)));
+      const fitZ = getSheetFitZoom();
       if (cur > fitZ + 0.04 && fitZ < 0.98) {
         applySheetZoomOnly(fitZ, true);
         if (wrap) wrap.scrollLeft = 0;
@@ -7497,7 +7597,8 @@
         if (!pinching || e.touches.length !== 2) return;
         e.preventDefault();
         const dist = getDist(e.touches[0], e.touches[1]);
-        const nextZ = Math.max(0.32, Math.min(1.5, startZoom * (dist / startDist)));
+        const minZ = getSheetFitZoom();
+        const nextZ = Math.max(minZ, Math.min(1.5, startZoom * (dist / startDist)));
         if (Math.abs(nextZ - lastZ) < 0.012) return;
         lastZ = nextZ;
         if (!rafId) {
@@ -8969,7 +9070,6 @@
       const show = cnt > 0 && !sheetEditMode && currentView === 'sheet' && (canExp || canLabor);
       document.getElementById('pdfBar').style.display = show ? 'flex' : 'none';
       document.getElementById('shGridWrap')?.classList.toggle('has-pdf-bar', show);
-      document.getElementById('shZoomPill')?.classList.toggle('hide', Boolean(show || sheetEditMode));
       const bLab = document.getElementById('btnPdfLabor');
       if (bLab) bLab.style.display = canLabor ? 'inline-flex' : 'none';
       ['btnPdfText', 'btnPdfPhoto', 'btnPdfDownload', 'btnPdfShare', 'btnPdfSend'].forEach((id) => {
@@ -11979,6 +12079,13 @@
       return t('laborVoucherSub');
     }
 
+    function formatLaborWorkerSplit(totalBirr, workers) {
+      const w = Math.max(1, Math.floor(Number(workers) || 1));
+      const base = Math.floor(totalBirr / w);
+      const rem = totalBirr % w;
+      return rem > 0 ? `${base.toLocaleString()} ${t('laborBirr')} (${t('laborRemTag')(rem)})` : `${base.toLocaleString()} ${t('laborBirr')}`;
+    }
+
     function renderLaborReadyBoxHtml() {
       const c = laborReadyShareCache;
       if (!c || !c.file) return '';
@@ -12007,7 +12114,8 @@
       const rate = Number.isFinite(Number(s.rate)) && Number(s.rate) >= 0 ? Number(s.rate) : 0;
       const workers = Math.max(1, Math.min(200, Math.floor(Number.isFinite(Number(s.workers)) ? Number(s.workers) : 1)));
       const totalBirr = Math.round(qtl * rate);
-      const perWorker = Math.round(totalBirr / workers);
+      const splitDisp = formatLaborWorkerSplit(totalBirr, workers);
+      const missingWtCnt = (s.items || []).filter((it) => Number(it.kg || 0) <= 0).length;
       const totalPcs = (s.items || []).reduce((acc, it) => acc + Math.max(0, Number(it.qty || 0)), 0);
 
       const workLbl = getLaborWorkLabel(s.workType);
@@ -12055,7 +12163,7 @@
             ${isInt ? `
             <div class="calc-kpi">
               <span class="calc-kpi-lbl">${esc(t('laborPerWorker'))} (${workers})</span>
-              <span class="calc-kpi-val" id="valLaborEach">${perWorker.toLocaleString()} ${esc(t('laborBirr'))}</span>
+              <span class="calc-kpi-val" id="valLaborEach">${esc(splitDisp)}</span>
             </div>` : ''}
           </div>
           <div class="lbl-sm" style="text-align:center;" id="valLaborFormula">${qtl.toFixed(2)} ${esc(t('mcQuintal'))} × ${rate} ${esc(t('laborBirr'))} = ${totalBirr.toLocaleString()} ${esc(t('laborBirr'))}</div>
@@ -12075,6 +12183,7 @@
             <span>${ton.toFixed(3)} ${esc(t('mcTon'))}</span>
           </div>
           ${ctxTags.length ? `<div class="labor-ctx-tags">${ctxTags.join('')}</div>` : ''}
+          ${missingWtCnt > 0 ? `<div class="calc-warn" style="margin-top:3px;">${esc(t('laborMissingWtWarn')(missingWtCnt))}</div>` : ''}
           ${expandHtml}
         </div>
         ${inputsHtml}
@@ -12110,13 +12219,12 @@
       }
       const qtl = laborPayState.kg / 100;
       const totalBirr = Math.round(qtl * laborPayState.rate);
-      const perWorker = Math.round(totalBirr / Math.max(1, laborPayState.workers));
       const elTot = document.getElementById('valLaborTot');
       const elEach = document.getElementById('valLaborEach');
       const elForm = document.getElementById('valLaborFormula');
       if (elTot) elTot.textContent = `${totalBirr.toLocaleString()} ${t('laborBirr')}`;
       if (elEach) {
-        elEach.textContent = `${perWorker.toLocaleString()} ${t('laborBirr')}`;
+        elEach.textContent = formatLaborWorkerSplit(totalBirr, Math.max(1, laborPayState.workers));
         const lbl = elEach.previousElementSibling;
         if (lbl) lbl.textContent = `${t('laborPerWorker')} (${laborPayState.workers})`;
       }
@@ -12133,7 +12241,7 @@
       const rate = Number.isFinite(Number(s.rate)) && Number(s.rate) >= 0 ? Number(s.rate) : 0;
       const workers = Math.max(1, Math.min(200, Math.floor(Number.isFinite(Number(s.workers)) ? Number(s.workers) : 1)));
       const totalBirr = Math.round(qtl * rate);
-      const perWorker = Math.round(totalBirr / workers);
+      const splitDisp = formatLaborWorkerSplit(totalBirr, workers);
       const brand = getActiveBrand(), whName = whData.warehouse?.name || '';
       const headBrand = isInt ? (whName || brand) : (whName && whName.toLowerCase() !== brand.toLowerCase() ? `${brand} · ${whName}` : brand);
       const workLbl = getLaborWorkLabel(s.workType);
@@ -12153,7 +12261,7 @@
         `━━━━━━━━━━━━━━━`,
         `⚖️ ${t('laborWeightLbl')}: ${qtl.toFixed(2)} ${t('mcQuintal')} (${Number(s.kg.toFixed(1)).toLocaleString()} ${t('kgUnit')}${isCliWt ? ` · ${ton.toFixed(3)} ${t('mcTon')}` : ''})`,
         !isCliWt ? `💵 ${qtl.toFixed(2)} ${t('mcQuintal')} × ${rate} ${t('laborBirr')} = ${totalBirr.toLocaleString()} ${t('laborBirr')}` : '',
-        isInt && workers > 1 ? `👥 ${workers} ${t('laborWorkerUnit')} ➔ ${perWorker.toLocaleString()} ${t('laborBirr')} / ${t('laborWorkerUnit')}` : '',
+        isInt && workers > 1 ? `👥 ${workers} ${t('laborWorkerUnit')} ➔ ${splitDisp} / ${t('laborWorkerUnit')}` : '',
         cleanNote ? `📝 ${cleanNote}` : '',
         isInt ? `✍️ ${t('docRecordedBy')}: ${session?.user?.full_name || '-'}` : '',
       ].filter(Boolean).join('\n');
@@ -12180,7 +12288,7 @@
       const rate = Number.isFinite(Number(s.rate)) && Number(s.rate) >= 0 ? Number(s.rate) : 0;
       const workers = Math.max(1, Math.min(200, Math.floor(Number.isFinite(Number(s.workers)) ? Number(s.workers) : 1)));
       const totalBirr = Math.round(qtl * rate);
-      const perWorker = Math.round(totalBirr / workers);
+      const splitDisp = formatLaborWorkerSplit(totalBirr, workers);
       const brand = getActiveBrand(), whName = whData.warehouse?.name || '';
       const brandTitle = whName && whName.toLowerCase() !== brand.toLowerCase() ? `${brand} — ${whName}` : brand;
       const workLbl = getLaborWorkLabel(s.workType);
@@ -12243,7 +12351,7 @@
             ${showWorkersCard ? `
             <div style="background:#ffffff;border:1px solid #99f6e4;border-radius:9px;padding:9px;">
               <div style="font-size:10.5px;font-weight:800;color:#475569;">${esc(t('laborPerWorker'))} (${workers})</div>
-              <div style="font-size:19px;font-weight:900;font-family:ui-monospace,monospace;color:#0369a1;margin-top:2px;">${perWorker.toLocaleString()} ${esc(t('laborBirr'))}</div>
+              <div style="font-size:17px;font-weight:900;font-family:ui-monospace,monospace;color:#0369a1;margin-top:2px;">${esc(splitDisp)}</div>
               <div style="font-size:10px;font-weight:700;color:#64748b;">${workers} ${esc(t('laborWorkerUnit'))}</div>
             </div>` : ''}
           </div>`;
@@ -12537,12 +12645,14 @@
       // 4. SKR LAMERA / LAMERA / RIGA / SHEET (W(m)×L(m)×t(mm) or single t mm on 1×2m)
       const isSheet = /(lamera|skr|riga|sheet|plate|cheq|ሪጋ|ላሜራ|\bmm\b)/.test(s) || /(lamera|skr|riga|sheet|plate|ሪጋ|ላሜራ)/.test(c) || isBareLameraThickness(s);
       if (m3) {
-        const n1 = parseFloat(m3[1]), n2 = parseFloat(m3[2]), n3 = parseFloat(m3[3]);
+        let n1 = parseFloat(m3[1]), n2 = parseFloat(m3[2]), n3 = parseFloat(m3[3]);
+        n1 = fixMissingDecimalSheetWidth(n1, n2, n3, s);
         const bigCnt = (n1 >= 8 ? 1 : 0) + (n2 >= 8 ? 1 : 0) + (n3 >= 8 ? 1 : 0);
         const looksSheet = bigCnt <= 1 && Math.min(n1, n2, n3) <= 2.2 && Math.max(n1, n2, n3) <= 30 &&
           (STD_SHEET_LEN_SET.has(n1) || STD_SHEET_LEN_SET.has(n2) || STD_SHEET_LEN_SET.has(n3));
         if (isSheet || looksSheet) {
-          const [wVal, lVal, tVal] = normalizeLamera3(n1, n2, n3);
+          const toM = (v) => (v >= 500 && v <= 6000) ? Number((v / 1000).toFixed(4)) : v;
+          const [wVal, lVal, tVal] = normalizeLamera3(toM(n1), toM(n2), toM(n3));
           const wMm = wVal <= 10 ? Math.round(wVal * 1000) : Math.round(wVal);
           const lMm = lVal <= 20 ? Math.round(lVal * 1000) : Math.round(lVal);
           return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: tVal }, lengthM: 1 };

@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v23-16';
+const CACHE = 'erp-shell-v23-17';
 const FAST_FALLBACK_MS = 4500;
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
@@ -127,19 +127,22 @@ self.addEventListener('fetch', (e) => {
 
   if (url.origin !== self.location.origin) return;
 
+  // Start network fetch and register waitUntil synchronously (100% Safari/iOS spec-compliant)
+  const netPromise = fetchWithTimeout(req, { cache: 'no-store' }, NET_TIMEOUT_MS)
+    .then((res) => {
+      if (res && res.ok && res.type !== 'opaque') {
+        const copy = res.clone();
+        const cacheKey = req.mode === 'navigate' ? './index.html' : req;
+        caches.open(CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
+      }
+      return res;
+    })
+    .catch(() => null);
+
+  try { e.waitUntil(netPromise); } catch {}
+
   e.respondWith(
     (async () => {
-      const netPromise = fetchWithTimeout(req, { cache: 'no-store' }, NET_TIMEOUT_MS)
-        .then((res) => {
-          if (res && res.ok && res.type !== 'opaque') {
-            const copy = res.clone();
-            const cacheKey = req.mode === 'navigate' ? './index.html' : req;
-            caches.open(CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => null);
-
       const cache = await caches.open(CACHE);
       const cached = await cache.match(req.mode === 'navigate' ? './index.html' : req, { ignoreSearch: true });
       if (cached) {
@@ -152,7 +155,6 @@ self.addEventListener('fetch', (e) => {
         ]);
         clearTimeout(timer);
         if (raced && raced.ok) return raced;
-        e.waitUntil(netPromise);
         return cached;
       }
 
