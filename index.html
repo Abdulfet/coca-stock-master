@@ -793,7 +793,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">v23.20</span>
+          <span class="ver-pill">v23.21</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1230,7 +1230,7 @@
         shFindFilter: 'ፈልግ እና አጣራ', shToggleAct: 'የማስተካከያ አምድ', shZeroOnly: 'ዜሮ የሆኑትን ብቻ አሳይ',
         shExportPdf: 'ፒዲኤፍ ላክ / አውርድ', shExportCsv: 'ኤክሴል ሠንጠረዥ አውርድ',
         shPageSetup: 'የወረቀት መጠን እና አምዶች', shResetLayout: 'የዓምድ ስፋት ዳግም አስጀምር', shSwitchWh: 'ቅርንጫፍ ቀይር',
-        swUpdateMsg: 'አዲስ እትም (v23.20) ተጭኗል', swReloadBtn: 'አድስ',
+        swUpdateMsg: 'አዲስ እትም (v23.21) ተጭኗል', swReloadBtn: 'አድስ',
         modeOut: 'የወጪ ዕቃ', modeIn: 'የገቢ ዕቃ', voidShort: 'የተበላሸ', unvoidShort: 'መልስ',
         tTicket: 'የሰነድ ቆጠራ', tFree: 'ነጻ ቆጠራ', tAudit: 'ስቶክ ማስተካከያ',
         tkShort: 'ሰነድ', tkAddItem: 'ዕቃ ጨምር', tkDirOut: 'ወጪ', tkDirIn: 'ገቢ',
@@ -1523,7 +1523,7 @@
         shFindFilter: 'Find & filter', shToggleAct: 'Edit actions column', shZeroOnly: 'Zero-stock rows only',
         shExportPdf: 'Share & export PDF', shExportCsv: 'Download Excel (CSV)',
         shPageSetup: 'Page size & columns', shResetLayout: 'Reset column widths', shSwitchWh: 'Switch branch',
-        swUpdateMsg: 'New update (v23.20) ready', swReloadBtn: 'Refresh',
+        swUpdateMsg: 'New update (v23.21) ready', swReloadBtn: 'Refresh',
         modeOut: 'Issue Out', modeIn: 'Receive In', voidShort: 'Void', unvoidShort: 'Restore',
         tTicket: 'Document Count', tFree: 'Free Count', tAudit: 'Stock Audit',
         tkShort: 'Doc', tkAddItem: 'Add Item', tkDirOut: 'OUT', tkDirIn: 'IN',
@@ -2094,9 +2094,11 @@
         const rawA = parseFloat(m3[2]), b = parseFloat(m3[3]), c = parseFloat(m3[4]);
         const a = fixMissingDecimalSheetWidth(rawA, b, c, s.toLowerCase());
         const bigCnt = (a >= 8 ? 1 : 0) + (b >= 8 ? 1 : 0) + (c >= 8 ? 1 : 0);
-        const isSheet = /(lamera|skr|riga|sheet|plate|cheq|checkered|diamond|tread|teardrop|ሻካራ|ሪጋ|ላሜራ|\bmm\b)/i.test(s) || (
+        const hasExplicitSheetKw = /(lamera|skr|riga|sheet|plate|cheq|checkered|diamond|tread|teardrop|ሻካራ|ሪጋ|ላሜራ)/i.test(s);
+        const isNonSheetKw = /(angle|flat|\bt\s*bar\b|channel|upn|beam|ipe|tondino|rebar|round\s*bar|square\s*bar|hex|ø|አንግል|ፍላት|ቻናል|ቢም|ቶንዲኖ|ሄክስ)/i.test(s);
+        const isSheet = hasExplicitSheetKw || (
           bigCnt <= 1 &&
-          !/(angle|flat|\bt\s*bar\b|channel|upn|beam|ipe|tondino|rebar|ø|አንግል|ፍላት|ቻናል|ቢም|ቶንዲኖ)/i.test(s) &&
+          !isNonSheetKw &&
           Math.min(a, b, c) <= 2.2 && Math.max(a, b, c) <= 30 &&
           (STD_SHEET_LEN_SET.has(a) || STD_SHEET_LEN_SET.has(b) || STD_SHEET_LEN_SET.has(c))
         );
@@ -2125,11 +2127,13 @@
       const s = canonicalizeMetalItemName(name);
       if (!s) return { ok: false, err: t('errInvalidInput') };
       const low = s.toLowerCase();
-      if (/(lamera|skr|riga|sheet|plate|cheq|checkered|diamond|tread|teardrop|ሻካራ|ሪጋ|ላሜራ|\bmm\b)/i.test(low)) return { ok: true, name: s };
+      if (/(lamera|skr|riga|sheet|plate|cheq|checkered|diamond|tread|teardrop|ሻካራ|ሪጋ|ላሜራ)/i.test(low)) return { ok: true, name: s };
       const m3 = s.match(/(^|\s)(\d+(?:\.\d+)?)×(\d+(?:\.\d+)?)×(\d+(?:\.\d+)?)(?=\s|$)/);
-      if (m3 && !/(angle|flat|\bt\s*bar\b|channel|upn|beam|ipe|tondino|rebar|አንግል|ፍላት|ቻናል|ቢም|ቶንዲኖ)/i.test(low)) {
+      if (m3 && !/(angle|flat|\bt\s*bar\b|channel|upn|beam|ipe|tondino|rebar|round\s*bar|square\s*bar|hex|አንግል|ፍላት|ቻናል|ቢም|ቶንዲኖ|ሄክስ)/i.test(low)) {
         const a = parseFloat(m3[2]), b = parseFloat(m3[3]), th = parseFloat(m3[4]);
-        if (th > 0 && 2 * th >= Math.min(a, b)) return { ok: false, err: t('dimImpossibleErr'), name: s };
+        const bigCnt = (a >= 8 ? 1 : 0) + (b >= 8 ? 1 : 0) + (th >= 8 ? 1 : 0);
+        const looks3dSheet = bigCnt <= 1 && Math.min(a, b, th) <= 2.2 && Math.max(a, b, th) <= 30 && (STD_SHEET_LEN_SET.has(a) || STD_SHEET_LEN_SET.has(b) || STD_SHEET_LEN_SET.has(th));
+        if (!looks3dSheet && th > 0 && 2 * th >= Math.min(a, b)) return { ok: false, err: t('dimImpossibleErr'), name: s };
       }
       const mRd = s.match(/(\d+(?:\.\d+)?)Ø×(\d+(?:\.\d+)?)/i);
       if (mRd) {
@@ -3231,7 +3235,7 @@
       all.push({
         id: 'off_' + Date.now() + '_' + Math.floor(Math.random() * 999),
         user_id: session?.user?.id || '', org_id: session?.organization?.id || '',
-        params: safeParams, meta, ts: Date.now(), last_error: '',
+        params: safeParams, meta, ts: Date.now(), last_error: '', grn_sent: false,
       });
       saveJson(QUEUE_KEY, all);
       applyOfflineStockDelta(safeParams.p_doc_type, safeParams.p_items, safeParams.p_warehouse_id);
@@ -3289,8 +3293,9 @@
             const r = await callRpc('rpc_post_document', rpcArgs, 15000);
             if (r && r.success) {
               synced++;
+              const shouldSendGrn = job.params.p_doc_type === 'IN' && r.document_id && !job.grn_sent && (jWh !== currentWhId || hasPerm('send_grn'));
               saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== job.id));
-              if (job.params.p_doc_type === 'IN' && r.document_id && !r.idempotent_replay && (jWh !== currentWhId || hasPerm('send_grn'))) {
+              if (shouldSendGrn) {
                 callBot({ action: 'send_grn', warehouse_id: jWh, document_id: r.document_id, grn_opts: { include_time: Boolean(formCfg.grnShowTime), include_slot: Boolean(formCfg.grnShowSlot), include_weight: Boolean(formCfg.grnShowWeight), weight_unit: formCfg.weightUnit || 'QTL' } }).catch(() => {});
               }
             } else {
@@ -8894,15 +8899,16 @@
       }
       const dateDisp = (formCfg.grnShowTime && timeStr) ? `${dateStr} ${timeStr}` : dateStr;
       const { driver, plate, extra } = parseGrnRefLocal(info.refNo);
+      const isRealMeta = (v) => { const s = String(v || '').trim(); return s !== '' && !/^[-–—\s]+$/.test(s); };
       const cleanDoc = String(info.docNo || '').trim();
-      const showDoc = cleanDoc !== '' && cleanDoc !== '-' && cleanDoc !== 'ገ';
+      const showDoc = isRealMeta(cleanDoc) && cleanDoc !== 'ገ';
       const cleanParty = String(info.partyName || '').trim();
-      const showParty = cleanParty !== '' && cleanParty !== '-';
-      const showDriver = driver !== '' && driver !== '-';
-      const showPlate = plate !== '' && plate !== '-';
+      const showParty = isRealMeta(cleanParty);
+      const showDriver = isRealMeta(driver);
+      const showPlate = isRealMeta(plate);
 
       const linesArr = Array.isArray(info.lines) ? info.lines : [];
-      let totalQty = 0, totalKg = 0;
+      let totalQty = 0, totalKg = 0, missingWtCnt = 0;
       const blocks = linesArr.map((l, i) => {
         const q = Number(l.qty || 0);
         totalQty += q;
@@ -8910,6 +8916,7 @@
           const itObj = (itemByIdMap.get(l.item_id) || (whData.items || []).find((x) => x.id === l.item_id));
           const uKg = Number(l.unit_weight_kg || 0) || (itObj ? getItemUnitWeightKg(itObj) : 0);
           if (uKg > 0) totalKg += uKg * q;
+          else if (q > 0) missingWtCnt++;
         }
         const slotTag = (formCfg.grnShowSlot && l.slot_code) ? `  📍 ${l.slot_code}` : '';
         return [
@@ -8920,7 +8927,8 @@
         ].join('\n');
       });
 
-      const weightLine = (formCfg.grnShowWeight && totalKg > 0) ? `⚖️ ጠቅላላ ክብደት:- ${formatWeightShort(totalKg)}` : '';
+      const missWtNote = missingWtCnt > 0 ? ` (⚠️ ${missingWtCnt} ዕቃ ክብደት አልተካተተም)` : '';
+      const weightLine = (formCfg.grnShowWeight && totalKg > 0) ? `⚖️ ጠቅላላ ክብደት:- ${formatWeightShort(totalKg)}${missWtNote}` : '';
       return [
         `📥 ወደ ${whName} የገቡ እቃዎች ሪፖርት (GRN)`,
         LINE,
@@ -8955,10 +8963,11 @@
         } catch {}
       }
       const dateDisp = (formCfg.grnShowTime && timeStr) ? `${dateStr} ${timeStr}` : dateStr;
+      const isRealMeta = (v) => { const s = String(v || '').trim(); return s !== '' && !/^[-–—\s]+$/.test(s); };
       const cleanDoc = String(info.docNo || '').trim();
-      const showDoc = cleanDoc !== '' && cleanDoc !== '-';
+      const showDoc = isRealMeta(cleanDoc);
       const cleanParty = String(info.partyName || '').trim();
-      const showParty = cleanParty !== '' && cleanParty !== '-';
+      const showParty = isRealMeta(cleanParty);
       const rawRef = String(info.refNo || '').trim();
       let padLine = '';
       if (rawRef && rawRef !== '-') {
@@ -8975,7 +8984,7 @@
       }
 
       const linesArr = Array.isArray(info.lines) ? info.lines : [];
-      let totalQty = 0, totalKg = 0;
+      let totalQty = 0, totalKg = 0, missingWtCnt = 0;
       const blocks = linesArr.map((l, i) => {
         const q = Number(l.qty || 0);
         totalQty += q;
@@ -8983,6 +8992,7 @@
           const itObj = (itemByIdMap.get(l.item_id) || (whData.items || []).find((x) => x.id === l.item_id));
           const uKg = Number(l.unit_weight_kg || 0) || (itObj ? getItemUnitWeightKg(itObj) : 0);
           if (uKg > 0) totalKg += uKg * q;
+          else if (q > 0) missingWtCnt++;
         }
         const slotTag = (formCfg.grnShowSlot && l.slot_code) ? `  📍 ${l.slot_code}` : '';
         return [
@@ -8993,7 +9003,8 @@
         ].join('\n');
       });
 
-      const weightLine = (formCfg.grnShowWeight && totalKg > 0) ? `⚖️ ጠቅላላ ክብደት:- ${formatWeightShort(totalKg)}` : '';
+      const missWtNote = missingWtCnt > 0 ? ` (⚠️ ${missingWtCnt} ዕቃ ክብደት አልተካተተም)` : '';
+      const weightLine = (formCfg.grnShowWeight && totalKg > 0) ? `⚖️ ጠቅላላ ክብደት:- ${formatWeightShort(totalKg)}${missWtNote}` : '';
       return [
         `📤 ከ${whName} የወጡ እቃዎች ሪፖርት`,
         LINE,
@@ -12105,8 +12116,8 @@
         if (n >= 1000) return `${Number((n / 1000).toFixed(2)).toLocaleString()} ${t('mcTon')}`;
         return `${Number(n.toFixed(1)).toLocaleString()} ${t('kgUnit')}`;
       }
-      // Default: Quintal (ኩንታል) for >= 100 kg, kg below 100 kg
-      if (n >= 100) return `${Number((n / 100).toFixed(2)).toLocaleString()} ${t('mcQuintal')}`;
+      // Default: Quintal (ኩንታል) for >= 100 kg (rounding-safe at 99.96 kg), kg below 100 kg
+      if (Number(n.toFixed(1)) >= 100) return `${(n / 100).toFixed(2)} ${t('mcQuintal')}`;
       return `${Number(n.toFixed(1)).toLocaleString()} ${t('kgUnit')}`;
     }
 
@@ -13256,30 +13267,32 @@
       showToast(c.isPhoto ? t('docPhotoSaved') : t('pdfLocal'), 'ok');
     }
 
+    // DIN 1026-1 / EN 10279 Standard UPN Channels (official kg/m at 7.85 g/cm3)
     const MC_UPN_STD = {
-      50:  { h: 50,  b: 38, tw: 5.0, tf: 7.0 },
-      65:  { h: 65,  b: 42, tw: 5.5, tf: 7.5 },
-      80:  { h: 80,  b: 45, tw: 6.0, tf: 8.0 },
-      100: { h: 100, b: 50, tw: 6.0, tf: 8.5 },
-      120: { h: 120, b: 55, tw: 7.0, tf: 9.0 },
-      140: { h: 140, b: 60, tw: 7.0, tf: 10.0 },
-      160: { h: 160, b: 65, tw: 7.5, tf: 10.5 },
-      180: { h: 180, b: 70, tw: 8.0, tf: 11.0 },
-      200: { h: 200, b: 75, tw: 8.5, tf: 11.5 },
-      220: { h: 220, b: 80, tw: 9.0, tf: 12.5 },
-      240: { h: 240, b: 85, tw: 9.5, tf: 13.0 },
+      50:  { h: 50,  b: 38, tw: 5.0, tf: 7.0,  kgPerM: 5.59 },
+      65:  { h: 65,  b: 42, tw: 5.5, tf: 7.5,  kgPerM: 7.09 },
+      80:  { h: 80,  b: 45, tw: 6.0, tf: 8.0,  kgPerM: 8.64 },
+      100: { h: 100, b: 50, tw: 6.0, tf: 8.5,  kgPerM: 10.60 },
+      120: { h: 120, b: 55, tw: 7.0, tf: 9.0,  kgPerM: 13.40 },
+      140: { h: 140, b: 60, tw: 7.0, tf: 10.0, kgPerM: 16.00 },
+      160: { h: 160, b: 65, tw: 7.5, tf: 10.5, kgPerM: 18.80 },
+      180: { h: 180, b: 70, tw: 8.0, tf: 11.0, kgPerM: 22.00 },
+      200: { h: 200, b: 75, tw: 8.5, tf: 11.5, kgPerM: 25.30 },
+      220: { h: 220, b: 80, tw: 9.0, tf: 12.5, kgPerM: 29.40 },
+      240: { h: 240, b: 85, tw: 9.5, tf: 13.0, kgPerM: 33.20 },
     };
 
+    // EN 10034 / Euronorm 19-57 Standard IPE Beams (official kg/m including root fillets at 7.85 g/cm3)
     const MC_IPE_STD = {
-      80:  { h: 80,  b: 46, tw: 3.8, tf: 5.2 },
-      100: { h: 100, b: 55, tw: 4.1, tf: 5.7 },
-      120: { h: 120, b: 64, tw: 4.4, tf: 6.3 },
-      140: { h: 140, b: 73, tw: 4.7, tf: 6.9 },
-      160: { h: 160, b: 82, tw: 5.0, tf: 7.4 },
-      180: { h: 180, b: 91, tw: 5.3, tf: 8.0 },
-      200: { h: 200, b: 100, tw: 5.6, tf: 8.5 },
-      220: { h: 220, b: 110, tw: 5.9, tf: 9.2 },
-      240: { h: 240, b: 120, tw: 6.2, tf: 9.8 },
+      80:  { h: 80,  b: 46,  tw: 3.8, tf: 5.2, kgPerM: 6.00 },
+      100: { h: 100, b: 55,  tw: 4.1, tf: 5.7, kgPerM: 8.10 },
+      120: { h: 120, b: 64,  tw: 4.4, tf: 6.3, kgPerM: 10.40 },
+      140: { h: 140, b: 73,  tw: 4.7, tf: 6.9, kgPerM: 12.90 },
+      160: { h: 160, b: 82,  tw: 5.0, tf: 7.4, kgPerM: 15.80 },
+      180: { h: 180, b: 91,  tw: 5.3, tf: 8.0, kgPerM: 18.80 },
+      200: { h: 200, b: 100, tw: 5.6, tf: 8.5, kgPerM: 22.40 },
+      220: { h: 220, b: 110, tw: 5.9, tf: 9.2, kgPerM: 26.20 },
+      240: { h: 240, b: 120, tw: 6.2, tf: 9.8, kgPerM: 30.70 },
     };
 
     const MC_ALLOYS = [
@@ -13298,7 +13311,7 @@
         svg: '<rect x="5" y="5" width="18" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="3"/>' },
       { id: 'RD_TUBE', lblKey: 'mcShRdTube', defL: 6, fields: [['d','mcDimD',32],['t','mcDimT',1.2]],
         svg: '<circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="3"/>' },
-      { id: 'RD_BAR',  lblKey: 'mcShRdBar',  defL: 12, fields: [['d','mcDimD',12]],
+      { id: 'RD_BAR',  lblKey: 'mcShRdBar',  defL: 6, fields: [['d','mcDimD',12]],
         svg: '<circle cx="14" cy="14" r="9.5" fill="currentColor" opacity="0.88"/>' },
       { id: 'SQ_BAR',  lblKey: 'mcShSqBar',  defL: 6, fields: [['a','mcDimA',16]],
         svg: '<rect x="5" y="5" width="18" height="18" rx="1.5" fill="currentColor" opacity="0.88"/>' },
@@ -13355,67 +13368,153 @@
         .trim();
     }
 
+    function extractExplicitBarLengthM(str) {
+      const m = String(str || '').match(/(?:^|[\s(×-])(\d+(?:\.\d+)?)\s*(?:m|meter|meters|mtr|ሜትር)(?=$|[\s),;])/i);
+      if (!m) return null;
+      const val = parseFloat(m[1]);
+      return (Number.isFinite(val) && val >= 0.5 && val <= 24) ? { lengthM: val, token: m[0] } : null;
+    }
+
     function parseItemNameToMetalSpec(rawName, catName = '') {
-      const s = normalizeForMetal(rawName);
+      const rawNorm = normalizeForMetal(rawName);
       const c = normalizeForMetal(catName);
+      if (!rawNorm) return null;
+
+      // Extract explicit bar length (e.g. "12 Tondino 6m", "12 Rebar (12m)") without touching "mm"
+      const lenHit = extractExplicitBarLengthM(rawNorm);
+      const explicitL = lenHit ? lenHit.lengthM : null;
+      const s = lenHit ? rawNorm.replace(lenHit.token, ' ').replace(/\s+/g, ' ').trim() : rawNorm;
+
       const m3 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
       const m2 = s.match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/);
 
+      const isRebarKw = /(rebar|deformed|በርጋ|ፌሮ)/i.test(s) || /(rebar|deformed|በርጋ|ፌሮ)/i.test(c);
+      const isRoundBarKw = /(tondino|round\s*bar|ቶንዲኖ)/i.test(s) || /(tondino|round\s*bar|ቶንዲኖ)/i.test(c);
+      const isSqBarKw = /square\s*bar/.test(c) || /square\s*bar|solid\s*sq|ካሬ\s*ባር/.test(s) || (/(tondino|ቶንዲኖ)/.test(s) && s.includes('×'));
+      const isNonSheetCat = /(angle|flat|\bt\s*-?\s*bar\b|channel|upn|beam|ipe|tondino|rebar|deformed|round\s*bar|square\s*bar|round\s*pipe|d\s*-?\s*pipe|ltz|torno|hex|tubo|rhs|shs|አንግል|ፍላት|ቻናል|ቢም|ቶንዲኖ|በርጋ|ፌሮ|ሄክስ|ቶርኖ)/i.test(c);
+      const isCheckered = /(skr|cheq|checkered|diamond|tread|teardrop|ሻካራ)/i.test(s) || /(skr|cheq|checkered|diamond|tread|teardrop|ሻካራ)/i.test(c);
+      const hasExplicitSheetKw = /(lamera|skr|riga|sheet|plate|cheq|checkered|diamond|tread|teardrop|ሻካራ|ሪጋ|ላሜራ)/i.test(s)
+        || /(lamera|skr|riga|sheet|plate|cheq|checkered|diamond|tread|teardrop|ሻካራ|ሪጋ|ላሜራ)/i.test(c);
+
       // 0. T-Bar checked BEFORE LTZ so '30×30 T 5' or '30×30 T Bar' is never misclassified as LTZ
-      if (/\bt\s*bar\b/.test(s) || /\bt\s*bar\b/.test(c)) {
-        if (m3) return { shape: 'T_BAR', dims: { b: parseFloat(m3[1]), h: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
-        if (m2) return { shape: 'T_BAR', dims: { b: parseFloat(m2[1]), h: parseFloat(m2[2]), t: 5 }, lengthM: 6 };
+      if (/\bt\s*-?\s*bar\b/.test(s) || /\bt\s*-?\s*bar\b/.test(c)) {
+        if (m3) return { shape: 'T_BAR', dims: { b: parseFloat(m3[1]), h: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: explicitL || 6 };
+        if (m2) return { shape: 'T_BAR', dims: { b: parseFloat(m2[1]), h: parseFloat(m2[2]), t: 5 }, lengthM: explicitL || 6 };
       }
 
-      // 1. LTZ (28 -> 30×30, 38 -> 40×40, 48 -> 50×50; 6m; last number = thickness; avoid matching '30×30 T 5')
+      // 1. LTZ (28 -> 30×30, 38 -> 40×40, 48 -> 50×50; 6m)
       const mLtz = !m2 ? s.match(/(\d+(?:\.\d+)?)\s*(?:ltz|[ltz])\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/) : s.match(/(\d+(?:\.\d+)?)\s*ltz\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/);
       if (mLtz || /\bltz\b/.test(c)) {
         const lm = mLtz || s.match(/(\d+(?:\.\d+)?)\s*(?:ltz|[ltz])\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/);
         if (lm) {
           const sz = parseFloat(lm[1]), th = parseFloat(lm[2]);
           const eq = (sz === 28 || sz === 38 || sz === 48 || Math.round(sz) % 10 === 8) ? sz + 2 : sz;
-          return { shape: 'SQ_TUBE', dims: { a: eq, b: eq, t: th }, lengthM: 6, ltzEq: true };
+          return { shape: 'SQ_TUBE', dims: { a: eq, b: eq, t: th }, lengthM: explicitL || 6, ltzEq: true };
         }
         return { ltzWarn: true };
       }
 
-      // 2. D-Pipe (25 D = 25Ø, 32 D = 32Ø; default t = 0.4mm when unspecified, or explicit ×t like 32 D×0.45; 6m)
-      const mDp = s.match(/(\d+(?:\.\d+)?)\s*d(?:\s*(?:×\s*|\s+)(\d+(?:\.\d+)?))?(?:\s|$)/);
-      if (mDp && (/d\s*-?\s*pipe/.test(c) || /\d+\s*d(?:\s*×|\s+\d|\s*$)/.test(s))) {
-        return { shape: 'RD_TUBE', dims: { d: parseFloat(mDp[1]), t: mDp[2] ? parseFloat(mDp[2]) : 0.4 }, lengthM: 6 };
-      }
-
-      // 3. Torno shaped/patterned pipe (e.g. 25Ø Torno = 25Ø hollow round pipe shaped by machine, no added material; 6m)
+      // 2. Torno shaped/patterned pipe (6m)
       if (/(torno|ቶርኖ)/.test(s) || /(torno|ቶርኖ)/.test(c)) {
-        if (m3) return { shape: 'SQ_TUBE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
+        if (m3) return { shape: 'SQ_TUBE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: explicitL || 6 };
         const rtTorno = s.match(/(\d+(?:\.\d+)?)\s*ø(?:\s*(?:×\s*|\s+)(\d+(?:\.\d+)?))?/);
         if (rtTorno) {
           const tAfter = s.match(/torno\s*(?:×\s*|\s+)(\d+(?:\.\d+)?)/);
           const th = rtTorno[2] ? parseFloat(rtTorno[2]) : (tAfter ? parseFloat(tAfter[1]) : 0.4);
-          return { shape: 'RD_TUBE', dims: { d: parseFloat(rtTorno[1]), t: th }, lengthM: 6 };
+          return { shape: 'RD_TUBE', dims: { d: parseFloat(rtTorno[1]), t: th }, lengthM: explicitL || 6 };
         }
-        if (m2) return { shape: 'SQ_TUBE', dims: { a: parseFloat(m2[1]), b: parseFloat(m2[2]), t: 0.4 }, lengthM: 6 };
+        if (m2) return { shape: 'SQ_TUBE', dims: { a: parseFloat(m2[1]), b: parseFloat(m2[2]), t: 0.4 }, lengthM: explicitL || 6 };
         const dmT = s.match(/(\d+(?:\.\d+)?)/);
-        if (dmT) return { shape: 'RD_TUBE', dims: { d: parseFloat(dmT[1]), t: 0.4 }, lengthM: 6 };
+        if (dmT) return { shape: 'RD_TUBE', dims: { d: parseFloat(dmT[1]), t: 0.4 }, lengthM: explicitL || 6 };
       }
 
-      // 4. SKR LAMERA / LAMERA / RIGA / SHEET (W(m)×L(m)×t(mm) or single t mm on 1×2m)
-      const isSheet = /(lamera|skr|riga|sheet|plate|cheq|checkered|diamond|tread|teardrop|ሻካራ|ሪጋ|ላሜራ|\bmm\b)/.test(s) || /(lamera|skr|riga|sheet|plate|cheq|checkered|ሻካራ|ሪጋ|ላሜራ)/.test(c) || isBareLameraThickness(s);
+      // 3. Round Tube (Ø or ROUND PIPE category; 6m) — checked BEFORE Sheet so "25Ø×1.2 mm" is never hijacked
+      const rt = s.match(/(\d+(?:\.\d+)?)\s*ø\s*(?:×\s*(\d+(?:\.\d+)?))?/);
+      if (rt) return { shape: 'RD_TUBE', dims: { d: parseFloat(rt[1]), t: rt[2] ? parseFloat(rt[2]) : 0.4 }, lengthM: explicitL || 6 };
+      if (/round\s*pipe/.test(c) && m2) {
+        return { shape: 'RD_TUBE', dims: { d: parseFloat(m2[1]), t: parseFloat(m2[2]) }, lengthM: explicitL || 6 };
+      }
+
+      // 4. D-Pipe (only when D-Pipe cat OR not Round Bar/Rebar cat and ends with D / D×t)
+      const mDp = s.match(/(\d+(?:\.\d+)?)\s*d(?:\s*(?:×\s*|\s+)(\d+(?:\.\d+)?))?(?:\s|$)/);
+      if (mDp && (/d\s*-?\s*pipe/.test(c) || (!isRoundBarKw && !isRebarKw && /^\d+(?:\.\d+)?\s*d(?:\s*×|\s+\d|\s*$)/.test(s)))) {
+        return { shape: 'RD_TUBE', dims: { d: parseFloat(mDp[1]), t: mDp[2] ? parseFloat(mDp[2]) : 0.4 }, lengthM: explicitL || 6 };
+      }
+
+      // 5. Angle (equal A×t or unequal A×B×t; 6m) — checked BEFORE Sheet so "40×40×4 mm Angle" is never hijacked
+      if (/(angle|አንግል)/.test(s) || /(angle|አንግል)/.test(c)) {
+        if (m3) return { shape: 'ANGLE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: explicitL || 6 };
+        if (m2) { const av = parseFloat(m2[1]); return { shape: 'ANGLE', dims: { a: av, b: av, t: parseFloat(m2[2]) }, lengthM: explicitL || 6 }; }
+      }
+
+      // 6. Flat Bar (W×t; 6m) — checked BEFORE Sheet so "25×2 mm Flat" is never hijacked
+      if (/(flat|ፍላት)/.test(s) || /(flat|ፍላት)/.test(c)) {
+        if (m2) return { shape: 'FLAT', dims: { w: parseFloat(m2[1]), t: parseFloat(m2[2]) }, lengthM: explicitL || 6 };
+      }
+
+      // 7. U-Channel (DIN 1026-1 UPN; 6m)
+      if (/(channel|upn|ቻናል|\bu\s*ch)/.test(s) || /(channel|upn|ቻናል)/.test(c)) {
+        if (m3) return { shape: 'CHANNEL', dims: { h: parseFloat(m3[1]), b: parseFloat(m3[2]), tw: parseFloat(m3[3]), tf: parseFloat(m3[3]) }, lengthM: explicitL || 6 };
+        const hm = s.match(/(\d+)/), hVal = hm ? parseInt(hm[1], 10) : 100;
+        const std = MC_UPN_STD[hVal];
+        return { shape: 'CHANNEL', dims: std ? { ...std } : { h: hVal, b: Math.round(hVal * 0.45), tw: 6, tf: 8.5 }, lengthM: explicitL || 6 };
+      }
+
+      // 8. I/H Beam (EN 10034 IPE; 6m)
+      if (/(ipe|beam|hea|heb|ቢም)/.test(s) || /(ipe|beam|ቢም)/.test(c)) {
+        if (m3) return { shape: 'BEAM', dims: { h: parseFloat(m3[1]), b: parseFloat(m3[2]), tw: parseFloat(m3[3]), tf: parseFloat(m3[3]) }, lengthM: explicitL || 6 };
+        const hm = s.match(/(\d+)/), hVal = hm ? parseInt(hm[1], 10) : 120;
+        const std = MC_IPE_STD[hVal];
+        return { shape: 'BEAM', dims: std ? { ...std } : { h: hVal, b: Math.round(hVal * 0.52), tw: 5, tf: 7.4 }, lengthM: explicitL || 6 };
+      }
+
+      // 9. Square Bar (6m) — checked BEFORE Sheet so "10" in SQUARE BAR is never hijacked
+      if (isSqBarKw) {
+        if (m2) return { shape: 'SQ_BAR', dims: { a: parseFloat(m2[1]) }, lengthM: explicitL || 6 };
+        const am = s.match(/(\d+(?:\.\d+)?)/);
+        if (am) return { shape: 'SQ_BAR', dims: { a: parseFloat(am[1]) }, lengthM: explicitL || 6 };
+      }
+
+      // 10. Round Bar / Tondino (6m default) vs Construction Rebar (12m default)
+      if (isRoundBarKw || isRebarKw) {
+        const dm = s.match(/(\d+(?:\.\d+)?)/);
+        if (dm) {
+          const defBarLen = isRebarKw ? 12 : 6;
+          return { shape: 'RD_BAR', dims: { d: parseFloat(dm[1]) }, lengthM: explicitL || defBarLen };
+        }
+      }
+
+      // 11. Hexagon Bar (6m) — checked BEFORE Sheet so "16 mm Hex" is never hijacked
+      if (/(hex|ሄክስ)/.test(s) || /(hex|ሄክስ)/.test(c)) {
+        const sm = s.match(/(\d+(?:\.\d+)?)/);
+        if (sm) return { shape: 'HEX_BAR', dims: { s: parseFloat(sm[1]) }, lengthM: explicitL || 6 };
+      }
+
+      // 12. 3-Dim Disambiguation: 3-Dim Sheet (W×L×t) vs RHS/SHS Tubo Lare (A×B×t)
       if (m3) {
         let n1 = parseFloat(m3[1]), n2 = parseFloat(m3[2]), n3 = parseFloat(m3[3]);
         n1 = fixMissingDecimalSheetWidth(n1, n2, n3, s);
         const bigCnt = (n1 >= 8 ? 1 : 0) + (n2 >= 8 ? 1 : 0) + (n3 >= 8 ? 1 : 0);
-        const looksSheet = bigCnt <= 1 && Math.min(n1, n2, n3) <= 2.2 && Math.max(n1, n2, n3) <= 30 &&
+        const looksSheet = !isNonSheetCat && bigCnt <= 1 && Math.min(n1, n2, n3) <= 2.2 && Math.max(n1, n2, n3) <= 30 &&
           (STD_SHEET_LEN_SET.has(n1) || STD_SHEET_LEN_SET.has(n2) || STD_SHEET_LEN_SET.has(n3));
-        if (isSheet || looksSheet) {
+        if (hasExplicitSheetKw || looksSheet) {
           const toM = (v) => (v >= 500 && v <= 6000) ? Number((v / 1000).toFixed(4)) : v;
           const [wVal, lVal, tVal] = normalizeLamera3(toM(n1), toM(n2), toM(n3));
           const wMm = wVal <= 10 ? Math.round(wVal * 1000) : Math.round(wVal);
           const lMm = lVal <= 20 ? Math.round(lVal * 1000) : Math.round(lVal);
-          return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: tVal }, lengthM: 1 };
+          return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: tVal, isCheckered }, lengthM: 1 };
         }
+        return { shape: 'SQ_TUBE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: explicitL || 6 };
       }
-      if (isSheet) {
+
+      // 13. 2-Dim RHS/SHS China or Tubo Lare without explicit thickness
+      if ((/china/.test(s) || /tubo|rhs|shs/.test(c)) && m2) {
+        return { shape: 'SQ_TUBE', dims: { a: parseFloat(m2[1]), b: parseFloat(m2[2]), t: /china/.test(s) ? 0.3 : 0.7 }, lengthM: explicitL || 6 };
+      }
+
+      // 14. 1-Dim / 2-Dim Sheet / Lamera / SKR / Riga (ONLY after all non-sheet profiles are excluded!)
+      const isPlainThicknessSheet = !isNonSheetCat && (/^\d+(?:\.\d+)?\s*mm\b/.test(s) || isBareLameraThickness(s));
+      if (hasExplicitSheetKw || isPlainThicknessSheet) {
         const mmHit = s.match(/(\d+(?:\.\d+)?)\s*mm\b/);
         let wMm = 1000, lMm = 2000;
         if (m2) {
@@ -13423,66 +13522,8 @@
           wMm = n1 <= 10 ? Math.round(n1 * 1000) : Math.round(n1);
           lMm = n2 <= 20 ? Math.round(n2 * 1000) : Math.round(n2);
         }
-        if (mmHit) return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: parseFloat(mmHit[1]) }, lengthM: 1 };
-        const tm = s.match(/(\d+(?:\.\d+)?)/);
-        if (tm) return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: parseFloat(tm[1]) }, lengthM: 1 };
-      }
-
-      // 5. Round Tube (Ø or ROUND PIPE category; default 6m)
-      const rt = s.match(/(\d+(?:\.\d+)?)\s*ø\s*(?:×\s*(\d+(?:\.\d+)?))?/);
-      if (rt) return { shape: 'RD_TUBE', dims: { d: parseFloat(rt[1]), t: rt[2] ? parseFloat(rt[2]) : 0.4 }, lengthM: 6 };
-      if (/round\s*pipe/.test(c) && m2) {
-        return { shape: 'RD_TUBE', dims: { d: parseFloat(m2[1]), t: parseFloat(m2[2]) }, lengthM: 6 };
-      }
-
-      // 6. Angle (equal A×t or unequal A×B×t; 6m)
-      if (/(angle|አንግል)/.test(s) || /(angle|አንግል)/.test(c)) {
-        if (m3) return { shape: 'ANGLE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
-        if (m2) { const av = parseFloat(m2[1]); return { shape: 'ANGLE', dims: { a: av, b: av, t: parseFloat(m2[2]) }, lengthM: 6 }; }
-      }
-
-      // 7. Flat Bar (W×t; 6m)
-      if (/(flat|ፍላት)/.test(s) || /(flat|ፍላት)/.test(c)) {
-        if (m2) return { shape: 'FLAT', dims: { w: parseFloat(m2[1]), t: parseFloat(m2[2]) }, lengthM: 6 };
-      }
-
-      // 9. U-Channel (UPN; 6m)
-      if (/(channel|upn|ቻናል|\bu\s*ch)/.test(s) || /(channel|upn|ቻናል)/.test(c)) {
-        const hm = s.match(/(\d+)/), hVal = hm ? parseInt(hm[1], 10) : 100;
-        const std = MC_UPN_STD[hVal];
-        return { shape: 'CHANNEL', dims: std ? { ...std } : { h: hVal, b: Math.round(hVal * 0.45), tw: 6, tf: 8.5 }, lengthM: 6 };
-      }
-
-      // 10. I/H Beam (IPE; 6m)
-      if (/(ipe|beam|hea|heb|ቢም)/.test(s) || /(ipe|beam|ቢም)/.test(c)) {
-        const hm = s.match(/(\d+)/), hVal = hm ? parseInt(hm[1], 10) : 120;
-        const std = MC_IPE_STD[hVal];
-        return { shape: 'BEAM', dims: std ? { ...std } : { h: hVal, b: Math.round(hVal * 0.52), tw: 5, tf: 7.4 }, lengthM: 6 };
-      }
-
-      // 11. Square Bar (e.g. 10×10 Tondino, Square Bar; 6m)
-      if (/square\s*bar/.test(c) || /square\s*bar|solid\s*sq|ካሬ\s*ባር/.test(s) || (/tondino/.test(s) && s.includes('×'))) {
-        if (m2) return { shape: 'SQ_BAR', dims: { a: parseFloat(m2[1]) }, lengthM: 6 };
-        const am = s.match(/(\d+(?:\.\d+)?)/);
-        if (am) return { shape: 'SQ_BAR', dims: { a: parseFloat(am[1]) }, lengthM: 6 };
-      }
-
-      // 12. Round Bar / Tondino (12m)
-      if (/(tondino|rebar|deformed|round\s*bar|ቶንዲኖ|በርጋ|ፌሮ)/.test(s) || /(tondino|rebar|round\s*bar|ቶንዲኖ|ፌሮ)/.test(c)) {
-        const dm = s.match(/(\d+(?:\.\d+)?)/);
-        if (dm) return { shape: 'RD_BAR', dims: { d: parseFloat(dm[1]) }, lengthM: 12 };
-      }
-
-      // 13. Hexagon Bar (6m)
-      if (/(hex|ሄክስ)/.test(s) || /(hex|ሄክስ)/.test(c)) {
-        const sm = s.match(/(\d+(?:\.\d+)?)/);
-        if (sm) return { shape: 'HEX_BAR', dims: { s: parseFloat(sm[1]) }, lengthM: 6 };
-      }
-
-      // 14. RHS / SHS Tubo Lare (A×B×t or 20×10 China -> t=0.3mm; 6m)
-      if (m3) return { shape: 'SQ_TUBE', dims: { a: parseFloat(m3[1]), b: parseFloat(m3[2]), t: parseFloat(m3[3]) }, lengthM: 6 };
-      if ((/china/.test(s) || /tubo|rhs|shs/.test(c)) && m2) {
-        return { shape: 'SQ_TUBE', dims: { a: parseFloat(m2[1]), b: parseFloat(m2[2]), t: /china/.test(s) ? 0.3 : 0.7 }, lengthM: 6 };
+        const thVal = mmHit ? parseFloat(mmHit[1]) : (() => { const tm = s.match(/(\d+(?:\.\d+)?)/); return tm ? parseFloat(tm[1]) : 0; })();
+        if (thVal > 0) return { shape: 'SHEET', dims: { w: wMm, lmm: lMm, t: thVal, isCheckered }, lengthM: 1 };
       }
 
       return null;
@@ -13496,19 +13537,36 @@
       if (sh === 'SHEET') {
         const th = Number(d.t || 0), w = Number(d.w || 0), lmm = Number(d.lmm || 0);
         if (th <= 0 || w <= 0 || lmm <= 0) return { ok: false, err: t('mcGeomErr') };
-        const kgPerSqM = th * rho;
-        const kgPerPc = (w / 1000) * (lmm / 1000) * th * rho;
+        // DIN 59220 / EN 10025 checkered / tear-drop raised pattern mass allowance
+        const patAdd = d.isCheckered ? Math.min(2.2, Math.max(0.8, th * 0.9)) * (rho / 7.85) : 0;
+        const kgPerSqM = th * rho + patAdd;
+        const kgPerPc = (w / 1000) * (lmm / 1000) * kgPerSqM;
         return { ok: true, isSheet: true, kgPerUnit: kgPerSqM, kgPerPc, totalKg: kgPerPc * qty, qty };
       }
 
       const L = Number(lengthM || 0);
       if (!Number.isFinite(L) || L <= 0) return { ok: false, err: t('mcGeomErr') };
 
+      // Use exact DIN 1026-1 (UPN) / EN 10034 (IPE) official kg/m when dimensions match a standard profile
+      if ((sh === 'CHANNEL' || sh === 'BEAM') && Number(d.kgPerM || 0) > 0) {
+        const stdTbl = sh === 'CHANNEL' ? MC_UPN_STD : MC_IPE_STD;
+        const stdHit = stdTbl[Math.round(Number(d.h || 0))];
+        if (stdHit && stdHit.h === Number(d.h) && stdHit.b === Number(d.b) && stdHit.tw === Number(d.tw) && stdHit.tf === Number(d.tf)) {
+          const kgPerM = stdHit.kgPerM * (rho / 7.85);
+          const kgPerPc = kgPerM * L;
+          return { ok: true, isSheet: false, kgPerUnit: kgPerM, kgPerPc, totalKg: kgPerPc * qty, qty };
+        }
+      }
+
       let areaMm2 = 0;
       if (sh === 'SQ_TUBE') {
         const a = Number(d.a || 0), b = Number(d.b || 0), th = Number(d.t || 0);
         if (a <= 0 || b <= 0 || th <= 0 || 2 * th >= Math.min(a, b)) return { ok: false, err: t('mcGeomErr') };
-        areaMm2 = 2 * th * (a + b - 2 * th);
+        // EN 10219-2 Cold-Formed Hollow Section rounded-corner area deduction (r_o = 2t for t<=6, 2.5t for t<=10, 3t for t>10)
+        const rOut = Math.min(th <= 6 ? 2 * th : (th <= 10 ? 2.5 * th : 3 * th), Math.min(a, b) / 2);
+        const rIn = Math.max(0, rOut - th);
+        const cornerDed = (4 - Math.PI) * (rOut * rOut - rIn * rIn);
+        areaMm2 = Math.max(0, 2 * th * (a + b - 2 * th) - cornerDed);
       } else if (sh === 'RD_TUBE') {
         const od = Number(d.d || 0), th = Number(d.t || 0);
         if (od <= 0 || th <= 0 || 2 * th >= od) return { ok: false, err: t('mcGeomErr') };
@@ -13564,7 +13622,9 @@
         const parsed = parseItemNameToMetalSpec(it.name, it.category_name || '');
         if (parsed?.shape) {
           mcState.shape = parsed.shape;
-          mcState.dimsByShape[parsed.shape] = { ...getMcDims(parsed.shape), ...(parsed.dims || {}) };
+          const baseD = { ...getMcDims(parsed.shape) };
+          delete baseD.isCheckered; delete baseD.kgPerM;
+          mcState.dimsByShape[parsed.shape] = { ...baseD, ...(parsed.dims || {}) };
           if (parsed.lengthM) mcState.lengthM = parsed.lengthM;
           mcState.ltzWarn = Boolean(parsed.ltzEq);
         } else if (parsed?.ltzWarn) {
