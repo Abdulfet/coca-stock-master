@@ -1,5 +1,4 @@
-const CACHE = 'erp-shell-v23-18';
-const FAST_FALLBACK_MS = 4500;
+const CACHE = 'erp-shell-v23-19';
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
 const CDN_TIMEOUT_MS = 12000;
@@ -145,18 +144,8 @@ self.addEventListener('fetch', (e) => {
     (async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(req.mode === 'navigate' ? './index.html' : req, { ignoreSearch: true });
-      if (cached) {
-        let timer;
-        const raced = await Promise.race([
-          netPromise,
-          new Promise((resolve) => {
-            timer = setTimeout(() => resolve(null), FAST_FALLBACK_MS);
-          }),
-        ]);
-        clearTimeout(timer);
-        if (raced && raced.ok) return raced;
-        return cached;
-      }
+      // 0ms Stale-While-Revalidate: serve cached shell immediately while netPromise refreshes cache in background
+      if (cached) return cached;
 
       const res = await netPromise;
       if (res) return res;
