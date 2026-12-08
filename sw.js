@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v23-19';
+const CACHE = 'erp-shell-v23-20';
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
 const CDN_TIMEOUT_MS = 12000;
@@ -126,13 +126,16 @@ self.addEventListener('fetch', (e) => {
 
   if (url.origin !== self.location.origin) return;
 
-  // Start network fetch and register waitUntil synchronously (100% Safari/iOS spec-compliant)
+  // Start network fetch and AWAIT cache.put inside waitUntil so iOS/Android never kills SW before write finishes
   const netPromise = fetchWithTimeout(req, { cache: 'no-store' }, NET_TIMEOUT_MS)
-    .then((res) => {
+    .then(async (res) => {
       if (res && res.ok && res.type !== 'opaque') {
-        const copy = res.clone();
-        const cacheKey = req.mode === 'navigate' ? './index.html' : req;
-        caches.open(CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
+        try {
+          const copy = res.clone();
+          const cacheKey = req.mode === 'navigate' ? './index.html' : req;
+          const cache = await caches.open(CACHE);
+          await cache.put(cacheKey, copy);
+        } catch {}
       }
       return res;
     })
