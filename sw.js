@@ -1,4 +1,4 @@
-const CACHE = 'erp-shell-v23-21';
+const CACHE = 'erp-shell-v23-22';
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
 const CDN_TIMEOUT_MS = 12000;

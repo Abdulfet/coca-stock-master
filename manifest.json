@@ -1,24 +1,13 @@
 {
-  "id": "./",
-  "name": "መጋዘን — የክምችት አስተዳደር",
-  "short_name": "መጋዘን",
-  "description": "የመጋዘን ገቢ፣ ወጪ፣ ቆጠራ፣ ካርታ እና ስቶክ መቆጣጠሪያ",
-  "lang": "am",
-  "dir": "ltr",
-  "start_url": "./",
+  "name": "ሻርፕ ሜታል — KoraStock ERP",
+  "short_name": "KoraStock",
+  "description": "Multi-Warehouse Metal Inventory & Unified Quintal ERP",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#060a12",
   "theme_color": "#060a12",
-  "categories": [
-    "business",
-    "productivity"
-  ],
   "icons": [
     {
       "src": "./icon-192.png",
@@ -37,12 +26,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }
