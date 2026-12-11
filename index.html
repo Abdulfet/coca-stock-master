@@ -2,7 +2,7 @@
 <html lang="am" id="docRoot" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>መጋዘን</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -1092,8 +1092,8 @@
 
     const SESSION_KEY = 'erp_session_v4';
     const QUEUE_KEY = 'erp_offline_queue_v4';
-    const WH_CACHE_PREFIX = 'erp_wh_cache_v22_';
-    const SHEET_CACHE_PREFIX = 'erp_sheet_cache_v23_';
+    const WH_CACHE_PREFIX = 'erp_wh_cache_v16s8_';
+    const SHEET_CACHE_PREFIX = 'erp_sheet_cache_v16s8_';
     const BASKET_DRAFT_PREFIX = 'erp_basket_draft_v22_';
     const WEIGHT_DRAFT_PREFIX = 'erp_weight_draft_v23_';
     const LANG_KEY = 'erp_lang_v4';
@@ -2754,13 +2754,37 @@
     }
 
     // ==================== API + Offline Cache & Queue ====================
+    // Scope data caches by account; never read older unscoped data.
+    function scopedCacheKey(prefix, suffix) {
+      const uid = session?.user?.id;
+      return uid ? prefix + encodeURIComponent(uid) + '_' + suffix : null;
+    }
+    function activeRequestSession(token) {
+      return !!token && session?.token === token && loadJson(SESSION_KEY, null)?.token === token;
+    }
+    function persistSessionMetadata() {
+      return activeRequestSession(session?.token) && saveJson(SESSION_KEY, session);
+    }
+    function requireCurrentRequest(token) {
+      if (token && !activeRequestSession(token)) throw new Error('STALE_SESSION');
+    }
+    function purgeLegacyDataCaches(all = false) {
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k && ((k.startsWith('erp_wh_cache_') && (all || !k.startsWith(WH_CACHE_PREFIX))) || (k.startsWith('erp_sheet_cache_') && (all || !k.startsWith(SHEET_CACHE_PREFIX))))) localStorage.removeItem(k);
+        }
+      } catch {}
+    }
     function saveWhCache(whId, data) {
       if (!whId || !data) return;
-      saveJson(WH_CACHE_PREFIX + whId, data);
+      const key = scopedCacheKey(WH_CACHE_PREFIX, whId);
+      if (key && activeRequestSession(session?.token)) saveJson(key, data);
     }
 
     function loadWhCache(whId) {
-      return whId ? loadJson(WH_CACHE_PREFIX + whId, null) : null;
+      const key = whId && scopedCacheKey(WH_CACHE_PREFIX, whId);
+      return key && activeRequestSession(session?.token) ? loadJson(key, null) : null;
     }
 
     function applyOfflineStockDelta(docType, itemsPayload, whId = currentWhId) {
@@ -2801,8 +2825,8 @@
       return { ...whObj, items, last_doc_num: maxDoc, next_doc_num: maxDoc > 0 ? maxDoc + 1 : (whObj.next_doc_num || 1) };
     }
 
-    function handleGlobalUnauthorized() {
-      if (isHandlingUnauthorized || !session) return;
+    function handleGlobalUnauthorized(token) {
+      if (isHandlingUnauthorized || !activeRequestSession(token)) return;
       isHandlingUnauthorized = true;
       showToast(t('errSessionExp'), 'warn');
       doLogout();
@@ -3103,6 +3127,7 @@
     }
 
     function isNetworkError(e) {
+      if (e?.message === 'STALE_SESSION') return false;
       if (!navigator.onLine) return true;
       if (!e) return false;
       if (e.isHttpError) return false;
@@ -3148,6 +3173,7 @@
       if (c === 'INVALID_CREDENTIAL' || c === 'INVALID_CREDENTIALS' || c === 'INVALID_PIN' || c === 'EMPTY_SECRET') return t('authVerifyWrong');
       if (c === 'PIN_OR_EMAIL_REQUIRED') return t('errEmptyPin');
       if (c === 'DUPLICATE_CONFLICT') return t('errDupDoc');
+      if (c === 'IDEMPOTENCY_CONFLICT' || c === 'IDEMPOTENCY_DOCUMENT_REMOVED') return lang === 'am' ? 'የሰነድ ድጋሚ መላክ ታግዷል፤ ከማስተካከልዎ በፊት ከአስተዳዳሪ ጋር ያረጋግጡ።' : 'Document replay blocked; reconcile the original document with an administrator before retrying.';
       if (c === 'INSUFFICIENT_STOCK_IN_CHAIN') return t('errStock');
       if (c === 'CATEGORY_EXISTS') return t('errCatExists');
       if (c === 'CATEGORY_NOT_EMPTY') return t('errCatNotEmpty');
@@ -3164,6 +3190,8 @@
     }
 
     async function callRpc(fnName, params = {}, timeoutMs = 15000) {
+      const requestToken = params.p_token;
+      requireCurrentRequest(requestToken);
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
@@ -3173,6 +3201,7 @@
           body: JSON.stringify(params),
         });
         const text = await res.text();
+        requireCurrentRequest(requestToken);
         let data = {};
         try { data = text ? JSON.parse(text) : {}; } catch {
           const err = new Error(`HTTP_${res.status}`);
@@ -3181,7 +3210,7 @@
         }
         const isLoginFn = fnName === 'rpc_login' || fnName === 'rpc_login_email';
         if (!isLoginFn && (res.status === 401 || (data && data.success === false && /UNAUTHORIZED|INVALID_TOKEN|SESSION_EXPIRED/i.test(String(data.error || ''))))) {
-          handleGlobalUnauthorized();
+          handleGlobalUnauthorized(requestToken);
           const err = new Error('UNAUTHORIZED');
           err.isHttpError = true; err.status = 401;
           throw err;
@@ -3196,6 +3225,8 @@
     }
 
     async function callBot(payload, timeoutMs = 20000) {
+      const requestToken = session?.token;
+      requireCurrentRequest(requestToken);
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
@@ -3204,9 +3235,10 @@
           headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'x-session-token': session?.token || '' },
           body: JSON.stringify({ ...payload, token: session?.token || '', function_name: BOT_FUNCTION }),
         });
-        if (res.status === 401) { handleGlobalUnauthorized(); return { success: false, error: 'UNAUTHORIZED' }; }
         const text = await res.text();
-        try { return text ? JSON.parse(text) : { success: res.ok }; } catch { return { success: false, error: `HTTP_${res.status}` }; }
+        requireCurrentRequest(requestToken);
+        if (res.status === 401) { handleGlobalUnauthorized(requestToken); return { success: false, error: 'UNAUTHORIZED' }; }
+        try { const data = text ? JSON.parse(text) : null; if (!data || typeof data !== 'object') return { success: false, error: `HTTP_${res.status}` }; return res.ok ? data : { ...data, success: false, error: data.error || `HTTP_${res.status}` }; } catch { return { success: false, error: `HTTP_${res.status}` }; }
       } finally { clearTimeout(timer); }
     }
 
@@ -3223,27 +3255,77 @@
       } catch {}
     }
 
-    function getAllOfflineQueue() { const raw = loadJson(QUEUE_KEY, []); return Array.isArray(raw) ? raw : []; }
+    // All queue writers share one origin-wide Web Lock, including different users.
+    const QUEUE_LOCK_NAME = 'korastock_offline_queue_v4_writer';
+    function readOfflineQueueStrict() {
+      const raw = localStorage.getItem(QUEUE_KEY);
+      const q = raw === null ? [] : JSON.parse(raw);
+      if (!Array.isArray(q) || q.some(j => !j || typeof j.id !== 'string' || !j.params || typeof j.user_id !== 'string')) throw new Error('OFFLINE_QUEUE_CORRUPT');
+      return q;
+    }
+    function getAllOfflineQueue() {
+      try { return readOfflineQueueStrict(); } catch { return []; }
+    }
+    async function withQueueLock(fn, opportunistic = false) {
+      if (!navigator.locks || typeof navigator.locks.request !== 'function') {
+        showToast('Offline queue requires a browser with Web Locks. Use current Chrome or Edge.', 'err');
+        return false;
+      }
+      try {
+        return await navigator.locks.request(QUEUE_LOCK_NAME, opportunistic ? { ifAvailable: true } : {}, async lock => {
+          if (!lock) return false;
+          readOfflineQueueStrict(); // Never overwrite unreadable or malformed stored jobs.
+          return await fn();
+        });
+      } catch (e) {
+        showToast('Offline queue unavailable: ' + (e?.message || 'STORAGE_ERROR'), 'err');
+        return false;
+      }
+    }
     function getMyOfflineQueue() {
       const uid = session?.user?.id || '';
       if (!uid) return [];
       return getAllOfflineQueue().filter((j) => j.user_id === uid);
     }
 
-    function enqueueOfflineJob(params, meta = {}) {
-      const all = getAllOfflineQueue();
-      const safeParams = { ...(params || {}) };
+    async function enqueueOfflineJob(params, meta = {}) {
+      const ownerId = session?.user?.id;
+      const ownerToken = session?.token;
+      const orgId = session?.organization?.id || '';
+      if (!ownerId || !ownerToken || params?.p_token !== ownerToken) return false;
+      const safeParams = { ...params };
       delete safeParams.p_token;
       delete safeParams.p_admin_override_pin;
-      all.push({
-        id: 'off_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-        user_id: session?.user?.id || '', org_id: session?.organization?.id || '',
-        params: safeParams, meta, ts: Date.now(), last_error: '', grn_sent: false,
+      // An override credential cannot be saved. Require an online retry instead.
+      if (params.p_admin_override_pin || params.p_start_new_pad) {
+        showToast('Admin override requires an online connection; document was not queued.', 'err');
+        return false;
+      }
+      return withQueueLock(async () => {
+        if (session?.token !== ownerToken || session?.user?.id !== ownerId || currentWhId !== safeParams.p_warehouse_id) return false;
+        const all = readOfflineQueueStrict();
+        const key = safeParams.p_idempotency_key;
+        if (!key) return false;
+        const existing = all.find(j => j.params?.p_idempotency_key === key);
+        if (existing) {
+          if (existing.user_id !== ownerId || JSON.stringify(existing.params) !== JSON.stringify(safeParams)) {
+            showToast('Offline request key conflict. Original job retained.', 'err'); return false;
+          }
+          return true;
+        }
+        if (['OUT','VOID'].includes(safeParams.p_doc_type)) {
+          const no = String(safeParams.p_doc_no || '').trim().toUpperCase();
+          const n = docNumInt(no);
+          if (all.some(j => j.params?.p_warehouse_id === safeParams.p_warehouse_id && ['OUT','VOID'].includes(j.params?.p_doc_type) && (String(j.params.p_doc_no || '').trim().toUpperCase() === no || (n > 0 && docNumInt(j.params.p_doc_no) === n)))) {
+            showToast(t('errDupOfflineQueue'), 'err'); return false;
+          }
+        }
+        all.push({ id: makeIdemKey('off'), user_id: ownerId, org_id: orgId, params: safeParams, meta, ts: Date.now(), last_error: '', grn_sent: false });
+        if (!saveJson(QUEUE_KEY, all)) return false;
+        applyOfflineStockDelta(safeParams.p_doc_type, safeParams.p_items, safeParams.p_warehouse_id);
+        updateSyncPill(); renderDrawerMenu();
+        return true;
       });
-      saveJson(QUEUE_KEY, all);
-      applyOfflineStockDelta(safeParams.p_doc_type, safeParams.p_items, safeParams.p_warehouse_id);
-      updateSyncPill();
-      renderDrawerMenu();
     }
 
     function updateSyncPill() {
@@ -3270,49 +3352,56 @@
 
     async function syncOfflineQueue(onlyJobId = null, overrideSecret = null, startNewPad = false) {
       if (isSyncingQueue || !navigator.onLine || !session?.token) return;
+      const ownerId = session.user?.id;
+      const ownerToken = session.token;
       const runCore = async () => {
-        if (isSyncingQueue || !navigator.onLine || !session?.token) return;
-        const myJobs = getMyOfflineQueue().filter((j) => !onlyJobId || j.id === onlyJobId);
+        if (isSyncingQueue || !navigator.onLine || session?.token !== ownerToken || session?.user?.id !== ownerId) return;
+        const queue = getMyOfflineQueue();
+        const myJobs = queue.filter((j) => !onlyJobId || j.id === onlyJobId);
+        if (onlyJobId && myJobs.length && queue.some((j) => j.params?.p_warehouse_id === myJobs[0].params?.p_warehouse_id && queue.indexOf(j) < queue.indexOf(myJobs[0]))) {
+          showToast('Sync earlier documents in this warehouse first.', 'warn'); return;
+        }
         if (!myJobs.length) return;
         isSyncingQueue = true;
       let synced = 0;
       const blockedWhs = new Set();
       try {
         for (const job of myJobs) {
-          if (!session?.token) break;
+          if (session?.token !== ownerToken || session?.user?.id !== ownerId) break;
           const jWh = job.params?.p_warehouse_id || '';
           // Strict FIFO per warehouse: never jump over a failed earlier document in the same branch!
           if (!onlyJobId && jWh && blockedWhs.has(jWh)) continue;
           try {
             const rpcArgs = {
               ...job.params,
-              p_token: session.token,
+              p_token: ownerToken,
               p_occurred_at: job.params?.p_occurred_at || (job.ts ? new Date(job.ts).toISOString() : null),
             };
-            if (onlyJobId && overrideSecret) {
+            if (onlyJobId && overrideSecret && job.server_rejected === true && job.is_duplicate) {
               rpcArgs.p_admin_override_pin = overrideSecret;
               if (startNewPad) rpcArgs.p_start_new_pad = true;
             }
             const r = await callRpc('rpc_post_document', rpcArgs, 15000);
             if (r && r.success) {
-              synced++;
               const shouldSendGrn = job.params.p_doc_type === 'IN' && r.document_id && !job.grn_sent && (jWh !== currentWhId || hasPerm('send_grn'));
-              saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== job.id));
+              if (!saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== job.id))) break;
+              synced++;
+              if (session?.token !== ownerToken || session?.user?.id !== ownerId) break;
               if (shouldSendGrn) {
-                callBot({ action: 'send_grn', warehouse_id: jWh, document_id: r.document_id, grn_opts: { include_time: Boolean(formCfg.grnShowTime), include_slot: Boolean(formCfg.grnShowSlot), include_weight: Boolean(formCfg.grnShowWeight), weight_unit: formCfg.weightUnit || 'QTL' } }).catch(() => {});
+                callBot({ action: 'send_grn', warehouse_id: jWh, document_id: r.document_id, grn_opts: { include_time: Boolean(formCfg.grnShowTime), include_slot: Boolean(formCfg.grnShowSlot), include_weight: Boolean(formCfg.grnShowWeight), weight_unit: formCfg.weightUnit || 'QTL' } }, 90000).then(gr => { if (session?.token === ownerToken && gr?.success === false && gr.error !== 'NO_ACTIVE_CHANNELS') showToast(t('grnBotWarn')(mapRpcError(gr.error || 'SEND_FAILED')), 'warn'); }).catch(() => { if (session?.token === ownerToken) showToast(t('grnBotWarn')('Delivery status unknown — check channel before resending'), 'warn'); });
               }
             } else {
               if (jWh) blockedWhs.add(jWh);
               const isDup = Boolean(r?.duplicate_blocked);
               const errMsg = isDup ? (overrideSecret ? t('authVerifyWrong') : t('dupTitle')) : mapRpcError(r?.error || 'FAILED');
-              saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: errMsg, is_duplicate: isDup, permanent_err: true, existing_doc: r?.existing_doc || null } : x));
+              saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: errMsg, server_rejected: true, is_duplicate: isDup, permanent_err: true, existing_doc: r?.existing_doc || null } : x));
             }
           } catch (e) {
-            if (String(e?.message).includes('UNAUTHORIZED') || !session?.token) break;
+            if (String(e?.message).includes('UNAUTHORIZED') || e?.message === 'STALE_SESSION' || !session?.token) break;
             if (jWh) blockedWhs.add(jWh);
             const isNet = isNetworkError(e);
             const friendlyErr = isNet ? t('errOfflineOnly') : mapRpcError(e?.message);
-            saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: friendlyErr, permanent_err: !isNet } : x));
+            saveJson(QUEUE_KEY, getAllOfflineQueue().map((x) => x.id === job.id ? { ...x, last_error: friendlyErr, server_rejected: false, is_duplicate: false, permanent_err: !isNet } : x));
           }
         }
       } finally {
@@ -3322,18 +3411,22 @@
         if (synced > 0) { showToast(t('syncedOk'), 'ok'); loadWarehouseData(currentWhId); if (currentView === 'sheet') loadActiveSheetTab(false); }
       }
       };
-      if (navigator.locks && typeof navigator.locks.request === 'function') {
-        try {
-          const lockOpts = onlyJobId ? {} : { ifAvailable: true };
-          await navigator.locks.request('korastock_sync_' + (session?.user?.id || 'anon'), lockOpts, async (lock) => {
-            if (!lock) return;
-            await runCore();
-          });
-          return;
-        } catch {}
-      }
-      await runCore();
+      await withQueueLock(runCore, !onlyJobId);
     }
+    window.addEventListener('storage', e => {
+      if (e.key === SESSION_KEY || e.key === null) {
+        if ((loadJson(SESSION_KEY, null)?.token || null) !== (session?.token || null)) {
+          cancelAllPendingDraftTimers();
+          location.reload();
+        }
+        return;
+      }
+      if (e.key !== QUEUE_KEY || !session?.token) return;
+      updateSyncPill(); renderDrawerMenu();
+      const raw = loadWhCache(currentWhId);
+      if (navigator.onLine) loadWarehouseData(currentWhId);
+      else if (raw?.success) applyWarehousePayload(raw, currentWhId);
+    });
     window.addEventListener('online', () => syncOfflineQueue());
     setInterval(() => { if (!document.hidden && navigator.onLine && session?.token && !isSyncingQueue && getMyOfflineQueue().some((j) => !j.permanent_err)) syncOfflineQueue(); }, 60000);
 
@@ -3353,10 +3446,10 @@
               <span class="lbl-sm">${esc(dt)} (${cnt})</span>
             </div>
             ${j.last_error ? `<div style="font-size:10.5px;color:var(--rose);font-weight:900;">${esc(j.last_error)}</div>` : ''}
-            ${canEditDoc && j.last_error ? `<div style="display:flex;gap:4px;"><input type="text" id="offDoc_${esc(j.id)}" class="inp sm mono" value="${esc(p.p_doc_no || '')}" placeholder="${esc(t('offEditDocPh'))}"><button type="button" class="pdf-pill" onclick="updateOfflineJobDocNo('${escJs(j.id)}')">${esc(t('save'))}</button></div>` : ''}
+            ${canEditDoc && j.server_rejected === true && j.is_duplicate ? `<div style="display:flex;gap:4px;"><input type="text" id="offDoc_${esc(j.id)}" class="inp sm mono" value="${esc(p.p_doc_no || '')}" placeholder="${esc(t('offEditDocPh'))}"><button type="button" class="pdf-pill" onclick="updateOfflineJobDocNo('${escJs(j.id)}')">${esc(t('save'))}</button></div>` : ''}
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button type="button" class="pdf-pill" style="border-color:var(--teal);color:var(--teal);" onclick="retryOfflineJob('${escJs(j.id)}',this)">${ico('refresh', 'ic-xs')}<span>${esc(t('pdfSend'))}</span></button>
-              ${j.is_duplicate ? `<button type="button" class="pdf-pill" style="border-color:var(--amber);color:var(--amber-ink);" onclick="overrideOfflineDuplicateJob('${escJs(j.id)}')">${ico('key', 'ic-xs')}<span>${esc(t('offOverrideBtn'))}</span></button>` : ''}
+              ${j.server_rejected === true && j.is_duplicate ? `<button type="button" class="pdf-pill" style="border-color:var(--amber);color:var(--amber-ink);" onclick="overrideOfflineDuplicateJob('${escJs(j.id)}')">${ico('key', 'ic-xs')}<span>${esc(t('offOverrideBtn'))}</span></button>` : ''}
               <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="removeOfflineJob('${escJs(j.id)}')">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>
             </div>
           </div>`;
@@ -3376,14 +3469,24 @@
       });
     }
 
-    function updateOfflineJobDocNo(jobId) {
+    async function updateOfflineJobDocNo(jobId) {
       const inp = document.getElementById('offDoc_' + jobId);
       const val = inp ? inp.value.trim() : '';
       if (!val) { showToast(t('errNeedDoc'), 'warn'); return; }
-      const all = getAllOfflineQueue().map((x) => x.id === jobId ? { ...x, last_error: '', is_duplicate: false, permanent_err: false, params: { ...(x.params || {}), p_doc_no: val, p_idempotency_key: x.is_duplicate ? makeIdemKey('doc') : (x.params?.p_idempotency_key || makeIdemKey('doc')) } } : x);
-      saveJson(QUEUE_KEY, all);
-      showToast(t('savedOk'), 'ok');
-      openOfflineQueueModal();
+      const ownerId = session?.user?.id, ownerToken = session?.token;
+      await withQueueLock(async () => {
+        if (!ownerId || session?.user?.id !== ownerId || session?.token !== ownerToken) return false;
+        const all = readOfflineQueueStrict();
+        const job = all.find(x => x.id === jobId && x.user_id === ownerId);
+        if (!job || !job.server_rejected || !job.is_duplicate) return false;
+        const no = val.toUpperCase(), n = docNumInt(no);
+        if (all.some(x => x.id !== jobId && x.params?.p_warehouse_id === job.params.p_warehouse_id && ['OUT','VOID'].includes(x.params?.p_doc_type) && (String(x.params.p_doc_no || '').trim().toUpperCase() === no || (n > 0 && docNumInt(x.params.p_doc_no) === n)))) {
+          showToast(t('errDupOfflineQueue'), 'err'); return false;
+        }
+        const updated = all.map(x => x.id === jobId ? { ...x, last_error: '', server_rejected: false, is_duplicate: false, permanent_err: false, params: { ...x.params, p_doc_no: val, p_idempotency_key: makeIdemKey('doc') } } : x);
+        if (!saveJson(QUEUE_KEY, updated)) return false;
+        showToast(t('savedOk'), 'ok'); openOfflineQueueModal(); return true;
+      });
     }
 
     async function retryOfflineJob(jobId, btnEl) {
@@ -3393,11 +3496,16 @@
       });
     }
 
-    function removeOfflineJob(jobId) {
+    async function removeOfflineJob(jobId) {
       vib(20);
-      const all = getAllOfflineQueue();
-      const job = all.find((x) => x.id === jobId);
-      saveJson(QUEUE_KEY, all.filter((x) => x.id !== jobId));
+      const ownerId = session?.user?.id, ownerToken = session?.token;
+      await withQueueLock(async () => {
+      if (!ownerId || session?.user?.id !== ownerId || session?.token !== ownerToken) return false;
+      const all = readOfflineQueueStrict();
+      const job = all.find((x) => x.id === jobId && x.user_id === session?.user?.id);
+      if (!job || isSyncingQueue) return false;
+      if (!window.confirm('Remove this queued job? If a previous request reached the server, removal will NOT reverse the posted document.')) return false;
+      if (!saveJson(QUEUE_KEY, all.filter((x) => x.id !== jobId))) return;
       if (job?.params && job.params.p_warehouse_id === currentWhId) {
         if (navigator.onLine) {
           loadWarehouseData(currentWhId);
@@ -3416,6 +3524,8 @@
         }
       }
       updateSyncPill(); renderDrawerMenu(); openOfflineQueueModal();
+      return true;
+      });
     }
     // ==================== መግቢያ (Eye Toggle + Full Cleanup + Offline Wh Cache) ====================
     function toggleSecretVisibility(inpId, btnId) {
@@ -3498,7 +3608,8 @@
             }
             saveJson(LAST_LOGIN_KEY, { ...loadJson(LAST_LOGIN_KEY, {}), orgCode });
           }
-          session = res; saveJson(SESSION_KEY, session); clearLoginErr();
+          if (!res.token || !res.user?.id || !saveJson(SESSION_KEY, res)) { showLoginErr(t('errStorageFull')); return; }
+          session = res; purgeLegacyDataCaches(true); clearLoginErr();
           enterApp();
         } catch { showLoginErr(t('errGeneric')); }
       });
@@ -3517,12 +3628,14 @@
     }
 
     async function doLogout() {
+      if (session?.token && !activeRequestSession(session.token)) { location.reload(); return; }
       vib(25);
       cancelAllPendingDraftTimers();
       stopAllVoiceNow();
       if (session?.token) callRpc('rpc_logout', { p_token: session.token }).catch(() => {});
       releaseWakeLock();
       session = null;
+      ++whLoadSeq; ++dailyLoadSeq; ++stockLoadSeq;
       dailyVisibleLimit = 250;
       whData = EMPTY_WH_DATA();
       baskets = { OUT: [], IN: [] };
@@ -3652,18 +3765,18 @@
 
     function applyWarehousePayload(res, whId) {
       if (res.server_now) { const srvMs = Date.parse(res.server_now); if (!isNaN(srvMs)) serverClockOffsetMs = srvMs - Date.now(); }
-      if (res.user_full_name && session?.user && session.user.full_name !== res.user_full_name) { session.user.full_name = res.user_full_name; saveJson(SESSION_KEY, session); }
+      if (res.user_full_name && session?.user && session.user.full_name !== res.user_full_name) { session.user.full_name = res.user_full_name; persistSessionMetadata(); }
       whData = applyPendingOfflineOverlays(res, whId);
       rebuildWarehouseItemIndexes();
       _unitWeightMemo.clear();
       if (res.org_warehouses && res.org_warehouses.length) {
         const activeWhs = res.org_warehouses.filter((w) => w.is_active !== false);
         populateWarehouseSelector(activeWhs);
-        if (session) { session.warehouses = activeWhs; saveJson(SESSION_KEY, session); }
+        if (session) { session.warehouses = activeWhs; persistSessionMetadata(); }
       } else if (res.assigned_warehouses && res.assigned_warehouses.length) {
         const activeWhs = res.assigned_warehouses.filter((w) => w.is_active !== false);
         populateWarehouseSelector(activeWhs);
-        if (session) { session.warehouses = activeWhs; saveJson(SESSION_KEY, session); }
+        if (session) { session.warehouses = activeWhs; persistSessionMetadata(); }
       } else if (res.warehouse?.id && res.warehouse?.name && session?.warehouses?.length) {
         let whRenamed = false;
         session.warehouses = session.warehouses.map((w) => {
@@ -3674,7 +3787,7 @@
           return w;
         });
         if (whRenamed) {
-          saveJson(SESSION_KEY, session);
+          persistSessionMetadata();
           populateWarehouseSelector(session.warehouses);
         }
       }
@@ -3737,7 +3850,7 @@
         refreshCachedChannels();
         if (currentView === 'sheet') loadActiveSheetTab(false);
       } catch (e) {
-        if (String(e?.message).includes('UNAUTHORIZED')) handleGlobalUnauthorized();
+        // callRpc handles authorization only for the originating session.
       }
     }
 
@@ -5241,9 +5354,9 @@
         p_void_range_reason: voidRangeReason || null,
         p_start_new_pad: Boolean(startNewPad),
       };
+      params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
       if (!navigator.onLine) {
-        params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
-        enqueueOfflineJob(params);
+        if (!await enqueueOfflineJob(params)) return;
         advanceLocalDocNumber(docType, docNo, false);
         if (onSuccess) onSuccess();
         advanceLocalDocNumber(docType, docNo, true);
@@ -5252,6 +5365,7 @@
       }
       try {
         const res = await callRpc('rpc_post_document', params);
+        if (session?.token !== params.p_token || currentWhId !== params.p_warehouse_id) return;
         if (!res.success) {
           if (res.duplicate_blocked && !adminPin) {
             openDuplicateModal(docNo, res.existing_doc || {}, (ovPin, confirmBtn, isNewPad) =>
@@ -5272,15 +5386,15 @@
           include_weight: Boolean(formCfg.grnShowWeight),
           weight_unit: formCfg.weightUnit || 'QTL',
         };
-        if (docType === 'IN' && res.document_id && !res.idempotent_replay && hasPerm('send_grn')) {
+        if (docType === 'IN' && res.document_id && hasPerm('send_grn')) {
           const grnWh = currentWhId;
-          callBot({ action: 'send_grn', warehouse_id: grnWh, document_id: res.document_id, grn_opts: grnOptsPayload })
+          callBot({ action: 'send_grn', warehouse_id: grnWh, document_id: res.document_id, grn_opts: grnOptsPayload }, 90000)
             .then((gr) => {
               if (gr && gr.success === false && gr.error !== 'NO_ACTIVE_CHANNELS') {
                 showToast(t('grnBotWarn')(mapRpcError(gr.errors?.[0] || gr.error)), 'warn');
               }
             })
-            .catch(() => {});
+            .catch(() => { if (currentWhId === grnWh) showToast(t('grnBotWarn')('Delivery status unknown — check channel before resending'), 'warn'); });
         }
         if (Array.isArray(res.posted_lines) && res.posted_lines.length) {
           const reportInfo = {
@@ -5324,8 +5438,7 @@
       } catch (e) {
         if (String(e?.message).includes('UNAUTHORIZED')) return;
         if (isNetworkError(e)) {
-          params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
-          enqueueOfflineJob(params);
+          if (!await enqueueOfflineJob(params)) return;
           advanceLocalDocNumber(docType, docNo, false);
           if (onSuccess) onSuccess();
           advanceLocalDocNumber(docType, docNo, true);
@@ -5368,18 +5481,19 @@
         p_doc_no: docNo, p_party_name: reasonText || t('voidLabel'), p_ref_no: '-', p_items: [],
         p_idempotency_key: idemKey || makeIdemKey('void'),
       };
+      params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
       await withBusy(null, async () => {
         if (!navigator.onLine) {
           if (hasPendingOfflineDocNo(currentWhId, docNo)) { vib([60, 35, 60]); showToast(t('errDupOfflineQueue'), 'err'); return; }
           docNoDirty = false;
-          params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
-          enqueueOfflineJob(params);
+          if (!await enqueueOfflineJob(params)) return;
           advanceLocalDocNumber('VOID', docNo, true);
           showToast(t('offlineSaved'), 'warn');
           return;
         }
         try {
           const res = await callRpc('rpc_post_document', params);
+          if (session?.token !== params.p_token || currentWhId !== params.p_warehouse_id) return;
           if (res.success) {
             docNoDirty = false;
             advanceLocalDocNumber('VOID', docNo, true);
@@ -5392,8 +5506,7 @@
           if (String(e?.message).includes('UNAUTHORIZED')) return;
           if (isNetworkError(e)) {
             docNoDirty = false;
-            params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
-            enqueueOfflineJob(params);
+            if (!await enqueueOfflineJob(params)) return;
             advanceLocalDocNumber('VOID', docNo, true);
             showToast(t('offlineSaved'), 'warn');
           } else {
@@ -7358,10 +7471,12 @@
       if (!whId || !tabKey || !Array.isArray(rows)) return;
       // Keep last 400 rows for daily so localStorage stays lean and fast
       const trimmed = tabKey === 'DAILY' && rows.length > 400 ? rows.slice(-400) : rows;
-      saveJson(`${SHEET_CACHE_PREFIX}${whId}_${tabKey}`, { ts: Date.now(), rows: trimmed });
+      const key = scopedCacheKey(SHEET_CACHE_PREFIX, `${whId}_${tabKey}`);
+      if (key && activeRequestSession(session?.token)) saveJson(key, { ts: Date.now(), rows: trimmed });
     }
     function loadSheetCache(whId, tabKey) {
-      const c = loadJson(`${SHEET_CACHE_PREFIX}${whId}_${tabKey}`, null);
+      const key = scopedCacheKey(SHEET_CACHE_PREFIX, `${whId}_${tabKey}`);
+      const c = key && activeRequestSession(session?.token) ? loadJson(key, null) : null;
       return c && Array.isArray(c.rows) ? c.rows : null;
     }
 
@@ -10922,13 +11037,15 @@
               fd.append('brand_label', plan.brand);
               if (channelId) fd.append('channel_id', channelId);
               imgFiles.forEach((f) => fd.append('file', f, f.name));
+              requireCurrentRequest(fd.get('token'));
               const rawRes = await fetch(`${SUPABASE_URL}/functions/v1/${BOT_FUNCTION}`, {
                 method: 'POST', signal: ctrl.signal,
                 headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'x-session-token': session.token },
                 body: fd,
               });
-              if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
-              const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
+              requireCurrentRequest(fd.get('token'));
+              if (rawRes.status === 401) { handleGlobalUnauthorized(fd.get('token')); return false; }
+              const txt = await rawRes.text(); requireCurrentRequest(fd.get('token')); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
               if (res.success) {
                 if (isStock && !onlyIds && sheetTab === 'WEEK' && extraOpts.sendRiskAudit && hasPerm('send_risk_audit', false)) {
                   callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }).catch(() => {});
@@ -10996,13 +11113,15 @@
             fd.append('brand_label', plan.brand);
             if (channelId) fd.append('channel_id', channelId);
             fd.append('file', blob, plan.fileName);
+            requireCurrentRequest(fd.get('token'));
             const rawRes = await fetch(`${SUPABASE_URL}/functions/v1/${BOT_FUNCTION}`, {
               method: 'POST', signal: ctrl.signal,
               headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'x-session-token': session.token },
               body: fd,
             });
-            if (rawRes.status === 401) { handleGlobalUnauthorized(); return false; }
-            const txt = await rawRes.text(); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
+            requireCurrentRequest(fd.get('token'));
+              if (rawRes.status === 401) { handleGlobalUnauthorized(fd.get('token')); return false; }
+            const txt = await rawRes.text(); requireCurrentRequest(fd.get('token')); let res = {}; try { res = txt ? JSON.parse(txt) : {}; } catch {}
             if (res.success) {
               if (isStock && !onlyIds && sheetTab === 'WEEK' && extraOpts.sendRiskAudit && hasPerm('send_risk_audit', false)) {
                 callBot({ action: 'send_risk_audit', warehouse_id: currentWhId, channel_id: channelId || '' }).catch(() => {});
@@ -11537,7 +11656,7 @@
           if (res?.success) {
             if (Array.isArray(session.all_organizations)) {
               session.all_organizations.push({ id: res.organization_id, code: res.code || code, name: res.name || orgName, is_active: true });
-              saveJson(SESSION_KEY, session);
+              persistSessionMetadata();
             }
             closeMainModal(); showToast(t('savedOk'), 'ok');
             loadWarehouseData(currentWhId);
@@ -14359,7 +14478,7 @@
           if (res?.success) {
             if (staffId === session?.user?.id) {
               session.user.full_name = fullName;
-              saveJson(SESSION_KEY, session);
+              persistSessionMetadata();
               const dn = document.getElementById('drawerUserName'); if (dn) dn.textContent = fullName;
               docStudioState.preparedBy = fullName;
             }
@@ -15384,7 +15503,7 @@
           if (!fullName) { showToast(t('errInvalidInput'), 'warn'); return; }
           const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'UPDATE_OWN_PROFILE', p_payload: { full_name: fullName } });
           if (res?.success) {
-            if (session?.user) { session.user.full_name = fullName; saveJson(SESSION_KEY, session); }
+            if (session?.user) { session.user.full_name = fullName; persistSessionMetadata(); }
             const dn = document.getElementById('drawerUserName'); if (dn) dn.textContent = fullName;
             docStudioState.preparedBy = fullName;
             showToast(t('savedOk'), 'ok');
@@ -15405,7 +15524,7 @@
           if (fullName) payload.full_name = fullName;
           const res = await callRpc('rpc_manage_staff', { p_token: session.token, p_action: 'CHANGE_OWN_PIN', p_payload: payload });
           if (res?.success) {
-            if (fullName && session?.user) { session.user.full_name = fullName; saveJson(SESSION_KEY, session); const dn = document.getElementById('drawerUserName'); if (dn) dn.textContent = fullName; }
+            if (fullName && session?.user) { session.user.full_name = fullName; persistSessionMetadata(); const dn = document.getElementById('drawerUserName'); if (dn) dn.textContent = fullName; }
             closeMainModal(); showToast(t('savedOk'), 'ok');
           } else showToast(mapRpcError(res?.error), 'err');
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
@@ -15671,6 +15790,7 @@
     setInterval(() => { if (!document.hidden && session && currentView === 'tally') updateCadenceStrip(); }, 1000);
 
     (function boot() {
+      purgeLegacyDataCaches();
       applyTheme();
       injectStaticIcons();
       if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
