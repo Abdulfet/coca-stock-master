@@ -12602,7 +12602,8 @@
       });
     }
 
-    async function openAuditHubModal(tab = 'RISK') {
+    let rc8HealthScanInFlight = false;
+    async function openAuditHubModal(tab = 'RISK', refreshBtn = null) {
       const reqWh = currentWhId;
       const pendCnt = Number(whData.pending_adjustments_count || 0);
       const isOrgAdm = isOrgAdminNow();
@@ -12621,14 +12622,36 @@
         </div>` : '';
 
       if (tab === 'HEALTH' && isBrAdm) {
-        if (!navigator.onLine) { showToast(t('errOfflineOnly'), 'warn'); return; }
+        if (!navigator.onLine) {
+          const report = refreshBtn && document.getElementById('rc8HealthScanStatus');
+          if (report) report.textContent = rc8MoveText('ኢንተርኔት የለም፤ እነዚህ የቀድሞ ውጤቶች ናቸው።', 'Offline. These are the previous results.');
+          showToast(t('errOfflineOnly'), 'warn'); return;
+        }
+        if (rc8HealthScanInFlight) return;
+        const refreshMarkup = refreshBtn?.innerHTML;
+        const reqSession = session;
+        const report = document.getElementById('rc8HealthScanStatus');
+        const repairBtn = refreshBtn ? document.getElementById('rc8HealthRepair') : null;
+        const wasRepairDisabled = repairBtn?.disabled;
+        const stillOpen = () => !refreshBtn || (refreshBtn.isConnected && document.getElementById('mainModal')?.classList.contains('open'));
+        rc8HealthScanInFlight = true;
+        if (refreshBtn) {
+          refreshBtn.disabled = true;
+          refreshBtn.textContent = rc8MoveText('በመፈተሽ ላይ…', 'Checking…');
+          if (repairBtn) repairBtn.disabled = true;
+          if (report) report.textContent = refreshBtn.textContent;
+        }
         try {
           const res = await callRpc('rpc_verify_accounting_health', {
-            p_token: session.token, p_warehouse_id: reqWh, p_auto_repair: false, p_admin_override_secret: null,
+            p_token: reqSession.token, p_warehouse_id: reqWh, p_auto_repair: false, p_admin_override_secret: null,
           }, 30000);
-          if (reqWh !== currentWhId || !session) return;
-          if (!res?.success) { showToast(mapRpcError(res?.error), 'err'); return; }
+          if (reqWh !== currentWhId || session !== reqSession || !stillOpen()) return;
+          if (!res?.success) {
+            if (report) report.textContent = rc8MoveText('ፍተሻው አልተሳካም፤ እነዚህ የቀድሞ ውጤቶች ናቸው።', 'Check failed. These are the previous results.');
+            showToast(mapRpcError(res?.error), 'err'); return;
+          }
           const ok = Boolean(res.healthy);
+          const checkedAt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }).format(new Date());
           const mkRow = (lbl, cnt) => {
             const bad = Number(cnt || 0) > 0;
             return `<div class="health-row"><span>${esc(lbl)}</span><span style="font-family:ui-monospace,monospace;font-weight:900;color:${bad ? 'var(--rose)' : 'var(--emerald)'};">${bad ? `⚠️ ${cnt}` : '✅ 0'}</span></div>`;
@@ -12655,10 +12678,21 @@
               ${mkRow(t('healthNegStock'), res.negative_count)}
               ${mkRow(t('healthOrphan'), res.orphan_ledger_count)}
             </div>
+            <div id="rc8HealthScanStatus" class="lbl-sm" role="status" aria-live="polite">${esc(rc8MoveText('የመጨረሻ ፍተሻ፦ ', 'Last checked: ') + checkedAt + ' EAT')}</div>
+            <div class="lbl-sm">${esc(ok ? rc8MoveText('የክምችት ልዩነት የለም፤ ራስ-ሰር ጥገና አያስፈልግም።', 'No stock discrepancies to repair.') : rc8MoveText('ጥገናው የክምችት ልዩነቶችን ያነጣጥራል።', 'Repair addresses stock discrepancies.'))} ${esc(rc8MoveText('የሰነድ ቀን ወይም ቦታ አይቀይርም።', 'It does not change a document date or position.'))}</div>
             ${driftDetails}`,
-            `<button type="button" class="btn muted" onclick="openAuditHubModal('HEALTH')">${ico('refresh', 'ic-xs')}<span>${esc(t('healthCheckBtn'))}</span></button>
-             <button type="button" class="btn ${ok ? 'muted' : 'teal'}" onclick="verifyRunAccountingRepair()">${ico('shield', 'ic-xs')}<span>${esc(t('healthRepairBtn'))}</span></button>`);
-        } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
+            `<button type="button" class="btn muted" aria-describedby="rc8HealthScanStatus" onclick="openAuditHubModal('HEALTH',this)">${ico('refresh', 'ic-xs')}<span>${esc(t('healthCheckBtn'))}</span></button>
+             <button type="button" id="rc8HealthRepair" class="btn ${ok ? 'muted' : 'teal'}" ${ok ? 'disabled' : ''} onclick="verifyRunAccountingRepair()">${ico('shield', 'ic-xs')}<span>${esc(t('healthRepairBtn'))}</span></button>`);
+        } catch (e) {
+          if (reqWh === currentWhId && session === reqSession && stillOpen()) {
+            if (report) report.textContent = rc8MoveText('ፍተሻው አልተሳካም፤ እነዚህ የቀድሞ ውጤቶች ናቸው።', 'Check failed. These are the previous results.');
+            showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err');
+          }
+        } finally {
+          rc8HealthScanInFlight = false;
+          if (refreshBtn?.isConnected) { refreshBtn.disabled = false; refreshBtn.innerHTML = refreshMarkup; }
+          if (repairBtn?.isConnected) repairBtn.disabled = wasRepairDisabled;
+        }
         return;
       }
 
