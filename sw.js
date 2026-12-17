@@ -1,163 +1,104 @@
-const CACHE = 'erp-shell-v16-release-8';
+// KoraStock RC8 Core release service worker; pin the exact deployed shell.
+const SCOPE = new URL(self.registration.scope);
+const CACHE_PREFIX = `erp-shell-scoped:${encodeURIComponent(SCOPE.href)}:`;
+const CACHE = CACHE_PREFIX + 'rc8-core-20261217-2ef89488b6b5';
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
 const CDN_TIMEOUT_MS = 12000;
-const NET_TIMEOUT_MS = 15000;
+const INDEX = new URL('index.html', SCOPE).href;
+const ROOT = SCOPE.href;
+const INDEX_SHA256 = '2ef89488b6b5b7e23397c8aa439ecc4f916e8c4c0b4c79127b2c11074958b822';
+const OPTIONAL = new Map([
+  ['manifest.json', /^(application\/(manifest\+json|json))\b/i],
+  ['icon.svg', /^image\/svg\+xml\b/i],
+  ['icon-192.png', /^image\/png\b/i],
+  ['icon-512.png', /^image\/png\b/i],
+  ['icon-maskable-512.png', /^image\/png\b/i],
+].map(([p,t]) => [new URL(p,SCOPE).href,t]));
+const CDN = new Map([
+  ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', /^(application|text)\/(javascript|ecmascript|x-javascript)\b/i],
+  ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', /^(application|text)\/(javascript|ecmascript|x-javascript)\b/i],
+]);
+const HTML = /^text\/html\b/i;
 
-const OPTIONAL_SHELL_ASSETS = [
-  './manifest.json',
-  './icon.svg',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png',
-];
-
-const CDN_ASSETS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-];
-
-function fetchWithTimeout(req, init, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => {
-      ctrl.abort();
-      reject(new Error('SW_TIMEOUT'));
-    }, timeoutMs);
-
-    fetch(req, { ...(init || {}), signal: ctrl.signal })
-      .then((res) => {
-        clearTimeout(timer);
-        resolve(res);
-      })
-      .catch((err) => {
-        clearTimeout(timer);
-        reject(err);
-      });
-  });
-}
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then(async (cache) => {
-      const indexRes = await fetchWithTimeout('./index.html', { cache: 'no-store' }, CORE_TIMEOUT_MS);
-      if (!indexRes || !indexRes.ok) throw new Error('SHELL_FETCH_FAILED:./index.html');
-      await cache.put('./index.html', indexRes.clone());
-
-      try {
-        const rootRes = await fetchWithTimeout('./', { cache: 'no-store' }, CORE_TIMEOUT_MS);
-        if (rootRes && rootRes.ok) {
-          await cache.put('./', rootRes);
-        } else {
-          await cache.put('./', indexRes.clone());
-        }
-      } catch {
-        await cache.put('./', indexRes.clone());
-      }
-
-      await Promise.all([
-        ...OPTIONAL_SHELL_ASSETS.map((u) =>
-          fetchWithTimeout(u, { cache: 'no-store' }, OPTIONAL_TIMEOUT_MS)
-            .then((r) => (r && r.ok ? cache.put(u, r) : null))
-            .catch(() => {})
-        ),
-        ...CDN_ASSETS.map((u) =>
-          fetchWithTimeout(u, {}, CDN_TIMEOUT_MS)
-            .then((r) => (r && r.ok ? cache.put(u, r) : null))
-            .catch(() => {})
-        ),
-      ]);
-
-      await self.skipWaiting();
-    })
-  );
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('erp-shell-') && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
-
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET' || !req.url.startsWith('http')) return;
-
-  let url;
+async function fetchPublic(url, timeout) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
-    url = new URL(req.url);
-  } catch {
-    return;
+    return await fetch(url, { credentials:'omit', redirect:'error', cache:'no-store', signal:controller.signal });
+  } finally { clearTimeout(timer); }
+}
+function cacheable(res, type) {
+  return !!res && res.ok && res.status === 200 && !res.redirected && res.type !== 'opaque' &&
+    type.test(res.headers.get('content-type') || '') &&
+    !/(?:^|,)\s*(?:private|no-store)\b/i.test(res.headers.get('cache-control') || '') &&
+    !/\b(?:cookie|authorization)\b|\*/i.test(res.headers.get('vary') || '');
+}
+async function assertShellVersion(url, res) {
+  if (url !== INDEX) return;
+  const digest = await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer());
+  const actual = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+  if (actual !== INDEX_SHA256) throw Error('SHELL_VERSION_MISMATCH');
+}
+async function provision(cache, url, type, timeout) {
+  const res = await fetchPublic(url, timeout);
+  if (!cacheable(res, type)) throw Error('UNSAFE_STATIC_RESPONSE');
+  await assertShellVersion(url, res);
+  await cache.put(url, res);
+}
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // No root alias fetch: one canonical index, never a login redirect or another route.
+    await provision(cache, INDEX, HTML, CORE_TIMEOUT_MS);
+    await Promise.all([
+      ...Array.from(OPTIONAL, ([u,t]) => provision(cache,u,t,OPTIONAL_TIMEOUT_MS).catch(()=>{})),
+      ...Array.from(CDN, ([u,t]) => provision(cache,u,t,CDN_TIMEOUT_MS).catch(()=>{})),
+    ]);
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    // Legacy unscoped caches are deliberately not deleted: their ownership is unknown.
+    await Promise.all((await caches.keys()).filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', e => {
+  if (e.data?.type === 'SKIP_WAITING') e.waitUntil(self.skipWaiting());
+});
+
+function staticRoute(req) {
+  if (req.method !== 'GET' || req.headers.has('authorization') || req.headers.has('range')) return null;
+  const url = new URL(req.url);
+  // Exact allowlist. Query strings, other pages, API, signed URLs and voice bypass SW.
+  if (url.search || url.hash) return null;
+  if (req.mode === 'navigate') {
+    return (url.href === ROOT || url.href === INDEX) ? {url:INDEX,type:HTML,timeout:CORE_TIMEOUT_MS} : null;
   }
-
-  if (
-    url.hostname.includes('supabase.co') ||
-    url.pathname.includes('/voice/') ||
-    url.pathname.endsWith('/sw.js')
-  ) {
-    return;
-  }
-
-  if (url.hostname === 'cdnjs.cloudflare.com') {
-    e.respondWith(
-      caches.open(CACHE).then((c) => c.match(req)).then((hit) =>
-        hit ||
-        fetchWithTimeout(req, {}, CDN_TIMEOUT_MS)
-          .then(async (res) => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              await caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => new Response('', { status: 503, statusText: 'Offline' }))
-      )
-    );
-    return;
-  }
-
-  if (url.origin !== self.location.origin) return;
-
-  // Start network fetch and AWAIT cache.put inside waitUntil so iOS/Android never kills SW before write finishes
-  const netPromise = fetchWithTimeout(req, { cache: 'no-store' }, NET_TIMEOUT_MS)
-    .then(async (res) => {
-      if (res && res.ok && res.type !== 'opaque') {
-        try {
-          const copy = res.clone();
-          const cacheKey = req.mode === 'navigate' ? './index.html' : req;
-          const cache = await caches.open(CACHE);
-          await cache.put(cacheKey, copy);
-        } catch {}
-      }
-      return res;
-    })
-    .catch(() => null);
-
-  try { e.waitUntil(netPromise); } catch {}
-
-  e.respondWith(
-    (async () => {
+  if (OPTIONAL.has(url.href)) return {url:url.href,type:OPTIONAL.get(url.href),timeout:OPTIONAL_TIMEOUT_MS};
+  if (CDN.has(url.href)) return {url:url.href,type:CDN.get(url.href),timeout:CDN_TIMEOUT_MS};
+  return null;
+}
+self.addEventListener('fetch', e => {
+  const route = staticRoute(e.request);
+  if (!route) return;
+  e.respondWith((async () => {
+    try {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(req.mode === 'navigate' ? './index.html' : req, { ignoreSearch: true });
-      // 0ms Stale-While-Revalidate: serve cached shell immediately while netPromise refreshes cache in background
-      if (cached) return cached;
-
-      const res = await netPromise;
-      if (res) return res;
-
-      if (req.mode === 'navigate') {
-        const fallback = await cache.match('./index.html');
-        if (fallback) return fallback;
+      const hit = await cache.match(route.url);
+      if (cacheable(hit, route.type)) {
+        await assertShellVersion(route.url, hit);
+        return hit;
       }
-      return new Response('Offline', { status: 503, statusText: 'Offline' });
-    })()
-  );
+      const res = await fetchPublic(route.url, route.timeout);
+      if (!cacheable(res, route.type)) return new Response('Static resource unavailable', {status:503});
+      await assertShellVersion(route.url, res);
+      try { await cache.put(route.url,res.clone()); } catch {} // online result remains usable
+      return res;
+    } catch {
+      return new Response('Offline / static resource unavailable', {status:503});
+    }
+  })());
 });
