@@ -4284,6 +4284,7 @@
       const sorted = isOut ? (whData._sortedItemsOut || whData.items || []) : (whData._sortedItemsIn || whData.items || []);
       const qCanon = q ? canonicalItemKey(q) : '';
       const filtered = sorted.filter((it) => {
+        if(q&&/^\d+(?:\.\d+)?ø/i.test(rc8EditSearchKey(q))) return rc8EditPickerMatches(q,{text:it.name,dataset:{detail:it.category_name}});
         if (q) return (it._normName || normalizeForSort(it.name)).includes(q) || (it._normCat || normalizeForSort(it.category_name || '')).includes(q) || (qCanon && (it._canonKey || canonicalItemKey(it.name)).includes(qCanon));
         const bal = Number(it.stock || 0);
         if (entryFilter === 'IN_STOCK' && bal <= 0) return false;
@@ -4339,7 +4340,13 @@
       }
 
       const all = whData.items || [];
-      const exact = rc8ExactCatalogMatches(rawName, all);
+      const exact = rc8EditHasRoundThickness(rawName)
+        ? all.filter(it=>it.is_active!==false && rc8EditRoundKey(it.name)===rc8EditRoundKey(rawName))
+        : rc8ExactCatalogMatches(rawName, all);
+      if(!exact.length && /^\d+(?:\.\d+)?ø(?:×)?$/i.test(rawName)){
+        const n=all.filter(it=>it.is_active!==false&&rc8EditPickerMatches(rawName,{text:it.name,dataset:{}})).length;
+        showToast(n?t('quickMultiHint')(n):rc8MoveText('የክብ ቱቦውን ሙሉ መጠን ያስገቡ።','Enter the round pipe thickness.'),'warn');renderTiles();return;
+      }
       if (exact.length > 1) { showToast(t('quickMultiHint')(exact.length), 'warn'); renderTiles(); return; }
       const it = exact[0];
       if (!it && !rc8HasExplicitDimensions(rawName)) {
@@ -8759,7 +8766,12 @@
       });
     }
 
+    function rc8MayHardDeleteVoidedDoc(docId) {
+      const doc=dailyRows.find(r=>r.document_id===docId);
+      return !!doc && String(doc.status||'').toUpperCase()==='VOIDED' && String(doc.doc_no||'').trim().toUpperCase()!=='OPENING';
+    }
     function promptHardDeleteDoc(docId, docNo) {
+      if(!rc8MayHardDeleteVoidedDoc(docId)){showToast(rc8MoveText('የተመዘገበ ሰነድ ሙሉ በሙሉ ማጥፋት አይቻልም።','Posted documents cannot be permanently deleted.'),'warn');return;}
       vib(22);
       openMainModal(`${t('hardDelBtn')} — ${docNo}`, `<div class="sub-card" style="font-size:12px;font-weight:800;color:var(--rose-ink);">${esc(t('hardDelAsk'))}</div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
@@ -8767,8 +8779,11 @@
     }
 
     function verifyAndHardDelete(docId, docNo) {
+      const ctx=rc8ReceiptContext();
+      if(!rc8ReceiptCurrent(ctx)||!rc8MayHardDeleteVoidedDoc(docId))return;
       promptSecurityVerify(true, async (actor) => {
         try {
+          if(!rc8ReceiptCurrent(ctx)||!rc8MayHardDeleteVoidedDoc(docId))return;
           const res = await callRpc('rpc_delete_document', { p_token: session.token, p_document_id: docId, p_admin_override_secret: actor.secret || null });
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           const sum = res.deleted_summary || {};
@@ -8808,6 +8823,38 @@
       return out;
     }
 
+    // Keep dimension search separate from catalog identity and save only a selected item ID.
+    function rc8EditSearchKey(value) {
+      return normalizeForSort(formatSmartDim(String(value??'').normalize('NFKC').replace(/[∅⌀]/g,'Ø')))
+        .replace(/\s*×\s*/g,'×')
+        .replace(/(\d+(?:\.\d+)?)ø(?=\d)/g,'$1ø×');
+    }
+    function rc8EditPickerMatches(query, option) {
+      const terms=rc8EditSearchKey(query).split(/\s+/).filter(Boolean);
+      const fields=[option.dataset.title||option.text,option.dataset.detail||'',option.dataset.search||''].map(rc8EditSearchKey);
+      return terms.every(term=>fields.some(field=>{
+        if (!/^\d/.test(term)||!term.includes('ø')) return field.includes(term);
+        // '22Ø' must not match '122Ø' or '2.22Ø'.
+        let i=-1;
+        while((i=field.indexOf(term,i+1))!==-1){
+          if (i>0 && /[\d.]/.test(field[i-1])) continue;
+          if (/ø×\d/.test(term) && /[\d.]/.test(field[i+term.length]||'')) continue;
+          return true;
+        }
+        return false;
+      }));
+    }
+    function rc8EditHasRoundThickness(value) {
+      return /^\d+(?:\.\d+)?ø×\d+(?:\.\d+)?(?:\s|$)/i.test(rc8EditSearchKey(value));
+    }
+    function rc8EditRoundKey(value) {
+      return rc8ItemIdentityKey(String(value??'').replace(/[∅⌀]/g,'Ø')).replace(/(\d)ø(?=\d)/g,'$1ø×');
+    }
+    function rc8CanCreateInDocEdit(wrap) {
+      return !!wrap?.rc8AllowCatalog && wrap.isConnected && document.getElementById('mainModal')?.classList.contains('open')
+        && rc8ReceiptCurrent(wrap.rc8Context) && isBranchAdminNow();
+    }
+
     function rc8SearchPicker(sel, config={}) {
       if(!sel || sel.dataset.rc8Picker) return null;
       sel.dataset.rc8Picker='1'; sel.hidden=true; sel.style.display='none';
@@ -8823,7 +8870,9 @@
       const render=()=>{
         const norm=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/×/g,'x').trim();
         const terms=norm(search.value).split(/\s+/).filter(Boolean);
-        const matches=Array.from(sel.options).filter(o=>o.value&&!o.disabled&&terms.every(t=>norm(o.text+' '+(o.dataset.search||'')).includes(t)));
+        const matches=Array.from(sel.options).filter(o=>o.value&&!o.disabled&&(config.itemSearch
+          ? rc8EditPickerMatches(search.value,o)
+          : terms.every(t=>norm(o.text+' '+(o.dataset.search||'')).includes(t))));
         list.replaceChildren();count.textContent=tx('ውጤቶች፦ ','Matches: ')+matches.length+(matches.length>60?tx(' · 60 ብቻ፤ ፍለጋውን ያጥቡ',' · first 60; refine search'):'');
         for(const o of matches.slice(0,60)){
           const b=document.createElement('button');b.type='button';b.className='rc8-pick-option';b.setAttribute('aria-pressed',String(sel.value===o.value));
@@ -8835,10 +8884,12 @@
         if(!matches.length){const n=document.createElement('div');n.className='lbl-sm';n.textContent=tx('ውጤት የለም።','No matching records.');list.append(n);}
       };
       trigger.onclick=()=>{if(sel.disabled)return;const wasOpen=!panel.hidden;document.querySelectorAll('.rc8-pick-panel').forEach(p=>{p.hidden=true;p.previousElementSibling?.setAttribute('aria-expanded','false');});if(wasOpen)return;panel.hidden=false;trigger.setAttribute('aria-expanded','true');search.value='';render();search.focus();};
-      search.oninput=render;search.onkeydown=e=>{if(e.key==='Escape'){close();trigger.focus();}};
+      const onSearch=e=>{if(e.isComposing)return;if(config.itemSearch)onSmartDimInput(search);render();};
+      search.oninput=onSearch;search.addEventListener('compositionend',onSearch);
+      search.onkeydown=e=>{if(e.key==='Escape'){close();trigger.focus();}};
       sel.addEventListener('change',showSelected);
       const observer=new MutationObserver(()=>{showSelected();if(!panel.hidden)render();});observer.observe(sel,{childList:true,attributes:true,attributeFilter:['disabled']});
-      showSelected();return {refresh:()=>{showSelected();if(!panel.hidden)render();},close};
+      showSelected();return {refresh:()=>{showSelected();if(!panel.hidden)render();},close,query:()=>search.value,focus:()=>trigger.focus()};
     }
 
     function openEditDocModal(docId) {
@@ -8852,7 +8903,10 @@
       const originalRows = lines.map(l=>({ledger_id:String(l.ledger_id),item_id:String(l.item_id),qty:Number(l.qty_in||l.qty_out)}));
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
       if (!isBrAdm && !hasPerm('can_edit_own')) { showToast(t('errPermDenied'), 'warn'); return; }
-      const sortedItems = (whData.items || []).filter(it=>it.is_active!==false).slice().sort((a, b) => compareItemsSmart(a.name, b.name, a.category_name || ''));
+      const allowCatalog = isBranchAdminNow() && head.status === 'POSTED' && String(head.doc_no||'').trim().toUpperCase() !== 'OPENING';
+      let sortedItems;
+      const refreshItems=()=>{sortedItems=(whData.items||[]).filter(it=>it.is_active!==false).slice().sort((a,b)=>compareItemsSmart(a.name,b.name,a.category_name||''));};
+      refreshItems();
 
       const allOpts = (selId, fallbackName = '') => {
         const exists = selId && sortedItems.some((it) => it.id === selId);
@@ -8871,19 +8925,19 @@
       const isInDoc = head.doc_type === 'IN';
       let headerFieldsHtml = '';
       if (isInDoc) {
-        const { driver, plate, extra } = parseGrnRefLocal(head.ref_no);
+        const { driver, plate, extra } = rc8ReceiptMetadata(head);
         const cleanDoc = head.doc_no === '-' ? '' : (head.doc_no || '');
         const showDocInp = formCfg.inShowDocNo || (cleanDoc && cleanDoc !== 'ገ');
         headerFieldsHtml = `
           <div class="grid-3">
             <input type="text" id="edParty" class="inp" value="${esc(head.party_name === '-' ? '' : (head.party_name || ''))}" placeholder="${esc(t('partyInPh'))}">
-            <input type="text" id="edInDriver" class="inp" value="${esc(driver === '-' ? '' : driver)}" placeholder="${esc(t('driverPh'))}">
-            <input type="text" id="edInPlate" class="inp mono" value="${esc(plate === '-' ? '' : plate)}" placeholder="${esc(t('platePh'))}">
+            <input type="text" id="edInDriver" class="inp" value="${esc(driver === '—' ? '' : driver)}" placeholder="${esc(t('driverPh'))}">
+            <input type="text" id="edInPlate" class="inp mono" value="${esc(plate === '—' ? '' : plate)}" placeholder="${esc(t('platePh'))}">
           </div>
-          ${showDocInp || extra ? `<div class="${showDocInp && extra ? 'grid-2' : ''}" style="margin-top:4px;">
+          <div class="${showDocInp ? 'grid-2' : ''}" style="margin-top:4px;">
             ${showDocInp ? `<input type="text" id="edDocNo" class="inp mono" value="${esc(cleanDoc)}" placeholder="${esc(t('docPh'))}">` : `<input type="hidden" id="edDocNo" value="${esc(cleanDoc || 'ገ')}">`}
-            ${extra ? `<input type="text" id="edInExtra" class="inp" value="${esc(extra)}" placeholder="${esc(t('notePh'))}">` : `<input type="hidden" id="edInExtra" value="">`}
-          </div>` : `<input type="hidden" id="edDocNo" value="${esc(cleanDoc || 'ገ')}"><input type="hidden" id="edInExtra" value="">`}`;
+            <input type="text" id="edInExtra" class="inp" value="${esc(extra==='-'?'':extra)}" placeholder="${esc(t('notePh'))}">
+          </div>`;
       } else {
         const rawRefVal = !String(head.ref_no || '').includes('|') && !String(head.ref_no || '').includes(':')
           ? stripPadPrefix(head.ref_no) : (head.ref_no || '');
@@ -8913,18 +8967,110 @@
           <div style="display:grid;grid-template-columns:1fr 64px 36px;gap:4px;">
             <select id="edNewItemSel" class="sel">${allOpts('')}</select>
             <input type="number" id="edNewItemQty" class="inp mono" min="1" step="1" inputmode="numeric" placeholder="${esc(t('qtyPh'))}">
-            <button type="button" class="btn primary" style="height:34px;padding:0;" onclick="appendEditLine()">${ico('plus', 'ic-sm')}</button>
+            <button type="button" class="btn primary" style="height:34px;padding:0;" aria-label="${esc(t('addForgotten'))}" onclick="appendEditLine()">${ico('plus', 'ic-sm')}</button>
           </div>
-          
+          ${allowCatalog ? `<button type="button" class="btn muted" id="edShowCreateCatalog">${ico('plus','ic-sm')}<span>${esc(rc8MoveText('አዲስ ዕቃ መዝግብ','Register new catalog item'))}</span></button>
+          <form class="sub-card" id="edCatalogForm" hidden style="margin-top:6px;border-color:var(--teal);">
+            <label for="edCatalogName" class="lbl-sm">${esc(t('phItemName'))}</label>
+            <input id="edCatalogName" class="inp" autocomplete="off" maxlength="160" required>
+            <label for="edCatalogCategory" class="lbl-sm">${esc(t('itemCatLbl'))}</label>
+            <select id="edCatalogCategory" class="sel"><option value="">-</option>${(whData.categories||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+            <span class="lbl-sm">${esc(rc8MoveText('የመነሻ ቀሪ 0 ነው። ይህ ዕቃውን ብቻ ይመዘግባል፤ ሰነዱን አያስቀምጥም።','Opening stock is zero. This registers the item, not the document.'))}</span>
+            <div class="grid-2"><button type="button" class="btn muted" id="edCatalogCancel">${esc(t('cancel'))}</button><button type="submit" class="btn teal" id="edCatalogRegister">${esc(t('add'))}</button></div>
+          </form>` : ''}
         </div>
         ${(isBrAdm || hasPerm('send_daily_selected', false)) ? `<button type="button" class="btn primary" style="height:36px;" onclick="openDocTextShareModal(['${escJs(docId)}'])">${ico('send', 'ic-sm')}<span>${esc(t('txtShareTitle'))}</span></button>` : ''}
         ${(isBrAdm || hasPerm('can_void')) ? `<button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(head.doc_no)}','${escJs(head.party_name)}','${escJs(head.doc_type)}','${escJs(head.ref_no || '')}')">${esc(t('voidDocBtn'))}</button>` : ''}
-        ${isBrAdm ? `<button type="button" class="btn hard-del" onclick="promptHardDeleteDoc('${escJs(docId)}','${escJs(head.doc_no)}')">${ico('trash', 'ic-sm')}<span>${esc(t('hardDelBtn'))}</span></button>` : ''}`,
+        `,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" onclick="prepareSaveEditDoc('${escJs(docId)}','${escJs(head.doc_type)}','${escJs(head.doc_no)}')">${esc(t('save'))}</button>`);
-      document.querySelectorAll('#edLinesWrap .ed-item-sel, #edNewItemSel').forEach(sel=>rc8SearchPicker(sel));
+      document.querySelectorAll('#edLinesWrap .ed-item-sel').forEach(sel=>rc8SearchPicker(sel,{itemSearch:true}));
+      const picker=rc8SearchPicker(document.getElementById('edNewItemSel'),{itemSearch:true});
       const wrap=document.getElementById('edLinesWrap');wrap.rc8Original=originalRows;wrap.rc8Header={doc_no:head.doc_no,party_name:head.party_name,ref_no:head.ref_no,occurred_at:head.occurred_at};wrap.rc8Context=editCtx;wrap.rc8Next=0;
-      wrap.rc8Options=allOpts;wrap.querySelectorAll('.ed-line-row').forEach(rc8BindEditDrag);rc8RenumberEditRows();
+      wrap.rc8FormOriginal=Object.fromEntries(['edInDriver','edInPlate','edInExtra','edRef'].map(id=>[id,document.getElementById(id)?.value.trim()||'']));
+      wrap.rc8Options=allOpts;wrap.rc8ReloadOptions=refreshItems;wrap.rc8AllowCatalog=allowCatalog;
+      wrap.querySelectorAll('.ed-line-row').forEach(rc8BindEditDrag);rc8RenumberEditRows();
+      if(allowCatalog) rc8BindEditCatalogForm(wrap,picker,head.doc_type);
+    }
+
+    function rc8BindEditCatalogForm(wrap,picker,docType) {
+      const form=document.getElementById('edCatalogForm'), show=document.getElementById('edShowCreateCatalog'), name=document.getElementById('edCatalogName');
+      const cat=document.getElementById('edCatalogCategory'), cancel=document.getElementById('edCatalogCancel'), go=document.getElementById('edCatalogRegister');
+      form.style.display='none';
+      const selected=document.getElementById('edNewItemSel'),qty=document.getElementById('edNewItemQty');
+      let pending=false;
+      const tx=rc8MoveText;
+      const current=()=>rc8CanCreateInDocEdit(wrap) && document.getElementById('edLinesWrap')===wrap;
+      const showForm=visible=>{form.hidden=!visible;form.style.display=visible?'':'none';};
+      show.onclick=()=>{
+        if(!current()||pending)return;
+        if(!navigator.onLine){showToast(t('errOfflineOnly'),'warn');return;}
+        if(!form.hidden){name.focus();return;}
+        name.value=rc8ItemInputName(picker?.query()||'');cat.value=guessCategoryIdForItem(name.value);
+        picker?.close();showForm(true);name.focus();
+      };
+      cancel.onclick=()=>{if(!pending){showForm(false);show.focus();}};
+      name.addEventListener('input',e=>{if(!e.isComposing)onSmartDimInput(name);});
+      name.addEventListener('compositionend',()=>onSmartDimInput(name));
+      form.onsubmit=async event=>{
+        event.preventDefault();
+        if(pending||!current())return;
+        if(!navigator.onLine){showToast(t('errOfflineOnly'),'warn');return;}
+        const finalName=rc8ItemInputName(String(name.value||'').replace(/[∅⌀]/g,'Ø'));
+        if(!finalName||finalName.length>160){showToast(t('errInvalidInput'),'warn');return;}
+        if(/^\d+(?:\.\d+)?ø(?:×)?(?:\s|$)/i.test(finalName)||/×\s*$/.test(finalName)){
+          showToast(tx('የዕቃውን ሙሉ መጠን ያስገቡ። ለምሳሌ 22Ø×0.8።','Enter the complete dimensions, for example 22Ø×0.8.'),'warn');return;
+        }
+        if(rc8NewItemConflict(finalName,whData.items)||(whData.items||[]).some(it=>rc8EditRoundKey(it.name)===rc8EditRoundKey(finalName))){
+          showToast(t('errItemExists'),'warn');return;
+        }
+        const valid=validateMetalItemSpec(finalName.replace(/(\d)Ø(?=\d)/g,'$1Ø×'));
+        if(!valid.ok){showToast(valid.err,'err');return;}
+        const ctx=wrap.rc8Context, category=cat.value||guessCategoryIdForItem(finalName);
+        pending=wrap.rc8CatalogPending=true;
+        for(const el of form.elements) el.disabled=true;
+        let catalogCreated=false;
+        try {
+          const res=await callRpc('rpc_manage_catalog',{
+            p_token:ctx.token,p_warehouse_id:ctx.wh,p_action:'UPSERT_ITEM',
+            p_payload:{name:finalName,category_id:category,opening_qty:0,slot_code:null,create_only:true},
+          });
+          if(!current())return;
+          if(!res?.success||res.existing===true||!res.item_id){
+            showToast(res?.existing?t('errItemExists'):mapRpcError(res?.error),'err');return;
+          }
+          catalogCreated=true;
+          await loadWarehouseData(ctx.wh);
+          if(!current())return;
+          const item=(whData.items||[]).find(it=>it.id===res.item_id);
+          if(!item||item.is_active===false||(item.warehouse_id&&item.warehouse_id!==ctx.wh)||rc8EditRoundKey(item.name)!==rc8EditRoundKey(finalName)){
+            showForm(false);showToast(rc8CatalogIdentityError(),'err');return;
+          }
+          wrap.rc8ReloadOptions();
+          for(const sel of [...wrap.querySelectorAll('.ed-item-sel'),selected]){
+            const keep=sel.value, label=sel.selectedOptions[0]?.text;
+            sel.innerHTML=wrap.rc8Options(keep,label);
+            sel.value=keep;sel.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+          if(docType==='IN'){
+            selected.value=item.id;selected.dispatchEvent(new Event('change',{bubbles:true}));qty.focus();
+            showToast(tx('ዕቃው ተመዝግቧል። ወደ ሰነዱ ለመጨመር + ይጫኑ።','Item registered. Tap + to add it to this document.'),'ok');
+          }else{
+            showToast(tx('ዕቃው በ0 ቀሪ ተመዝግቧል። ገቢ ሳይመዘገብ ወጪ ማድረግ አይቻልም።','Item registered with zero stock. Receive stock before issuing it.'),'ok');
+          }
+          showForm(false);picker?.refresh();
+        } catch(e){
+          if(current()){
+            if(catalogCreated||isNetworkError(e)) {
+              showForm(false);
+              showToast(tx('ምዝገባውን ከመድገምዎ በፊት የዕቃ መዝገቡን ያድሱና ያረጋግጡ።','Refresh the catalog and verify the item before attempting to register it again.'),'warn');
+            } else showToast(mapRpcError(e?.message),'err');
+          }
+        } finally{
+          pending=wrap.rc8CatalogPending=false;
+          for(const el of form.elements) el.disabled=false;
+        }
+      };
     }
 
     function rc8RenumberEditRows(){
@@ -8958,15 +9104,17 @@
     function appendEditLine(){
       const wrap=document.getElementById('edLinesWrap'),sel=document.getElementById('edNewItemSel'),qtyEl=document.getElementById('edNewItemQty');
       if(!wrap||!rc8ReceiptCurrent(wrap.rc8Context))return;
+      if(wrap.rc8CatalogPending)return;
       const raw=Number(qtyEl.value);if(!sel.value){showToast(rc8MoveText('መጀመሪያ ዕቃ ምረጥ','Select an item first'),'warn');return;}
       if(!Number.isSafeInteger(raw)||raw<1||raw>10000000){showToast(t('errInvalidQty'),'warn');return;}
       const row=document.createElement('div');row.className='b-row ed-line-row rc8-edit-basket-row';row.dataset.newKey=String(++wrap.rc8Next);
       row.innerHTML=`<span class="b-drag" role="button" tabindex="0" aria-label="${esc(rc8MoveText('ተራ ቀይር','Reorder row'))}"></span><div class="rc8-edit-pick"><select class="sel ed-item-sel">${wrap.rc8Options(sel.value)}</select></div><input class="b-qty ed-qty-inp" type="number" inputmode="numeric" min="1" step="1" value="${raw}" aria-label="${esc(t('qtyPh'))}"><button type="button" class="b-del" aria-label="${esc(rc8MoveText('አስወግድ','Remove'))}">${ico('close','ic-xs')}</button>`;
-      wrap.append(row);row.querySelector('.b-del').onclick=()=>{row.remove();rc8RenumberEditRows();};rc8SearchPicker(row.querySelector('select'));rc8BindEditDrag(row);rc8RenumberEditRows();qtyEl.value='';sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));row.scrollIntoView({block:'nearest'});vib(16);
+      wrap.append(row);row.querySelector('.b-del').onclick=()=>{row.remove();rc8RenumberEditRows();};rc8SearchPicker(row.querySelector('select'),{itemSearch:true});rc8BindEditDrag(row);rc8RenumberEditRows();qtyEl.value='';sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));row.scrollIntoView({block:'nearest'});vib(16);
     }
 
     function prepareSaveEditDoc(docId, docType, origDocNo) {
       const wrap=document.getElementById('edLinesWrap');if(!wrap||!rc8ReceiptCurrent(wrap.rc8Context))return;
+      if(wrap.rc8CatalogPending){showToast(rc8MoveText('የዕቃው ምዝገባ እስኪጠናቀቅ ይጠብቁ።','Wait for the catalog registration to finish.'),'warn');return;}
       const rows=Array.from(wrap.querySelectorAll('.ed-line-row'));const original=wrap.rc8Original;
       const changes=[],updates=[],deltaMap={},appendCopy=[];let pos=0;
       const active=rows.filter(row=>!editVoidIds.includes(String(row.dataset.lid)));
@@ -9024,10 +9172,11 @@
         const parts = [];
         if (dr || pl) parts.push(`${dr || '-'} / ${pl || '-'}`);
         if (ex) parts.push(ex);
-        newRef = parts.join(' | ') || '-';
+        const old=wrap.rc8FormOriginal;
+        newRef = dr===old.edInDriver&&pl===old.edInPlate&&ex===old.edInExtra ? (wrap.rc8Header.ref_no ?? '-') : (parts.join(' | ') || '-');
       } else {
         const rawRef = (document.getElementById('edRef')?.value || '').trim();
-        newRef = formCfg.outShowPad ? formatPadRef(rawRef) : (rawRef || '-');
+        newRef = rawRef===wrap.rc8FormOriginal.edRef ? (wrap.rc8Header.ref_no ?? '-') : (formCfg.outShowPad ? formatPadRef(rawRef) : (rawRef || '-'));
       }
       if (newDocNo && newDocNo !== origDocNo) changes.unshift(`• ሰነድ ቁጥር: ${origDocNo} ➔ ${newDocNo}`);
       const voidCopy=editVoidIds.slice();const editCtx=wrap.rc8Context;
@@ -9067,7 +9216,7 @@
           <div>${esc(itemName || docNo)}</div>
         </div>
         <button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(docNo)}','${escJs(itemName)}','ADJ')">${esc(t('voidDocBtn'))}</button>
-        <button type="button" class="btn hard-del" onclick="promptHardDeleteDoc('${escJs(docId)}','${escJs(docNo)}')">${ico('trash', 'ic-sm')}<span>${esc(t('hardDelBtn'))}</span></button>`,
+        `,
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
