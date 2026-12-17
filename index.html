@@ -1106,7 +1106,7 @@
     });
   </script>
   <script>
-    // Review candidate only. No production connection or login permitted.
+    // RC8 frontend candidate; limited to the configured official origin.
     const SUPABASE_URL = 'https://bmlttswtxkxwrritobzt.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_jNGXTSwErzYp0PKylU3TOA_29iorjMs';
     const BOT_FUNCTION = 'Sharp-bot';
@@ -2779,6 +2779,7 @@
 
     function showToast(msg, typeOrUndo = null, maybeUndo = null) {
       let kind = '', actCb = null, actLabel = t('undo');
+      const detail = typeof maybeUndo?.detail === 'string' ? maybeUndo.detail : '';
       if (typeof typeOrUndo === 'function') actCb = typeOrUndo;
       else if (typeof typeOrUndo === 'string') {
         kind = typeOrUndo;
@@ -2789,7 +2790,8 @@
       document.querySelectorAll('.toast').forEach((e) => e.remove());
       const el = document.createElement('div');
       el.className = 'toast' + (kind === 'err' ? ' t-err' : (kind === 'warn' ? ' t-warn' : (kind === 'ok' ? ' t-ok' : '')));
-      el.innerHTML = `<span>${esc(msg)}</span>`;
+      el.setAttribute('role', kind==='err'?'alert':'status');
+      el.innerHTML = `<span>${esc(msg)}${detail?`<small style="display:block;font-weight:600;margin-top:3px;line-height:1.3">${esc(detail)}</small>`:''}</span>`;
       if (actCb) {
         const b = document.createElement('button');
         b.className = 'toast-btn'; b.textContent = actLabel;
@@ -5569,15 +5571,16 @@
         advanceLocalDocNumber(docType, docNo, false);
         if (onSuccess) onSuccess();
         advanceLocalDocNumber(docType, docNo, true);
-        const reordNote = res.reordered ? ` · ${t('reorderedTag')}` : '';
-        const zeroNote = res.zero_out_items?.length ? ` · 0: ${res.zero_out_items.join(', ')}` : '';
+        const statusText=rc8PostedNotice(docType,res.doc_no||docNo,res.zero_out_items);
         if (docType === 'IN' && lastPostedGrnText) {
-          showToast(t('savedOk'), 'ok', {
+          showToast(statusText.title, 'ok', {
+            detail:statusText.detail,
             label: 'GRN · PDF / PNG / TXT / CSV',
             fn: () => rc8OpenGrn(res.document_id, {token:params.p_token, wh:params.p_warehouse_id}),
           });
         } else if (docType === 'OUT' && lastPostedOutText) {
-          showToast(t('savedOk') + reordNote + zeroNote, 'ok', {
+          showToast(statusText.title, 'ok', {
+            detail:statusText.detail,
             label: t('outCopyBtn'),
             fn: () => {
               copyTextSilent(lastPostedOutText);
@@ -5585,7 +5588,7 @@
             },
           });
         } else {
-          showToast(t('savedOk') + reordNote + zeroNote, 'ok');
+          showToast(statusText.title, 'ok', {detail:statusText.detail});
         }
         loadWarehouseData(currentWhId);
       } catch (e) {
@@ -8957,7 +8960,9 @@
 
       openMainModal(t('editDocTitle'), `
         ${recMetaHtml}
-        ${isBrAdm && isInDoc && head.status === 'POSTED' && String(head.doc_no || '').trim().toUpperCase() !== 'OPENING' ? `<button type="button" class="btn primary" onclick="if(confirm(rc8MoveText('ያልተቀመጡ ለውጦች አይቀመጡም። ይቀጥል?','Unsaved edits will not be saved. Continue?')))rc8OpenReposition('${escJs(docId)}')">${rc8MoveText('↑↓ የሰነድ ቦታ ቀይር','↑↓ Reposition receipt')}</button>` : ''}
+        ${isBrAdm && isInDoc && head.status === 'POSTED' && String(head.doc_no || '').trim().toUpperCase() !== 'OPENING' ? `<button type="button" class="btn primary" id="edReposition">${rc8MoveText('↑↓ የገቢ ሰነድ ቦታ ቀይር','↑↓ Reposition receipt')}</button>
+        <div id="edMoveWarning" class="sub-card" hidden style="display:none"><p>${rc8MoveText('ያልተቀመጡ ለውጦች አሉ። ቦታ መቀየሪያውን ከከፈቱ በዚህ ሰነድ ላይ ያደረጉት ያልተቀመጠ ለውጥ ይጠፋል።','You have unsaved changes. Opening reposition will discard the unsaved document edits.')}</p>
+        <div class="grid-2"><button type="button" class="btn muted" id="edMoveStay">${rc8MoveText('ማስተካከል ቀጥል','Keep editing')}</button><button type="button" class="btn primary" id="edMoveDiscard">${rc8MoveText('ለውጦቹን ተውና ቀጥል','Discard edits and continue')}</button></div></div>` : ''}
         <div class="sub-card">
           ${headerFieldsHtml}
           <div id="edLinesWrap" style="display:flex;flex-direction:column;gap:5px;margin-top:4px;">${rowsHtml}</div>
@@ -8969,6 +8974,8 @@
             <input type="number" id="edNewItemQty" class="inp mono" min="1" step="1" inputmode="numeric" placeholder="${esc(t('qtyPh'))}">
             <button type="button" class="btn primary" style="height:34px;padding:0;" aria-label="${esc(t('addForgotten'))}" onclick="appendEditLine()">${ico('plus', 'ic-sm')}</button>
           </div>
+          <label for="edRowPosition" class="lbl-sm">${esc(rc8MoveText('ዕቃው በሰነዱ ውስጥ የሚቀመጥበት ረድፍ','Item position within this document'))}</label>
+          <select id="edRowPosition" class="sel"></select>
           ${allowCatalog ? `<button type="button" class="btn muted" id="edShowCreateCatalog">${ico('plus','ic-sm')}<span>${esc(rc8MoveText('አዲስ ዕቃ መዝግብ','Register new catalog item'))}</span></button>
           <form class="sub-card" id="edCatalogForm" hidden style="margin-top:6px;border-color:var(--teal);">
             <label for="edCatalogName" class="lbl-sm">${esc(t('phItemName'))}</label>
@@ -8991,6 +8998,31 @@
       wrap.rc8Options=allOpts;wrap.rc8ReloadOptions=refreshItems;wrap.rc8AllowCatalog=allowCatalog;
       wrap.querySelectorAll('.ed-line-row').forEach(rc8BindEditDrag);rc8RenumberEditRows();
       if(allowCatalog) rc8BindEditCatalogForm(wrap,picker,head.doc_type);
+      const pos=document.getElementById('edRowPosition'),newSel=document.getElementById('edNewItemSel');
+      wrap.rc8PositionControl=pos;
+      newSel.addEventListener('change',()=>rc8RefreshEditPosition(wrap));
+      wrap.addEventListener('change',()=>rc8RefreshEditPosition(wrap));
+      rc8RefreshEditPosition(wrap);
+      const move=document.getElementById('edReposition'), warn=document.getElementById('edMoveWarning');
+      if(move && warn){
+        const fields=['edDocNo','edParty','edRef','edInDriver','edInPlate','edInExtra'];
+        const getFields=()=>fields.map(id=>document.getElementById(id)?.value??'');
+        const fieldOriginal=getFields();
+        const dirty=()=>fieldOriginal.some((v,i)=>v!==getFields()[i])||editVoidIds.length>0||!!newSel.value||
+          !!document.getElementById('edNewItemQty').value||Array.from(wrap.children).some((row,i)=>{
+            const o=originalRows[i];
+            return !o || o.ledger_id!==row.dataset.lid || o.item_id!==row.querySelector('.ed-item-sel')?.value || o.qty!==Number(row.querySelector('.ed-qty-inp')?.value);
+          });
+        const ready=()=>!wrap.rc8CatalogPending&&rc8ReceiptCurrent(editCtx)&&wrap.isConnected;
+        const hide=()=>{warn.hidden=true;warn.style.display='none';};
+        move.onclick=()=>{
+          if(!ready())return;
+          if(!dirty()){rc8OpenReposition(docId);return;}
+          warn.hidden=false;warn.style.display='block';document.getElementById('edMoveStay').focus();
+        };
+        document.getElementById('edMoveStay').onclick=()=>{hide();move.focus();};
+        document.getElementById('edMoveDiscard').onclick=()=>{if(ready())rc8OpenReposition(docId);};
+      }
     }
 
     function rc8BindEditCatalogForm(wrap,picker,docType) {
@@ -9073,9 +9105,49 @@
       };
     }
 
+    function rc8PostedNotice(type,no,zeros){
+      const tx=rc8MoveText, id=String(no||'').trim();
+      const title=(type==='IN'?tx('ገቢው ተመዝግቧል።','Receipt recorded.'):type==='OUT'?tx('ወጪው ተመዝግቧል።','Issue recorded.'):tx('ሰነዱ ተመዝግቧል።','Document recorded.'));
+      const parts=[];
+      if(id&&id!=='-'&&id!=='ገ')parts.push(tx('ሰነድ ቁጥር፦ ','Document no. ')+id);
+      if(Array.isArray(zeros)&&zeros.length)parts.push(tx('ቀሪያቸው ዜሮ የሆኑ ዕቃዎች፦ ','Items now at zero stock: ')+zeros.length);
+      return {title,detail:parts.join(' · ')};
+    }
+    function rc8LtzEditKey(name){
+      const m=rc8ItemIdentityKey(name).match(/^(\d+(?:\.\d+)?) ([ltz])×(\d+(?:\.\d+)?)$/i);
+      return m?{group:m[1]+'×'+m[3],rank:'ltz'.indexOf(m[2].toLowerCase())}:null;
+    }
+    function rc8SuggestedEditAnchor(rows,key,nameOf){
+      if(!key)return null;
+      let last=null;
+      for(const row of rows){
+        const r=rc8LtzEditKey(nameOf(row));if(r?.group!==key.group)continue;
+        if(r.rank>key.rank)return {row,before:true};
+        last=row;
+      }
+      return last?{row:last,before:false}:null;
+    }
+    function rc8ActiveEditorRows(wrap){
+      return Array.from(wrap.children).filter(row=>!editVoidIds.includes(String(row.dataset.lid)));
+    }
+    function rc8EditorRowLabel(row){
+      return row.querySelector('.ed-item-sel')?.selectedOptions[0]?.text||'';
+    }
+    function rc8EditorRowKey(row){return row.dataset.lid?'saved:'+row.dataset.lid:'new:'+row.dataset.newKey;}
+    function rc8RefreshEditPosition(wrap){
+      const pos=wrap.rc8PositionControl;if(!pos)return;
+      const tx=rc8MoveText, stored=pos.value, rows=rc8ActiveEditorRows(wrap);
+      const choice=document.getElementById('edNewItemSel')?.selectedOptions[0];
+      const hint=rc8SuggestedEditAnchor(rows,choice?.value?rc8LtzEditKey(choice.text):null,rc8EditorRowLabel);
+      const ends=tx('በመጨረሻ','At the end');
+      const near=hint?tx('የተጠቆመ፦ ','Suggested: ')+(hint.before?tx('ከዚህ በፊት፦ ','before '):tx('ከዚህ በኋላ፦ ','after '))+rc8EditorRowLabel(hint.row):tx('የተጠቆመ፦ ','Suggested: ')+ends;
+      pos.replaceChildren(new Option(near,'suggested'),new Option(ends,'end'),...rows.map((row,i)=>new Option(tx('ከረድፍ ','Before row ')+(i+1)+' · '+rc8EditorRowLabel(row),rc8EditorRowKey(row))));
+      pos.value=Array.from(pos.options).some(o=>o.value===stored)?stored:'suggested';
+    }
     function rc8RenumberEditRows(){
       const wrap=document.getElementById('edLinesWrap');if(!wrap)return;
       let i=0;for(const row of wrap.children){const h=row.querySelector('.b-drag');if(h)h.textContent=editVoidIds.includes(String(row.dataset.lid))?'—':String(++i);}
+      rc8RefreshEditPosition(wrap);
     }
     function rc8BindEditDrag(row){
       const handle=row.querySelector('.b-drag');if(!handle)return;
@@ -9109,7 +9181,11 @@
       if(!Number.isSafeInteger(raw)||raw<1||raw>10000000){showToast(t('errInvalidQty'),'warn');return;}
       const row=document.createElement('div');row.className='b-row ed-line-row rc8-edit-basket-row';row.dataset.newKey=String(++wrap.rc8Next);
       row.innerHTML=`<span class="b-drag" role="button" tabindex="0" aria-label="${esc(rc8MoveText('ተራ ቀይር','Reorder row'))}"></span><div class="rc8-edit-pick"><select class="sel ed-item-sel">${wrap.rc8Options(sel.value)}</select></div><input class="b-qty ed-qty-inp" type="number" inputmode="numeric" min="1" step="1" value="${raw}" aria-label="${esc(t('qtyPh'))}"><button type="button" class="b-del" aria-label="${esc(rc8MoveText('አስወግድ','Remove'))}">${ico('close','ic-xs')}</button>`;
-      wrap.append(row);row.querySelector('.b-del').onclick=()=>{row.remove();rc8RenumberEditRows();};rc8SearchPicker(row.querySelector('select'),{itemSearch:true});rc8BindEditDrag(row);rc8RenumberEditRows();qtyEl.value='';sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));row.scrollIntoView({block:'nearest'});vib(16);
+      const where=wrap.rc8PositionControl?.value||'end', rows=rc8ActiveEditorRows(wrap);
+      const hint=where==='suggested'?rc8SuggestedEditAnchor(rows,rc8LtzEditKey(sel.selectedOptions[0]?.text),rc8EditorRowLabel):null;
+      const target=hint?(hint.before?hint.row:hint.row.nextElementSibling):(where==='end'||where==='suggested'?null:rows.find(x=>rc8EditorRowKey(x)===where));
+      if(editVoidIds.length&&target){showToast(rc8MoveText('ቦታ ከመቀየርዎ በፊት የተሰረዙትን ረድፎች ለውጥ ብቻ ያስቀምጡ።','Save row removals separately before inserting in the middle.'),'warn');return;}
+      wrap.insertBefore(row,target||null);row.querySelector('.b-del').onclick=()=>{row.remove();rc8RenumberEditRows();};rc8SearchPicker(row.querySelector('select'),{itemSearch:true});rc8BindEditDrag(row);rc8RenumberEditRows();qtyEl.value='';sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));row.scrollIntoView({block:'nearest'});vib(16);
     }
 
     function prepareSaveEditDoc(docId, docType, origDocNo) {
@@ -9799,7 +9875,7 @@
       if(!rc8ReceiptCurrent(ctx)||!isBranchAdminNow()||rc8MoveInFlight||rc8CorrectionInFlight)return;
       const tx=rc8MoveText,keys=rc8MoveCacheKeys(ctx);
       const requestId=rc8SecureUuid();if(!requestId)return;
-      openMainModal(tx('የሰነድ ቦታ ለውጥ አረጋግጥ','Confirm accounting reposition'),`<div id="rc8MoveConfirm" class="sub-card"><div><b>${esc(p.source_no)}</b> → ${esc(p.position)} <b>${esc(p.target_no)}</b></div><div>${tx('ነባር ሰዓት','Old time')}: ${esc(p.old_eat)} EAT</div><div>${tx('አዲስ ሰዓት','New time')}: ${esc(p.new_eat)} EAT</div><div>${tx('የሚነኩ ዕቃዎች','Affected items')}: ${p.items.length}</div>${p.cross_day?`<label><input id="rc8MoveCross" type="checkbox"> ${tx('የሂሳብ ቀን መቀየሩን አረጋግጣለሁ','I approve changing the accounting date')}</label>`:''}<label><input id="rc8MoveReports" type="checkbox"> ${tx('የድሮ PDF/Telegram ሪፖርቶች በራሳቸው አይቀየሩም። እንደገና መመርመር እንዳለባቸው ተረድቻለሁ።','Previously exported or sent reports do not update automatically. I will review and reissue them if required.')}</label>${p.prior_delivery?`<div class="lbl-sm">${tx('ይህ ሰነድ የቀድሞ የመላክ መዝገብ አለው።','This receipt has prior delivery history.')}</div>`:''}<textarea class="txtarea" id="rc8MoveReason" maxlength="500" placeholder="${tx('ምክንያት (ቢያንስ 10 ፊደላት)','Reason (at least 10 characters)')}"></textarea><input class="inp" id="rc8MoveSecret" type="password" autocomplete="current-password" maxlength="256" placeholder="${tx('የራስዎን Admin PIN/Password','Your own admin PIN/password')}"><button class="btn teal" id="rc8MoveApply">${tx('አረጋግጥ እና አንቀሳቅስ','Confirm and move')}</button></div>`,`<button class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('cancel'))}</button>`);
+      openMainModal(tx('የሰነድ ቦታ ለውጥ አረጋግጥ','Confirm accounting reposition'),`<div id="rc8MoveConfirm" class="sub-card"><div><b>${esc(p.source_no)}</b> → ${esc(p.position==='BEFORE'?tx('በፊት','before'):tx('በኋላ','after'))} <b>${esc(p.target_no)}</b></div><div>${tx('ነባር ሰዓት','Old time')}: ${esc(p.old_eat)} EAT</div><div>${tx('አዲስ ሰዓት','New time')}: ${esc(p.new_eat)} EAT</div><div>${tx('የሚነኩ ዕቃዎች','Affected items')}: ${p.items.length}</div><fieldset style="border:1px solid var(--border);border-radius:8px;padding:8px"><legend>${tx('የሚፈለጉ ማረጋገጫዎች','Required confirmations')}</legend>${p.cross_day?`<label style="display:block;margin-bottom:8px"><input id="rc8MoveCross" type="checkbox"> ${tx('የሂሳብ ቀን መቀየሩን አረጋግጣለሁ','I approve changing the accounting date')}</label>`:''}<label style="display:block"><input id="rc8MoveReports" type="checkbox"> ${tx('የድሮ PDF/Telegram ሪፖርቶች በራሳቸው አይቀየሩም። እንደገና መመርመር እንዳለባቸው ተረድቻለሁ።','Previously exported or sent reports do not update automatically. I will review and reissue them if required.')}</label></fieldset>${p.prior_delivery?`<div class="lbl-sm">${tx('ይህ ሰነድ የቀድሞ የመላክ መዝገብ አለው።','This receipt has prior delivery history.')}</div>`:''}<textarea class="txtarea" id="rc8MoveReason" maxlength="500" placeholder="${tx('ምክንያት (ቢያንስ 10 ፊደላት)','Reason (at least 10 characters)')}"></textarea><input class="inp" id="rc8MoveSecret" type="password" autocomplete="current-password" maxlength="256" placeholder="${tx('የራስዎን Admin PIN/Password','Your own admin PIN/password')}"><button class="btn teal" id="rc8MoveApply">${tx('አረጋግጥ እና አንቀሳቅስ','Confirm and move')}</button></div>`,`<button class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('cancel'))}</button>`);
       const host=document.getElementById('rc8MoveConfirm'),btn=host.querySelector('#rc8MoveApply');
       const active=()=>rc8ReceiptCurrent(ctx)&&host.isConnected&&document.getElementById('mainModal')?.classList.contains('open');
       btn.onclick=async()=>{
