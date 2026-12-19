@@ -3481,7 +3481,7 @@
               synced++;
               if (session?.token !== ownerToken || session?.user?.id !== ownerId) break;
               if (shouldSendGrn) {
-                callBot({ action: 'send_grn', warehouse_id: jWh, document_id: r.document_id, grn_opts: { include_time: Boolean(formCfg.grnShowTime), include_slot: Boolean(formCfg.grnShowSlot), include_weight: Boolean(formCfg.grnShowWeight), weight_unit: formCfg.weightUnit || 'QTL' } }, 90000).then(gr => { if (session?.token === ownerToken && gr?.success === false && gr.error !== 'NO_ACTIVE_CHANNELS') showToast(t('grnBotWarn')(mapRpcError(gr.error || 'SEND_FAILED')), 'warn'); }).catch(() => { if (session?.token === ownerToken) showToast(t('grnBotWarn')('Delivery status unknown — check channel before resending'), 'warn'); });
+                callBot({ action: 'send_grn', warehouse_id: jWh, document_id: r.document_id, grn_opts: rc8GrnBotOptions() }, 90000).then(gr => { if (session?.token === ownerToken && gr?.success === false && gr.error !== 'NO_ACTIVE_CHANNELS') showToast(t('grnBotWarn')(mapRpcError(gr.error || 'SEND_FAILED')), 'warn'); }).catch(() => { if (session?.token === ownerToken) showToast(t('grnBotWarn')('Delivery status unknown — check channel before resending'), 'warn'); });
               }
             } else {
               if (jWh) blockedWhs.add(jWh);
@@ -5642,12 +5642,7 @@
         lastPostedGrnText = '';
         lastPostedOutText = '';
         if (res.current_pad_seq) whData.current_pad_seq = res.current_pad_seq;
-        const grnOptsPayload = {
-          include_time: Boolean(formCfg.grnShowTime),
-          include_slot: Boolean(formCfg.grnShowSlot),
-          include_weight: Boolean(formCfg.grnShowWeight),
-          weight_unit: formCfg.weightUnit || 'QTL',
-        };
+        const grnOptsPayload = rc8GrnBotOptions();
         if (docType === 'IN' && res.document_id && hasPerm('send_grn')) {
           const grnWh = currentWhId;
           callBot({ action: 'send_grn', warehouse_id: grnWh, document_id: res.document_id, grn_opts: grnOptsPayload }, 90000)
@@ -5685,17 +5680,16 @@
             !modal?.classList.contains('open') && body?.firstChild===modalContent;
           showToast(statusText.title, 'ok', {
             detail:statusText.detail,
-            label: 'GRN · PDF / PNG / TXT / CSV',
-            fn: () => rc8OpenGrn(res.document_id, ctx, 'png'),
+            label: rc8MoveText('ሰነዱን ክፈት','Open receipt'),
+            fn: () => rc8OpenGrn(res.document_id, ctx, 'png',null,null,res.posted_lines),
           });
           // Open the existing authenticated chooser only, not a share/download or a bot send.
-          if (!res.idempotent_replay && canPresent()) void rc8OpenGrn(res.document_id,ctx,'png',null,canPresent);
+          if (!res.idempotent_replay && canPresent()) void rc8OpenGrn(res.document_id,ctx,'png',null,canPresent,res.posted_lines);
         } else if (docType === 'OUT' && lastPostedOutText) {
           showToast(statusText.title, 'ok', {
             detail:statusText.detail,
-            label: t('outCopyBtn'),
+            label: rc8MoveText('አጋራ','Share'),
             fn: () => {
-              copyTextSilent(lastPostedOutText);
               openTextShareModal(t('outShareTitle'), lastPostedOutText);
             },
           });
@@ -9219,7 +9213,7 @@
 
     function rc8PostedNotice(type,no,zeros){
       const tx=rc8MoveText, id=String(no||'').trim();
-      const title=(type==='IN'?tx('ገቢው ተመዝግቧል።','Receipt recorded.'):type==='OUT'?tx('ወጪው ተመዝግቧል።','Issue recorded.'):tx('ሰነዱ ተመዝግቧል።','Document recorded.'));
+      const title=(type==='IN'?tx('የዕቃ ገቢ ሰነዱ ተቀምጧል።','Receipt recorded.'):type==='OUT'?tx('የዕቃ ወጪ ሰነዱ ተቀምጧል።','Issue recorded.'):tx('ሰነዱ ተመዝግቧል።','Document recorded.'));
       const parts=[];
       if(id&&id!=='-'&&id!=='ገ')parts.push(tx('ሰነድ ቁጥር፦ ','Document no. ')+id);
       if(Array.isArray(zeros)&&zeros.length)parts.push(tx('ቀሪያቸው ዜሮ የሆኑ ዕቃዎች፦ ','Items now at zero stock: ')+zeros.length);
@@ -9526,7 +9520,8 @@
       if (!clean || clean === '-') return { driver: '-', plate: '-', extra: '' };
       const mainParts = clean.split('|').map((s) => s.trim()).filter(Boolean);
       const first = mainParts[0] || '';
-      if (first.includes('/')) {
+      if (first.includes('/') && !/^\d{1,4}\/\d{1,2}\/\d{1,4}(?:\s|$)/.test(first)
+          && !/^[^/]*[:፦]/.test(first) && !/ኪ\.ግ|\bkg\b/i.test(first.split('/')[0])) {
         const [d, ...rest] = first.split('/');
         return { driver: d.trim() || '-', plate: rest.join('/').trim() || '-', extra: mainParts.slice(1).join(' | ') };
       }
@@ -9548,17 +9543,14 @@
     function rc8ReceiptMetadata(g) {
       const val = v => { const x=String(v??'').trim(); return !x||x==='-'?'—':x; };
       const raw=String(g.ref_no??'').trim();
-      const first=raw.split('|')[0].trim();
-      // Labelled custom fields/weight notes may contain slashes: preserve them as notes.
-      // The existing IN writer uses "driver / plate | extra"; retain legacy parsing otherwise.
-      const parsed=/^[^/]*:/.test(first)||/ኪ\.ግ|\bkg\b/i.test(first.split('/')[0])
-        ? {driver:'-',plate:'-',extra:raw} : parseGrnRefLocal(raw);
+      const parsed=parseGrnRefLocal(raw);
       return {supplier:val(g.party_name),driver:val(parsed.driver),plate:val(parsed.plate),extra:parsed.extra};
     }
     function rc8ReceiptCsv(g) {
-      const meta=rc8ReceiptMetadata(g);
+      const meta=rc8ReceiptMetadata(g),o=g.options||{};
+      const ref=o.driver!==false&&o.plate!==false&&o.extra!==false?g.ref_no:'';
       return '\uFEFF' + [['Document ID','Document','Warehouse','Date (EAT)','Supplier','Reference','Ledger ID (text)','Item ID','Item','Opening','Received','Closing','Recorder','Driver','Plate No.','Additional details'],
-        ...g.lines.map(l => [g.document_id,g.doc_no,g.wh_name,g.date_str,g.party_name,g.ref_no,"'"+l.ledger_id,l.item_id,l.item_name,l.opening_bal,l.qty,l.closing_bal,g.recorder_name,meta.driver,meta.plate,meta.extra])]
+        ...g.lines.map(l => [g.document_id,g.doc_no,g.wh_name,g.dateDisplay,o.supplier===false?'':g.party_name,ref,"'"+l.ledger_id,l.item_id,l.item_name,l.opening_bal,l.qty,l.closing_bal,g.recorder_name,o.driver===false?'':meta.driver,o.plate===false?'':meta.plate,o.extra===false?'':meta.extra])]
         .map(row => row.map(rc8ReceiptCsvCell).join(',')).join('\r\n');
     }
     function rc8ValidateReceipt(g, docId, wh) {
@@ -9600,117 +9592,285 @@
         if(!Number.isFinite(u)||u<=0){complete=false;break;}
         kg+=u*l.qty;
       }
-      const options={supplier:formCfg.grnShowSupplier!==false,driver:formCfg.grnShowDriver!==false,plate:formCfg.grnShowPlate!==false,extra:formCfg.grnShowExtra!==false,weight:!!formCfg.grnShowWeight,more:!!formCfg.grnShowMoreOptions};
-      const date=String(g.date_str??'');
-      const dateDisplay=formCfg.grnShowTime?date:date.replace(/\s+\d{2}:\d{2}(?::\d{2})?$/,'');
-      const adjustedWeight=complete&&Number.isFinite(kg)&&kg>0?`ጠቅላላ ክብደት፦ ${formatWeightShort(kg)} (${formulaUsed?'በቀመርና በወቅታዊ የዕቃ መረጃ':'በወቅታዊ የዕቃ መረጃ'})`:'ጠቅላላ ክብደት፦ የተሟላ መረጃ የለም';
-      return {...g,brand:scoped?String(catalog.warehouse.brand_title||g.wh_name):g.wh_name,weightLabel:adjustedWeight,options,dateDisplay};
+      const options=rc8GrnOptions(),dateDisplay=rc8DocDate(g.date_str);
+      const weightValue=complete&&Number.isFinite(kg)&&kg>0?formatWeightShort(kg):'መረጃ ያልተሟላ';
+      const weightLabel='ጠቅላላ ክብደት፦ '+weightValue+(formulaUsed&&complete?' (በቀመር)':'');
+      return {...g,brand:scoped?getActiveBrand():g.wh_name,weightLabel,weightValue,options,dateDisplay};
     }
     function rc8ReceiptFileBase(g) {
       const clean=v=>String(v??'').replace(/[^a-zA-Z0-9\u1200-\u137F-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80);
       return ['GRN',clean(g.wh_name),clean(rc8ReceiptDocNo(g.doc_no)),clean(g.date_str)].filter(Boolean).join('_');
     }
-    function rc8ReceiptText(g) {
-      const sum=g.lines.reduce((a,l)=>a+l.qty,0), {supplier,driver,plate,extra}=rc8ReceiptMetadata(g);
-      const sep='━━━━━━━━━━━━';
-      return [`📥 ወደ ${g.wh_name} የገቡ ዕቃዎች ሪፖርት (GRN)`,sep,`📅 ቀን፦ ${g.dateDisplay??g.date_str} EAT`,`📄 ሰነድ ቁ.፦ ${rc8ReceiptDocNo(g.doc_no)}`,g.options?.supplier!==false?`🏭 አቅራቢ፦ ${supplier}`:'',g.options?.driver!==false?`👤 ሹፌር፦ ${driver}`:'',g.options?.plate!==false?`🚚 የታርጋ ቁጥር፦ ${plate}`:'',extra&&g.options?.extra!==false?`📝 ተጨማሪ፦ ${extra}`:'',sep,...g.lines.flatMap((l,i)=>[`♦️ [${i+1}] ${l.item_name}`,`- የመጋዘን መነሻ፦ ${l.opening_bal.toLocaleString()}`,`- ዛሬ የገባ፦ +${l.qty.toLocaleString()}`,`- የወቅቱ ቀሪ፦ ${l.closing_bal.toLocaleString()}`,sep]),`📦 ጠቅላላ የገባ፦ ${g.lines.length} ዓይነት (${sum.toLocaleString()} ፍሬ)`,g.options?.weight!==false?`⚖️ ${g.weightLabel}`:'',`✍️ መዝጋቢ፦ ${g.recorder_name||'-'}`,`✅ ሁኔታ፦ በተሟላ ሁኔታ ተመዝግቦ ገቢ ተደርጓል!`].filter(Boolean).join('\n');
+    // Document presentation only. Quantities and balances come from posted lines.
+    function rc8GrnOptions(){
+      return {
+        supplier:formCfg.grnShowSupplier!==false, driver:formCfg.grnShowDriver!==false,
+        plate:formCfg.grnShowPlate!==false, extra:formCfg.grnShowExtra!==false,
+        weight:!!formCfg.grnShowWeight, slot:!!formCfg.grnShowSlot, more:!!formCfg.grnShowMoreOptions
+      };
     }
-    function rc8ReceiptPage(g, pageLines, page, totalPages) {
-      const { supplier, driver, plate, extra } = rc8ReceiptMetadata(g);
-      const docNoDisp = rc8ReceiptDocNo(g.doc_no);
-      const allLines = g.lines;
-      const totQty = allLines.reduce((s,l)=>s+l.qty,0);
-      const pageIdx=page-1, startIndex=pageIdx*16;
-      const isLast=page===totalPages, showSign=true;
-      const customSub='', customNote='', appName='';
-      const recName=g.recorder_name || '-';
-
-      const metaItems = [
-        ['🏭 አቅራቢ / Supplier',supplier,'supplier'],
-        ['👤 ሹፌር / Driver',driver,'driver'],
-        ['🚚 ታርጋ ቁጥር / Plate No.',plate,'plate']
-      ].filter(([, ,key])=>g.options?.[key]!==false).map(([label,value])=>`<div style="min-width:0;overflow-wrap:anywhere;"><span style="color:#475569;font-size:10px;display:block;margin-bottom:3px;">${esc(label)}</span><b style="color:#0f172a;">${esc(value)}</b></div>`);
-      const metaBoxHtml = (metaItems.length|| (extra&&g.options?.extra!==false)) ? `
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;font-size:11.5px;font-weight:800;">
-            ${metaItems.join('')}
-            ${extra && g.options?.extra!==false ? `<div style="grid-column:1/-1;border-top:1px dashed #cbd5e1;padding-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;"><span style="color:#475569;font-size:10px;">📝 ተጨማሪ / Additional details፦ </span><b>${esc(extra)}</b></div>` : ''}
-          </div>` : '';
-
-      const rowsHtml = pageLines.map((l, idx) => `
-        <tr style="background:${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-          <td style="padding:7px 6px;border:1px solid #cbd5e1;text-align:center;font-weight:900;color:#475569;">${startIndex + idx + 1}</td>
-          <td style="padding:7px 9px;border:1px solid #cbd5e1;text-align:left;font-weight:900;color:#0f172a;">${esc(l.item_name || '-')}</td>
-          <td style="padding:7px 6px;border:1px solid #cbd5e1;text-align:center;font-family:ui-monospace,monospace;font-weight:800;color:#334155;">${Number(l.opening_bal || 0).toLocaleString()}</td>
-          <td style="padding:7px 6px;border:1px solid #cbd5e1;text-align:center;font-family:ui-monospace,monospace;font-weight:900;color:#047857;background:#ecfdf5;">+${Number(l.qty || 0).toLocaleString()}</td>
-          <td style="padding:7px 6px;border:1px solid #cbd5e1;text-align:center;font-family:ui-monospace,monospace;font-weight:900;color:#0369a1;">${Number(l.closing_bal || 0).toLocaleString()}</td>
-        </tr>`).join('');
-
-      return `
-        <div style="width:760px;overflow-wrap:anywhere;word-break:break-word;padding:24px 26px;line-height:1.45;background:#ffffff;color:#0f172a;font-family:system-ui,-apple-system,Arial,sans-serif;box-sizing:border-box;">
-          <div style="display:flex;gap:16px;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f766e;padding-bottom:10px;margin-bottom:12px;">
-            <div>
-              <div style="font-size:21px;font-weight:800;color:#0f172a;">${esc(g.brand || g.wh_name)}</div>
-              <div style="font-size:11px;font-weight:800;color:#0f766e;">${esc(customSub || `${g.wh_name || ''} · የገቢ ሰነድ (Goods Received Note)`)}</div>
-            </div>
-            <div style="text-align:right;line-height:1.4;">
-              <div style="font-size:14px;font-weight:900;color:#0f172a;font-family:ui-monospace,monospace;">GRN · ${esc(docNoDisp)}</div>
-              <div style="font-size:11px;font-weight:800;color:#475569;">📅 ${esc(g.dateDisplay??g.date_str)}</div>
-            </div>
-          </div>
-
-          ${metaBoxHtml}
-
-          <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;">
-            <thead>
-              <tr style="background:#0f172a;color:#ffffff;">
-                <th style="width:40px;padding:8px 4px;border:1px solid #334155;text-align:center;">#</th>
-                <th style="padding:8px 9px;border:1px solid #334155;text-align:left;">የዕቃው ዓይነት / Item</th>
-                <th style="width:105px;padding:8px 6px;border:1px solid #334155;text-align:center;">የመጋዘን መነሻ</th>
-                <th style="width:105px;padding:8px 6px;border:1px solid #334155;text-align:center;color:#6ee7b7;">ዛሬ የገባ (+)</th>
-                <th style="width:105px;padding:8px 6px;border:1px solid #334155;text-align:center;color:#7dd3fc;">የወቅቱ ቀሪ</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-            ${isLast ? `
-            <tfoot>
-              <tr style="background:#0f172a;color:#ffffff;font-weight:900;">
-                <td colspan="3" style="padding:8px 10px;border:1px solid #334155;text-align:left;color:#38bdf8;">📦 ጠቅላላ የገባ (${allLines.length} ዓይነት)</td>
-                <td style="padding:8px 6px;border:1px solid #334155;text-align:center;font-family:ui-monospace,monospace;color:#86efac;">+${totQty.toLocaleString()}</td>
-                <td style="padding:8px 6px;border:1px solid #334155;text-align:center;color:#cbd5e1;">${esc(g.dateDisplay??g.date_str??'')}</td>
-              </tr>
-            </tfoot>` : ''}
-          </table>
-
-          ${isLast ? `
-          ${g.options?.weight!==false?`<div style="margin-top:8px;font-size:11px;color:#334155;font-weight:800;">⚖️ ${esc(g.weightLabel)}</div>`:''}
-          ${customNote ? `<div style="margin-top:10px;padding:6px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;font-size:10.5px;font-weight:800;color:#334155;">📝 ${esc(customNote)}</div>` : ''}
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:9px 12px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:8px;font-size:11.5px;font-weight:900;color:#065f46;">
-            <span>✅ በተሟላ ሁኔታ ተመዝግቦ ገቢ ተደርጓል!</span>
-            <span>✍️ መዝጋቢ፦ ${esc(recName)}</span>
-          </div>
-          ${showSign ? `
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px;font-size:10.5px;font-weight:800;color:#334155;">
-            <div style="border-bottom:1px solid #64748b;padding-bottom:15px;">ያስረከበው (ሹፌር/አቅራቢ)፦</div>
-            <div style="border-bottom:1px solid #64748b;padding-bottom:15px;">የተረከበው (መዝጋቢ)፦ <b>${esc(recName)}</b></div>
-            <div style="border-bottom:1px solid #64748b;padding-bottom:15px;">ያረጋገጠው (አድሚን)፦${appName ? ` <b>${esc(appName)}</b>` : ''}</div>
-          </div>` : ''}` : ''}
-          <div style="font-size:9px;color:#64748b;margin-top:7px;">Document ID: ${esc(g.document_id)}</div>
-          ${totalPages > 1 ? `<div style="text-align:right;font-size:10px;font-weight:800;color:#64748b;margin-top:8px;">ገጽ ${pageIdx + 1} / ${totalPages}</div>` : ''}
-        </div>`;
+    function rc8GrnBotOptions(){
+      const o=rc8GrnOptions();
+      return {include_time:!!formCfg.grnShowTime,include_slot:o.slot,include_weight:o.weight,
+        weight_unit:formCfg.weightUnit||'QTL',include_supplier:o.supplier,include_driver:o.driver,
+        include_plate:o.plate,include_extra:o.extra};
     }
-
-    // Preserve all text; conservative standalone message limit in UTF-16 units.
-    function rc8GrnTextParts(text){
-      const parts=[];let rest=String(text);
-      while(rest.length>3500){
-        let cut=rest.lastIndexOf('\n',3499)+1;
-        if(cut<1750){cut=3500;if(/[\uD800-\uDBFF]/.test(rest[cut-1]))cut--;}
-        parts.push(rest.slice(0,cut));rest=rest.slice(cut);
+    function rc8Field(v){return String(v??'').replace(/[\r\n\u2028\u2029]+/g,' ').trim();}
+    function rc8Amount(v){return Number(v??0).toLocaleString('en-US');}
+    function rc8DocDate(v){
+      const d=rc8Field(v).replace(/^(\d{4})-(\d\d)-(\d\d)/,'$3/$2/$1');
+      return formCfg.grnShowTime?d:d.replace(/\s+\d\d:\d\d(?::\d\d)?$/,'');
+    }
+    function rc8RealNumber(g){
+      const v=rc8Field(g.doc_no);
+      return !v||/^[-–—\s]+$/.test(v)||v==='ገ'||v==='ገቢ'?'':v;
+    }
+    function rc8Fields(g){
+      const o=g.options||{},out=g.doc_type==='OUT',m=rc8ReceiptMetadata(g);
+      const fields=[];
+      const add=(label,v,icon='')=>fields.push({label,value:rc8Field(v)||'—',icon});
+      const doc=rc8RealNumber(g);
+      if(doc)add('ሰነድ ቁጥር',doc,'📄');
+      if(out){
+        if(o.party!==false)add('ደንበኛ',m.supplier,'👤');
+        const parts=rc8Field(g.ref_no).split('|').map(rc8Field).filter(p=>p&&p!=='-');
+        if(o.ref!==false && parts.length){
+          const pad=stripPadPrefix(parts[0]);
+          if(pad&&!parts[0].includes(':')&&(/^(ፓድ|pad)/i.test(parts[0])||/^\d[\d/\-\s]*$/.test(pad))){
+            add('ፓድ ቁጥር',pad,'🧾');parts.shift();
+          }
+          if(parts.length)add('ተጨማሪ መረጃ',parts.join(' | '),'🗒');
+        }
+      }else{
+        if(o.supplier!==false)add('አቅራቢ',m.supplier,'🏢');
+        if(o.driver!==false)add('ሹፌር',m.driver,'👤');
+        if(o.plate!==false)add('ታርጋ ቁጥር',m.plate,'🚛');
+        if(o.extra!==false&&rc8Field(m.extra))add('ተጨማሪ መረጃ',m.extra,'🗒');
       }
-      if(rest)parts.push(rest);return parts;
+      return fields;
+    }
+    function rc8MovementText(g,rich=false){
+      const out=g.doc_type==='OUT',kind=out?'ወጪ':'ገቢ',o=g.options||{};
+      const wide='━━━━━━━━━━━━━━━━',thin='────────────';
+      const b=s=>rich?'<b>'+esc(s)+'</b>':s;
+      const val=s=>rich?esc(s):s;
+      const wh=rc8Field(g.wh_name);
+      const head=[(out?'📤 ':'📥 ')+b((out?'ከ':'ወደ ')+wh+(out?' የወጡ':' የገቡ')),
+        b('ዕቃዎች ሪፖርት'),wide,'🗓 '+b('ቀን፦')+' '+val(rc8Field(g.dateDisplay??g.date_str))];
+      for(const f of rc8Fields(g))head.push(f.icon+' '+b(f.label+'፦')+' '+val(f.value));
+      const items=g.lines.map((l,i)=>{
+        const slot=o.slot&&rc8Field(l.slot_code)?'  📍 '+rc8Field(l.slot_code):'';
+        return [b('▫️ '+String(i+1).padStart(2,'0')+'. '+(rc8Field(l.item_name)||'—')+slot),thin,
+          b((out?'የወጣ ብዛት፦ [−':'የገባ ብዛት፦ [+')+rc8Amount(l.qty)+']'),
+          'የቀድሞ ቀሪ፦ '+rc8Amount(l.opening_bal),'የአሁኑ ቀሪ፦ '+b('='+rc8Amount(l.closing_bal))].join('\n');
+      });
+      const qty=g.lines.reduce((n,l)=>n+Number(l.qty),0);
+      const tail=[b('▰ የ'+kind+' ማጠቃለያ'),thin,'▫️ የዕቃ ዓይነት፦ '+b(rc8Amount(g.lines.length)),
+        '▫️ ጠቅላላ '+kind+'፦ '+b(rc8Amount(qty)+' ፍሬ')];
+      if(o.weight&&g.weightValue)tail.push('⚖ ጠቅላላ ክብደት፦ '+b(g.weightValue));
+      tail.push(wide,'✍ '+b('መዝጋቢ፦')+' '+val(rc8Field(g.recorder_name)||'—'));
+      return [head.join('\n'),...items,tail.join('\n')].join('\n'+wide+'\n');
+    }
+    function rc8ReceiptText(g){return rc8MovementText(g);}
+    function rc8ReportedMovement(info,out){
+      const dt=info.occurredAt?new Date(info.occurredAt):new Date(Date.now()+serverClockOffsetMs);
+      const date=info.dateStr||getAddisDateStr(dt);
+      let clock=info.timeStr||'';
+      if(formCfg.grnShowTime&&!clock&&Number.isFinite(dt.getTime())&&info.occurredAt){
+        clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(dt);
+      }
+      const dateDisplay=rc8DocDate(date)+(formCfg.grnShowTime&&clock&&!/\d\d:\d\d/.test(date)?' '+clock:'');
+      const g={doc_type:out?'OUT':'IN',wh_name:info.whName||whData.warehouse?.name||getActiveBrand(),
+        warehouse_id:whData.warehouse?.id,ref_no:info.refNo,party_name:info.partyName,doc_no:info.docNo,
+        date_str:dateDisplay,recorder_name:info.recorderName||session?.user?.full_name||'—',
+        lines:Array.isArray(info.lines)?info.lines:[]};
+      return rc8ReceiptPresentation(g,whData);
+    }
+    function buildGrnTextReport(info){return rc8MovementText(rc8ReportedMovement(info,false));}
+    function buildOutTextReport(info){return rc8MovementText(rc8ReportedMovement(info,true));}
+    function rc8SelectedMovement(rows){
+      const h=rows[0];
+      return rc8ReportedMovement({occurredAt:h.occurred_at,dateStr:h.date_str,timeStr:h.time_str,
+        docNo:h.doc_no,partyName:h.party_name,refNo:h.ref_no,recorderName:h.recorder_name,
+        lines:rows.map(r=>({...r,qty:Number(h.doc_type==='OUT'?r.qty_out:r.qty_in)}))},h.doc_type==='OUT');
+    }
+    function rc8GrnTextParts(text){
+      // Keep each item intact. Only oversized individual blocks need a line fallback.
+      const groups=String(text).split(/\n(?=▫️ \d+\. |▰ )/),parts=[];
+      let current='';
+      for(let group of groups){
+        if(current&&(current.length+1+group.length>3500)){parts.push(current);current='';}
+        while(group.length>3500){
+          let cut=group.lastIndexOf('\n',3500);
+          if(cut<=0){cut=3500;if(/[\uD800-\uDBFF]/.test(group[cut-1]))cut--;}
+          parts.push(group.slice(0,cut));group=group.slice(cut).replace(/^\n/,'');
+        }
+        current+=(current?'\n':'')+group;
+      }
+      if(current)parts.push(current);
+      return parts;
+    }
+
+    // One measured layout for GRN photos, PDF pages and individual issue slips.
+    function rc8MovementPages(g){
+      const out=g.doc_type==='OUT',kind=out?'ወጪ':'ገቢ';
+      const ink='#10253d', gray='#475f70',line='#cbdad9',white='#fff';
+      const accent=out?'#ad303b':'#006b5a', bright=out?'#ffb5ad':'#88f1d5';
+      const light=out?'#ffeded':'#e7f8f0';
+      const measure=document.createElement('canvas').getContext('2d');
+      const font=(size,w=700)=>w+' '+size+'px "Noto Sans Ethiopic", system-ui, sans-serif';
+      function wrap(s,max,size){
+        measure.font=font(size);const result=[];let row='';
+        for(const ch of Array.from(rc8Field(s))){
+          if(row&&measure.measureText(row+ch).width>max){
+            const sp=row.lastIndexOf(' ');
+            if(sp>row.length*.55){result.push(row.slice(0,sp));row=row.slice(sp+1);}
+            else{result.push(row);row='';}
+          }
+          row+=ch;
+        }
+        if(row.trim())result.push(row.trim());
+        return result.length?result:['—'];
+      }
+      const fields=rc8Fields(g);
+      const primary=fields.filter(f=>f.icon!=='🗒'&&f.icon!=='📄');
+      const details=fields.filter(f=>!primary.includes(f)).flatMap(f=>f.icon==='🗒'?
+        f.value.split('|').map(rc8Field).filter(Boolean).map(x=>/^[^:፦]{1,45}[:፦]/.test(x)?x:'ተጨማሪ መረጃ፦ '+x)
+        :[f.label+'፦ '+f.value]);
+      if(out&&g.customTitle)details.unshift(g.customTitle);
+      const cellW=556/Math.max(primary.length,1);
+      primary.forEach(f=>{f.parts=wrap(f.value,cellW-26,16);});
+      const metaH=primary.length?Math.max(83,60+21*Math.max(...primary.map(f=>f.parts.length))):0;
+      const notes=details.flatMap(s=>wrap(s,524,15));
+      const metaTotal=metaH+(notes.length?notes.length*22+18:0);
+      const brand=wrap(g.brand||g.wh_name,248,26),wh=!g.brand||g.brand===g.wh_name?[]:wrap(g.wh_name,248,17);
+      const header=Math.max(102,42+brand.length*31+wh.length*22);
+      const tableY=header+20+(metaTotal?metaTotal+16:0);
+      const n=g.lines.length, minH=n===1?104:n===2?77:n===3?58:n<=5?47:42;
+      const rows=g.lines.map((l,i)=>{
+        const names=wrap(l.item_name,158,17);
+        const slot=g.options.slot&&rc8Field(l.slot_code)?wrap('⌖ '+l.slot_code,158,14):[];
+        return {l,i,names,slot,h:Math.max(minH,names.length*22+slot.length*19+14)};
+      });
+      const foot=wrap(g.recorder_name||'—',238,15);
+      const note=g.footerNote?wrap(g.footerNote,540,14):[];
+      const gap=n===1?95:n===2?48:n===3?32:20;
+      const footerH=gap+86+60+(foot.length-1)*20+(g.showSign===false?0:82)+note.length*19+48;
+      const groups=[];let group=[],used=0;
+      for(const row of rows){
+        if(group.length&&(used+row.h>Math.max(300,1100-tableY-footerH-49)||group.length>=14)){
+          groups.push(group);group=[];used=0;
+        }
+        group.push(row);used+=row.h;
+      }
+      if(group.length)groups.push(group);
+      const qty=g.lines.reduce((s,l)=>s+Number(l.qty),0);
+      return groups.map((page,p)=>{
+        const last=p===groups.length-1;
+        const height=Math.ceil(tableY+49+page.reduce((s,row)=>s+row.h,0)+(last?footerH:60));
+        function render(scale=2){
+          const c=document.createElement('canvas');
+          const z=Math.min(scale,Math.sqrt(4800000/(height*600)),4000/height);
+          c.width=Math.ceil(600*z);c.height=Math.ceil(height*z);
+          const ctx=c.getContext('2d');
+          if(!ctx)throw Error('Canvas unavailable');
+          ctx.scale(z,z);ctx.lineJoin='round';ctx.lineCap='round';
+          const rect=(x,y,w,h,k,r=0)=>{
+            ctx.fillStyle=k;
+            if(r&&ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+            else ctx.fillRect(x,y,w,h);
+          };
+          function str(s,x,y,size,k=ink,max=550,align='left',w=700){
+            ctx.textAlign=align;ctx.font=font(size,w);ctx.fillStyle=k;ctx.fillText(String(s),x,y,max);
+          }
+          const mid=(s,x,y,size,k,max,w)=>str(s,x,y,size,k,max,'center',w);
+          function path(coords,k,fill=false){
+            ctx.beginPath();coords.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+            if(fill){ctx.closePath();ctx.fillStyle=k;ctx.fill();}
+            else{ctx.strokeStyle=k;ctx.lineWidth=1.7;ctx.stroke();}
+          }
+          function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.strokeStyle=accent;ctx.lineWidth=1.7;ctx.stroke();}
+          rect(0,0,601,height+1,white);
+          path([[22,38],[62,21],[81,29],[41,46]],'#129b84',true);
+          path([[22,42],[40,50],[40,83],[22,75]],ink,true);
+          path([[44,50],[81,34],[81,47],[57,57],[57,63],[81,53],[81,67],[44,83]],'#006b5a',true);
+          brand.forEach((s,i)=>str(s,95,(wh.length?49:63)+31*i,26,ink,248));
+          wh.forEach((s,i)=>str(s,96,46+31*brand.length+22*i,17,accent,248));
+          str('የዕቃ '+kind+' ሰነድ',578,48,23,ink,222,'right');
+          str('ቀን፦ '+g.dateDisplay,578,77,16,gray,224,'right');
+          rect(22,header-2,556,2,accent);
+          const top=header+17;
+          if(metaTotal)rect(22,top,556,metaTotal,'#f1f6f8',9);
+          primary.forEach((f,i)=>{
+            const x=22+cellW*i;
+            if(i)rect(x,top+14,1,metaH-27,line);
+            const a=x+22,b=top+24;
+            if(f.icon==='👤'){
+              circle(a,b-4,4);path([[a-8,b+7],[a-6,b+3],[a,b+1],[a+6,b+3],[a+8,b+7]],accent);
+            }else if(f.icon==='🚛'){
+              path([[a-9,b-6],[a+9,b-6],[a+9,b+6],[a-9,b+6],[a-9,b-6]],accent);
+              path([[a-5,b],[a-2,b]],accent);path([[a+1,b],[a+6,b]],accent);
+            }else{
+              path([[a-8,b+7],[a-8,b-7],[a+2,b-7],[a+2,b+7],[a-8,b+7],[a+8,b+7],[a+8,b-2],[a+2,b-2]],accent);
+              for(const j of [-3,1])path([[a-5,b+j],[a-2,b+j]],accent);
+            }
+            str(f.label==='ሹፌር'?'የሹፌር ስም':f.label,x+40,top+30,16,ink,cellW-50);
+            f.parts.forEach((s,j)=>mid(s,x+cellW/2,top+61+j*21,16,gray,cellW-20));
+          });
+          if(notes.length&&metaH)rect(36,top+metaH,528,1,line);
+          notes.forEach((s,i)=>str(s,38,top+metaH+24+i*22,15,ink,524));
+          rect(22,tableY,556,49,ink,7);rect(22,tableY+25,556,24,ink);
+          mid('#',42,tableY+31,15,'#bed0de',30);str('የዕቃው ዓይነት',66,tableY+31,17,white,157);
+          mid(out?'የወጣ ብዛት':'የገባ ብዛት',290,tableY+31,16,bright,111);
+          mid('የቀድሞ ቀሪ',407,tableY+31,16,white,106);
+          mid('የአሁኑ ቀሪ',521,tableY+31,16,'#9eddf9',104);
+          let y=tableY+49;
+          for(const {l,i,names,slot,h} of page){
+            const cy=y+h/2+7;
+            rect(22,y,556,h,i%2?'#f5f8fa':white);rect(231,y,118,h,light);
+            mid(i+1,42,cy,16,gray,33);let by=cy-(names.length*22+slot.length*19-22)/2;
+            for(const v of names){str(v,66,by,17,ink,158);by+=22;}
+            for(const v of slot){str(v,66,by,14,gray,158);by+=19;}
+            mid((out?'−':'+')+rc8Amount(l.qty),290,cy,20,accent,109);
+            mid(rc8Amount(l.opening_bal),407,cy,19,gray,107,600);
+            mid(rc8Amount(l.closing_bal),521,cy,19,'#045f8a',105);
+            y+=h;rect(22,y-1,556,1,line);
+          }
+          for(const x of [22,231,349,465,577])rect(x,tableY+49,.8,y-tableY-49,line);
+          if(last){
+            y+=gap;rect(22,y,556,86,ink,9);
+            const wt=g.options.weight;
+            const cells=wt?[[105,'የዕቃ ዓይነት',n],[300,'ጠቅላላ '+(out?'የወጣ':'የገባ')+' ብዛት',rc8Amount(qty)+' ፍሬ'],[495,'ጠቅላላ ክብደት',g.weightValue]]
+              :[[300,'ጠቅላላ '+(out?'የወጣ':'የገባ')+' ብዛት  ·  '+n+' ዓይነት',rc8Amount(qty)+' ፍሬ']];
+            for(const x of wt?[188,412]:[])rect(x,y+17,1,52,'#456078');
+            cells.forEach(([x,label,value],i)=>{
+              const max=!wt?508:i===1?210:153;
+              mid(label,x,y+29,16,'#d0e0e8',max);
+              mid(value,x,y+67,!wt||i===1?29:20,!wt||i===1?bright:white,max);
+            });
+            y+=86;circle(34,y+35,9);path([[30,y+35],[33,y+38],[39,y+32]],accent);
+            str('ዕቃዎቹ በሙሉ '+kind+' ሆነዋል።',54,y+41,16,accent,215);
+            foot.forEach((v,i)=>str((i?'':'መዝጋቢ፦ ')+v,578,y+41+i*20,15,ink,304,'right'));
+            y+=60+(foot.length-1)*20;rect(22,y,556,1,line);
+            if(g.showSign!==false){
+              [out?'ያስረከበው (መጋዘን)':'ያስረከበው (ሹፌር/አቅራቢ)',out?'የተረከበው (ደንበኛ)':'የተረከበው (መዝጋቢ)','ያረጋገጠው (አስተዳዳሪ)'].forEach((s,i)=>{
+                const x=108+i*192;mid(s,x,y+27,14,ink,174);rect(x-84,y+69,168,1,'#8ca1ae');
+                if(i===0&&out&&g.preparedBy)mid(g.preparedBy,x,y+53,14,gray,164);
+                if(i===2&&g.approvedBy)mid(g.approvedBy,x,y+53,14,gray,164);
+              });
+              y+=82;
+            }
+            for(const s of note){mid(s,300,y+16,14,gray,540);y+=19;}
+          }
+          const label='KoraStock'+(groups.length>1?'   ·   '+(p+1)+' / '+groups.length:'');
+          mid(label,300,height-18,14,gray,185);rect(22,height-23,180,1,line);rect(398,height-23,180,1,line);
+          return c;
+        }
+        return {height,render};
+      });
     }
     let rc8GrnLoadSeq=0;
-    async function rc8OpenGrn(docId, ctx = rc8ReceiptContext(), initialMode='png', onForbidden=null, canPresent=null) {
+    async function rc8OpenGrn(docId, ctx = rc8ReceiptContext(), initialMode='png', onForbidden=null, canPresent=null, postedLines=null) {
       const loadSeq=++rc8GrnLoadSeq;
       if (!rc8ReceiptCurrent(ctx) || !navigator.onLine) { showToast(t('errOfflineOnly'),'warn'); return; }
       try {
@@ -9718,19 +9878,62 @@
         if (!rc8ReceiptCurrent(ctx)||loadSeq!==rc8GrnLoadSeq||(canPresent&&!canPresent())) return;
         if (!r?.success) {if(r?.error==='FORBIDDEN'&&typeof onForbidden==='function'){onForbidden();return;}throw Error(r?.error || 'GRN unavailable');}
         const g = rc8ReceiptPresentation(rc8ValidateReceipt(r.grn,docId,ctx.wh),whData);
+        if(g.options.slot&&currentWhId===g.warehouse_id&&Array.isArray(dailyRows)){
+          const byId=new Map(dailyRows.filter(r=>r.document_id===docId&&!r.is_voided).map(r=>[String(r.ledger_id),r]));
+          for(const r of (Array.isArray(postedLines)?postedLines:[])){
+            if(r?.ledger_id&&r.slot_code&&(!r.document_id||r.document_id===docId))byId.set(String(r.ledger_id),r);
+          }
+          for(const l of g.lines){
+            const row=byId.get(l.ledger_id);
+            if(row&&row.item_id===l.item_id&&!l.slot_code)l.slot_code=row.slot_code;
+          }
+        }
         const text = rc8ReceiptText(g);
         const textParts=rc8GrnTextParts(text);let textIndex=0;
         const fileBase = rc8ReceiptFileBase(g);
         let working=false, preparing=false, mode=['png','pdf','text'].includes(initialMode)?initialMode:'png', files=null, preparedMode='', fileShared=false, renderError='', shareNotice='', fileOnlyFallback=false;
-        openMainModal('የገቢ ሰነድ / GRN', `<div id="rc8GrnActions" style="display:grid;gap:8px;min-width:0;"><div style="font-size:14px;font-weight:800;color:var(--text);overflow-wrap:anywhere;">GRN · ${esc(rc8ReceiptDocNo(g.doc_no))} · ${esc(g.wh_name)}</div><div style="font-size:12px;line-height:1.5;color:var(--muted);font-weight:700;">${g.lines.length} ዓይነት (${g.lines.reduce((a,l)=>a+l.qty,0).toLocaleString()} ፍሬ)${g.options.weight?' · '+esc(g.weightLabel):''}</div><div class="txtarea" style="height:clamp(135px,33dvh,280px);padding:12px;line-height:1.6;font-size:12px;overflow:auto;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;">${esc(text)}</div>${g.can_export===true?`<div class="seg" role="group" aria-label="የፋይል ዓይነት" style="margin:0;"><button type="button" class="seg-btn teal" aria-pressed="true" style="height:44px;" data-tab="png">${ico('image','ic-xs')} ፎቶ (PNG)</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="pdf">${ico('form','ic-xs')} PDF</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="text">${ico('send','ic-xs')} ጽሑፍ</button>${g.options.more?`<button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="csv">CSV</button>`:''}</div><label id="rc8GrnInclude" class="chk-row" style="min-height:36px;"><input type="checkbox" checked> ከፋይሉ ጋር ሙሉ ጽሑፉን አጋራ</label>`:''}<div id="rc8GrnHint" role="status" style="font-size:11px;color:var(--muted);line-height:1.5;"></div><div class="grid-2" style="gap:8px;"><button type="button" class="btn teal" id="rc8GrnShare" style="min-height:44px;">በስልክ አጋራ</button><button type="button" class="btn muted" id="rc8GrnDownload" style="min-height:44px;">አውርድ</button></div>${g.can_export===true&&g.options.more?`<div class="grid-2"><button type="button" class="btn muted" data-export="txt">TXT አውርድ</button></div>`:''}</div>`, `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button><button type="button" class="btn teal" id="rc8GrnCopy">${ico('form','ic-sm')} ጽሑፍ ቅዳ</button>`);
+        openMainModal('የዕቃ ገቢ ሰነድ', `<div id="rc8GrnActions" style="display:grid;gap:8px;min-width:0;"><div style="font-size:14px;font-weight:800;color:var(--text);overflow-wrap:anywhere;">${esc(g.wh_name)}</div><div style="font-size:12px;line-height:1.5;color:var(--muted);font-weight:700;">${g.lines.length} ዓይነት (${g.lines.reduce((a,l)=>a+l.qty,0).toLocaleString()} ፍሬ)${g.options.weight?' · '+esc(g.weightLabel):''}</div><div id="rc8GrnPreview" class="txtarea" style="height:clamp(135px,33dvh,280px);padding:12px;line-height:1.6;font-size:12px;overflow:auto;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;">${rc8MovementText(g,true)}</div>${g.can_export===true?`<div class="seg" role="group" aria-label="የፋይል ዓይነት" style="margin:0;"><button type="button" class="seg-btn teal" aria-pressed="true" style="height:44px;" data-tab="png">${ico('image','ic-xs')} ፎቶ (PNG)</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="pdf">${ico('form','ic-xs')} PDF</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="text">${ico('send','ic-xs')} ጽሑፍ</button>${g.options.more?`<button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="csv">CSV</button>`:''}</div><label id="rc8GrnInclude" class="chk-row" style="min-height:36px;"><input type="checkbox" checked> ከፋይሉ ጋር ሙሉ ጽሑፉን አጋራ</label>`:''}<div id="rc8GrnHint" role="status" style="font-size:11px;color:var(--muted);line-height:1.5;"></div><div class="grid-2" style="gap:8px;"><button type="button" class="btn teal" id="rc8GrnShare" style="min-height:44px;">በስልክ አጋራ</button><button type="button" class="btn muted" id="rc8GrnDownload" style="min-height:44px;">አውርድ</button></div>${g.can_export===true&&g.options.more?`<div class="grid-2"><button type="button" class="btn muted" data-export="txt">TXT አውርድ</button></div>`:''}</div>`, `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button><button type="button" class="btn teal" id="rc8GrnCopy">${ico('form','ic-sm')} ጽሑፍ ቅዳ</button>`);
         const host=document.getElementById('rc8GrnActions');
         const current=()=>loadSeq===rc8GrnLoadSeq&&rc8ReceiptCurrent(ctx)&&host.isConnected&&document.getElementById('mainModal').classList.contains('open');
         const share=host.querySelector('#rc8GrnShare'),download=host.querySelector('#rc8GrnDownload'),hint=host.querySelector('#rc8GrnHint'),include=host.querySelector('#rc8GrnInclude input'),copy=document.getElementById('rc8GrnCopy');
         if(g.can_export!==true)mode='text';
         const wantText=()=>!!include?.checked;
         const textPhase=()=>mode==='text'||(fileShared&&wantText());
+        const preview=host.querySelector('#rc8GrnPreview');
+        let previewMode='text', previewSrc='', previewSheets=[], pageIndex=0;
+        function updatePreview(){
+          const key=textPhase()?'text':mode;
+          if(previewMode===key)return;
+          previewMode=key;preview.scrollTop=0;
+          if(key==='text')preview.innerHTML=rc8MovementText(g,true);
+          else if(key==='csv')preview.textContent=rc8ReceiptCsv(g);
+          else if(previewSrc){
+            const img=new Image();img.src=previewSrc;img.alt='ገጽ '+(pageIndex+1);
+            img.style.cssText='display:block;width:100%;height:auto';
+            preview.replaceChildren(img);
+            if(previewSheets.length>1){
+              const controls=document.createElement('div');
+              controls.style.cssText='position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;background:var(--surface,#fff);padding:3px;';
+              const turn=step=>{
+                if(!current()||!previewSheets[pageIndex+step])return;
+                pageIndex+=step;
+                const c=previewSheets[pageIndex].render(1);
+                previewSrc=c.toDataURL('image/jpeg',0.92);c.width=c.height=0;
+                previewMode='';updatePreview();
+              };
+              const button=(s,step)=>{
+                const b=document.createElement('button');b.type='button';b.textContent=s;b.className='btn muted';
+                b.style.cssText='min-height:36px;width:32%;';b.disabled=!previewSheets[pageIndex+step];
+                b.onclick=()=>turn(step);return b;
+              };
+              controls.append(button('ቀዳሚ',-1),String(pageIndex+1)+' / '+previewSheets.length,button('ቀጣይ',1));
+              preview.append(controls);
+            }
+          }else preview.textContent=renderError||'ሰነዱ እየተዘጋጀ ነው…';
+        }
         function sync(){
           if(!current())return;
+          updatePreview();
           const isText=mode==='text',follow=textPhase(),ready=!!files&&preparedMode===mode;
           if(include){include.parentElement.style.display=isText?'none':'';include.disabled=working;}
           for(const b of host.querySelectorAll('[data-tab]')){b.disabled=working||preparing;b.classList.toggle('teal',b.dataset.tab===mode);b.setAttribute('aria-pressed',String(b.dataset.tab===mode));}
@@ -9743,37 +9946,41 @@
           hint.textContent=g.can_export!==true?'ፋይል ለማውረድ ፈቃድ ያስፈልጋል።':renderError||shareNotice|| (fileShared&&wantText()?'ፋይሉ በተፈለገው ውይይት ላይ መታየቱን ካረጋገጡ በኋላ ጽሑፉን ከሥሩ ያጋሩ።':wantText()&&!isText?'ፋይሉ ቀድሞ፣ ጽሑፉ ቀጥሎ በዚያው ውይይት ይጋራል።':'');
         }
         async function renderFiles(fmt){
-              if(fmt==='csv')return [new File(['\uFEFF',rc8ReceiptCsv(g)],`${fileBase}.csv`,{type:'text/csv;charset=utf-8'})];
-              if (!window.html2canvas || (fmt==='pdf'&&!window.jspdf?.jsPDF)) throw Error('Export library unavailable — use TXT/CSV or reconnect');
+              if(fmt==='csv')return [new File([rc8ReceiptCsv(g)],`${fileBase}.csv`,{type:'text/csv;charset=utf-8'})];
+              if ((fmt==='pdf'&&!window.jspdf?.jsPDF)) throw Error('Export library unavailable — use TXT/CSV or reconnect');
               if (isExportingDoc) throw Error('Another export is active');
               isExportingDoc=true;
-              const stage=document.createElement('div'); stage.style.cssText='position:fixed;left:-10000px;top:0;width:760px;pointer-events:none;'; document.body.append(stage);
-              const files=[]; let totalBytes=0; const pageSize=16, pages=Math.ceil(g.lines.length/pageSize);
+              const files=[]; let totalBytes=0;
               try {
                 if (document.fonts?.ready) await document.fonts.ready;
+                const sheets=previewSheets.length?previewSheets:(previewSheets=rc8MovementPages(g)), pages=sheets.length;
                 const pdf=fmt==='pdf'?new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true}):null;
                 for(let i=0;i<pages;i++) {
                   if(!current()) throw Error('GRN closed or warehouse changed');
-                  stage.innerHTML=rc8ReceiptPage(g,g.lines.slice(i*pageSize,(i+1)*pageSize),i+1,pages);
-                  const pageEl=stage.firstElementChild;
-                  if(!pageEl.scrollWidth||!pageEl.scrollHeight||Math.ceil(pageEl.scrollWidth*1.5)*Math.ceil(pageEl.scrollHeight*1.5)>5000000)throw Error('GRN page too large — use CSV or TXT');
-                  const c=await window.html2canvas(pageEl,{scale:1.5,backgroundColor:'#ffffff',windowWidth:800});
+                  const c=sheets[i].render(2);
                   try {
                     if(!current()) throw Error('GRN closed or warehouse changed');
                     if(!c.width || !c.height || c.width*c.height>5000000) throw Error('GRN page too large');
-                    if(pdf){if(i)pdf.addPage('a4','portrait');const ratio=Math.min(190/c.width,277/c.height);pdf.addImage(c.toDataURL('image/jpeg',0.88),'JPEG',10,10,c.width*ratio,c.height*ratio);}
+                    if(!i&&!previewSrc){
+                      const thumb=document.createElement('canvas');
+                      thumb.width=600;thumb.height=sheets[i].height;
+                      thumb.getContext('2d').drawImage(c,0,0,thumb.width,thumb.height);
+                      previewSrc=thumb.toDataURL('image/jpeg',0.92);thumb.width=thumb.height=0;previewMode='';
+                      updatePreview();
+                    }
+                    if(pdf){if(i)pdf.addPage('a4','portrait');const ratio=Math.min(190/c.width,277/c.height);pdf.addImage(c.toDataURL('image/jpeg',0.88),'JPEG',(210-c.width*ratio)/2,10,c.width*ratio,c.height*ratio);}
                     else { const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG render failed')),'image/png')); totalBytes+=blob.size;if(totalBytes>20*1024*1024)throw Error('PNG export too large — use PDF or CSV'); files.push(new File([blob],`${fileBase}${pages>1?'_p'+(i+1):''}.png`,{type:'image/png'})); }
                   } finally {c.width=0;c.height=0;}
                 }
                 if(pdf){const blob=pdf.output('blob');if(blob.size>20*1024*1024)throw Error('PDF export too large — use CSV');files.push(new File([blob],`${fileBase}.pdf`,{type:'application/pdf'}));}
                 return files;
-              }finally{stage.remove();isExportingDoc=false;}
+              }finally{isExportingDoc=false;}
         }
         async function prepare(){
           if(!current()||mode==='text'||g.can_export!==true||preparing)return;
           preparing=true;files=null;preparedMode='';renderError='';sync();const fmt=mode;
           try{const result=await renderFiles(fmt);if(current()&&mode===fmt){files=result;preparedMode=fmt;}}
-          catch(e){if(current())renderError=String(e.message||e);}
+          catch(e){if(current()){renderError=String(e.message||e);previewMode='';}}
           finally{preparing=false;sync();}
         }
         async function copyText(){if(!current()||working||preparing)return;working=true;sync();try{await navigator.clipboard.writeText(text);if(current())showToast('ጽሑፉ ተቀድቷል።','ok');}catch(e){if(current())showToast(String(e.message||e),'err');}finally{working=false;sync();}}
@@ -10018,145 +10225,6 @@
       };
     }
     // END RC8 reposition extension
-
-    function buildGrnTextReport(info) {
-      const LINE = '━━━━━━━━━━━━━━━';
-      const whName = info.whName || whData.warehouse?.name || getActiveBrand();
-      const dtObj = info.occurredAt ? new Date(info.occurredAt) : new Date(Date.now() + serverClockOffsetMs);
-      const dateStr = info.dateStr || getAddisDateStr(dtObj);
-      let timeStr = info.timeStr || '';
-      if (!timeStr && formCfg.grnShowTime && !isNaN(dtObj.getTime())) {
-        try {
-          const pts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(dtObj);
-          const hh = pts.find((p) => p.type === 'hour')?.value || '00';
-          const mm = pts.find((p) => p.type === 'minute')?.value || '00';
-          timeStr = `${hh}:${mm}`;
-        } catch {}
-      }
-      const dateDisp = (formCfg.grnShowTime && timeStr) ? `${dateStr} ${timeStr}` : dateStr;
-      const { driver, plate, extra } = parseGrnRefLocal(info.refNo);
-      const isRealMeta = (v) => { const s = String(v || '').trim(); return s !== '' && !/^[-–—\s]+$/.test(s); };
-      const cleanDoc = String(info.docNo || '').trim();
-      const showDoc = isRealMeta(cleanDoc) && cleanDoc !== 'ገ';
-      const cleanParty = String(info.partyName || '').trim();
-      const showParty = isRealMeta(cleanParty);
-      const showDriver = isRealMeta(driver);
-      const showPlate = isRealMeta(plate);
-
-      const linesArr = Array.isArray(info.lines) ? info.lines : [];
-      let totalQty = 0, totalKg = 0, missingWtCnt = 0;
-      const blocks = linesArr.map((l, i) => {
-        const q = Number(l.qty || 0);
-        totalQty += q;
-        if (formCfg.grnShowWeight) {
-          const itObj = (itemByIdMap.get(l.item_id) || (whData.items || []).find((x) => x.id === l.item_id));
-          const uKg = Number(l.unit_weight_kg || 0) || (itObj ? getItemUnitWeightKg(itObj) : 0);
-          if (uKg > 0) totalKg += uKg * q;
-          else if (q > 0) missingWtCnt++;
-        }
-        const slotTag = (formCfg.grnShowSlot && l.slot_code) ? `  📍 ${l.slot_code}` : '';
-        return [
-          `◆ [${i + 1}] ${l.item_name || '-'}${slotTag}`,
-          `  - የመጋዘን መነሻ : ${Number(l.opening_bal || 0).toLocaleString()}`,
-          `  - ዛሬ የገባ : +${q.toLocaleString()}`,
-          `  - የወቅቱ ቀሪ : ${Number(l.closing_bal || 0).toLocaleString()}`,
-        ].join('\n');
-      });
-
-      const missWtNote = missingWtCnt > 0 ? ` (⚠️ ${missingWtCnt} ዕቃ ክብደት አልተካተተም)` : '';
-      const weightLine = (formCfg.grnShowWeight && totalKg > 0) ? `⚖️ ጠቅላላ ክብደት:- ${formatWeightShort(totalKg)}${missWtNote}` : '';
-      return [
-        `📥 ወደ ${whName} የገቡ እቃዎች ሪፖርት (GRN)`,
-        LINE,
-        `📅 ቀን:- ${dateDisp}`,
-        showDoc ? `📄 ሰነድ ቁ.:- ${cleanDoc}` : '',
-        showParty ? `🏭 አቅራቢ:- ${cleanParty}` : '',
-        showDriver ? `👤 ሹፌር:- ${driver}` : '',
-        showPlate ? `🚚 የታርጋ ቁጥር:- ${plate}` : '',
-        extra ? `📝 ተጨማሪ:- ${extra}` : '',
-        LINE,
-        blocks.join(`\n${LINE}\n`),
-        LINE,
-        `📦 ጠቅላላ የገባ:- ${linesArr.length} ዓይነት (${totalQty.toLocaleString()} ፍሬ)`,
-        weightLine,
-        `✍️ መዝጋቢ:- ${info.recorderName || session?.user?.full_name || '-'}`,
-        `✅ ሁኔታ:- በተሟላ ሁኔታ ተመዝግቦ ገቢ ተደርጓል!`,
-      ].filter((x) => x !== '').join('\n');
-    }
-
-    function buildOutTextReport(info) {
-      const LINE = '━━━━━━━━━━━━━━━';
-      const whName = info.whName || whData.warehouse?.name || getActiveBrand();
-      const dtObj = info.occurredAt ? new Date(info.occurredAt) : new Date(Date.now() + serverClockOffsetMs);
-      const dateStr = info.dateStr || getAddisDateStr(dtObj);
-      let timeStr = info.timeStr || '';
-      if (!timeStr && formCfg.grnShowTime && !isNaN(dtObj.getTime())) {
-        try {
-          const pts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(dtObj);
-          const hh = pts.find((p) => p.type === 'hour')?.value || '00';
-          const mm = pts.find((p) => p.type === 'minute')?.value || '00';
-          timeStr = `${hh}:${mm}`;
-        } catch {}
-      }
-      const dateDisp = (formCfg.grnShowTime && timeStr) ? `${dateStr} ${timeStr}` : dateStr;
-      const isRealMeta = (v) => { const s = String(v || '').trim(); return s !== '' && !/^[-–—\s]+$/.test(s); };
-      const cleanDoc = String(info.docNo || '').trim();
-      const showDoc = isRealMeta(cleanDoc);
-      const cleanParty = String(info.partyName || '').trim();
-      const showParty = isRealMeta(cleanParty);
-      const rawRef = String(info.refNo || '').trim();
-      let padLine = '';
-      if (rawRef && rawRef !== '-') {
-        const refParts = rawRef.split('|').map((s) => s.trim()).filter(Boolean);
-        const first = refParts[0] || '';
-        const cleanPad = stripPadPrefix(first);
-        const isRealPad = /^(ፓድ|pad)/i.test(first) || /^\d[\d/\-\s]*$/.test(cleanPad);
-        if (cleanPad && !first.includes(':') && isRealPad) {
-          padLine = `🧾 ፓድ ቁ.:- ${cleanPad}`;
-          if (refParts.length > 1) padLine += `\n📝 ተጨማሪ:- ${refParts.slice(1).join(' | ')}`;
-        } else {
-          padLine = `📝 ዝርዝር:- ${rawRef}`;
-        }
-      }
-
-      const linesArr = Array.isArray(info.lines) ? info.lines : [];
-      let totalQty = 0, totalKg = 0, missingWtCnt = 0;
-      const blocks = linesArr.map((l, i) => {
-        const q = Number(l.qty || 0);
-        totalQty += q;
-        if (formCfg.grnShowWeight) {
-          const itObj = (itemByIdMap.get(l.item_id) || (whData.items || []).find((x) => x.id === l.item_id));
-          const uKg = Number(l.unit_weight_kg || 0) || (itObj ? getItemUnitWeightKg(itObj) : 0);
-          if (uKg > 0) totalKg += uKg * q;
-          else if (q > 0) missingWtCnt++;
-        }
-        const slotTag = (formCfg.grnShowSlot && l.slot_code) ? `  📍 ${l.slot_code}` : '';
-        return [
-          `◆ [${i + 1}] ${l.item_name || '-'}${slotTag}`,
-          `  - የመጋዘን መነሻ : ${Number(l.opening_bal || 0).toLocaleString()}`,
-          `  - የወጣ : -${q.toLocaleString()}`,
-          `  - የወቅቱ ቀሪ : ${Number(l.closing_bal || 0).toLocaleString()}`,
-        ].join('\n');
-      });
-
-      const missWtNote = missingWtCnt > 0 ? ` (⚠️ ${missingWtCnt} ዕቃ ክብደት አልተካተተም)` : '';
-      const weightLine = (formCfg.grnShowWeight && totalKg > 0) ? `⚖️ ጠቅላላ ክብደት:- ${formatWeightShort(totalKg)}${missWtNote}` : '';
-      return [
-        `📤 ከ${whName} የወጡ እቃዎች ሪፖርት`,
-        LINE,
-        `📅 ቀን:- ${dateDisp}`,
-        showDoc ? `📄 ሰነድ ቁ.:- ${cleanDoc}` : '',
-        showParty ? `👤 ደንበኛ:- ${cleanParty}` : '',
-        padLine,
-        LINE,
-        blocks.join(`\n${LINE}\n`),
-        LINE,
-        `📦 ጠቅላላ የወጣ:- ${linesArr.length} ዓይነት (${totalQty.toLocaleString()} ፍሬ)`,
-        weightLine,
-        `✍️ መዝጋቢ:- ${info.recorderName || session?.user?.full_name || '-'}`,
-        `✅ ሁኔታ:- በተሟላ ሁኔታ ተመዝግቦ ወጪ ተደርጓል!`,
-      ].filter((x) => x !== '').join('\n');
-    }
 
     function buildDailyTextReport(rows) {
       const brand = whData.warehouse?.name || getActiveBrand();
@@ -11340,6 +11408,23 @@
         sortedDailyList = getSortedDailyRows(rawList, true, Boolean(onlyIds || cfg.includeOpeningInDaily));
         cols = getActiveDailyCols(cfg, false);
         if (includeWeight) cols.push({ k: 'wt', lbl: t('docWtCol') });
+        // Individual issue slip only. Range, partial, voided and custom-column reports stay in the general renderer.
+        const h=sortedDailyList[0], visible=k=>cols.some(c=>c.k===k);
+        if(isSharp && onlyIds && h?.document_id && h.doc_type==='OUT' &&
+            sortedDailyList.length===onlyIds.length && sortedDailyList.length===dailyRows.filter(r=>r.document_id===h.document_id).length &&
+            sortedDailyList.every(r=>r.document_id===h.document_id&&r.doc_type==='OUT'&&!r.is_voided&&r.status!=='VOIDED'
+              && Number(r.qty_out)>0 && Number(r.closing_bal)===Number(r.opening_bal)-Number(r.qty_out)) &&
+            ['item','outq','open','bal','rec','date','doc'].every(visible)){
+          const g=rc8SelectedMovement(sortedDailyList);
+          Object.assign(g.options,{weight:includeWeight,party:visible('party'),ref:visible('ref')});
+          Object.assign(g,{customTitle,footerNote,preparedBy,approvedBy,showSign});
+          const pages=rc8MovementPages(g),bannerTitle=customTitle||'የዕቃ ወጪ ሰነድ';
+          const fileBaseName=rc8ReceiptFileBase(g).replace(/^GRN_/,'OUT_');
+          return {isStock,isPhoto,isSharp,stagePx:600,pw:595.28,ph:841.89,totalPages:pages.length,
+            recordCount:g.lines.length,pageBg:'#fff',brand,bannerTitle,reportType:'SELECTED_DAILY',
+            tgTypeLine:bannerTitle,tgFooterLine:footerNote,tgCaption:rc8MovementText(g),fileBaseName,fileName:fileBaseName+'.pdf',
+            getPageHeightPx:i=>pages[i].height,renderPageCanvas:(i,scale)=>pages[i].render(scale)};
+        }
       }
 
       const isWideDailySharp = isSharp && !isStock && cols.length >= 8;
@@ -15162,7 +15247,7 @@
           <label class="chk-row"><input type="checkbox" id="cfgGrnMoreOptions" ${formCfg.grnShowMoreOptions ? 'checked' : ''}><span>${esc(rc8MoveText('ተጨማሪ የፋይል ምርጫዎች (TXT / CSV) አሳይ','Show extra file formats (TXT / CSV)'))}</span></label>
           <label class="chk-row"><input type="checkbox" id="cfgGrnSupplier" ${formCfg.grnShowSupplier !== false ? 'checked' : ''}><span>${esc(rc8MoveText('አቅራቢ አሳይ','Show supplier'))}</span></label>
           <label class="chk-row"><input type="checkbox" id="cfgGrnDriver" ${formCfg.grnShowDriver !== false ? 'checked' : ''}><span>${esc(rc8MoveText('ሹፌር አሳይ','Show driver'))}</span></label>
-          <label class="chk-row"><input type="checkbox" id="cfgGrnPlate" ${formCfg.grnShowPlate !== false ? 'checked' : ''}><span>${esc(rc8MoveText('የታርጋ ቁጥር አሳይ','Show plate number'))}</span></label>
+          <label class="chk-row"><input type="checkbox" id="cfgGrnPlate" ${formCfg.grnShowPlate !== false ? 'checked' : ''}><span>${esc(rc8MoveText('ታርጋ ቁጥር አሳይ','Show plate number'))}</span></label>
           <label class="chk-row"><input type="checkbox" id="cfgGrnExtra" ${formCfg.grnShowExtra !== false ? 'checked' : ''}><span>${esc(rc8MoveText('ተጨማሪ መረጃ አሳይ','Show additional details'))}</span></label>
         </div>
         <div class="sub-card">
