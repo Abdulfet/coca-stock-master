@@ -5616,6 +5616,7 @@
         p_start_new_pad: Boolean(startNewPad),
       };
       params.p_occurred_at = new Date(Date.now() + serverClockOffsetMs).toISOString();
+      const postingView=currentView;
       if (!navigator.onLine) {
         if (!await enqueueOfflineJob(params)) return;
         advanceLocalDocNumber(docType, docNo, false);
@@ -5675,12 +5676,20 @@
         if (onSuccess) onSuccess();
         advanceLocalDocNumber(docType, docNo, true);
         const statusText=rc8PostedNotice(docType,res.doc_no||docNo,res.zero_out_items);
-        if (docType === 'IN' && lastPostedGrnText) {
+        if (docType === 'IN' && res.success === true && typeof res.document_id === 'string' &&
+            /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(res.document_id)) {
+          const ctx={token:params.p_token,wh:params.p_warehouse_id};
+          const modal=document.getElementById('mainModal'), body=document.getElementById('modalBody');
+          const modalContent=body?.firstChild;
+          const canPresent=()=>rc8ReceiptCurrent(ctx) && currentView===postingView &&
+            !modal?.classList.contains('open') && body?.firstChild===modalContent;
           showToast(statusText.title, 'ok', {
             detail:statusText.detail,
             label: 'GRN · PDF / PNG / TXT / CSV',
-            fn: () => rc8OpenGrn(res.document_id, {token:params.p_token, wh:params.p_warehouse_id}),
+            fn: () => rc8OpenGrn(res.document_id, ctx, 'png'),
           });
+          // Open the existing authenticated chooser only, not a share/download or a bot send.
+          if (!res.idempotent_replay && canPresent()) void rc8OpenGrn(res.document_id,ctx,'png',null,canPresent);
         } else if (docType === 'OUT' && lastPostedOutText) {
           showToast(statusText.title, 'ok', {
             detail:statusText.detail,
@@ -9701,12 +9710,12 @@
       if(rest)parts.push(rest);return parts;
     }
     let rc8GrnLoadSeq=0;
-    async function rc8OpenGrn(docId, ctx = rc8ReceiptContext(), initialMode='png', onForbidden=null) {
+    async function rc8OpenGrn(docId, ctx = rc8ReceiptContext(), initialMode='png', onForbidden=null, canPresent=null) {
       const loadSeq=++rc8GrnLoadSeq;
       if (!rc8ReceiptCurrent(ctx) || !navigator.onLine) { showToast(t('errOfflineOnly'),'warn'); return; }
       try {
         const r = await callRpc('rpc_rc8_get_grn', {p_token:ctx.token,p_warehouse_id:ctx.wh,p_document_id:docId});
-        if (!rc8ReceiptCurrent(ctx)||loadSeq!==rc8GrnLoadSeq) return;
+        if (!rc8ReceiptCurrent(ctx)||loadSeq!==rc8GrnLoadSeq||(canPresent&&!canPresent())) return;
         if (!r?.success) {if(r?.error==='FORBIDDEN'&&typeof onForbidden==='function'){onForbidden();return;}throw Error(r?.error || 'GRN unavailable');}
         const g = rc8ReceiptPresentation(rc8ValidateReceipt(r.grn,docId,ctx.wh),whData);
         const text = rc8ReceiptText(g);
@@ -9812,7 +9821,7 @@
           if(pairs.length){const box=document.createElement('div');box.className='sub-card';const hint=document.createElement('div');hint.textContent='Possible duplicate lines / የተደጋገሙ ረድፎች — verify the physical receipt before voiding.';box.append(hint);for(const pair of pairs){const b=document.createElement('button');b.className='btn muted';b.textContent=`${pair.duplicate.item_name}: ${pair.duplicate.qty} PCS · keep #${pair.keep.ledger_id}, review #${pair.duplicate.ledger_id}`;b.onclick=()=>{if(current()&&!working&&!preparing)rc8FixDuplicateLine(g,pair,ctx);};box.append(b);}host.append(box);}
         }
         sync();if(mode!=='text')void prepare();
-      } catch(e){if(rc8ReceiptCurrent(ctx))showToast(String(e.message||e),'err');}
+      } catch(e){if(rc8ReceiptCurrent(ctx)&&(!canPresent||canPresent()))showToast(String(e.message||e),'err');}
     }
     function rc8DuplicateReceiptPairs(lines){
       const groups=new Map(), pairs=[];
