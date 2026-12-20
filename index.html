@@ -759,6 +759,67 @@
 </style>
 
 <style id="rc8-unified-delta-css">
+
+    /* All sheet controls scale with their row, including off-screen columns. */
+    #shGridWrap { overflow-anchor:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%; }
+    #shTable { font-variant-numeric:tabular-nums; }
+    #shTable th,#shTable td { line-height:1.22; }
+    #shTable tbody td:not(.sh-rn) { padding-block:0; }
+    #shTable .sg-sp td.sh-rn { line-height:1;font-size:min(var(--sg-rn-f),calc(var(--sg-sp-h) - 1px)); }
+    #shTable .rc8-doc-select { min-height:0;height:calc(var(--sg-row-h) - 2px);line-height:1.12;display:block;padding:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-underline-offset:.16em; }
+    #shTable tbody td.sg-actions { padding:0;text-align:center;white-space:nowrap;vertical-align:middle; }
+    #shTable .act-pair { display:flex;width:100%;gap:2%;height:calc(var(--sg-row-h) - 2px);overflow:hidden; }
+    #shTable .act-pair .icon-btn { min-height:0;min-width:0;height:100%!important;width:47%!important;padding:0;margin:0;flex:0 1 47%;border-radius:.45em;line-height:1;font-size:calc(10px * var(--sg-z)); }
+    #shTable .act-pair .icon-btn:only-child { width:80%!important;flex-basis:80%; }
+    #shTable .act-pair svg,#shTable .sh-hdr-row svg { width:calc(13px * var(--sg-z));height:calc(13px * var(--sg-z));vertical-align:middle;max-height:90%;max-width:90%; }
+    #shTable .sh-hdr-row th { padding-block:0; }
+    .doc-review { padding:2px; }
+    .doc-review dl { display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:baseline; }
+    .doc-review dt { color:var(--muted);font-size:12px; }
+    .doc-review dd { text-align:right;font-weight:700; }
+    .doc-review table { width:100%;border-spacing:0;table-layout:fixed;font-size:13px; }
+    .doc-review th,.doc-review td { border-bottom:1px solid var(--border);padding:7px 6px;text-align:left; }
+    .doc-review th { background:var(--stats-bg);font-size:12px; }
+    .doc-review tr>:last-child { width:32%;text-align:right; }
+    .doc-review .doc-warning { color:var(--rose-ink);border-left:3px solid var(--rose);padding:4px 10px;font-size:12px;line-height:1.6; }
+    #modalBody .doc-danger { background:transparent;border:1px solid var(--border-strong);color:var(--rose-ink);min-height:44px; }
+
+    /* Count, timing and history share one surface. Keep the trigger above the thumb rest. */
+    #tallyStage { margin-bottom:0; }
+    #tallyStage .t-kpi-val { font-variant-numeric:tabular-nums; }
+    #tallyStage .t-kpi-val.t-wide { font-size:clamp(10px,3.3vw,14px); }
+    #tallyStage .t-count-dock { gap:0;padding:0 10px max(4vh,env(safe-area-inset-bottom,0px));padding-bottom:max(clamp(12px,6dvh,76px),env(safe-area-inset-bottom,0px)); }
+    #tallyStage .cadence-bar { background:transparent;border:0;border-radius:0;min-height:42px;padding:6px 0; }
+    #tallyStage .cadence-bar .c-pill { font-variant-numeric:tabular-nums; }
+    #tallyStage .t-visual>* { flex-shrink:0; }
+    #tallyStage .batch-summary { flex-wrap:wrap;font-variant-numeric:tabular-nums; }
+    #tallyStage .dot-ring { grid-template-columns:repeat(5,minmax(0,1fr)); }
+    #tallyStage .b-dot { font-size:clamp(11px,3.5vw,15px); }
+    .t-journal { display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);padding-top:4px; }
+    .t-journal button { min-height:44px;border:0;cursor:pointer;background:none;color:var(--teal);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px; }
+    .t-journal button+button { border-left:1px solid var(--border);color:var(--text); }
+    .t-journal button:active { background:var(--stats-bg); }
+    #tallyStage.timer-off .t-journal { margin-top:16px; }
+    .count-review,.doc-review { display:grid;gap:10px;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+    .count-review small,.doc-review small { color:var(--muted);font-size:11px; }
+    .count-review details { padding:10px 2px;border-bottom:1px solid var(--border); }
+    .count-review summary { cursor:pointer; }
+    .count-line { display:flex;gap:8px;justify-content:space-between;font-size:14px;margin:4px 0; }
+    .count-line strong { color:var(--teal);white-space:nowrap; }
+    .count-runs { white-space:pre-line;line-height:1.8;max-height:24vh;overflow:auto;background:var(--stats-bg);border-radius:10px;padding:8px; }
+    @media(max-height:700px){
+      #tallyStage .t-count-dock { padding:0 7px max(12px,env(safe-area-inset-bottom,0px)); }
+      #tallyStage .cadence-bar { min-height:34px;padding:4px 0; }
+      #tallyStage .dot-ring { gap:5px;padding:1px 2px; }
+      #tallyStage .b-dot { height:32px; }
+      #tallyStage .t-visual { gap:5px;padding:6px; }
+    }
+    @media(max-height:555px){
+      #viewTally { overflow-y:auto; }
+      #tallyStage { flex:1 0 337px; }
+      #tallyStage .batch-summary { padding:3px 5px; }
+      #tallyStage .t-visual { justify-content:flex-start; }
+    }
 .rc8-doc-select{font:inherit;font-weight:900;color:inherit;background:transparent;border:0;padding:6px 4px;min-height:30px;width:100%;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.rc8-doc-select:focus-visible{outline:2px solid var(--teal)}
 .rc8-edit-added{display:grid;grid-template-columns:30px minmax(0,1fr) 68px 34px;align-items:center;gap:6px;padding:8px;border:1px solid var(--teal);border-radius:12px;background:var(--seg-teal-bg)}.rc8-edit-num{border-radius:100%;background:var(--teal);color:white;font-weight:900;text-align:center;padding:5px 0}.rc8-edit-name{min-width:0;overflow-wrap:anywhere;display:grid;gap:2px;font-size:13px}.rc8-edit-name small{color:var(--muted);font-size:11px}.rc8-edit-del{color:var(--rose);width:32px;height:36px}.rc8-edit-order{grid-column:2/-1;display:flex;gap:6px;justify-content:flex-end}.rc8-edit-order button{min-height:36px;min-width:44px}.rc8-edit-order button:disabled{opacity:.4}
 </style>
@@ -944,14 +1005,17 @@
             <button type="button" class="btn teal" style="min-width:155px;height:42px;border-radius:21px;" id="btnResumeTally" onclick="resumeTallyFromPause()"></button>
           </div>
         </div>
-      </div>
-
-      <div class="t-count-dock">
-        <div id="tallyTriggerArea" class="t-trigger-wrap"></div>
+        <div class="t-count-dock">
+          <div id="tallyTriggerArea" class="t-trigger-wrap"></div>
           <div id="cadenceBar" class="cadence-bar">
             <span id="cadenceTimer" class="cadence-timer stale"></span>
             <div id="cadencePills" class="cadence-pills"></div>
           </div>
+          <div class="t-journal">
+            <button type="button" id="tHistory" onclick="openCountJournal()"></button>
+            <button type="button" id="tKeep" onclick="openCountJournal(true)"></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1321,7 +1385,7 @@
         sgHint: (m) => `ወደ ቀኝ ይግፉ (+${m})`, sgOddHint: (r) => `ወደ ቀኝ ይግፉ — +${r} ጨርስ`,
         ppLeft: '◀ ግራ', ppRight: 'ቀኝ ▶', tapHint: (m) => `+${m} ቁጠር`, tapOddHint: (r) => `+${r} ጨርስ (ጎዶሎ)`,
         workerLbl: (n) => `ሰው ${n}`,
-        batchDone: (b, q) => `የተጠናቀቁ፦ ${b}×10 (${q})`, batchCur: (c, q) => `የአሁኑ ዙር፦ ${c}/10 (+${q})`,
+        batchDone: (b, q) => `ሙሉ ዙር፦ ${b} (${q} ፍሬ)`, batchCur: (c, q) => `አሁን፦ ${c}/10 (+${q})`,
         tallyCompBar: (l, q) => `የተጠናቀቁ፦ ${l} ሸክም (${q} ፍሬ)`,
         secAgo: (s) => `ከ${s} ሰከንድ በፊት`, minAgo: (m, s) => `ከ${m}ደ ${s}ሰ በፊት`,
         hrAgo: (h) => `ከ${h} ሰዓት በፊት`, dayAgo: (d) => `ከ${d} ቀን በፊት`,
@@ -1464,8 +1528,8 @@
         adjPending: 'ለአድሚን ማጽደቂያ ተልኳል', adjApproved: 'ማስተካከያው ጸድቆ ተመዝግቧል',
         adjPlusReason: 'የቆጠራ ትርፍ ማስተካከያ', adjMinusReason: 'የቆጠራ ጉድለት ማስተካከያ',
         editDocTitle: 'ሰነድ ማስተካከያ', addForgotten: 'የተረሳ ዕቃ ጨምር',
-        voidDocBtn: 'ሰነዱን የተበላሸ አድርግ', hardDelBtn: 'ሙሉ ለሙሉ አጥፋ (አድሚን)',
-        hardDelAsk: 'ሰነዱ በቋሚነት ይሰረዛል። የዕቃ ቀሪው እንደገና ይሰላል። ስረዛው በኦዲት መዝገብ ይቀመጣል። ይቀጥሉ?',
+        voidDocBtn: 'ሰነዱን የተበላሸ አድርግ', hardDelBtn: 'ሰነዱን በቋሚነት ሰርዝ',
+        hardDelAsk: 'ይህን ስረዛ መቀልበስ አይቻልም። የዕቃዎቹ ቀሪ እንደገና ይሰላል። ስረዛው በኦዲት መዝገብ ይመዘገባል።',
         unvoidAsk: 'ይህን የተበላሸ ሰነድ እንደገና ወደ ንቁ ይመልሱት?',
         auditEditTitle: 'የሰነድ እርማት', auditVoidTitle: 'ሰነድ የተበላሸ ተደርጓል',
         auditUnvoidTitle: 'የተበላሸ ሰነድ ተመልሷል', auditDelTitle: 'ሰነድ ሙሉ ለሙሉ ተሰርዟል',
@@ -1614,7 +1678,7 @@
         sgHint: (m) => `Slide right (+${m})`, sgOddHint: (r) => `Slide right — Finish +${r}`,
         ppLeft: '◀ Left', ppRight: 'Right ▶', tapHint: (m) => `Count +${m}`, tapOddHint: (r) => `Finish +${r} (Odd)`,
         workerLbl: (n) => `W${n}`,
-        batchDone: (b, q) => `Completed: ${b}×10 (${q})`, batchCur: (c, q) => `Current: ${c}/10 (+${q})`,
+        batchDone: (b, q) => `Rounds: ${b} (${q} pcs)`, batchCur: (c, q) => `Current: ${c}/10 (+${q})`,
         tallyCompBar: (l, q) => `Completed: ${l} loads (${q} pcs)`,
         secAgo: (s) => `${s}s ago`, minAgo: (m, s) => `${m}m ${s}s ago`,
         hrAgo: (h) => `${h}h ago`, dayAgo: (d) => `${d}d ago`,
@@ -1757,8 +1821,8 @@
         adjPending: 'Sent for Admin approval', adjApproved: 'Adjustment approved & posted',
         adjPlusReason: 'Physical count surplus', adjMinusReason: 'Physical count shortage',
         editDocTitle: 'Edit Document', addForgotten: 'Add Forgotten Item',
-        voidDocBtn: 'Mark Document as VOID', hardDelBtn: 'Permanently Delete (Admin)',
-        hardDelAsk: 'This permanently deletes the document, restores stock, and logs to Audit. Continue?',
+        voidDocBtn: 'Mark Document as VOID', hardDelBtn: 'Delete document permanently',
+        hardDelAsk: 'This cannot be undone. Stock balances will be recalculated and the deletion will be recorded in the audit log.',
         unvoidAsk: 'Restore this voided document back to Active?',
         auditEditTitle: 'Document Edited', auditVoidTitle: 'Document Voided',
         auditUnvoidTitle: 'Document Restored', auditDelTitle: 'Document Permanently Deleted',
@@ -3851,6 +3915,7 @@
     async function doLogout() {
       if (session?.token && !activeRequestSession(session.token)) { location.reload(); return; }
       vib(25);
+      if(_tallySaveTimer)flushTallyStateNow();
       cancelAllPendingDraftTimers();
       stopAllVoiceNow();
       if (session?.token) callRpc('rpc_logout', { p_token: session.token }).catch(() => {});
@@ -5805,6 +5870,123 @@
     // ==================== ገጽ 2: ዘመናዊ ቆጠራ ሞተር ====================
     function getTallyStorageKey() { return TALLY_STATE_PREFIX + (session?.user?.id || 'anon') + '_' + (currentWhId || 'default'); }
 
+
+    // Keep a read-only record of the actual taps, not the current multiplier.
+    // Adjacent equal loads share one run. A history entry never re-posts a movement.
+    function tallyJournalKey() {
+      return session?.user?.id && currentWhId ? getTallyStorageKey() + '_journal1' : '';
+    }
+    function tallySnapshot(mode, item, docNo='', label='') {
+      const strokes = item?.strokes || [], runs = [];
+      if (!strokes.length) return null;
+      for (const st of strokes) {
+        const q = Number(st.qty), w = Number.isInteger(st.worker) ? st.worker : -1;
+        const last = runs[runs.length-1];
+        if (last && last[0]===q && last[2]===w) last[1]++;
+        else runs.push([q,1,w]);
+      }
+      const at = Number(strokes[strokes.length-1].ts) || Date.now();
+      const id = [mode,item.item_id||item.id||'',strokes[0].ts||at,at,strokes.length].join('|');
+      return {id,at,mode,name:String(label||item.name||item.label||'').trim(),
+        doc:String(docNo||''),target:Number(item.target)||0,runs};
+    }
+    function activeTallySnapshot(label='') {
+      const c = getActiveStrokeContext();
+      if (!c.enabled) return null;
+      if (tallyTab==='FREE') return tallySnapshot('FREE',freeTally,'',label);
+      if (c.isAudit) return tallySnapshot('AUDIT',{...c,item_id:auditTally.itemId,name:c.itemName});
+      return tallySnapshot(c.dir,getActiveTicketItem(),getActiveTicket()?.docNo);
+    }
+    function rememberTallies(entries,reason,key=tallyJournalKey()) {
+      const next=entries.filter(Boolean);
+      if (!next.length) return true;
+      try {
+        if(!key) throw Error('scope');
+        const old=JSON.parse(localStorage.getItem(key)||'[]');
+        if(!Array.isArray(old))throw Error('journal');
+        const ids=new Set(next.map(x=>x.id));
+        const newer=next.map(x=>{
+          const prior=old.find(y=>y.id===x.id);
+          return {...x,name:x.name||prior?.name||'',reason:prior?.reason==='saved'&&reason==='cleared'?'saved':reason};
+        });
+        const all=newer.concat(old.filter(x=>!ids.has(x.id))).slice(0,Math.max(300,newer.length));
+        localStorage.setItem(key,JSON.stringify(all));
+        return true;
+      } catch {
+        showToast(rc8MoveText('የቆጠራ ታሪኩ አልተቀመጠም። የስልኩን ማከማቻ ያረጋግጡ።','Count history could not be saved. Check device storage.'),'warn');
+        return false;
+      }
+    }
+    function archiveAuditCount() {
+      const it=itemByIdMap.get(auditTally.itemId);
+      return rememberTallies([tallySnapshot('AUDIT',{...auditTally,item_id:auditTally.itemId,name:it?.name,target:it?.stock})],'cleared');
+    }
+    function openCountJournal(saveMode=false) {
+      const key=tallyJournalKey(), L=rc8MoveText;
+      if(!key || rc8WarehouseBlocked() || !hasPerm('can_tally'))return;
+      const current=activeTallySnapshot();
+      if(saveMode && !current){showToast(t('errNeedCount'),'warn');return;}
+      const title=L('የቆጠራ ታሪክ','Count history');
+      const back='<button type="button" class="btn muted" onclick="closeMainModal()">'+esc(t('close'))+'</button>';
+      const fmt=x=>Number(x).toLocaleString('en-US');
+      const kind={IN:L('ገቢ','Receipt'),OUT:L('ወጪ','Issue'),FREE:L('ነፃ ቆጠራ','Free count'),AUDIT:L('የክምችት ቆጠራ','Stock check')};
+      const states={saved:L('የተቀመጠ','Saved'),entry:L('ወደ መመዝገቢያ የተላለፈ','Transferred to entry'),ticket:L('የሰነድ ቆጠራ','Document count'),audit:L('የተቆጠረ','Counted'),cleared:L('ከቆጣሪው የጸዳ','Cleared from counter')};
+      const breakdown=x=>{
+        const groups=new Map(); let total=0,taps=0;
+        for(const [q,n] of x.runs){groups.set(q,(groups.get(q)||0)+n);total+=q*n;taps+=n;}
+        const eq=[...groups].map(([q,n])=>fmt(n)+' × '+fmt(q)+' = '+fmt(n*q)).join('  ·  ');
+        return {total,taps,eq};
+      };
+      if(saveMode){
+        const b=breakdown(current);
+        const field=current.mode==='FREE'?
+          '<input class="inp" id="countName" maxlength="120" placeholder="'+esc(t('freeLabelPh'))+'" value="'+esc(current.name)+'">':
+          '<strong>'+esc(current.name)+'</strong>';
+        openMainModal(L('ቆጠራ አስቀምጥ','Save count'),'<div class="count-review">'+field+
+          '<b>'+fmt(b.total)+' '+L('ፍሬ','pcs')+'</b><div>'+esc(b.eq)+'</div><small>'+
+          L('ይህ ቆጠራ በታሪክ ውስጥ ይቀመጣል። የመጋዘኑ ቀሪ አይቀየርም።','Saves a copy to history without changing stock.')+'</small></div>',
+          back+'<button type="button" id="saveCountNow" class="btn teal">'+esc(t('save'))+'</button>');
+        document.getElementById('saveCountNow').onclick=()=>{
+          if(key!==tallyJournalKey() || rc8WarehouseBlocked() || !hasPerm('can_tally') || activeTallySnapshot()?.id!==current.id)return;
+          const name=document.getElementById('countName')?.value.trim();
+          if(name)current.name=name;
+          if(!rememberTallies([current],'saved',key))return;
+          if(name){freeTally.label=name;saveTallyState(true);renderTallyCapsule();}
+          closeMainModal();showToast(t('savedOk'),'ok');
+        };
+        return;
+      }
+      const hint=L('በዚህ መሣሪያ ላይ ለዚህ መጋዘን የተቀመጡ የቅርብ 300 ቆጠራዎች','Latest 300 counts for this warehouse on this device');
+      const search=L('የዕቃ ስም፣ ቀን፣ ብዛት ወይም ሰነድ ቁጥር','Item, date, quantity or document no.');
+      openMainModal(title,'<div class="count-review"><small>'+hint+'</small><input type="search" class="inp" id="countFind" aria-label="'+search+'" placeholder="'+search+'"><div id="countList"></div></div>',back);
+      const field=document.getElementById('countFind'),list=document.getElementById('countList');
+      const data=loadJson(key,[]);
+      const cards=(Array.isArray(data)?data:[]).filter(x=>x&&Array.isArray(x.runs)&&x.runs.every(Array.isArray)).map(x=>{
+        const stamp=new Date(x.at), d=getAddisDateStr(stamp)+' · '+stamp.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Africa/Addis_Ababa'});
+        const {total,taps,eq}=breakdown(x);
+        const name=x.name||kind[x.mode], sub=[kind[x.mode]!==name?kind[x.mode]:'',x.doc,states[x.reason]].filter(Boolean).join(' · ');
+        const info=fmt(taps)+' '+L('ጊዜ','taps')+(x.target>0?' · '+(x.mode==='AUDIT'?L('የመዝገብ ቀሪ','Book balance'):L('ዕላማ','Target'))+' '+fmt(x.target):'');
+        const html='<details><summary><small>'+esc(d)+'</small><div class="count-line"><b>'+esc(name)+'</b><strong>'+fmt(total)+' '+L('ፍሬ','pcs')+'</strong></div><div>'+esc(eq)+'</div><small>'+esc(sub)+'</small></summary><b>'+info+'</b><div class="count-runs"></div></details>';
+        return {x,html,query:[d,name,sub,eq,total].join(' ').toLowerCase()};
+      });
+      field.oninput=()=>{
+        if(key!==tallyJournalKey()){list.textContent='';return;}
+        const q=field.value.trim().toLowerCase();
+        const matched=cards.filter(c=>c.query.includes(q));
+        list.innerHTML=matched.map(c=>c.html).join('')||'<small>'+L('ቆጠራ አልተገኘም።','No counts found.')+'</small>';
+        list.querySelectorAll('details').forEach((el,i)=>{
+          el.ontoggle=()=>{
+            if(!el.open||key!==tallyJournalKey())return;
+            let at=0;
+            el.querySelector('.count-runs').textContent=matched[i].x.runs.map(([qty,n,w])=>{
+              const from=at+1; at+=n;
+              return '#'+from+(n>1?'–'+at:'')+'   ·   '+fmt(n)+' × '+fmt(qty)+' = '+fmt(n*qty)+(w>=0?'   ·   '+t('workerLbl')(Number(w)+1):'');
+            }).join('\n');
+          };
+        });
+      };
+      field.oninput();
+    }
     function normalizeTicket(tk) {
       return {
         id: tk.id || ('tk_' + Date.now()), dir: tk.dir === 'IN' ? 'IN' : 'OUT',
@@ -5868,7 +6050,7 @@
       if (_tallySaveTimer) { clearTimeout(_tallySaveTimer); _tallySaveTimer = null; }
       if (!session?.user?.id || !currentWhId) return;
       syncActiveFreeRef();
-      saveJson(getTallyStorageKey(), { tallyTab, carryMult, tickets, activeTicketId, freeCounts, activeFreeId, freeTally, auditTally });
+      if(!saveJson(getTallyStorageKey(), { tallyTab, carryMult, tickets, activeTicketId, freeCounts, activeFreeId, freeTally, auditTally })) showToast(t('errStorageFull'),'warn');
     }
     function saveTallyState(immediate = false) {
       syncActiveFreeRef();
@@ -5950,6 +6132,7 @@
     }
 
     function removeFreeCountNow(id) {
+      if(!rememberTallies([tallySnapshot('FREE',freeCounts.find(x=>x.id===id))],'cleared'))return;
       vib(20);
       undoTallyBuf = null;
       const hadSingle = freeCounts.length <= 1;
@@ -5989,6 +6172,8 @@
     }
 
     function deleteTicketByIdNow(tkId) {
+      const closing=tickets.find(x=>x.id===tkId);
+      if(closing&&!rememberTallies(closing.items.map(x=>tallySnapshot(closing.dir,x,closing.docNo)),'cleared'))return;
       vib(22); undoTallyBuf = null;
       tickets = tickets.filter((x) => x.id !== tkId);
       sanitizeTicketsState();
@@ -6291,6 +6476,8 @@
     }
 
     function deleteActiveTicketNow() {
+      const closing=tickets.find(x=>x.id===activeTicketId);
+      if(closing&&!rememberTallies(closing.items.map(x=>tallySnapshot(closing.dir,x,closing.docNo)),'cleared'))return;
       vib(22); undoTallyBuf = null;
       tickets = tickets.filter((x) => x.id !== activeTicketId);
       sanitizeTicketsState();
@@ -6545,7 +6732,7 @@
 
     function applyAuditItemPick() {
       const id = document.getElementById('audModSel')?.value;
-      if (id && id !== auditTally.itemId) { auditTally.itemId = id; auditTally.strokes = []; saveTallyState(); }
+      if (id && id !== auditTally.itemId) { if(!archiveAuditCount())return; auditTally.itemId = id; auditTally.strokes = []; saveTallyState(); }
       vib(18); closeMainModal(); renderTally(true);
     }
 
@@ -6572,7 +6759,7 @@
           saveCurrentSessionMult();
           if (tallyPaused) setTallyPausedState(false);
           tallyTab = 'AUDIT';
-          if (auditTally.itemId !== itemId) { auditTally.itemId = itemId; auditTally.strokes = []; }
+          if (auditTally.itemId !== itemId) { if(!archiveAuditCount())return; auditTally.itemId = itemId; auditTally.strokes = []; }
           applyBundleMultForItem(itemId);
           saveTallyState(); switchView('tally');
         } else {
@@ -6663,6 +6850,7 @@
     function removeTicketItem(itemId) {
       vib(16); undoTallyBuf = null;
       const tk = getActiveTicket(); if (!tk) return;
+      if(!rememberTallies([tallySnapshot(tk.dir,tk.items.find(x=>x.item_id===itemId),tk.docNo)],'cleared'))return;
       tk.items = tk.items.filter((x) => x.item_id !== itemId);
       if (tk.activeItemId === itemId) tk.activeItemId = tk.items[0]?.item_id || '';
       if (!tk.items.length) {
@@ -6759,18 +6947,18 @@
       }
 
       let add;
-      if (customQty !== null) add = Math.floor(Number(customQty));
+      if (customQty !== null) add = Number(customQty);
       else if (!ctx.isAudit && ctx.target > 0 && (ctx.target - counted) > 0 && (ctx.target - counted) < carryMult) add = ctx.target - counted;
       else add = Number(carryMult);
 
-      if (!add || add <= 0) return false;
+      if (!Number.isSafeInteger(add) || add <= 0) return false;
       let isOdd = add !== carryMult;
       if (ctx.hardStop && ctx.target > 0 && counted + add > ctx.target) { add = ctx.target - counted; isOdd = add !== carryMult; }
       if (ctx.stockCap !== null && counted + add > ctx.stockCap) {
         add = ctx.stockCap - counted; isOdd = add !== carryMult;
         showToast(t('errStockExceed')(ctx.itemName, ctx.stockCap.toLocaleString()), 'warn');
       }
-      if (add <= 0) return false;
+      if (add <= 0 || !Number.isSafeInteger(counted+add)) return false;
 
       lastTapMs = monoNow;
       if (customQty === null && workerIdx !== null && workerIdx >= 0) workerLastTap[workerIdx] = monoNow;
@@ -6829,6 +7017,7 @@
       if (!hasTallyClearableData()) return;
       stopAllVoiceNow();
       const ctx = getActiveStrokeContext();
+      if(!rememberTallies([activeTallySnapshot()],'cleared'))return;
       if (tallyTab === 'FREE') {
         undoTallyBuf = { mode: 'FREE', freeId: activeFreeId, strokes: freeTally.strokes.slice(), label: freeTally.label || '', target: Number(freeTally.target || 0) };
         freeTally.strokes.length = 0;
@@ -6891,6 +7080,7 @@
         vib(20);
         syncActiveFreeRef();
         const tot = sumStrokes(freeTally.strokes); if (tot <= 0) return;
+        if(!rememberTallies([activeTallySnapshot()],'entry'))return;
         document.getElementById('inpQuickQty').value = String(tot);
         if (freeCounts.length > 1) {
           freeCounts = freeCounts.filter((x) => x.id !== activeFreeId);
@@ -6902,7 +7092,7 @@
           freeTally.label = '';
           freeTally.target = 0;
         }
-        saveTallyState();
+        saveTallyState(true);
         exitFocusToEntry(); showToast(`${t('counted')}: ${tot}`, 'ok'); return;
       }
 
@@ -6910,7 +7100,7 @@
         if (!canUseStockAdjustNow()) { showToast(t('errAdjDisabled'), 'warn'); setTallyTab('FREE'); return; }
         const it = (itemByIdMap.get(auditTally.itemId) || (whData.items || []).find((x) => x.id === auditTally.itemId)); if (!it) return;
         const total = sumStrokes(auditTally.strokes), diff = total - Number(it.stock || 0);
-        if (diff === 0) { vib(18); showToast(t('exactMatch'), 'ok'); return; }
+        if (diff === 0) { if(rememberTallies([activeTallySnapshot()],'audit')){vib(18); showToast(t('exactMatch'), 'ok');} return; }
         const isZeroEmpty = auditTally.strokes.length === 0;
         const defReason = total > Number(it.stock || 0) ? t('adjPlusReason') : t('adjMinusReason');
         const msg = isZeroEmpty
@@ -6945,11 +7135,12 @@
 
       const tk = getActiveTicket();
       if (!tk) return;
+      const journalKey=tallyJournalKey();
       const countedItems = tk.items
         .map((x) => {
           const q = sumStrokes(x.strokes);
           const sp = Array.isArray(x.slot_picks) && x.slot_picks.length && q > 0 ? rescaleLocalSlotPicks(x.slot_picks, q) : null;
-          return { item_id: x.item_id, name: x.name, qty: q, slot_code: x.slot_code || null, slot_picks: sp && sp.length ? sp : null, tally_proof: { mode: tk.dir, strokes: x.strokes } };
+          return { item_id: x.item_id, name: x.name, qty: q, slot_code: x.slot_code || null, slot_picks: sp && sp.length ? sp : null, tally_proof: { mode: tk.dir, strokes: x.strokes.slice() } };
         })
         .filter((x) => x.qty > 0);
       if (!countedItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
@@ -6963,12 +7154,16 @@
         return;
       }
 
+      const journalItems=tk.items.map(x=>tallySnapshot(tk.dir,x,hdr.docNo));
       const postNow = (keepUncounted) => {
         ensureSlotsBeforePost(tk.dir, countedItems, (finalItems) => {
+          if(!journalKey || journalKey!==tallyJournalKey())return;
           submitGenericDocument(
             tk.dir, hdr.docNo, hdr.party, hdr.ref,
             finalItems.map(({ item_id, qty, slot_code, slot_picks, tally_proof }) => ({ item_id, qty, slot_code: slot_code || null, slot_picks: slot_picks || null, tally_proof: tally_proof || null })),
             () => {
+              if (journalKey!==tallyJournalKey())return;
+              rememberTallies(journalItems,'ticket',journalKey);
               if (keepUncounted && uncounted.length) {
                 tk.items = uncounted;
                 tk.activeItemId = uncounted[0].item_id;
@@ -6978,7 +7173,7 @@
                 tickets = tickets.filter((x) => x.id !== tk.id);
                 sanitizeTicketsState();
               }
-              saveTallyState(); renderTally(true);
+              saveTallyState(true); renderTally(true);
             }, btnEl
           );
         });
@@ -6999,18 +7194,23 @@
       const execAdj = async () => {
         try {
           const finalReason = reasonText || (total > it.stock ? t('adjPlusReason') : t('adjMinusReason'));
+          const journalKey=tallyJournalKey(), frozen=auditTally.strokes.slice();
+          const snapshot=tallySnapshot('AUDIT',{item_id:it.id,name:it.name,target:it.stock,strokes:frozen});
           const res = await callRpc('rpc_submit_adjustment', {
             p_token: session.token, p_warehouse_id: currentWhId, p_item_id: it.id, p_counted_qty: total,
             p_reason: finalReason,
-            p_tally_proof: { mode: 'AUDIT', strokes: auditTally.strokes },
+            p_tally_proof: { mode: 'AUDIT', strokes: frozen },
             p_admin_override_secret: adminSecret || null,
           });
+          if(journalKey!==tallyJournalKey())return;
           if (!res.success) { showToast(mapRpcError(res.error), 'err'); return; }
           callBot({ action: 'notify_adjustment', warehouse_id: currentWhId, adjustment_id: res.adjustment_id }).catch(() => {});
           if (res.status === 'APPROVED') {
             sendAuditLog(t('auditAdjDirectTitle'), it.name, `${Number(it.stock || 0).toLocaleString()} ➔ ${total.toLocaleString()} (${res.diff > 0 ? '+' : ''}${res.diff})\n📝 ${finalReason}`, actorName || session?.user?.full_name || '');
           }
-          auditTally.strokes = []; saveTallyState(); renderTally(false);
+          rememberTallies([snapshot],'audit',journalKey);
+          if(auditTally.itemId===it.id && auditTally.strokes.length===frozen.length && frozen.every((s,i)=>s===auditTally.strokes[i]))auditTally.strokes=[];
+          saveTallyState(true); renderTally(false);
           showToast(res.status === 'APPROVED' ? t('adjApproved') : t('adjPending'), 'ok');
           loadWarehouseData(currentWhId);
         } catch (e) { showToast(isNetworkError(e) ? t('errOfflineOnly') : mapRpcError(e?.message), 'err'); }
@@ -7022,6 +7222,9 @@
     function renderTally(forceTrigger = false) {
       sanitizeTicketsState();
       updateQuickVoiceBtn();
+      document.getElementById('tHistory').innerHTML=ico('clock','ic-sm')+rc8MoveText('የቆጠራ ታሪክ','Count history');
+      document.getElementById('tKeep').innerHTML=ico('check','ic-sm')+rc8MoveText('ቆጠራ አስቀምጥ','Save count');
+      document.getElementById('tallyStage').classList.toggle('timer-off', !tallyCfg.showTimer);
 
       document.getElementById('btnTCommit').innerHTML = tallyTab === 'TICKET'
         ? `${ico('check', 'ic-xs')}<span>${esc(t('postDirect'))}</span>`
@@ -7050,11 +7253,11 @@
         if (st.isOdd) rec.hasOdd = true;
       });
       if (!order.length) return '';
-      const unit = t('loadUnitShort');
+
       const chips = order.map((g) => {
         const isCur = g.qty === Number(carryMult);
         const cls = isCur ? 'cur' : (g.hasOdd ? 'odd' : '');
-        return `<span class="tb-chip ${cls}">×${g.qty}: ${g.count.toLocaleString()}${esc(unit)} (${g.total.toLocaleString()})</span>`;
+        return `<span class="tb-chip ${cls}">${g.count.toLocaleString()} × ${g.qty.toLocaleString()} = ${g.total.toLocaleString()}</span>`;
       }).join('');
       return `<div class="tally-breakdown">${chips}</div>`;
     }
@@ -7075,7 +7278,7 @@
       const breakdownHtml = buildTallyBreakdownHtml(s);
       if (tallyCfg.visualMode !== 'TALLY5') {
         box.className = 't-visual';
-        const compBatches = n === 0 ? 0 : Math.floor((n - 1) / 10);
+        const compBatches = Math.floor(n / 10);
         const compSum = sumStrokes(s.slice(0, compBatches * 10));
         const curSlice = s.slice(compBatches * 10), curSum = sumStrokes(curSlice);
 
@@ -7156,16 +7359,15 @@
       } else {
         rQtyLbl.textContent = t('tRemQty'); rLdLbl.textContent = t('tRemLoads');
         if (trg <= 0) {
-          rQtyVal.textContent = ctx.stockCap !== null ? Math.max(0, ctx.stockCap - cnt).toLocaleString() : '∞';
-          rLdVal.textContent = '∞';
+          const left = ctx.stockCap === null ? null : Math.max(0,ctx.stockCap-cnt);
+          if (left !== null) rQtyLbl.textContent = rc8MoveText('ያለ ክምችት','Available');
+          rQtyVal.textContent = left === null ? '—' : left.toLocaleString();
+          rLdVal.textContent = left === null ? '—' : Math.ceil(left/mult).toLocaleString();
           if (cnt > 0) commitBtn.classList.add('ready-done');
         } else {
           const rem = Math.max(0, trg - cnt);
-          const fullL = Math.floor(rem / mult), oddR = rem % mult, remLoadsCeil = Math.ceil(rem / mult);
-          if (rem === 0) rLdVal.textContent = '0';
-          else if (oddR === 0) rLdVal.textContent = fullL.toLocaleString();
-          else if (fullL === 0) rLdVal.textContent = `+${oddR}`;
-          else { rLdVal.classList.add('sm'); rLdVal.textContent = t('remLoadMix')(fullL, oddR); }
+          const remLoadsCeil = Math.ceil(rem / mult);
+          rLdVal.textContent = remLoadsCeil.toLocaleString();
 
           if (rem > 0 && rem < mult) pendingOddFinishQty = rem;
 
@@ -7183,6 +7385,10 @@
             else if (remLoadsCeil <= 3) { box.className = 'alert-box warn'; box.textContent = t('nearAlert')(remLoadsCeil, rem); stage.classList.add('near'); }
           }
         }
+      }
+      for (const id of ['valTCounted','valTStrokes','valTRemQty','valTRemLoads']) {
+        const el=document.getElementById(id);
+        el.classList.toggle('t-wide',el.textContent.length>6);
       }
     }
 
@@ -7212,16 +7418,18 @@
     function renderTallyTrigger(force = false) {
       const area = document.getElementById('tallyTriggerArea'); if (!area) return;
       const ctx = getActiveStrokeContext();
-      const isTargetDoneLock = Boolean(ctx.enabled && ctx.hardStop && ctx.target > 0 && sumStrokes(ctx.strokes) >= ctx.target);
-      const effMult = pendingOddFinishQty > 0 ? pendingOddFinishQty : carryMult;
-      const isOddFin = pendingOddFinishQty > 0;
-      const isDisabled = !ctx.enabled;
-      const sig = `${tallyCfg.carriers}|${tallyCfg.triggerMode}|${effMult}|${isOddFin}|${isTargetDoneLock}|${isDisabled}|${lang}`;
+      const counted=sumStrokes(ctx.strokes);
+      const stockLeft=ctx.stockCap===null?Infinity:Math.max(0,ctx.stockCap-counted);
+      const isTargetDoneLock = Boolean(ctx.enabled && ctx.hardStop && ctx.target > 0 && counted >= ctx.target);
+      const effMult = Math.min(stockLeft, pendingOddFinishQty || carryMult);
+      const isOddFin = effMult < carryMult;
+      const isDisabled = !ctx.enabled || (stockLeft===0 && !isTargetDoneLock);
+      const sig = `${stockLeft===0}|${tallyCfg.carriers}|${tallyCfg.triggerMode}|${effMult}|${isOddFin}|${isTargetDoneLock}|${isDisabled}|${lang}`;
       if (!force && sig === lastTriggerSig) { if (tallyCfg.carriers >= 2 && !isTargetDoneLock && !isDisabled) updateMultiCarrierCounts(); return; }
       lastTriggerSig = sig;
 
       if (isDisabled) {
-        area.innerHTML = `<button type="button" class="tap-btn" disabled>${ico('search', 'ic-sm')}<span>${esc(t('noItems'))}</span></button>`;
+        area.innerHTML = `<button type="button" class="tap-btn" disabled>${ico('search', 'ic-sm')}<span>${esc(ctx.enabled?rc8MoveText('ክምችት አልቀረም','No stock left'):t('noItems'))}</span></button>`;
         return;
       }
 
@@ -7336,7 +7544,8 @@
          <button type="button" class="btn teal" id="btnNumGo">${esc(t('ok'))}</button>`);
       const inp = document.getElementById('inpNumMod'); setTimeout(() => { inp?.focus(); inp?.select(); }, 40);
       document.getElementById('btnNumGo').onclick = () => {
-        const v = Math.floor(Number(inp.value || 0)); if (v <= 0) return;
+        const v = Number(inp.value);
+        if (!Number.isSafeInteger(v) || v <= 0) { showToast(t('errInvalidInput'),'warn');return; }
         closeMainModal();
         if (mode === 'custom') { carryMult = v; saveCurrentSessionMult(); saveTallyState(); renderTally(true); } else addTallyStroke(v, null);
       };
@@ -8026,7 +8235,7 @@
     }
 
     function getColPxVal(cfg, k, fallbackMap) {
-      if (k === 'act') return sheetTab==='DAILY'?108:58;
+      if (k === 'act') return sheetTab==='DAILY'?76:64;
       return Math.max(36, Math.min(340, Number(cfg.colPx?.[k] || fallbackMap[k] || 70)));
     }
 
@@ -8073,7 +8282,7 @@
       });
       if (rawSum <= 40) return 0.5;
       const availW = Math.max(260, (wrap && wrap.clientWidth > 60 ? wrap.clientWidth : window.innerWidth) - 2);
-      return Math.max(0.38, Math.min(1.0, availW / rawSum));
+      return Math.max(0.25, Math.min(1.0, availW / rawSum));
     }
 
     function getActiveSheetZoom() {
@@ -8095,92 +8304,103 @@
       const cfg = getActiveSheetCfg();
       const st = getPdfStyleTokens(cfg);
       if (wrap) {
-        const rnW = Math.max(16, Math.round(32 * z));
-        const letH = Math.max(14, Math.round(24 * z));
-        const rowH = Math.max(16, Math.round(st.rowH * z));
+        const rnW = 32 * z;
+        const letH = Math.max(9,24*z);
+        const rowH = Math.max(10,Math.max(st.rowH,st.fPx*1.35+2)*z);
         const padY = Math.max(1, Math.round(st.padY * z));
-        const padX = Math.max(1, Math.round((parseFloat(st.txtPadX) || 6) * z));
-        const spH = Math.max(5, Math.round(12 * z));
+        const padX = Math.max(1, Math.round((parseFloat(st.txtPadX) || 0) * z));
+        const spH = Math.max(5,12*z);
         wrap.style.setProperty('--sg-z', z.toFixed(3));
-        wrap.style.setProperty('--sg-font', `${Math.max(6, st.fPx * z).toFixed(1)}px`);
+        wrap.style.setProperty('--sg-font', `${(st.fPx * z).toFixed(2)}px`);
         wrap.style.setProperty('--sg-row-h', `${rowH}px`);
         wrap.style.setProperty('--sg-pad-y', `${padY}px`);
         wrap.style.setProperty('--sg-pad-x', `${padX}px`);
         wrap.style.setProperty('--sg-rn-w', `${rnW}px`);
-        wrap.style.setProperty('--sg-rn-f', `${Math.max(6, 10 * z).toFixed(1)}px`);
+        wrap.style.setProperty('--sg-rn-f', `${(10 * z).toFixed(2)}px`);
         wrap.style.setProperty('--sg-let-h', `${letH}px`);
-        wrap.style.setProperty('--sg-let-f', `${Math.max(6.5, 10.5 * z).toFixed(1)}px`);
+        wrap.style.setProperty('--sg-let-f', `${(10.5 * z).toFixed(2)}px`);
         wrap.style.setProperty('--sg-sp-h', `${spH}px`);
       }
 
-      let scaledSum = Math.max(16, Math.round(32 * z));
+      let scaledSum = 32 * z;
       const rnCol = document.querySelector('#shColgroup col[data-rn-col="1"]');
       if (rnCol) rnCol.style.width = `${scaledSum}px`;
       document.querySelectorAll('#shColgroup col[data-base-px]').forEach((colEl) => {
         const basePx = Number(colEl.dataset.basePx || 70);
-        const sw = Math.max(16, Math.round(basePx * z));
+        const sw = basePx * z;
         colEl.style.width = `${sw}px`;
         scaledSum += sw;
       });
       if (tbl && scaledSum > 30) tbl.style.width = `${scaledSum}px`;
     }
 
+
+    // Store the actual row under the fingers. Different row heights, rounded borders
+    // and spacer rows accumulate too much error for scrollTop * scale on long ledgers.
+    function sheetAnchor(wrap,x,y,z){
+      const b=wrap.getBoundingClientRect();
+      const row=document.elementFromPoint(b.left+x,b.top+y)?.closest('#shBody tr');
+      const r=row?.getBoundingClientRect();
+      return {row,portion:r?.height?(b.top+y-r.top)/r.height:0,
+        x:(wrap.scrollLeft+x)/z,y:(wrap.scrollTop+y)/z};
+    }
+    function restoreSheetAnchor(wrap,a,x,y,z){
+      wrap.scrollLeft=a.x*z-x;
+      if(a.row?.isConnected){
+        const r=a.row.getBoundingClientRect();
+        wrap.scrollTop+=r.top-wrap.getBoundingClientRect().top+a.portion*r.height-y;
+      }else wrap.scrollTop=a.y*z-y;
+    }
     function toggleFitSheetZoom() {
       vib(16);
-      const wrap = document.getElementById('shGridWrap');
-      const cur = getActiveSheetZoom();
-      const fitZ = getSheetFitZoom();
-      if (cur > fitZ + 0.04 && fitZ < 0.98) {
-        applySheetZoomOnly(fitZ, true);
-        if (wrap) wrap.scrollLeft = 0;
-        showToast(t('shZoomFitToast'));
-      } else {
-        applySheetZoomOnly(1.0, true);
-        showToast(t('shZoomResetToast'));
-      }
+      const wrap=document.getElementById('shGridWrap');
+      if(!wrap)return;
+      const cur=getActiveSheetZoom(), fit=getSheetFitZoom();
+      const fitted=cur>fit+.025 && fit<.99, z=fitted?fit:1;
+      const x=wrap.clientWidth/2,y=wrap.clientHeight/2, anchor=sheetAnchor(wrap,x,y,cur);
+      applySheetZoomOnly(z,true);
+      restoreSheetAnchor(wrap,anchor,x,y,z);
+      if(fitted)wrap.scrollLeft=0;
+      showToast(t(fitted?'shZoomFitToast':'shZoomResetToast'));
     }
 
     function bindSheetPinchZoom() {
-      const wrap = document.getElementById('shGridWrap');
-      if (!wrap || wrap.dataset.pinchBound === '1') return;
-      wrap.dataset.pinchBound = '1';
-      let pinching = false, startDist = 0, startZoom = 1, lastZ = 1, rafId = 0;
-      const getDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-
-      wrap.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 2 && !sheetEditMode) {
-          pinching = true;
-          startDist = Math.max(20, getDist(e.touches[0], e.touches[1]));
-          startZoom = getActiveSheetZoom();
-          lastZ = startZoom;
-        }
-      }, { passive: true });
-
-      wrap.addEventListener('touchmove', (e) => {
-        if (!pinching || e.touches.length !== 2) return;
-        e.preventDefault();
-        const dist = getDist(e.touches[0], e.touches[1]);
-        const minZ = getSheetFitZoom();
-        const nextZ = Math.max(minZ, Math.min(1.5, startZoom * (dist / startDist)));
-        if (Math.abs(nextZ - lastZ) < 0.012) return;
-        lastZ = nextZ;
-        if (!rafId) {
-          rafId = requestAnimationFrame(() => {
-            rafId = 0;
-            applySheetZoomOnly(lastZ, false);
-          });
-        }
-      }, { passive: false });
-
-      const endPinch = (e) => {
-        if (!pinching) return;
-        if (e.touches && e.touches.length >= 2) return;
-        pinching = false;
-        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-        applySheetZoomOnly(lastZ, true);
+      const wrap=document.getElementById('shGridWrap');
+      if(!wrap||wrap.dataset.pinchBound==='1')return;
+      wrap.dataset.pinchBound='1';
+      let anchor=null,startDist,startZoom,lastZ,minimum,x,y,raf=0;
+      const measure=touches=>{
+        const [a,b]=touches,r=wrap.getBoundingClientRect();
+        x=(a.clientX+b.clientX)/2-r.left;
+        y=(a.clientY+b.clientY)/2-r.top;
+        return Math.max(20,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY));
       };
-      wrap.addEventListener('touchend', endPinch, { passive: true });
-      wrap.addEventListener('touchcancel', endPinch, { passive: true });
+      function paint(persist){
+        raf=0;
+        if(!anchor)return;
+        applySheetZoomOnly(lastZ,persist);
+        restoreSheetAnchor(wrap,anchor,x,y,lastZ);
+      }
+      wrap.addEventListener('touchstart',e=>{
+        if(e.touches.length!==2||sheetEditMode)return;
+        startDist=measure(e.touches);
+        minimum=getSheetFitZoom();
+        lastZ=startZoom=getActiveSheetZoom();
+        anchor=sheetAnchor(wrap,x,y,startZoom);
+      },{passive:true});
+      wrap.addEventListener('touchmove',e=>{
+        if(!anchor||e.touches.length!==2)return;
+        if(e.cancelable)e.preventDefault();
+        lastZ=Math.max(minimum,Math.min(1.5,startZoom*measure(e.touches)/startDist));
+        if(!raf)raf=requestAnimationFrame(()=>paint(false));
+      },{passive:false});
+      function finish(e){
+        if(!anchor||(e.type!=='touchcancel'&&e.touches.length>=2))return;
+        if(raf)cancelAnimationFrame(raf);
+        paint(true);anchor=null;
+      }
+      wrap.addEventListener('touchend',finish,{passive:true});
+      wrap.addEventListener('touchcancel',finish,{passive:true});
     }
 
     function buildCellInlineStyle(cfg, colKey, isNumCol, isVoidRow) {
@@ -8333,16 +8553,16 @@
                   : `<button type="button" class="icon-btn" style="width:24px;height:22px;color:var(--teal);border-color:var(--teal);" onclick="event.stopPropagation();promptReviveVoidDoc('${escJs(r.document_id)}','${escJs(r.doc_no)}','${escJs(r.party_name || '')}')">${ico('refresh', 'ic-xs')}</button>`;
                 actionBtns = unv;
               } else if (canEditRow && !isVoid && r.doc_type !== 'ADJ' && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING') {
-                actionBtns = `<button type="button" class="icon-btn" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditDocModal('${escJs(r.document_id)}')">${ico('edit', 'ic-xs')}</button>`;
+                actionBtns = `<button type="button" class="icon-btn" aria-label="${esc(rc8MoveText('ሰነድ አስተካክል','Edit document'))}" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditDocModal('${escJs(r.document_id)}')">${ico('edit', 'ic-xs')}</button>`;
               } else if (isBrAdm && !isVoid && r.doc_type === 'ADJ' && String(r.doc_no || '').trim().toUpperCase() !== 'OPENING') {
-                actionBtns = `<button type="button" class="icon-btn" style="width:24px;height:22px;color:var(--rose);border-color:var(--rose);" onclick="event.stopPropagation();promptAdjDocAction('${escJs(r.document_id)}','${escJs(r.doc_no)}','${escJs(r.item_name)}')">${ico('edit', 'ic-xs')}</button>`;
+                actionBtns = `<button type="button" class="icon-btn" aria-label="${esc(rc8MoveText('ሰነድ አስተካክል','Edit document'))}" style="width:24px;height:22px;color:var(--rose);border-color:var(--rose);" onclick="event.stopPropagation();promptAdjDocAction('${escJs(r.document_id)}','${escJs(r.doc_no)}','${escJs(r.item_name)}')">${ico('edit', 'ic-xs')}</button>`;
               }
-              if(rc8DeletableDocument(r)){
-                actionBtns += rc8DeleteButton(r.document_id,r.doc_no,true);
+              if((!actionBtns || isVoid) && rc8DeletableDocument(r)){
+                actionBtns = `<button type="button" class="icon-btn" aria-label="${esc(rc8MoveText('የሰነድ አማራጮች','Document options'))}" data-doc="${esc(r.document_id)}" onclick="event.stopPropagation();rc8DocumentOptions(this.dataset.doc)">${ico('edit','ic-xs')}</button>` + actionBtns;
               }
             }
             if (!same && !isVoid && r.doc_type==='IN' && r.document_id) actionBtns += `<button type="button" class="icon-btn" style="width:30px;height:24px;" title="GRN" onclick="event.stopPropagation();rc8OpenGrn('${escJs(r.document_id)}')">GRN</button>`;
-            return `<td style="text-align:center;white-space:normal;height:auto;">${actionBtns}</td>`;
+            return `<td class="sg-actions"><div class="act-pair">${actionBtns}</div></td>`;
           }).join('');
 
           bodyRows.push(`<tr class="${cls}" onclick="togglePdfRow('daily','${escJs(selKey)}',this)"><td class="sh-rn">${rn++}</td>${tds}</tr>`);
@@ -8394,7 +8614,7 @@
               if (c.k === 'bal') return `<td class="c-num${cSel}"${stAttr}>${Number(r.closing_qty || 0).toLocaleString()}</td>`;
               const histBtn = `<button type="button" class="icon-btn accent" style="width:24px;height:22px;" onclick="event.stopPropagation();openItemBinCardModal('${escJs(r.item_id)}')">${ico('clock', 'ic-xs')}</button>`;
               const editBtn = isBrAdm ? `<button type="button" class="icon-btn" style="width:24px;height:22px;" onclick="event.stopPropagation();openEditStockItemModal('${escJs(r.item_id)}')">${ico('edit', 'ic-xs')}</button>` : '';
-              return `<td style="text-align:center;"><div class="act-pair">${histBtn}${editBtn}</div></td>`;
+              return `<td class="sg-actions"><div class="act-pair">${histBtn}${editBtn}</div></td>`;
             }).join('');
 
             bodyRows.push(`<tr class="${cls}" onclick="togglePdfRow('stock','${escJs(r.item_id)}',this)"><td class="sh-rn">${rn++}</td>${tds}</tr>`);
@@ -8404,7 +8624,7 @@
         document.getElementById('shMetricsLine').textContent = `${itemCnt} ${lang === 'en' ? 'items' : 'ዓይነት'}  |  ${t('sPdfMap').bal}: ${balTot.toLocaleString()}`;
       }
 
-      const zCur = getActiveSheetZoom();
+      const zCur = Math.max(.25,Math.min(1.5,Number(uiCfg[sheetTab==='DAILY'?'dailyZoom':'stockZoom'])||1));
       const rnScaled = Math.max(16, Math.round(32 * zCur));
       let totalTablePx = rnScaled;
       const colTags = cols.map((c) => {
@@ -8468,7 +8688,7 @@
         if (nextW === curW) return;
         curW = nextW;
         colEl.dataset.basePx = String(curW);
-        colEl.style.width = `${Math.max(14, Math.round(curW * zNow))}px`;
+        colEl.style.width = `${curW * zNow}px`;
         tblEl.style.width = `${Math.max(120, Math.round(startTblW + (curW - startW) * zNow))}px`;
         const sub = document.getElementById('shEditSub'); if (sub) sub.textContent = `↔ ${curW}`;
       });
@@ -8911,20 +9131,56 @@
     function rc8MayHardDelete(docId){
       return rc8DeletableDocument(dailyRows.find(r=>r.document_id===docId));
     }
-    function rc8DeleteButton(id,no,compact=false){
+
+    function rc8DeleteButton(id){
       const label=esc(t('hardDelBtn'));
-      const btn=compact?'class="icon-btn" style="width:30px;height:28px;color:var(--rose);border-color:var(--rose);"':'class="btn danger" style="min-height:42px;"';
-      return '<button type="button" '+btn+' title="'+label+'" aria-label="'+label+'" data-doc="'+esc(id)+'" onclick="event.stopPropagation();promptHardDeleteDoc(this.dataset.doc)">'+ico('trash','ic-xs')+(compact?'':' '+label)+'</button>';
+      return '<button type="button" class="btn doc-danger" data-doc="'+esc(id)+'" onclick="event.stopPropagation();promptHardDeleteDoc(this.dataset.doc)">'+ico('trash','ic-xs')+' '+label+'</button>';
+    }
+    function rc8ReviewMarkup(doc){
+      const L=rc8MoveText, rows=dailyRows.filter(r=>r.document_id===doc.document_id);
+      const type={IN:L('የዕቃ ገቢ','Goods receipt'),OUT:L('የዕቃ ወጪ','Goods issue'),ADJ:L('የክምችት ማስተካከያ','Stock adjustment'),VOID:L('የተሰረዘ ቁጥር','Void number')};
+      const parts=[];
+      const add=(k,v)=>{
+        const val=rc8Field(v);
+        if(val&&!/^[-–—]+$/.test(val))parts.push('<dt>'+esc(k)+'</dt><dd>'+esc(val)+'</dd>');
+      };
+      add(L('የሰነዱ ዓይነት','Document type'),type[doc.doc_type]);
+      add(L('ሰነድ ቁጥር','Document no.'),rc8RealNumber(doc));
+      add(L('መጋዘን','Warehouse'),whData.warehouse?.name);
+      add(L('ቀን','Date'),rc8DocDate(doc.date_str));
+      add(L('ሁኔታ','Status'),doc.status==='VOIDED'||doc.is_voided||doc.doc_type==='VOID'?L('የተሰረዘ','Void'):L('የተመዘገበ','Posted'));
+      if(doc.doc_type==='IN'){
+        const m=rc8ReceiptMetadata(doc);
+        add(L('አቅራቢ','Supplier'),m.supplier);
+        add(L('የሹፌር ስም','Driver'),m.driver);
+        add(L('ታርጋ ቁጥር','Plate no.'),m.plate);
+      } else if(doc.doc_type==='OUT'){
+        add(L('ደንበኛ','Customer'),doc.party_name);
+        add(L('ማጣቀሻ','Reference'),displayRef(doc.ref_no,doc.doc_type));
+      }
+      add(L('መዝጋቢ','Recorded by'),doc.recorder_name);
+      const items=rows.filter(r=>r.item_name&&r.item_name!=='-'&&r.doc_type!=='VOID');
+      const details=items.map(r=>{
+        const q=Number(r.qty_in||0)-Number(r.qty_out||0);
+        return '<tr><td>'+esc(r.item_name)+'</td><td>'+(q>0?'+':'')+esc(rc8Amount(q))+'</td></tr>';
+      }).join('');
+      return '<div class="doc-review"><dl>'+parts.join('')+'</dl>'+(details?
+        '<table><thead><tr><th>'+L('ዕቃ','Item')+'</th><th>'+L('ብዛት','Quantity')+'</th></tr></thead><tbody>'+details+'</tbody></table>':'')+'</div>';
+    }
+    // Admin override remains reachable via the pencil on read-only or void rows.
+    function rc8DocumentOptions(docId){
+      if(!rc8MayHardDelete(docId)||rc8WarehouseBlocked()){showToast(t('errPermDenied'),'warn');return;}
+      const doc=dailyRows.find(r=>r.document_id===docId);
+      openMainModal(rc8MoveText('የሰነድ አማራጮች','Document options'),rc8ReviewMarkup(doc)+rc8DeleteButton(docId),
+        '<button type="button" class="btn muted" onclick="closeMainModal()">'+esc(t('close'))+'</button>');
     }
     function promptHardDeleteDoc(docId) {
       if(!rc8MayHardDelete(docId)||rc8WarehouseBlocked()){showToast(t('errPermDenied'),'warn');return;}
       const doc=dailyRows.find(r=>r.document_id===docId),docNo=doc.doc_no||'—';
-      const summary=[whData.warehouse?.name,doc.date_str,doc.doc_type,doc.party_name].filter(x=>x&&x!=='-').map(esc).join(' · ');
       const ctx=rc8ReceiptContext();
-      const excerpt=dailyRows.filter(r=>r.document_id===docId).slice(0,4).map(r=>esc(r.item_name||'')+' '+esc(r.qty_in||r.qty_out||'')).join(' · ');
       vib(22);
-      openMainModal(t('hardDelBtn'),'<div class="sub-card"><b>'+esc(docNo)+'</b><div>'+summary+'</div><div>'+excerpt+'</div></div><div class="sub-card" style="color:var(--rose-ink);font-weight:800">'+esc(t('hardDelAsk'))+'</div>',
-        '<button type="button" class="btn muted" onclick="closeMainModal()">'+esc(t('cancel'))+'</button><button type="button" class="btn danger" id="rc8DeleteConfirm">'+esc(t('del'))+'</button>');
+      openMainModal(t('hardDelBtn'),rc8ReviewMarkup(doc)+'<div class="doc-review"><p class="doc-warning">'+esc(t('hardDelAsk'))+'</p></div>',
+        '<button type="button" class="btn muted" onclick="closeMainModal()">'+esc(t('cancel'))+'</button><button type="button" class="btn danger" id="rc8DeleteConfirm">'+rc8MoveText('በአስተዳዳሪ ፒን አረጋግጥ','Verify admin PIN')+'</button>');
       document.getElementById('rc8DeleteConfirm').onclick=()=>{
         if(rc8ReceiptCurrent(ctx))verifyAndHardDelete(docId,docNo);
       };
@@ -9140,7 +9396,7 @@
         </div>
         ${(isBrAdm || hasPerm('send_daily_selected', false)) ? `<button type="button" class="btn primary" style="height:36px;" onclick="openDocTextShareModal(['${escJs(docId)}'])">${ico('send', 'ic-sm')}<span>${esc(t('txtShareTitle'))}</span></button>` : ''}
         ${(isBrAdm || hasPerm('can_void')) ? `<button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(head.doc_no)}','${escJs(head.party_name)}','${escJs(head.doc_type)}','${escJs(head.ref_no || '')}')">${esc(t('voidDocBtn'))}</button>` : ''}
-        ${rc8MayHardDelete(docId)?rc8DeleteButton(docId,head.doc_no):""}
+        ${rc8MayHardDelete(docId)?rc8DeleteButton(docId):""}
         `,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" onclick="prepareSaveEditDoc('${escJs(docId)}','${escJs(head.doc_type)}','${escJs(head.doc_no)}')">${esc(t('save'))}</button>`);
@@ -9445,7 +9701,7 @@
           <div>${esc(itemName || docNo)}</div>
         </div>
         <button type="button" class="btn danger" onclick="verifyAndVoidDoc('${escJs(docId)}','${escJs(docNo)}','${escJs(itemName)}','ADJ')">${esc(t('voidDocBtn'))}</button>
-        ${rc8MayHardDelete(docId)?rc8DeleteButton(docId,docNo):""}
+        ${rc8MayHardDelete(docId)?rc8DeleteButton(docId):""}
         `,
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
@@ -9761,7 +10017,7 @@
 
     // One measured layout for GRN photos, PDF pages and individual issue slips.
     function rc8MovementPages(g,print=false,landscape=print){
-      const wide=print&&landscape;
+      const wide=print?landscape:g.lines.length<=3;
       // A4 in either direction, plus a compact layout for standalone phone images.
       const width=wide?990:600, paperH=wide?700:849, left=wide?32:22, right=width-left;
       const inner=right-left, center=width/2, n=g.lines.length;
@@ -9808,8 +10064,8 @@
       const headerGap=compact?8:15;
       const tableY=header+headerGap+(metaTotal?metaTotal+(compact?8:16):0);
       const headH=compact?31:wide?41:46,bodyY=tableY+headH;
-      const minH=compact?(wide?20:24):wide?(n===1?87:n===2?68:n===3?50:n===4?43:n===5?36:30):
-        print?(n===1?92:n===2?70:n===3?55:38):(n===1?104:n===2?77:n===3?58:n<=5?47:42);
+      const minH=compact?(wide?20:24):wide?(n<=3?50:n===4?43:n===5?36:30):
+        print?(n<=3?55:38):(n<=5?47:42);
       const textStep=compact?(wide?16:17):22,slotStep=compact?16:19;
       const rows=g.lines.map((l,i)=>{
         const place=g.options.slot?rc8Field(l.slot_code):'';
@@ -9821,23 +10077,23 @@
         return {l,i,names,slot,textH,h:Math.max(minH,textH+(compact?4:wide?8:14))};
       });
       const note=g.footerNote?wrap(g.footerNote,inner-16,14):[];
-      const gap=compact?12:wide?21:24;
+      const gap=compact?12:wide?(print?21:42):24;
       const barH=compact?55:wide?78:86,confirmH=compact?29:wide?48:56;
       const sign=g.showSign!==false,span=inner*.304;
       const recorder=rc8Field(g.recorder_name)||'—';
       const namesOnLine=v=>v&&v!=='—'?wrap(v,span-6,17):[];
       const signatures=out?[
-        ['ያስረከበው (መጋዘን)',namesOnLine(g.preparedBy)],
+        ['ያስረከበው (መጋዘን)',rc8Field(g.preparedBy)===recorder?[]:namesOnLine(g.preparedBy)],
         ['የተረከበው (ደንበኛ)',[]],
         ['ያረጋገጠው (አስተዳዳሪ)',namesOnLine(g.approvedBy)]
       ]:[
         ['ያስረከበው (ሹፌር/አቅራቢ)',[]],
-        ['የተረከበው (መዝጋቢ)',namesOnLine(recorder)],
+        ['የተረከበው (መጋዘን)',[]],
         ['ያረጋገጠው (አስተዳዳሪ)',namesOnLine(g.approvedBy)]
       ];
-      // Only print the recorder in the status strip when no signature line holds the name.
-      if(sign&&out&&rc8Field(g.preparedBy)===recorder)signatures[0][0]='ያስረከበው (መዝጋቢ)';
-      const foot=!sign||(out&&rc8Field(g.preparedBy)!==recorder)?wrap(recorder,inner*.39,16):[];
+      // The recorder is attribution, not a signature.
+
+      const foot=wrap(recorder,inner*.39,16);
       const sigRows=Math.max(1,...signatures.map(s=>s[1].length));
       const signH=sign?(compact?60:wide?74:82)+(sigRows-1)*21:0;
       const footerH=barH+confirmH+Math.max(0,foot.length-1)*20+signH+note.length*19+(compact?35:44);
@@ -9874,7 +10130,7 @@
       return groups.map((page,p)=>{
         const last=p===groups.length-1;
         const contentH=bodyY+page.reduce((s,row)=>s+row.h,0)+(last?gap+footerH:46);
-        const height=Math.ceil(Math.max(contentH,print?paperH:last?782:0));
+        const height=Math.ceil(Math.max(contentH,print?paperH:0));
         function render(scale=2){
           const c=document.createElement('canvas');
           const z=Math.min(scale,Math.sqrt(4800000/(height*width)),4000/height);
@@ -9966,7 +10222,7 @@
             });
             y+=barH;
             const statusY=y+confirmH/2;
-            const statusText='ዕቃዎቹ በሙሉ '+kind+' ሆነዋል።';
+            const statusText='የዕቃ '+kind+' ተመዝግቧል።';
             measure.font=font(16);
             const cx=foot.length?left+12:center-(Math.min(inner*.42,measure.measureText(statusText).width)+18)/2;
             circle(cx,statusY,8);path([[cx-4,statusY],[cx-1,statusY+3],[cx+5,statusY-3]],accent);
