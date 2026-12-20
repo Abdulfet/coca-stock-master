@@ -1677,7 +1677,6 @@
         pSendStockMonth: 'ወርሃዊ ስቶክ', pSendStockAll: 'አጠቃላይ / የተመረጡ', pSendRisk: 'የስጋት ኦዲት',
         docChkBalOnly: 'ቀሪ ብዛት ብቻ አሳይ (መነሻ/ገቢ/ወጪ ደብቅ)', docBalOnlyLocked: 'የሥራ ድርሻዎ ሳምንታዊ ቀሪ ብቻ እንዲልኩ ይፈቅዳል',
         docNoBotPerm: 'ይህን ሪፖርት በቦት ወደ ጉሩፕ የመላክ ፈቃድ የለዎትም',
-        docPhotoMulti: 'ባለ ገጽ ፎቶዎች', docPhotoSingle: '1 ረጅም ፎቶ (ከመግለጫ ጋር)',
         docReadyTitle: 'ለማጋራት ዝግጁ ነው!', docShareNowBtn: 'አሁን አጋራ (Telegram / WhatsApp)',
         docShareUnsup: 'ይህ ብራውዘር ቀጥታ ፋይል ማጋራትን አይደግፍም — ከታች አውርደው ይላኩ',
         docSendCapTgBtn: 'መግለጫ ወደ ቴሌግራም', docCopiedBtn: '✓ ተገልብጧል', pdfStockBalOnlySub: 'ሳምንታዊ ቀሪ ስቶክ',
@@ -1970,7 +1969,6 @@
         pSendStockMonth: 'Monthly Stock', pSendStockAll: 'All / Selected Stock', pSendRisk: 'Risk Audit',
         docChkBalOnly: 'Balance Only (Hide Open/In/Out)', docBalOnlyLocked: 'Your role allows Weekly Balance Only reports',
         docNoBotPerm: 'You do not have permission to send this report via Bot',
-        docPhotoMulti: 'Multi-Page Photos', docPhotoSingle: '1 Long Photo (+ Caption)',
         docReadyTitle: 'Ready to Share!', docShareNowBtn: 'Share Now (Telegram / WhatsApp)',
         docShareUnsup: 'Direct file share is unsupported in this browser — use Download below',
         docSendCapTgBtn: 'Send Caption to TG', docCopiedBtn: '✓ Copied', pdfStockBalOnlySub: 'Weekly Balance Only',
@@ -10577,7 +10575,7 @@
       }
       return fields;
     }
-    function rc8MovementText(g,rich=false,compact=false){
+    function rc8MovementText(g,rich=false){
       const out=g.doc_type==='OUT',kind=out?'ወጪ':'ገቢ',o=g.options||{};
       const wide='━━━━━━━━━━━━━━━━',thin='────────────';
       const b=s=>rich?'<b>'+esc(s)+'</b>':s;
@@ -10588,7 +10586,6 @@
       for(const f of rc8Fields(g))head.push(f.icon+' '+b(f.label+'፦')+' '+val(f.value));
       const items=g.lines.map((l,i)=>{
         const slot=o.slot&&rc8Field(l.slot_code)?'  📍 '+rc8Field(l.slot_code):'';
-        if(compact)return String(i+1).padStart(2,'0')+'. '+(rc8Field(l.item_name)||'—')+slot+'   '+rc8Amount(l.opening_bal)+(out?' − ':' + ')+rc8Amount(l.qty)+' = '+rc8Amount(l.closing_bal);
         return [b('▫️ '+String(i+1).padStart(2,'0')+'. '+(rc8Field(l.item_name)||'—')+slot),thin,
           b((out?'የወጣ ብዛት፦ [−':'የገባ ብዛት፦ [+')+rc8Amount(l.qty)+']'),
           'የቀድሞ ቀሪ፦ '+rc8Amount(l.opening_bal),'የአሁኑ ቀሪ፦ '+b(rc8Amount(l.closing_bal))].join('\n');
@@ -10598,10 +10595,6 @@
         '▫️ ጠቅላላ '+kind+'፦ '+b(rc8Amount(qty)+' ፍሬ')];
       if(o.weight&&g.weightValue)tail.push('⚖ ጠቅላላ ክብደት፦ '+b(g.weightValue));
       tail.push(wide,'✍ '+b('መዝጋቢ፦')+' '+val(rc8Field(g.recorder_name)||'—'));
-      if(compact){
-        const legend=out?'የቀድሞ ቀሪ − ወጪ = የአሁኑ ቀሪ':'የቀድሞ ቀሪ + ገቢ = የአሁኑ ቀሪ';
-        return [...head,'',legend,...items,'',...tail.filter(line=>line!==thin)].join('\n');
-      }
       return [head.join('\n'),...items,tail.join('\n')].join('\n'+wide+'\n');
     }
     function rc8ReceiptText(g){return rc8MovementText(g);}
@@ -10627,52 +10620,56 @@
         docNo:h.doc_no,partyName:h.party_name,refNo:h.ref_no,recorderName:h.recorder_name,
         lines:rows.map(r=>({...r,qty:Number(h.doc_type==='OUT'?r.qty_out:r.qty_in)}))},h.doc_type==='OUT');
     }
-    // Keep a receipt line with its quantities. For an unusually long field, avoid
-    // splitting an emoji or combining sequence even on older Android WebViews.
+    // Preserve the exact preview. Boundaries stay in the original text. Step
+    // numbers belong to the controls, never to the message sent to a recipient.
     function rc8GrnTextParts(text){
-      const limit=3500, parts=[];
-      const blocks=String(text).split(/\n(?=▫️ \d+\. |▰ )/);
+      const limit=3500,parts=[];
+      if(!text)return [];
+      if(text.length<=limit)return [text];
       let pending='';
-      function pushBlock(block){
-        if(pending&&pending.length+1+block.length>limit){parts.push(pending);pending='';}
-        if(block.length>limit){
-          const lines=block.split('\n');
-          if(lines.length>1){for(const line of lines)pushBlock(line);return;}
+      const flush=()=>{if(pending)parts.push(pending);pending='';};
+      function add(block){
+        if(pending.length+block.length<=limit){pending+=block;return;}
+        flush();
+        if(block.length<=limit){pending=block;return;}
+        // Only exceptionally long fields need finer cuts than item boundaries.
+        const lines=block.match(/[^\n]*\n|[^\n]+$/g)||[];
+        for(const line of lines){
+          if(pending.length+line.length>limit)flush();
+          if(line.length<=limit){pending+=line;continue;}
           const segments=typeof Intl.Segmenter==='function'
-            ? new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(block)
-            : block.match(/\P{M}\p{M}*(?:\u200d.\p{M}*)*|\p{M}+/gu)||[];
-          for(const entry of segments){
-            const cluster=entry.segment??entry;
-            if(pending&&pending.length+cluster.length>limit){parts.push(pending);pending='';}
-            if(cluster.length>limit){
-              for(const ch of cluster){
-                if(pending.length+ch.length>limit){parts.push(pending);pending='';}
-                pending+=ch;
-              }
-            }else pending+=cluster;
+            ? new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(line)
+            : line.match(/(?:\p{Regional_Indicator}{2}|\P{M}|\p{M})[\p{M}\p{Emoji_Modifier}]*(?:\u200d.[\p{M}\p{Emoji_Modifier}]*)*/gsu)||[];
+          for(const part of segments){
+            const cluster=part.segment??part;
+            if(pending.length+cluster.length>limit)flush();
+            if(cluster.length<=limit)pending+=cluster;
+            else for(const ch of cluster){
+              if(pending.length+ch.length>limit)flush();
+              pending+=ch;
+            }
           }
-          return;
         }
-        pending+=(pending?'\n':'')+block;
       }
-      for(const block of blocks)pushBlock(block);
-      if(pending)parts.push(pending);
+      for(const block of text.split(/(?=^(?:▫️ \d+\. |▰ ))/m))add(block);
+      flush();
       return parts;
     }
 
-    // Web Share only acknowledges handoff. Keep a conservative UTF-16 budget
-    // for captions, and require a fresh tap for each part and the final file.
-    function rc8PhoneFlow(text,files=[],compact='',separate=false){
-      const hasFiles=files.length>0;
-      const fit=s=>s&&s.length<=1000;
-      const caption=hasFiles&&!!text&&!separate&&(fit(text)?text:fit(compact)?compact:'');
-      const steps=[];
-      if(text&&!caption){
-        const parts=rc8GrnTextParts(text);
-        parts.forEach((part,i)=>steps.push({text:parts.length===1?part:'['+(i+1)+'/'+parts.length+']\n'+part}));
+    // A native share is a handoff, not a delivery receipt. Keep the full text
+    // outside long captions and wait for a new tap for every subsequent step.
+    function rc8PhoneFlow(text,files=[],separate=false){
+      const steps=[],batches=[];
+      for(let i=0;i<files.length;i+=10){
+        const group=files.slice(i,i+10);
+        if(group.length>1&&!rc8CanShareFiles({files:group})){
+          for(const file of group)batches.push([file]);
+        }else batches.push(group);
       }
-      if(hasFiles)steps.push(caption?{files,text:caption}:{files});
-      return {steps,at:0,compact:!!caption&&caption!==text,busy:false,original:text,files};
+      const caption=!separate&&batches.length===1&&text&&text.length<=1000;
+      if(text&&!caption)for(const part of rc8GrnTextParts(text))steps.push({text:part});
+      for(const batch of batches)steps.push(caption?{files:batch,text}:{files:batch});
+      return {steps,at:0,busy:false,original:text,files};
     }
     function rc8CanShareFiles(payload){
       try{return Boolean(navigator.share&&navigator.canShare?.(payload));}catch{return false;}
@@ -10681,17 +10678,21 @@
       const step=flow.steps[flow.at],L=rc8MoveText;
       if(!step)return L('ለስልኩ ተሰጥቷል','Handed to phone');
       if(flow.busy)return L('በማጋራት ላይ…','Sharing…');
-      const label=step.files?(step.text?L('ፋይልና ጽሑፍ አጋራ','Share file & text'):L('ፋይል አጋራ','Share file')):L('ጽሑፍ አጋራ','Share text');
+      const type=step.files?.[0]?.type||'';
+      const file=type==='application/pdf'?'PDF':type.startsWith('image/')?
+        (step.files.length===1?L('ፎቶ','photo'):step.files.length+' '+L('ፎቶዎች','photos')):L('ፋይል','file');
+      const label=step.files ? (step.text?L(file+' እና ጽሑፍ አጋራ','Share '+file+' and text'):L(file+' አጋራ','Share '+file)):
+        L('ጽሑፍ አጋራ','Share text');
       return label+(flow.steps.length>1?' · '+(flow.at+1)+'/'+flow.steps.length:'');
     }
     function rc8PhoneHint(flow){
       const L=rc8MoveText;
       if(!flow.steps[flow.at])return L('በውይይቱ ውስጥ መድረሱን ያረጋግጡ።','Check delivery in the chat.');
-      if(flow.compact)return L('ሁሉም ዕቃዎችና ቀሪዎች በአጭር አቀማመጥ ከፋይሉ ጋር ይጋራሉ።','The file includes a compact caption with all items and balances.');
       if(flow.steps.length>1){
+        const step=flow.steps[flow.at];
         if(flow.at)return L('ቀዳሚው ክፍል መድረሱን አረጋግጠው በዚያው ውይይት ይቀጥሉ።','Check the previous part, then continue in the same chat.');
-        return flow.files.length?L('መጀመሪያ ጽሑፉን፣ ቀጥሎ ፋይሉን በዚያው ውይይት ያጋሩ።','Share the text first, then the file in the same chat.'):
-          L('እያንዳንዱን ክፍል በቅደም ተከተል በዚያው ውይይት ያጋሩ።','Share each numbered part in order in the same chat.');
+        if(step.text&&flow.files.length)return L('መጀመሪያ ሙሉውን ጽሑፍ ያጋሩ። ከዚያ ወደ KoraStock ተመልሰው ፋይሉን በዚያው ውይይት ያጋሩ።','Share the full text first. Return here to share the attachment in the same chat.');
+        return L('ክፍሎቹን በቅደም ተከተል በዚያው ውይይት ያጋሩ።','Share each part in order in the same chat.');
       }
       return '';
     }
@@ -10699,7 +10700,7 @@
       const step=flow.steps[flow.at];
       if(!step||flow.busy||!current())return false;
       const split=()=>{
-        Object.assign(flow,rc8PhoneFlow(flow.original,flow.files,'',true));
+        Object.assign(flow,rc8PhoneFlow(flow.original,flow.files,true));
         showToast(rc8MoveText('ጽሑፉንና ፋይሉን ለየብቻ ያጋሩ።','Share text and file separately.'),'warn');
         return false;
       };
@@ -10717,6 +10718,11 @@
         if(!current())return false;
         if(e?.name==='AbortError'){flow.cancelled=true;return false;}
         if(step.files&&step.text&&['DataError','TypeError','NotSupportedError'].includes(e?.name))return split();
+        if(step.files?.length>1&&['DataError','TypeError','NotSupportedError'].includes(e?.name)){
+          flow.steps.splice(flow.at,1,...step.files.map(file=>({files:[file]})));
+          showToast(rc8MoveText('ውይይቱን ይፈትሹ። ያልደረሱትን ፎቶዎች በየገጹ ያጋሩ።','Check the chat before sharing photos one page at a time.'),'warn');
+          return false;
+        }
         showToast(rc8MoveText('ማጋራት አልተረጋገጠም። ከመድገምዎ በፊት ውይይቱን ይፈትሹ።','Check the chat before retrying. Handoff unconfirmed.'),'warn');
         return false;
       }finally{flow.busy=false;}
@@ -10724,9 +10730,7 @@
 
 
     // One measured layout for GRN photos, PDF pages and individual issue slips.
-    function rc8MovementPages(g,print=false,landscape=print){
-      const wide=print?landscape:g.lines.length<=3;
-      // A4 in either direction, plus a compact layout for standalone phone images.
+    function rc8MovementPages(g,wide){
       const width=wide?990:600, paperH=wide?700:849, left=wide?32:22, right=width-left;
       const inner=right-left, center=width/2, n=g.lines.length;
       const col=frac=>left+inner*frac;
@@ -10739,8 +10743,8 @@
       const accent=out?'#ad303b':'#006b5a', bright=out?'#ffb5ad':'#88f1d5';
       const light=out?'#ffeded':'#e7f8f0';
       const measure=document.createElement('canvas').getContext('2d');
-      const compact=print&&n>(wide?6:8);
-      const px=size=>print?Math.max(wide?13:12,Math.round(size*(wide ? .87 : .75))):Math.round(size*.94);
+      const compact=n>(wide?6:8);
+      const px=size=>Math.max(wide?13:12,Math.round(size*(wide ? .87 : .75)));
       const font=(size,w=900)=>w+' '+px(size)+'px "Noto Sans Ethiopic", system-ui, sans-serif';
       function wrap(s,max,size){
         measure.font=font(size);const result=[];let row='';
@@ -10773,7 +10777,7 @@
       const tableY=header+headerGap+(metaTotal?metaTotal+(compact?8:16):0);
       const headH=compact?31:wide?41:46,bodyY=tableY+headH;
       const minH=compact?(wide?20:24):wide?(n<=3?50:n===4?43:n===5?36:30):
-        print?(n<=3?55:38):(n<=5?47:42);
+        (n<=3?55:38);
       const textStep=compact?(wide?16:17):22,slotStep=compact?16:19;
       const rows=g.lines.map((l,i)=>{
         const place=g.options.slot?rc8Field(l.slot_code):'';
@@ -10785,7 +10789,7 @@
         return {l,i,names,slot,textH,h:Math.max(minH,textH+(compact?4:wide?8:14))};
       });
       const note=g.footerNote?wrap(g.footerNote,inner-16,14):[];
-      const gap=compact?12:wide?(print?21:42):24;
+      const gap=compact?12:wide?21:24;
       const barH=compact?55:wide?78:86,confirmH=compact?29:wide?48:56;
       const sign=g.showSign!==false,span=inner*.304;
       const recorder=rc8Field(g.recorder_name)||'—';
@@ -10801,9 +10805,7 @@
       const sigRows=Math.max(1,...signatures.map(s=>s[2].length));
       const signH=sign?(compact?51:58)+(sigRows-1)*19:0;
       const footerH=barH+confirmH+Math.max(0,foot.length-1)*20+signH+note.length*19+(compact?35:44);
-      // The phone export is rendered at 2x. Respect both the long edge and pixel count.
-      const sheetLimit=print?paperH:Math.floor(Math.min(4000/2,4800000/(4*width)));
-      const bodyRoom=sheetLimit-bodyY;
+      const bodyRoom=paperH-bodyY;
       // Measure intact items, including wrapped names and locations. Only the last sheet
       // needs totals. Minimise page count before balancing the remaining white space.
       const best=Array(n+1);
@@ -10834,11 +10836,11 @@
       return groups.map((page,p)=>{
         const last=p===groups.length-1;
         const contentH=bodyY+page.reduce((s,row)=>s+row.h,0)+(last?gap+footerH:46);
-        const height=Math.ceil(Math.max(contentH,print?paperH:0));
+        const height=Math.ceil(Math.max(contentH,paperH));
         function render(scale=2){
           const c=document.createElement('canvas');
-          const z=Math.min(scale,Math.sqrt(4800000/(height*width)),4000/height);
-          c.width=Math.ceil(width*z);c.height=Math.ceil(height*z);
+          const z=Math.min(scale,Math.sqrt(4800000/(paperH*width)),4000/paperH);
+          c.width=Math.ceil(width*z);c.height=Math.ceil(paperH*z);
           const ctx=c.getContext('2d');
           if(!ctx)throw Error('Canvas unavailable');
           ctx.scale(z,z);ctx.lineJoin='round';ctx.lineCap='round';
@@ -10857,7 +10859,12 @@
             else{ctx.strokeStyle=k;ctx.lineWidth=1.7;ctx.stroke();}
           }
           function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.strokeStyle=accent;ctx.lineWidth=1.7;ctx.stroke();}
-          rect(0,0,width+1,height+1,white);
+          rect(0,0,width+1,paperH+1,white);
+          // Fit an indivisible over-height row just as the PDF page would.
+          if(height>paperH){
+            const fit=paperH/height;
+            ctx.translate((1-fit)*width/2,0);ctx.scale(fit,fit);
+          }
           const logoScale=compact ? .69 : 1;
           const logo=points=>points.map(([x,y])=>[left+(x-22)*logoScale,(y-21)*logoScale+(compact?15:21)]);
           path(logo([[22,38],[62,21],[81,29],[41,46]]),'#129b84',true);
@@ -10951,14 +10958,14 @@
           rect(left,height-23,inner/2-98,1,line);rect(center+98,height-23,inner/2-98,1,line);
           return c;
         }
-        return {width,height,render};
+        return {width,height:paperH,render};
       });
     }
     function rc8PrintSheets(g,direction='auto'){
-      if(direction==='portrait')return rc8MovementPages(g,true,false);
-      const horizontal=rc8MovementPages(g,true,true);
+      if(direction==='portrait')return rc8MovementPages(g,false);
+      const horizontal=rc8MovementPages(g,true);
       if(horizontal.length===1||direction==='landscape')return horizontal;
-      const vertical=rc8MovementPages(g,true,false);
+      const vertical=rc8MovementPages(g,false);
       return vertical.length<horizontal.length?vertical:horizontal;
     }
     function rc8PlaceA4(pdf,c,wide,i){
@@ -10988,8 +10995,7 @@
           }
         }
         const text = rc8ReceiptText(g);
-        const compact=text.length>1000?rc8MovementText(g,false,true):'';
-        let flow=null,originalLayout=false;
+        let flow=null;
         const fileBase = rc8ReceiptFileBase(g);
         let working=false, preparing=false, mode=['png','pdf','text'].includes(initialMode)?initialMode:'png', files=null, preparedMode='', recoverText=false, renderError='', shareNotice='';
         openMainModal('የዕቃ ገቢ ሰነድ', `<div id="rc8GrnActions" style="display:grid;gap:8px;min-width:0;"><div style="font-size:14px;font-weight:800;color:var(--text);overflow-wrap:anywhere;">${esc(g.wh_name)}</div><div style="font-size:12px;line-height:1.5;color:var(--muted);font-weight:700;">${g.lines.length} ዓይነት (${g.lines.reduce((a,l)=>a+l.qty,0).toLocaleString()} ፍሬ)${g.options.weight?' · '+esc(g.weightLabel):''}</div><div id="rc8GrnPreview" class="txtarea" style="height:clamp(128px,30dvh,280px);resize:none;padding:12px;line-height:1.6;font-size:12px;overflow:auto;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;">${rc8MovementText(g,true)}</div>${g.can_export===true?`<div class="seg" role="group" aria-label="የፋይል ዓይነት" style="margin:0;"><button type="button" class="seg-btn teal" aria-pressed="true" style="height:44px;" data-tab="png">${ico('image','ic-xs')} ፎቶ (PNG)</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="pdf">${ico('form','ic-xs')} PDF</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="text">${ico('send','ic-xs')} ጽሑፍ</button>${g.options.more?`<button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="csv">CSV</button>`:''}</div><select id="rc8GrnPaper" class="inp" aria-label="የወረቀት አቀማመጥ" style="display:none;width:100%;min-height:38px"><option value="auto">A4 · ራስ-ሰር</option><option value="landscape">A4 · አግድም</option><option value="portrait">A4 · ቁመት</option></select><label id="rc8GrnInclude" class="chk-row" style="min-height:36px;"><input type="checkbox" checked> ከፋይሉ ጋር ሙሉ ጽሑፉን አጋራ</label>`:''}<select id="rc8GrnTarget" class="inp" style="width:100%;min-height:40px;display:none" aria-label="መድረሻ"><option value="">በስልክ አጋራ</option></select><div id="rc8GrnHint" role="status" style="font-size:12px;color:var(--muted);line-height:1.5;"></div><details id="rc8GrnDetail" style="font-size:12px;min-width:0;" hidden><summary style="cursor:pointer;color:var(--teal-ink);padding:5px 0;">የሚጋራውን ጽሑፍ ይመልከቱ</summary><div id="rc8GrnPart" class="rc8-share-preview"></div></details><div class="grid-2" style="gap:8px;"><button type="button" class="btn teal" id="rc8GrnShare" style="min-height:44px;">በስልክ አጋራ</button><button type="button" class="btn muted" id="rc8GrnDownload" style="min-height:44px;">አውርድ</button></div><button type="button" id="rc8GrnAction" class="btn muted" style="display:none"></button>${g.can_export===true&&g.options.more?`<div class="grid-2"><button type="button" class="btn muted" data-export="txt">TXT አውርድ</button></div>`:''}</div>`, `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button><button type="button" class="btn teal" id="rc8GrnCopy">${ico('form','ic-sm')} ጽሑፍ ቅዳ</button>`);
@@ -10999,7 +11005,13 @@
         if(g.can_export!==true)mode='text';
         const wantText=()=>!!include?.checked;
         const textPhase=()=>mode==='text'||recoverText;
-        const resetPhone=()=>{flow=null;recoverText=false;shareNotice='';originalLayout=false;};
+        let sharedTextSteps=0;
+        const resetPhone=(keepText=false)=>{
+          // Switching PDF/photo while waiting for a file must not repeat the text.
+          sharedTextSteps=keepText&&flow?.original===text&&flow.at<flow.steps.length
+            ?flow.steps.slice(0,flow.at).filter(s=>s.text&&!s.files).length:0;
+          flow=null;recoverText=false;shareNotice='';
+        };
         const phoneCurrent=()=>current()&&(!flow?.files.length||g.can_export===true);
 
         // A native share target can discard a caption. Offer a separate, explicitly
@@ -11007,9 +11019,9 @@
         const destination=host.querySelector('#rc8GrnTarget');
         const paper=host.querySelector('#rc8GrnPaper');
         if(paper)paper.onchange=()=>{
-          if(!current()||working||preparing||mode!=='pdf')return;
+          if(!current()||working||preparing||!['png','pdf'].includes(mode))return;
           previewSrc='';previewSheets=[];pageIndex=0;previewMode='';files=null;preparedMode='';
-          resetPhone();renderError='';void prepare();
+          resetPhone(true);renderError='';void prepare();
         };
         const grnOpts=rc8GrnBotOptions();
         const tgDelivery=()=>!!destination?.value && (mode==='png'||mode==='pdf') && !textPhase();
@@ -11029,7 +11041,7 @@
         }
         async function sendToTelegram(){
           const key=deliveryKey(),withText=wantText(),target=destination.value;
-          if(!current()||!target||!files?.length||preparedMode!==mode||delivered.has(key)||g.can_export!==true)return;
+          if(!current()||!target||!files?.length||preparedMode!==mode||delivered.has(key)||g.can_export!==true||(mode==='png'&&files.length>25))return;
           const label=destination.selectedOptions[0].textContent;
           if(!confirm(label+'\n'+(withText?'ፋይሉና ሙሉ ጽሑፉ':'ፋይሉ ብቻ')+' ይላክ?')||!current())return;
           const data=new FormData();
@@ -11067,10 +11079,9 @@
         const preview=host.querySelector('#rc8GrnPreview'),detail=host.querySelector('#rc8GrnDetail'),
           partView=host.querySelector('#rc8GrnPart'),action=host.querySelector('#rc8GrnAction');
         action.onclick=()=>{
-          if(!current()||working||preparing||!flow)return;
+          if(!current()||working||preparing||!flow?.at)return;
           if(flow.at&&flow.steps.length>1)flow.at--;
           else if(flow.at&&flow.steps[0]?.files&&flow.steps[0].text){recoverText=true;flow=null;}
-          else if(!flow.at){originalLayout=!originalLayout;flow=null;}
           shareNotice='';sync();
         };
         let previewMode='text', previewSrc='', previewSheets=[], pageIndex=0;
@@ -11108,10 +11119,10 @@
           if(!current())return;
           updatePreview();
           const isText=mode==='text',follow=textPhase(),ready=!!files&&preparedMode===mode;
-          if(include){include.parentElement.style.display=isText?'none':'';include.disabled=working;}
+          if(include){include.parentElement.style.display=follow?'none':'';include.disabled=working||preparing;}
           for(const b of host.querySelectorAll('[data-tab]')){b.disabled=working||preparing;b.classList.toggle('teal',b.dataset.tab===mode);b.setAttribute('aria-pressed',String(b.dataset.tab===mode));}
           if(paper){
-            paper.style.display=mode==='pdf'&&!follow&&g.can_export===true?'block':'none';
+            paper.style.display=['png','pdf'].includes(mode)&&!follow&&g.can_export===true?'block':'none';
             paper.disabled=working||preparing;
           }
           const direct=tgDelivery(),done=direct&&delivered.has(deliveryKey());
@@ -11120,28 +11131,33 @@
             destination.disabled=working||preparing;
           }
           if(!flow&&!direct&&(follow||ready)){
-            flow=rc8PhoneFlow(follow||wantText()?text:'',follow?[]:files,compact,originalLayout);
+            flow=rc8PhoneFlow(follow||wantText()?text:'',follow?[]:files);
+            while(flow.at<sharedTextSteps&&flow.steps[flow.at]?.text&&!flow.steps[flow.at].files)flow.at++;
+            sharedTextSteps=0;
           }
           const phone=direct?null:flow, step=phone?.steps[phone.at];
           const L=rc8MoveText;
           share.textContent=working?'በመላክ ላይ…':preparing?'በማዘጋጀት ላይ…':renderError?'እንደገና አዘጋጅ':
             done?'ተልኳል':direct?'በቴሌግራም ላክ':phone?rc8PhoneLabel(phone):'በስልክ አጋራ';
-          share.disabled=working||preparing||done||(!direct&&!renderError&&(!step||!navigator.share));
-          const showPart=!!step?.text&&(phone.compact||phone.steps.length>1);
+          const unsupported=step?.files&&!rc8CanShareFiles({files:step.files});
+          const tooMany=direct&&mode==='png'&&files?.length>25;
+          share.disabled=working||preparing||done||tooMany||(!direct&&!renderError&&(!step||!navigator.share||unsupported));
+          const showPart=!!step?.text&&(!follow||phone.steps.length>1);
           detail.hidden=!showPart;
           const nextText=showPart?step.text:'';
           if(partView.textContent!==nextText){partView.textContent=nextText;partView.scrollTop=0;detail.open=false;}
           let secondary='';
           if(phone?.at&&phone.steps.length>1)secondary=L('ወደ ቀዳሚው ክፍል ተመለስ','Back one step');
           else if(phone?.at&&phone.steps[0]?.files&&phone.steps[0].text)secondary=L('ጽሑፉ ካልደረሰ ለብቻው አዘጋጅ','Prepare missing text separately');
-          else if(phone?.compact)secondary=L('ዝርዝር ጽሑፍና ፋይል ለየብቻ አጋራ','Use original text, then file');
-          else if(phone&&originalLayout)secondary=L('ወደ አጭር አቀማመጥ ተመለስ','Use compact caption');
           action.textContent=secondary;action.style.display=secondary?'':'none';action.disabled=working||preparing;
           download.style.display=isText?'none':'';
           download.textContent=mode==='pdf'?'PDF አውርድ':mode==='csv'?'CSV አውርድ':'ፎቶ አውርድ';
           download.disabled=working||preparing||!ready;
           copy.disabled=working||preparing;
-          hint.textContent=renderError||shareNotice||(phone&&rc8PhoneHint(phone))||
+          hint.textContent=renderError||shareNotice||
+            (tooMany&&L('ከ25 ገጾች በላይ ነው። ሁሉንም ለመላክ PDF ይምረጡ።','Over 25 pages. Select PDF to send every page.'))||
+            (unsupported&&L('በዚህ አሳሽ ፋይል ማጋራት አይቻልም። ፋይሉን አውርደው ያያይዙ።','Download and attach the file. This browser cannot share it.'))||
+            (phone&&rc8PhoneHint(phone))||
             (g.can_export!==true?'ፋይል ለማውረድ ፈቃድ ያስፈልጋል።':
             direct&&wantText()?'ረጅም ጽሑፍ ከፋይሉ ቀጥሎ ይላካል።':
             !direct&&!isText&&wantText()&&destination?.options?.length>1?'በቀጥታ ለመላክ ከላይ የቴሌግራም መድረሻ ይምረጡ።':'');
@@ -11154,8 +11170,9 @@
               const files=[]; let totalBytes=0;
               try {
                 if (document.fonts?.ready) await document.fonts.ready;
-                if(!previewSheets.length)previewSheets=fmt==='pdf'?rc8PrintSheets(g,paper?.value):rc8MovementPages(g,false);
-                const sheets=previewSheets,pages=sheets.length,wide=fmt==='pdf'&&sheets[0].width===990;
+                if(!current())throw Error('GRN closed or warehouse changed');
+                if(!previewSheets.length)previewSheets=rc8PrintSheets(g,paper?.value);
+                const sheets=previewSheets,pages=sheets.length,wide=sheets[0].width===990;
                 const pdf=fmt==='pdf'?new window.jspdf.jsPDF({orientation:wide?'landscape':'portrait',unit:'mm',format:'a4',compress:true}):null;
                 for(let i=0;i<pages;i++) {
                   if(!current()) throw Error('GRN closed or warehouse changed');
@@ -11171,7 +11188,7 @@
                       updatePreview();
                     }
                     if(pdf){rc8PlaceA4(pdf,c,wide,i);}
-                    else { const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG render failed')),'image/png')); totalBytes+=blob.size;if(totalBytes>20*1024*1024)throw Error('PNG export too large — use PDF or CSV'); files.push(new File([blob],`${fileBase}${pages>1?'_p'+(i+1):''}.png`,{type:'image/png'})); }
+                    else { const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?.size?resolve(b):reject(Error('PNG render failed')),'image/png')); totalBytes+=blob.size;if(totalBytes>20*1024*1024)throw Error('PNG export too large — use PDF or CSV'); files.push(new File([blob],`${fileBase}${pages>1?'_p'+(i+1):''}.png`,{type:'image/png'})); }
                   } finally {c.width=0;c.height=0;}
                 }
                 if(pdf){const blob=pdf.output('blob');if(blob.size>20*1024*1024)throw Error('PDF export too large — use CSV');files.push(new File([blob],`${fileBase}.pdf`,{type:'application/pdf'}));}
@@ -11211,8 +11228,8 @@
         host.addEventListener('click',e=>{
           if(!current()||working||preparing)return;
           const tab=e.target.closest('button[data-tab]');
-          if(tab){const next=tab.dataset.tab;if(next===mode){if(recoverText||(flow&&flow.at===flow.steps.length)){resetPhone();sync();}return;}if(next==='pdf'||next==='png'){previewSrc='';previewSheets=[];pageIndex=0;previewMode='';}
-            mode=next;resetPhone();files=null;preparedMode='';renderError='';sync();if(mode!=='text')void prepare();return;}
+          if(tab){const next=tab.dataset.tab;if(next===mode){if(recoverText||(flow&&flow.at===flow.steps.length)){resetPhone();sync();}return;}if(next==='pdf'||next==='png'){previewMode='';}
+            resetPhone(['pdf','png'].includes(next)&&['pdf','png'].includes(mode));mode=next;files=null;preparedMode='';renderError='';sync();if(mode!=='text')void prepare();return;}
           const b=e.target.closest('button[data-export]');if(b&&g.can_export===true&&g.options.more){const fmt=b.dataset.export;if(!['txt','csv'].includes(fmt))return;downloadBlobLocally(new Blob([fmt==='csv'?rc8ReceiptCsv(g):text],{type:fmt==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}),`${fileBase}.${fmt}`);}
         });
         // Reposition remains in the registered-document editor only. Preserve existing duplicate-review capability.
@@ -12088,7 +12105,6 @@
         dailyRangeStart: getAddisYmd(-7),
         dailyRangeEnd: todayYmd,
         outputFormat: docStudioState.outputFormat || 'PDF',
-        singleImage: Boolean(docStudioState.singleImage),
         balanceOnly: forcedBal,
         template: docStudioState.template || 'SHARP',
         customTitle: (cfg.headerSub || '').trim(),
@@ -12117,7 +12133,8 @@
     function rc8ReadyShareBox(c,labor){
       const files=labor?[c.file]:c.files;
       const flow=c.flow||(c.flow=rc8PhoneFlow(c.caption,files));
-      const hint=rc8PhoneHint(flow),canSend=rc8CanShareFiles({files});
+      const step=flow.steps[flow.at],hint=rc8PhoneHint(flow);
+      const canSend=step?.files?rc8CanShareFiles({files:step.files}):!!navigator.share;
       const send=labor?'triggerLaborReadyShare':'triggerCachedNativeShare';
       const download=labor?'downloadLaborReadyFile':'downloadCachedShareFiles';
       const done=flow.at===flow.steps.length;
@@ -12128,8 +12145,9 @@
           ${hint?'<small role="status">'+esc(hint)+'</small>':''}
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
-          ${canSend&&flow.at?`<button type="button" class="btn muted" onclick="${send}(this,true)">${rc8MoveText('ተመለስ','Back')}</button>`:''}
+          ${flow.at?`<button type="button" class="btn muted" onclick="${send}(this,true)">${rc8MoveText('ተመለስ','Back')}</button>`:''}
           ${canSend&&!done?`<button type="button" class="btn primary" onclick="${send}(this)">${esc(rc8PhoneLabel(flow))}</button>`:''}
+          ${!labor&&c.caption?`<button type="button" class="btn muted" onclick="copyCachedShareCaption(this)">${esc(t('copyTextBtn'))}</button>`:''}
           ${labor||!canSend||flow.steps.length>1?`<button type="button" class="btn teal" onclick="${download}()">${esc(t(labor?'pdfDown':c.isPhoto?'docDownPhoto':'downloadLocal'))}</button>`:''}
         </div>
       </div>`;
@@ -12191,18 +12209,12 @@
              </div>`
           : '');
 
-      const photoModeHtml = isPhoto ? `
-        <div class="seg" style="margin-bottom:0;">
-          <button type="button" class="seg-btn ${!s.singleImage ? 'teal' : ''}" style="height:30px;font-size:10.5px;" onclick="setDocStudioField('singleImage',false)">${esc(t('docPhotoMulti'))}</button>
-          <button type="button" class="seg-btn ${s.singleImage ? 'in' : ''}" style="height:30px;font-size:10.5px;" onclick="setDocStudioField('singleImage',true)">${esc(t('docPhotoSingle'))}</button>
-        </div>` : '';
-
       const bodyHtml = `
         <div class="seg" style="margin-bottom:0;">
           <button type="button" class="seg-btn ${!isPhoto ? 'teal' : ''}" style="height:34px;" onclick="setDocStudioField('outputFormat','PDF')">${ico('form', 'ic-xs')}<span>${esc(t('docFmtPdf'))}</span></button>
           <button type="button" class="seg-btn ${isPhoto ? 'in' : ''}" style="height:34px;" onclick="setDocStudioField('outputFormat','PHOTO')">${ico('image', 'ic-xs')}<span>${esc(t('docFmtPhoto'))}</span></button>
         </div>
-        ${photoModeHtml}
+        ${isPhoto?`<small style="color:var(--muted)">${rc8MoveText('እያንዳንዱ የPDF ገጽ በተለየ ፎቶ ይጋራል።','Each PDF page is shared as a separate photo.')}</small>`:''}
 
         <div class="doc-tpl-grid">
           <button type="button" class="doc-tpl-btn ${s.template === 'SHARP' ? 'on' : ''}" onclick="setDocStudioTemplate('SHARP')">
@@ -12576,7 +12588,6 @@
       const todayOnly = Boolean(dailyRng?.isTodayOnly);
       const outputFormat = opts.outputFormat === 'PHOTO' ? 'PHOTO' : 'PDF';
       const isPhoto = outputFormat === 'PHOTO';
-      const isSingleLongPhoto = Boolean(isPhoto && opts.singleImage);
       const balanceOnly = Boolean(isStock && (opts.balanceOnly || (!onlyIds && sheetTab === 'WEEK' && !hasPerm('can_view_stock_all', false) && !hasPerm('send_stock_week') && hasPerm('send_stock_bal_only', false))));
       const template = opts.template || 'SHARP';
       const isSharp = template === 'SHARP';
@@ -12630,11 +12641,11 @@
           const g=rc8SelectedMovement(sortedDailyList);
           Object.assign(g.options,{weight:includeWeight,party:visible('party'),ref:visible('ref')});
           Object.assign(g,{customTitle,footerNote,preparedBy,approvedBy,showSign});
-          const pages=isPhoto?rc8MovementPages(g,false):rc8PrintSheets(g),wideReceipt=pages[0].width===990,bannerTitle=customTitle||'የዕቃ ወጪ ሰነድ';
+          const pages=rc8PrintSheets(g),wideReceipt=pages[0].width===990,bannerTitle=customTitle||'የዕቃ ወጪ ሰነድ';
           const fileBaseName=rc8ReceiptFileBase(g).replace(/^GRN_/,'OUT_');
           return {isStock,isPhoto,isSharp,stagePx:pages[0].width,pw:wideReceipt?841.89:595.28,ph:wideReceipt?595.28:841.89,totalPages:pages.length,
             recordCount:g.lines.length,pageBg:'#fff',brand,bannerTitle,reportType:'SELECTED_DAILY',
-            tgTypeLine:bannerTitle,tgFooterLine:footerNote,tgCaption:rc8MovementText(g),compactCaption:rc8MovementText(g,false,true),fileBaseName,fileName:fileBaseName+'.pdf',
+            tgTypeLine:bannerTitle,tgFooterLine:footerNote,tgCaption:rc8MovementText(g),fileBaseName,fileName:fileBaseName+'.pdf',
             getPageHeightPx:i=>pages[i].height,renderPageCanvas:(i,scale)=>pages[i].render(scale)};
         }
       }
@@ -12645,7 +12656,7 @@
       const stagePx = useCustomPage
         ? Math.max(560, Math.min(1200, Math.round(sz.w * 3.78)))
         : (isSharp ? (isWideDailySharp ? 880 : 794) : (template === 'WIDE_A4' ? 1122 : 794));
-      const maxPagePxH = Math.round(stagePx * (sz.h / sz.w));
+      const pageCapH = Math.round(stagePx * (sz.h / sz.w));
       const padX = isSharp ? 18 : 22, padY = isSharp ? 16 : 20, innerW = stagePx - padX * 2;
       const brdWNum = cfg.borderStyle === 'bold' ? 1.5 : (cfg.borderStyle === 'medium' ? 1.15 : 0.85);
       const brdColor = st.brdColor;
@@ -12914,7 +12925,6 @@
       const signBoxH = showSign ? 48 : 0;
       const lastFootTotalH = footRowH + 34 + adjNoteH + missBoxH + noteBoxH + signBoxH;
 
-      const pageCapH = isPhoto && isSharp ? Math.max(maxPagePxH, 1320) : maxPagePxH;
       const maxBodyNormal = Math.max(200, pageCapH - padY * 2 - headTotalH - pageFooterH);
       const maxBodyLast = Math.max(130, maxBodyNormal - lastFootTotalH);
 
@@ -12991,24 +13001,14 @@
       const resolvedColStyles = cols.map((c) => getResolvedColStyle(cfg, c.k, isStock ? (c.k !== 'item') : !isTextSheetCol(c.k)));
 
       const getPageHeightPx = (pageIdx) => {
-        const isLast = pageIdx === totalPages - 1;
-        const stitchMid = isSingleLongPhoto && totalPages > 1;
-        if (stitchMid) {
-          const topH = pageIdx === 0 ? (padY + headTotalH) : 0;
-          const botH = isLast ? (lastFootTotalH + padY) : 0;
-          return Math.max(120, Math.ceil(topH + pages[pageIdx].usedH + botH));
-        }
-        if (totalPages > 1) return pageCapH;
-        if (!isSharp && !isPhoto) return maxPagePxH;
+        if (totalPages > 1 || !isSharp) return pageCapH;
         const naturalH = padY * 2 + headTotalH + pages[pageIdx].usedH + lastFootTotalH + pageFooterH;
-        const minH = isPhoto ? Math.round(stagePx * 0.72) : Math.min(pageCapH, Math.round(stagePx * 1.18));
+        const minH = Math.min(pageCapH, Math.round(stagePx * 1.18));
         return Math.min(pageCapH, Math.max(minH, Math.ceil(naturalH)));
       };
 
       const renderPageCanvas = (pageIdx, scale = 1.4) => {
         const isLast = pageIdx === totalPages - 1;
-        const stitchMid = isSingleLongPhoto && totalPages > 1;
-        const hideTop = stitchMid && pageIdx > 0;
         const thisPageH = getPageHeightPx(pageIdx);
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(stagePx * scale));
@@ -13019,9 +13019,9 @@
         ctx.fillStyle = thm.pageBg || '#ffffff';
         ctx.fillRect(0, 0, stagePx, thisPageH);
 
-        let y = hideTop ? 0 : padY;
+        let y = padY;
 
-        if (!hideTop) {
+        {
           drawFittedCanvasText(ctx, brand, padX, y + 12, innerW * 0.56, 'left', 17, 900, false, hdrInk, true);
           drawFittedCanvasText(ctx, getActiveTagline(), padX, y + 29, innerW * 0.56, 'left', 9.5, 800, false, hdrAccent, true);
           drawFittedCanvasText(ctx, docTitleClean || tgTypeLine, padX + innerW * 0.44, y + 12, innerW * 0.56, 'right', 12.5, 900, false, hdrInk, true);
@@ -13086,7 +13086,7 @@
         }
 
         if (isLast) {
-          const footerReserved = (stitchMid ? 0 : pageFooterH) + padY;
+          const footerReserved = pageFooterH + padY;
           const bottomSectionH = footRowH + adjNoteH + missBoxH + noteBoxH + signBoxH;
           const targetFootY = Math.max(y + 28, thisPageH - footerReserved - bottomSectionH);
           const cushionH = targetFootY - y;
@@ -13149,7 +13149,7 @@
           }
         }
 
-        if (!stitchMid && (!isSharp || totalPages > 1)) {
+        if (!isSharp || totalPages > 1) {
           const fy = thisPageH - padY + 3;
           if (whName) drawFittedCanvasText(ctx, whName, padX, fy, innerW * 0.4, 'left', 9.5, 800, false, thm.mutedClr, true);
           drawFittedCanvasText(ctx, t('docPageLbl')(pageIdx + 1, totalPages), padX + innerW * 0.3, fy, innerW * 0.4, 'center', 9.5, 900, false, thm.mutedClr, true);
@@ -13192,44 +13192,6 @@
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
 
-    async function stitchCanvasesToJpegs(canvases, bgColor, fileBaseName) {
-      const outFiles = [];
-      const isLowRamMob = isIosDevice() || (typeof navigator !== 'undefined' && Number(navigator.deviceMemory || 8) <= 4) || window.innerWidth <= 768;
-      const MAX_PAGES_PER_STITCH = isLowRamMob ? 4 : 6;
-      const totalParts = Math.ceil(canvases.length / MAX_PAGES_PER_STITCH);
-      for (let p = 0; p < canvases.length; p += MAX_PAGES_PER_STITCH) {
-        const chunk = canvases.slice(p, p + MAX_PAGES_PER_STITCH);
-        const width = Math.max(...chunk.map((c) => c.width));
-        const totalRawH = chunk.reduce((s, c) => s + c.height, 0);
-        const maxAspectH = Math.min(isLowRamMob ? 5800 : 7200, Math.round(width * 14));
-        const maxAreaPx = isLowRamMob ? 9000000 : 12000000;
-        const areaRatio = (width * totalRawH > maxAreaPx) ? Math.sqrt(maxAreaPx / (width * totalRawH)) : 1;
-        const ratio = Math.min(1, totalRawH > maxAspectH ? (maxAspectH / totalRawH) : 1, areaRatio);
-        const outW = Math.max(1, Math.round(width * ratio));
-        const outH = Math.max(1, Math.round(totalRawH * ratio));
-        const out = document.createElement('canvas');
-        out.width = outW; out.height = outH;
-        const ctx = out.getContext('2d');
-        ctx.fillStyle = bgColor || '#ffffff';
-        ctx.fillRect(0, 0, outW, outH);
-        let y = 0;
-        for (const c of chunk) {
-          const dh = Math.round(c.height * ratio);
-          ctx.drawImage(c, 0, y, outW, dh);
-          y += dh;
-          c.width = 0; c.height = 0;
-        }
-        const blob = await canvasToBlob(out, 'image/jpeg', 0.9);
-        out.width = 0; out.height = 0;
-        if (blob) {
-          const partIdx = Math.floor(p / MAX_PAGES_PER_STITCH) + 1;
-          const fname = totalParts > 1 ? `${fileBaseName}_${partIdx}.jpg` : `${fileBaseName}.jpg`;
-          outFiles.push(new File([blob], fname, { type: 'image/jpeg' }));
-        }
-      }
-      return outFiles;
-    }
-
     function rc8ReportCurrent(ctx) {
       return rc8ReceiptCurrent(ctx) && ctx.loadSeq === whLoadSeq && ctx.tab === sheetTab && whData?.warehouse?.id === ctx.wh;
     }
@@ -13247,7 +13209,7 @@
 
       const current=()=>rc8ReportCurrent(ctx)&&canExportLocallyDocStudio(perms)&&
         (!inStudio||!!document.getElementById('docPrevViewport'));
-      const flow=rc8PhoneFlow(plan.tgCaption||'',files,plan.compactCaption);
+      const flow=rc8PhoneFlow(plan.tgCaption||'',files);
       // A split handoff must be visible before the first tap.
       if(flow.steps.length===1&&rc8CanShareFiles({files})){
         if(await rc8PhoneSend(flow,current)){docReadyShareCache=null;vib([25,25,35]);return true;}
@@ -13314,10 +13276,12 @@
 
           // ========== HD PHOTO (IMAGE) EXPORT — DIRECT 2D CANVAS (30x FASTER) ==========
           if (plan.isPhoto) {
+            if(deliveryMode==='bot'&&plan.totalPages>25){
+              showToast(rc8MoveText('ከ25 ገጾች በላይ ነው። ሁሉንም ለመላክ PDF ይምረጡ።','Over 25 pages. Select PDF to send every page.'),'warn');
+              return false;
+            }
             const imgFiles = [];
-            const wantSingle = Boolean(extraOpts.singleImage && plan.totalPages > 1);
-            const photoScale = wantSingle ? (plan.totalPages >= 4 ? 1.4 : 1.65) : (plan.stagePx > 950 ? 1.75 : 2.0);
-            const stitchedCanvases = [];
+            const photoScale = plan.stagePx > 950 ? 1.75 : 2.0;
             for (let i = 0; i < plan.totalPages; i++) {
               if (plan.totalPages > 1 && (i % 3 === 0 || i === plan.totalPages - 1)) {
                 showToast(t('photoProgress')(i + 1, plan.totalPages));
@@ -13325,29 +13289,12 @@
               }
               assertExportCurrent();
               const canvas = plan.renderPageCanvas(i, photoScale);
-              if (wantSingle) {
-                stitchedCanvases.push(canvas);
-                const maxBatch = (isIosDevice() || (typeof navigator !== 'undefined' && Number(navigator.deviceMemory || 8) <= 4) || window.innerWidth <= 768) ? 4 : 6;
-                if (stitchedCanvases.length >= maxBatch) {
-                  const partIdx = imgFiles.length + 1;
-                  const stitched = await stitchCanvasesToJpegs(stitchedCanvases, plan.pageBg, `${plan.fileBaseName}_p${partIdx}`);
-                  stitchedCanvases.length = 0;
-                  imgFiles.push(...stitched);
-                }
-              } else {
+              try {
                 const imgBlob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-                canvas.width = 0; canvas.height = 0;
-                if (imgBlob) {
-                  const fname = plan.totalPages > 1 ? `${plan.fileBaseName}_p${i + 1}.jpg` : `${plan.fileBaseName}.jpg`;
-                  imgFiles.push(new File([imgBlob], fname, { type: 'image/jpeg' }));
-                }
-              }
-            }
-            if (wantSingle && stitchedCanvases.length) {
-              const baseNm = imgFiles.length ? `${plan.fileBaseName}_p${imgFiles.length + 1}` : plan.fileBaseName;
-              const stitched = await stitchCanvasesToJpegs(stitchedCanvases, plan.pageBg, baseNm);
-              stitchedCanvases.length = 0;
-              imgFiles.push(...stitched);
+                if (!imgBlob?.size) throw Error('PHOTO_RENDER_FAILED');
+                const fname = plan.totalPages > 1 ? `${plan.fileBaseName}_p${i + 1}.jpg` : `${plan.fileBaseName}.jpg`;
+                imgFiles.push(new File([imgBlob], fname, { type: 'image/jpeg' }));
+              } finally { canvas.width = 0; canvas.height = 0; }
             }
             assertExportCurrent();
             if (!imgFiles.length) { showToast(t('errGeneric'), 'err'); return false; }
