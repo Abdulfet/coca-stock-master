@@ -790,52 +790,71 @@
       bottom:auto;height:var(--rc8-vh,100vh);top:var(--rc8-vtop,0px);
       padding:max(8px,env(safe-area-inset-top,0px)) 8px max(8px,env(safe-area-inset-bottom,0px));
     }
-    #mainModal.rc8-line-open .modal-card {max-width:520px;min-width:0;max-height:100%;height:min(614px,100%);padding:11px;gap:6px;}
+    #mainModal.rc8-line-open .modal-card {max-width:520px;min-width:0;max-height:100%;height:min(506px,100%);padding:10px 11px;gap:5px;}
     #mainModal.rc8-line-open #modalBody {min-height:0;display:block;overflow:auto;}
     #mainModal.rc8-line-open #modalBody>:not(.rc8-line-panel),#mainModal.rc8-line-open #modalFoot{display:none!important;}
     #mainModal .rc8-line-panel {width:100%;height:100%;min-height:0;margin:0;border:0;display:flex;flex-direction:column;padding:0;gap:7px;}
     #mainModal .rc8-line-panel>* {flex:none;min-width:0;width:100%;}
-    #mainModal .rc8-line-panel .rc8-pick-list {flex:1 1 auto;min-height:62px;max-height:none;align-content:start;overflow-x:hidden;grid-template-columns:minmax(0,1fr);}
-    .rc8-line-panel .rc8-pick-option {align-content:center;padding:9px 11px;gap:2px;}
-    .rc8-line-panel .rc8-pick-option strong {font-size:14px;}
-    .rc8-line-panel .rc8-pick-option.selected {box-shadow:inset 4px 0 var(--teal);color:var(--teal-ink);}
-    .rc8-line-panel .inp {height:44px;font-size:16px;min-width:0;}
-    .rc8-line-panel .rc8-line-value {display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,32%);align-items:center;gap:8px;padding:8px;border:1px solid var(--teal);border-radius:12px;background:var(--seg-teal-bg);}
-    .rc8-line-value strong {font-size:14px;line-height:1.3;color:var(--teal-ink);overflow-wrap:anywhere;max-height:64px;overflow:auto;display:block;}
-    .rc8-line-value small {display:block;color:var(--muted);font-size:11px;margin-bottom:3px;font-weight:700;}
-    .rc8-line-value .inp {width:100%;font-weight:800;text-align:center;}
-    .rc8-line-panel .btn {min-height:44px;}
+    #mainModal .rc8-line-panel .rc8-pick-list {flex:1 1 auto;min-height:54px;max-height:none;align-content:start;overflow-x:hidden;grid-template-columns:minmax(0,1fr);gap:0;border-block:1px solid var(--border);}
+    .rc8-line-panel .rc8-pick-option {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:38px;padding:4px 7px;border:0;border-radius:0;border-bottom:1px solid var(--border);background:transparent;}
+    .rc8-line-panel .rc8-pick-option strong {font-size:12.5px;line-height:1.3;min-width:0;}
+    .rc8-line-panel .rc8-pick-option small {font-size:10px;max-width:44%;text-align:right;line-height:1.2;}
+    .rc8-line-panel .rc8-pick-option.selected,.rc8-batch-row.selected {box-shadow:inset 3px 0 var(--teal);color:var(--teal-ink);background:var(--seg-teal-bg);}
+    .rc8-line-panel .inp {height:36px;font-size:14px;min-width:0;border-radius:7px;font-weight:600;}
+    .rc8-line-panel .rc8-line-value {display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,29%);align-items:center;gap:8px;padding:0 3px;}
+    .rc8-line-value strong {font-size:13px;line-height:1.3;color:var(--teal-ink);overflow-wrap:anywhere;max-height:46px;overflow:auto;display:block;}
+    .rc8-line-value small {display:block;color:var(--muted);font-size:10px;font-weight:700;}
+    .rc8-line-value .inp,.rc8-batch-row .inp {width:100%;font-weight:800;text-align:center;height:32px;padding:0 3px;font-size:14px;}
+    .rc8-line-panel .btn {height:38px;min-height:36px;border-radius:8px;padding:0 5px;}
     .rc8-line-panel .grid-2 {gap:7px;}
-    .rc8-line-panel .lbl-sm {margin:0;}
+    .rc8-line-panel .lbl-sm {margin:0;font-size:11px;line-height:1.4;}
     .rc8-line-panel .rc8-status-error {color:var(--rose-ink);font-weight:800;}
     .rc8-line-panel .rc8-line-apply:disabled {opacity:.5;}
     .rc8-line-panel .rc8-pick-option:focus-visible {outline:2px solid var(--teal);outline-offset:-3px;}
-    .rc8-edit-basket-row .rc8-pick-trigger {min-height:40px;}
-    #modalBody .rc8-fresh-line {display:grid;grid-template-columns:minmax(0,1fr) 68px 42px;align-items:center;gap:5px;}
-    #modalBody .rc8-fresh-line .btn,#modalBody .rc8-fresh-line .inp {min-height:42px;padding:4px;}
-    #modalBody .rc8-fresh-line .btn {padding:0;}
-    #modalBody .rc8-fresh-line .rc8-pick-trigger {font-size:13px;}
-    #mainModal.rc8-line-compact .modal-card {padding:7px 10px;}
-    #mainModal.rc8-line-compact .rc8-line-panel {gap:4px;}
-    #mainModal.rc8-line-compact .rc8-line-value {padding:4px 8px;}
-    #mainModal.rc8-line-compact .rc8-line-panel .inp {height:38px;}
-    #mainModal.rc8-line-compact .rc8-line-panel .btn {min-height:38px;}
-
+    .rc8-batch-row {display:grid;grid-template-columns:minmax(0,1fr) clamp(74px,20vw,92px);align-items:center;gap:5px;border-bottom:1px solid var(--border);padding:0 3px;}
+    .rc8-batch-row .rc8-pick-option {border:0;padding-left:5px;}
+    .rc8-batch-row.selected .rc8-pick-option {color:inherit;}
+    .rc8-batch-row .inp {height:30px;font-variant-numeric:tabular-nums;font-size:13px;}
+    .rc8-batch-row .inp[aria-invalid="true"] {border-color:var(--rose);color:var(--rose-ink);}
+    .rc8-batch-bar {display:flex;align-items:center;justify-content:space-between;gap:6px;}
+    .rc8-batch-bar .lbl-sm {min-width:0;overflow-wrap:anywhere;}
+    .rc8-batch-bar button {flex:none;cursor:pointer;border:0;border-radius:7px;min-height:32px;background:var(--seg-teal-bg);color:var(--teal-ink);font-size:11px;font-weight:800;padding:2px 8px;}
+    .rc8-batch-bar button[aria-pressed="true"] {color:white;background:var(--teal);}
+    .rc8-batch-bar button:disabled {opacity:.55;cursor:default;}
+    .rc8-edit-basket-row .rc8-pick-trigger {min-height:36px;}
+    #modalBody .rc8-fresh-line {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:5px;}
+    #modalBody .rc8-fresh-line.pending {grid-template-columns:minmax(0,1fr) 68px 38px;}
+    #modalBody .rc8-fresh-line:not(.pending)>.btn,#modalBody .rc8-fresh-line:not(.pending)>.inp {display:none;}
+    #modalBody .rc8-fresh-line .btn,#modalBody .rc8-fresh-line .inp {height:36px;min-height:36px;padding:3px;}
+    #modalBody .rc8-fresh-line .rc8-pick-trigger {min-height:38px;padding:5px 8px;font-size:13px;color:var(--teal-ink);background:var(--seg-teal-bg);text-align:center;}
+    #mainModal.rc8-line-compact .modal-card {padding:6px 9px;gap:3px;}
+    #mainModal.rc8-line-compact .rc8-line-panel {gap:3px;}
+    #mainModal.rc8-line-compact .rc8-line-panel .btn {height:36px;}
+    @supports (-webkit-touch-callout:none) {#mainModal .rc8-line-panel .inp:focus {font-size:16px;}}
 
     /* Count, timing and history share one surface. Keep the trigger above the thumb rest. */
-    /* Reserve space outside the card. Shrink the visual pane first and
+    /* Keep the thumb offset inside the card. Shrink the visual pane first and
        keep the trigger, cadence, history and save actions on one surface. */
     .shell.view-tally { max-height:var(--rc8-vh,100vh);max-height:min(100dvh,var(--rc8-vh,100vh)); }
     #viewTally {
       --thumb-rest:clamp(10px,calc(var(--rc8-vh,100vh)*.26 - 94px),170px);
-      padding-bottom:12px;
-      padding-bottom:max(var(--thumb-rest),calc(8px + env(safe-area-inset-bottom,0px)));
+      --edge:max(5px,env(safe-area-inset-bottom,0px));
+      --run-space:calc(max(var(--thumb-rest),calc(8px + env(safe-area-inset-bottom,0px))) - var(--edge));
+      padding-bottom:var(--edge);
       overflow-y:auto;overscroll-behavior:contain;
     }
     #tallyStage { margin-bottom:0; min-height:334px; }
     #tallyStage .t-visual:not(.tally-mode){justify-content:flex-start;}
     #tallyStage .t-visual:not(.tally-mode)>:first-child{margin-top:auto;}
     #tallyStage .t-visual:not(.tally-mode)>:last-child{margin-bottom:auto;}
+    #tallyStage .t-run-info {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;height:var(--run-space);flex:none;overflow:hidden;container-type:size;}
+    .t-run-info span {display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:700;line-height:1.35;color:var(--muted);}
+    .t-run-info span+span {border-left:1px solid var(--border);}
+    .t-run-info small {font-size:11px;}
+    .t-run-info b {font-size:16px;color:var(--text);font-variant-numeric:tabular-nums;}
+    .t-run-info span+span b {color:var(--teal-ink);}
+    @media(max-height:555px){.t-run-info span{display:none;}}
+    @container (height < 47px){.t-run-info span{display:none;}}
     #tallyStage .t-journal button{min-width:0;padding:4px;line-height:1.25;}
     #tallyStage .t-count-dock .tap-btn,#tallyStage .t-count-dock .pp-btn,#tallyStage .t-count-dock .mc-btn {height:clamp(58px,calc(var(--rc8-vh,100vh)*.10),88px);}
     @media(max-height:555px) {
@@ -1066,6 +1085,10 @@
           <div id="cadenceBar" class="cadence-bar">
             <span id="cadenceTimer" class="cadence-timer stale"></span>
             <div id="cadencePills" class="cadence-pills"></div>
+          </div>
+          <div class="t-run-info">
+            <span><small id="tAllLabel"></small><b id="tAllLoads"></b></span>
+            <span><small id="tRunLabel"></small><b id="tRunPieces"></b></span>
           </div>
           <div class="t-journal">
             <button type="button" id="tHistory" onclick="openCountJournal()"></button>
@@ -6805,7 +6828,7 @@
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
-    function pickCarryMult(n) { carryMult = n; saveCurrentSessionMult(); vib(18); saveTallyState(); closeMainModal(); renderTally(true); }
+    function pickCarryMult(n) { changeCarrySize(n); vib(18); saveTallyState(); closeMainModal(); renderTally(true); }
 
     function openInTally(itemId) {
       if (!hasPerm('can_tally')) { showToast(t('errPermDenied'), 'warn'); return; }
@@ -6933,6 +6956,47 @@
       return { strokes: item.strokes, target: Number(item.target || 0), stockCap, itemName: item.name, hardStop: tk.dir === 'OUT', isAudit: false, dir: tk.dir, enabled: true };
     }
 
+    // Only the current uninterrupted run drives load feedback. Pieces and
+    // stock checks still use the entire array. Existing saved strokes lack mult.
+    function activeCarryRun(strokes,mult=carryMult) {
+      const size=Number(mult), n=strokes.length, tail=strokes[n-1];
+      const cache=activeCarryRun.cache ||= new WeakMap();
+      const prev=cache.get(strokes);
+      if(prev && prev.size===size && prev.n===n && prev.tail===tail)return prev;
+      let start=n, qty=0;
+      while(start>0){
+        const st=strokes[start-1];
+        if(st.runEnd)break;
+        if(prev && prev.n===start && prev.tail===st && prev.size===size){
+          start=prev.start;qty+=prev.qty;break;
+        }
+        const key=Number(st.mult || (st.isOdd?0:st.qty));
+        if(key && key!==size){
+          // An older short final load belongs to the preceding size.
+          while(start<n && !strokes[start].mult && strokes[start].isOdd){
+            qty-=Number(strokes[start].qty||0);start++;
+          }
+          break;
+        }
+        --start;qty+=Number(st.qty||0);
+      }
+      const run={size,n,tail,start,count:n-start,qty};
+      cache.set(strokes,run);
+      return run;
+    }
+    function changeCarrySize(n) {
+      if(Number(carryMult)!==Number(n)){
+        stopAllVoiceNow();
+        const a=getActiveStrokeContext().strokes;
+        // Record the boundary even when switching back without a tap.
+        if(a.length)a[a.length-1]={...a[a.length-1],runEnd:true};
+      }
+      carryMult=Number(n);
+      saveCurrentSessionMult();
+    }
+    function tallyProofStrokes(strokes) {
+      return strokes.map(({mult,runEnd,...proof})=>proof);
+    }
     function sumStrokes(arr) { return (arr || []).reduce((s, x) => s + Number(x.qty || 0), 0); }
 
     async function ensureWakeLock() {
@@ -7021,12 +7085,12 @@
       lastTapMs = monoNow;
       if (customQty === null && workerIdx !== null && workerIdx >= 0) workerLastTap[workerIdx] = monoNow;
       undoTallyBuf = null;
-      const entry = { qty: add, isOdd, ts: now };
+      const entry = { qty: add, isOdd, ts: now, mult:Number(carryMult) };
       if (workerIdx !== null && workerIdx >= 0) entry.worker = workerIdx;
       ctx.strokes.push(entry);
       saveTallyState();
 
-      const newTotal = counted + add, loads = ctx.strokes.length;
+      const newTotal = counted + add, loads = activeCarryRun(ctx.strokes).count;
       const rem = ctx.target > 0 ? Math.max(0, ctx.target - newTotal) : 999999;
       const remLoads = Math.ceil(rem / Math.max(1, carryMult));
       const strong = Boolean(tallyCfg.strongHaptics), isBatch10 = loads % 10 === 0, isFive = loads % 5 === 0;
@@ -7198,7 +7262,7 @@
         .map((x) => {
           const q = sumStrokes(x.strokes);
           const sp = Array.isArray(x.slot_picks) && x.slot_picks.length && q > 0 ? rescaleLocalSlotPicks(x.slot_picks, q) : null;
-          return { item_id: x.item_id, name: x.name, qty: q, slot_code: x.slot_code || null, slot_picks: sp && sp.length ? sp : null, tally_proof: { mode: tk.dir, strokes: x.strokes.slice() } };
+          return { item_id: x.item_id, name: x.name, qty: q, slot_code: x.slot_code || null, slot_picks: sp && sp.length ? sp : null, tally_proof: { mode: tk.dir, strokes: tallyProofStrokes(x.strokes) } };
         })
         .filter((x) => x.qty > 0);
       if (!countedItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
@@ -7257,7 +7321,7 @@
           const res = await callRpc('rpc_submit_adjustment', {
             p_token: session.token, p_warehouse_id: currentWhId, p_item_id: it.id, p_counted_qty: total,
             p_reason: finalReason,
-            p_tally_proof: { mode: 'AUDIT', strokes: frozen },
+            p_tally_proof: { mode: 'AUDIT', strokes: tallyProofStrokes(frozen) },
             p_admin_override_secret: adminSecret || null,
           });
           if(journalKey!==tallyJournalKey())return;
@@ -7313,7 +7377,7 @@
       if (!order.length) return '';
 
       const chips = order.map((g) => {
-        const isCur = g.qty === Number(carryMult);
+        const isCur = g.qty === Number(carryMult) && activeCarryRun(strokes).count>0;
         const cls = isCur ? 'cur' : (g.hasOdd ? 'odd' : '');
         return `<span class="tb-chip ${cls}">${g.count.toLocaleString()} × ${g.qty.toLocaleString()} = ${g.total.toLocaleString()}</span>`;
       }).join('');
@@ -7332,13 +7396,13 @@
         return;
       }
 
-      const s = ctx.strokes, n = s.length;
+      const s = ctx.strokes, run=activeCarryRun(s), n=run.count;
       const breakdownHtml = buildTallyBreakdownHtml(s);
       if (tallyCfg.visualMode !== 'TALLY5') {
         box.className = 't-visual';
         const compBatches = Math.floor(n / 10);
-        const compSum = sumStrokes(s.slice(0, compBatches * 10));
-        const curSlice = s.slice(compBatches * 10), curSum = sumStrokes(curSlice);
+        const curSlice = s.slice(run.start + compBatches * 10), curSum = sumStrokes(curSlice);
+        const compSum = run.qty - curSum;
 
         const dots = [];
         for (let i = 0; i < 10; i++) {
@@ -7360,14 +7424,14 @@
 
       box.className = 't-visual tally-mode';
       if (!n) {
-        box.innerHTML = `<div style="margin:auto;opacity:0.18;"><div class="t-grp" style="transform:scale(1.4);"><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div><div class="t-slash"></div></div></div>`;
+        box.innerHTML = breakdownHtml + `<div style="margin:auto;opacity:0.18;"><div class="t-grp" style="transform:scale(1.4);"><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div><div class="t-slash"></div></div></div>`;
         return;
       }
 
       const skipHundreds = n > 100 ? Math.floor((n - 1) / 100) * 100 : 0;
-      let runningQty = sumStrokes(s.slice(0, skipHundreds));
+      let runningQty = sumStrokes(s.slice(run.start, run.start + skipHundreds));
       let html = (skipHundreds > 0 ? `<div class="tally-compact-bar">${esc(t('tallyCompBar')(skipHundreds, runningQty.toLocaleString()))}</div>` : '') + breakdownHtml;
-      const vis = s.slice(skipHundreds);
+      const vis = s.slice(run.start+skipHundreds);
       for (let r = 0; r < vis.length; r += 25) {
         const rowChunk = vis.slice(r, r + 25);
         runningQty += sumStrokes(rowChunk);
@@ -7388,11 +7452,15 @@
 
     function renderTallyStats() {
       const ctx = getActiveStrokeContext();
-      const cnt = sumStrokes(ctx.strokes), loads = ctx.strokes.length, trg = ctx.target;
+      const cnt = sumStrokes(ctx.strokes), run=activeCarryRun(ctx.strokes), loads=run.count, trg = ctx.target;
       const mult = Math.max(1, Number(carryMult || 1));
 
       document.getElementById('lblTCounted').textContent = ctx.dir === 'OUT' ? t('tLoaded') : (ctx.dir === 'IN' ? t('tUnloaded') : t('counted'));
-      document.getElementById('lblTStrokes').textContent = t('tLoads');
+      document.getElementById('lblTStrokes').textContent = t('tLoads')+' ×'+mult;
+      document.getElementById('tAllLabel').textContent=rc8MoveText('ጠቅላላ ሸክም','Total loads');
+      document.getElementById('tAllLoads').textContent=ctx.strokes.length.toLocaleString();
+      document.getElementById('tRunLabel').textContent=rc8MoveText('የአሁኑ ብዜት ፍሬ','Pieces this run')+' · ×'+mult;
+      document.getElementById('tRunPieces').textContent=run.qty.toLocaleString();
       document.getElementById('valTCounted').textContent = cnt.toLocaleString();
       document.getElementById('valTStrokes').textContent = loads.toLocaleString();
 
@@ -7457,19 +7525,20 @@
 
       const ctx = getActiveStrokeContext(), s = ctx.strokes;
       const timerEl = document.getElementById('cadenceTimer'), pillsEl = document.getElementById('cadencePills');
-      if (!s.length) { timerEl.className = 'cadence-timer stale'; timerEl.innerHTML = `${ico('clock', 'ic-xs')}<span>${esc(t('noTapYet'))}</span>`; pillsEl.innerHTML = ''; return; }
+      const run=activeCarryRun(s);
+      if (!run.count) { timerEl.className = 'cadence-timer stale'; timerEl.innerHTML = `${ico('clock', 'ic-xs')}<span>${esc(t('noTapYet'))}</span>`; pillsEl.innerHTML = ''; return; }
       const diffSec = Math.max(0, Math.floor((Date.now() - (s[s.length - 1].ts || 0)) / 1000));
       timerEl.className = 'cadence-timer ' + (diffSec <= 4 ? 'fresh' : 'stale');
       const txt = diffSec < 60 ? t('secAgo')(diffSec) : (diffSec < 3600 ? t('minAgo')(Math.floor(diffSec / 60), diffSec % 60) : (diffSec < 86400 ? t('hrAgo')(Math.floor(diffSec / 3600)) : t('dayAgo')(Math.floor(diffSec / 86400))));
       timerEl.innerHTML = `${ico('clock', 'ic-xs')}<span>${esc(txt)}</span>`;
 
-      const recent = s.slice(-3).reverse();
+      const recent = s.slice(Math.max(run.start,s.length-3)).reverse();
       pillsEl.innerHTML = recent.map((st, idx) => {
-        const realIdx = s.length - 1 - idx, prev = realIdx > 0 ? s[realIdx - 1] : null;
+        const realIdx = s.length - 1 - idx, prev = realIdx > run.start ? s[realIdx - 1] : null;
         const gap = prev && prev.ts ? ((st.ts - prev.ts) / 1000) : null;
         let gapTxt = '•';
         if (gap !== null) gapTxt = gap < 10 ? `${gap.toFixed(1)}s` : (gap < 60 ? `${Math.round(gap)}s` : (gap < 3600 ? `${Math.floor(gap / 60)}m` : t('gapHourPlus')));
-        return `<span class="c-pill ${gap !== null && gap < 1.3 ? 'fast' : ''}">${realIdx + 1} · ${gapTxt}</span>`;
+        return `<span class="c-pill ${gap !== null && gap < 1.3 ? 'fast' : ''}">${realIdx + 1 - run.start} · ${gapTxt}</span>`;
       }).join('');
     }
 
@@ -7583,7 +7652,10 @@
 
     function updateMultiCarrierCounts() {
       const ctx = getActiveStrokeContext(), counts = [0, 0, 0, 0];
-      (ctx.strokes || []).forEach((st) => { if (st.worker !== undefined && st.worker >= 0 && st.worker < 4) counts[st.worker]++; });
+      for(let j=activeCarryRun(ctx.strokes).start;j<ctx.strokes.length;j++){
+        const w=ctx.strokes[j].worker;
+        if(Number.isInteger(w)&&w>=0&&w<4)counts[w]++;
+      }
       for (let i = 0; i < 4; i++) { const el = document.getElementById(`mcCnt${i}`); if (el) el.textContent = String(counts[i]); }
     }
 
@@ -7605,7 +7677,7 @@
         const v = Number(inp.value);
         if (!Number.isSafeInteger(v) || v <= 0) { showToast(t('errInvalidInput'),'warn');return; }
         closeMainModal();
-        if (mode === 'custom') { carryMult = v; saveCurrentSessionMult(); saveTallyState(); renderTally(true); } else addTallyStroke(v, null);
+        if (mode === 'custom') { changeCarrySize(v); saveTallyState(); renderTally(true); } else addTallyStroke(v, null);
       };
     }
 
@@ -9371,7 +9443,9 @@
       const empty=tx('ዕቃ ምረጥ','Select item');
       host.append(trigger);sel.after(host);
       const refresh=()=>{
-        trigger.textContent=(sel.value?sel.selectedOptions[0]?.text||empty:empty)+' ▾';
+        if(adding)sel.parentElement.classList.toggle('pending',!!sel.value);
+        trigger.textContent=adding && !sel.value ? '+ '+tx('የተረሱ ዕቃዎችን ጨምር','Add missing items') :
+          (sel.value?sel.selectedOptions[0]?.text||empty:empty)+' ▾';
         trigger.disabled=sel.disabled;
       };
       refresh();sel.addEventListener('change',refresh);
@@ -9385,7 +9459,8 @@
         const oldTitle=title.textContent,scroll=body.scrollTop;
         const panel=make('div','rc8-pick-panel rc8-line-panel');
         const search=make('input','inp');search.type='search';search.autocomplete='off';
-        search.placeholder=sel.querySelector('option[data-slot]:not([data-slot=""])')
+        const catalog=document.getElementById('edNewItemSel') || sel;
+        search.placeholder=catalog.querySelector('option[data-slot]:not([data-slot=""])')
           ?tx('ዕቃ በስም ወይም በቦታ ፈልግ…','Search by item or location…')
           :tx('ዕቃ በስም ፈልግ…','Find item by name…');
         search.setAttribute('aria-label',search.placeholder);
@@ -9398,16 +9473,49 @@
         label.append(make('small','',tx('ብዛት (ፍሬ)','Quantity (pcs)')),amount);
         summary.append(nameBox,label);
         const actions=make('div','grid-2'),cancel=make('button','btn muted',t('cancel'));
-        const apply=make('button','btn teal rc8-line-apply',adding?tx('ዕቃ ጨምር','Add item'):tx('ለውጡን ተቀበል','Apply change'));
+        const apply=make('button','btn teal rc8-line-apply',adding?tx('ጨምር','Add'):tx('ቀይር','Apply'));
         actions.append(cancel,apply);
-        panel.append(search,info,list,summary,actions);
-        let selected=sel.value,finished=false;
-        const entries=Array.from(sel.options).filter(o=>o.value&&!o.disabled).map(o=>{
+        const picked=new Map(),toggle=make('button',''),bar=make('div','rc8-batch-bar');
+        const validQty=v=>/^\d+$/.test(v) && Number(v)>0 && Number(v)<=10000000;
+        let selected=sel.value,finished=false,review=false;
+        if(adding){
+          bar.append(info,toggle);
+          panel.append(search,bar,list,actions);
+          if(selected)picked.set(selected,qty.value.trim());
+        }else panel.append(search,info,list,summary,actions);
+        const options=Array.from(catalog.options);
+        if(!adding && selected && !options.some(o=>o.value===selected))options.unshift(sel.selectedOptions[0]);
+        const entries=options.filter(o=>o?.value&&!o.disabled).map(o=>{
           const name=o.dataset.title||o.text,detail=[o.dataset.detail,o.dataset.slot].filter(Boolean).join(' · ');
           return {id:o.value,name,detail,option:o,keys:[name,detail,o.dataset.search||''].map(rc8EditSearchKey)};
         });
+        const byId=new Map(entries.map(e=>[e.id,e]));
+        const stillHere=e=>e && catalog.isConnected && !e.option.disabled && e.option.value===e.id &&
+          (catalog.contains(e.option)||(!adding && sel.contains(e.option)));
+        const expired=()=>{
+          leave();showToast(tx('ዝርዝሩ ተቀይሯል። እንደገና ይምረጡ።','Selection expired. Please select again.'),'warn');
+        };
+        // The two edit RPCs share the 250 active-line limit.
+        const room=250-rc8ActiveEditorRows(lines).length;
+        let matchesCount=0;
         const sync=()=>{
-          const item=entries.find(v=>v.id===selected);
+          if(adding){
+            let total=0, invalid=0;
+            for(const v of picked.values()){if(validQty(v))total+=Number(v);else invalid++;}
+            toggle.disabled=!picked.size&&!review;
+            toggle.textContent=review?tx('ሁሉንም አሳይ','Show all'):tx('የተመረጡ','Selected')+' ('+picked.size+')';
+            toggle.setAttribute('aria-pressed',String(review));
+            apply.textContent=tx('ጨምር','Add')+(picked.size?' ('+picked.size+')':'');
+            const tooMany=picked.size>room;
+            apply.disabled=!picked.size||!!invalid||tooMany;
+            info.classList.toggle('rc8-status-error',!!invalid||tooMany);
+            info.textContent=tooMany?t('errTooManyItems'):invalid?t('errInvalidQty')+' ('+invalid+')':
+              (!matchesCount?tx('ዕቃ አልተገኘም','No matches'):
+              (picked.size?picked.size+tx(' ዓይነት · ',' items · ')+total.toLocaleString()+tx(' ፍሬ',' pcs'):
+              tx('ለእያንዳንዱ ዕቃ ብዛት ያስገቡ','Enter quantities beside each item')));
+            return;
+          }
+          const item=byId.get(selected);
           choice.textContent=item?.name||empty;apply.disabled=!item;
           for(const b of list.querySelectorAll('button[data-value]')){
             const active=b.dataset.value===selected;
@@ -9426,8 +9534,9 @@
         };
         const update=()=>{
           const terms=rc8EditSearchKey(search.value).split(/\s+/).filter(Boolean);
-          const matches=entries.filter(v=>rc8MatchEditFields(terms,v.keys));
-          list.replaceChildren();list.scrollTop=0;
+          const matches=entries.filter(v=>(!review||picked.has(v.id))&&rc8MatchEditFields(terms,v.keys));
+          matchesCount=matches.length;
+          list.replaceChildren();list.scrollTop=0;list.onscroll=null;
           info.classList.remove('rc8-status-error');
           info.textContent=matches.length?tx('ውጤቶች፦ ','Matches: ')+matches.length:tx('የሚዛመድ ዕቃ አልተገኘም።','No matching items.');
           let cursor=0;
@@ -9437,16 +9546,49 @@
               const item=matches[cursor],b=make('button','rc8-pick-option');
               b.dataset.value=item.id;b.append(make('strong','',item.name));
               if(item.detail)b.append(make('small','',item.detail));
-              b.onclick=()=>{
-                if(finished || !current())return;
-                selected=item.id;sync();amount.focus();amount.select();
-              };
-              list.append(b);
+              if(adding){
+                const line=make('div','rc8-batch-row'),field=make('input','inp mono');
+                field.type='text';field.inputMode='numeric';field.autocomplete='off';
+                field.placeholder=t('qtyPh');field.value=picked.get(item.id)||'';
+                field.setAttribute('aria-label',item.name+' · '+tx('ብዛት በፍሬ','Quantity in pieces'));
+                const mark=()=>{
+                  line.classList.toggle('selected',picked.has(item.id));
+                  field.setAttribute('aria-invalid',String(picked.has(item.id)&&!validQty(field.value.trim())));
+                };
+                mark();
+                b.onclick=()=>{if(!finished && current()){field.focus();field.select();}};
+                field.oninput=()=>{
+                  if(finished||!current())return;
+                  const v=field.value.trim();
+                  if(v)picked.set(item.id,v);else picked.delete(item.id);
+                  mark();sync();
+                };
+                field.onkeydown=e=>{
+                  if(!e.isComposing&&e.key==='Enter'){
+                    e.preventDefault();e.stopPropagation();
+                    if(field.value&&!validQty(field.value.trim())){field.select();return;}
+                    const next=line.nextElementSibling?.querySelector('input');
+                    if(next){next.focus();next.select();}else{search.focus();search.select();}
+                  }
+                };
+                line.append(b,field);list.append(line);
+              }else{
+                b.onclick=()=>{
+                  if(finished || !current())return;
+                  selected=item.id;sync();amount.focus();amount.select();
+                };
+                list.append(b);
+              }
             }
             if(end<matches.length){
               const next=make('button','btn muted',tx('ተጨማሪ አሳይ','Show more')+' · '+end+' / '+matches.length);
-              next.onclick=()=>{const y=list.scrollTop;next.remove();more();list.scrollTop=y;};
+              next.onclick=()=>{
+                if(finished || next.parentElement!==list)return;
+                list.onscroll=null;
+                const y=list.scrollTop;next.remove();more();list.scrollTop=y;
+              };
               list.append(next);
+              list.onscroll=()=>{if(list.scrollHeight-list.clientHeight-list.scrollTop<100)next.onclick();};
             }
             sync();
           };
@@ -9462,27 +9604,42 @@
         }
         const confirm=()=>{
           if(finished || apply.disabled)return;
-          const entry=entries.find(v=>v.id===selected);
-          if(!current() || !entry || entry.option.disabled || entry.option.value!==selected || !sel.contains(entry.option)){
-            leave();showToast(tx('ዝርዝሩ ተቀይሯል። እንደገና ይምረጡ።','Selection expired. Please select again.'),'warn');return;
+          if(!current())return expired();
+          if(adding){
+            const batch=[];
+            for(const [id,v] of picked){
+              const entry=byId.get(id);
+              if(!stillHere(entry))return expired();
+              if(!validQty(v))return;
+              batch.push({id,raw:Number(v),name:entry.name});
+            }
+            const first=rc8InsertEditLines(lines,batch);
+            if(!first)return;
+            leave(false);first.scrollIntoView({block:'nearest'});return;
           }
+          const entry=byId.get(selected);
+          if(!stillHere(entry))return expired();
           const value=amount.value.trim();
-          if(!/^\d+$/.test(value)||Number(value)<1||Number(value)>10000000){
+          if(!validQty(value)){
             info.textContent=t('errInvalidQty');info.classList.add('rc8-status-error');
             amount.focus();amount.select();return;
           }
           leave(false);
-          qty.value=String(Number(value));sel.value=selected;
+          qty.value=String(Number(value));
+          sel.replaceChildren(new Option(entry.name,selected,true,true));sel.value=selected;
           sel.dispatchEvent(new Event('change',{bubbles:true}));
           qty.dispatchEvent(new Event('input',{bubbles:true}));
-          if(adding)appendEditLine();
-          else trigger.focus({preventScroll:true});
+          trigger.focus({preventScroll:true});
         };
         const onSearch=e=>{
           if(e.isComposing)return;
           onSmartDimInput(search);
-          selected=search.value.trim()?'':sel.value;
+          if(!adding)selected=search.value.trim()?'':sel.value;
           update();
+        };
+        toggle.onclick=()=>{
+          if(finished||!current())return;
+          review=!review;search.value='';update();
         };
         search.oninput=onSearch;search.addEventListener('compositionend',onSearch);
         cancel.onclick=()=>leave();apply.onclick=confirm;
@@ -9493,11 +9650,12 @@
           if(e.key==='Enter' && e.target===search){e.preventDefault();list.querySelector('button[data-value]')?.focus();}
         };
         modal.rc8LineClose=dismiss=leave;
-        title.textContent=adding?t('addForgotten'):tx('ዕቃና ብዛት ቀይር','Change item and quantity');
+        title.textContent=adding?tx('የተረሱ ዕቃዎችን ጨምር','Add missing items'):tx('ዕቃና ብዛት ቀይር','Change item and quantity');
         modal.classList.add('rc8-line-open');
         window.visualViewport?.addEventListener('scroll',rc8SyncViewport);
         rc8SyncViewport();
         body.append(panel);body.scrollTop=0;trigger.setAttribute('aria-expanded','true');
+        if(adding && picked.size)review=true;
         update();search.focus();
       };
       return {refresh,close:()=>dismiss?.(),query:()=>lastQuery,focus:()=>trigger.focus()};
@@ -9593,9 +9751,11 @@
 
       const showSlots=isBrAdm||hasPerm('can_view_map',false);
       const allOpts = (selId, fallbackName = '') => {
-        const exists = selId && sortedItems.some((it) => it.id === selId);
-        const extra = (selId && !exists) ? `<option value="${esc(selId)}" selected>${esc(fallbackName || selId)}</option>` : '';
-        return (selId?'':'<option value="">'+esc(rc8MoveText('ዕቃ ምረጥ','Select item'))+'</option>') + extra + sortedItems.map((it) => `<option value="${esc(it.id)}" ${it.id === selId ? 'selected' : ''} data-detail="${esc(it.category_name||'')}" data-slot="${esc(showSlots?rc8ItemSlots(it):'')}">${esc(it.name)}</option>`).join('');
+        if(selId){
+          const it=sortedItems.find(x=>x.id===selId);
+          return `<option value="${esc(selId)}" selected>${esc(it?.name||fallbackName||selId)}</option>`;
+        }
+        return '<option value="">'+esc(rc8MoveText('ዕቃ ምረጥ','Select item'))+'</option>' + sortedItems.map(it=>`<option value="${esc(it.id)}" data-detail="${esc(it.category_name||'')}" data-slot="${esc(showSlots?rc8ItemSlots(it):'')}">${esc(it.name)}</option>`).join('');
       };
 
       const rowsHtml = lines.map((l,i) => `
@@ -9649,7 +9809,6 @@
           <div id="edLinesWrap" style="display:flex;flex-direction:column;gap:5px;margin-top:4px;">${rowsHtml}</div>
         </div>
         <div class="sub-card">
-          <span class="lbl-sm">+ ${esc(t('addForgotten'))}</span>
           <div class="rc8-fresh-line">
             <select id="edNewItemSel" class="sel">${allOpts('')}</select>
             <input type="number" id="edNewItemQty" class="inp mono" aria-label="${esc(t('qtyPh'))}" min="1" step="1" inputmode="numeric" placeholder="${esc(t('qtyPh'))}">
@@ -9822,7 +9981,7 @@
       const choice=document.getElementById('edNewItemSel')?.selectedOptions[0];
       const hint=rc8SuggestedEditAnchor(rows,choice?.value?rc8LtzEditKey(choice.text):null,rc8EditorRowLabel);
       const ends=tx('በመጨረሻ','At the end');
-      const near=hint?tx('የተጠቆመ፦ ','Suggested: ')+(hint.before?tx('ከዚህ በፊት፦ ','before '):tx('ከዚህ በኋላ፦ ','after '))+rc8EditorRowLabel(hint.row):tx('የተጠቆመ፦ ','Suggested: ')+ends;
+      const near=!choice?.value ? tx('ተመሳሳይ L/T/Z በቅደም ተከተል፣ ሌሎች በመጨረሻ','Group matching L/T/Z, append others') : hint?tx('የተጠቆመ፦ ','Suggested: ')+(hint.before?tx('ከዚህ በፊት፦ ','before '):tx('ከዚህ በኋላ፦ ','after '))+rc8EditorRowLabel(hint.row):tx('የተጠቆመ፦ ','Suggested: ')+ends;
       pos.replaceChildren(new Option(near,'suggested'),new Option(ends,'end'),...rows.map((row,i)=>new Option(tx('ከረድፍ ','Before row ')+(i+1)+' · '+rc8EditorRowLabel(row),rc8EditorRowKey(row))));
       pos.value=Array.from(pos.options).some(o=>o.value===stored)?stored:'suggested';
     }
@@ -9864,13 +10023,40 @@
       const raw=Number(qtyEl.value);
       if(!sel.value){sel.parentElement.querySelector('.rc8-pick-trigger')?.click();return;}
       if(!Number.isSafeInteger(raw)||raw<1||raw>10000000){showToast(t('errInvalidQty'),'warn');return;}
-      const row=document.createElement('div');row.className='b-row ed-line-row rc8-edit-basket-row';row.dataset.newKey=String(++wrap.rc8Next);
-      row.innerHTML=`<span class="b-drag" role="button" tabindex="0" aria-label="${esc(rc8MoveText('ተራ ቀይር','Reorder row'))}"></span><div class="rc8-edit-pick"><select class="sel ed-item-sel">${wrap.rc8Options(sel.value)}</select></div><input class="b-qty ed-qty-inp" type="number" inputmode="numeric" min="1" step="1" value="${raw}" aria-label="${esc(t('qtyPh'))}"><button type="button" class="b-del" aria-label="${esc(rc8MoveText('አስወግድ','Remove'))}">${ico('close','ic-xs')}</button>`;
+      const row=rc8InsertEditLines(wrap,[{id:sel.value,raw,name:sel.selectedOptions[0]?.text}]);
+      row?.scrollIntoView({block:'nearest'});
+    }
+    function rc8InsertEditLines(wrap,batch){
+      const sel=document.getElementById('edNewItemSel'),qtyEl=document.getElementById('edNewItemQty');
+      if(!batch.length||!wrap?.isConnected||!rc8ReceiptCurrent(wrap.rc8Context)||wrap.rc8CatalogPending||sel.disabled)return;
       const where=wrap.rc8PositionControl?.value||'end', rows=rc8ActiveEditorRows(wrap);
-      const hint=where==='suggested'?rc8SuggestedEditAnchor(rows,rc8LtzEditKey(sel.selectedOptions[0]?.text),rc8EditorRowLabel):null;
-      const target=hint?(hint.before?hint.row:hint.row.nextElementSibling):(where==='end'||where==='suggested'?null:rows.find(x=>rc8EditorRowKey(x)===where));
-      if(editVoidIds.length&&target){showToast(rc8MoveText('ቦታ ከመቀየርዎ በፊት የተሰረዙትን ረድፎች ለውጥ ብቻ ያስቀምጡ።','Save row removals separately before inserting in the middle.'),'warn');return;}
-      wrap.insertBefore(row,target||null);row.querySelector('.b-del').onclick=()=>{row.remove();rc8RenumberEditRows();};rc8SearchPicker(row.querySelector('select'),{itemSearch:true});rc8BindEditDrag(row);rc8RenumberEditRows();qtyEl.value='';sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));row.scrollIntoView({block:'nearest'});vib(16);
+      if(rows.length+batch.length>250){showToast(t('errTooManyItems'),'warn');return;}
+      const fixed=where!=='end'&&where!=='suggested', anchor=fixed?rows.find(x=>rc8EditorRowKey(x)===where):null;
+      if(fixed&&!anchor){showToast(rc8MoveText('የረድፉ ቦታ ተቀይሯል።','Row position changed.'),'warn');return;}
+      const available=new Set(Array.from(sel.options).filter(o=>!o.disabled&&o.value).map(o=>o.value));
+      const plan=[];
+      for(const {id,raw,name} of batch){
+        if(!available.delete(id)||!Number.isSafeInteger(raw)||raw<1||raw>10000000){showToast(t('errInvalidQty'),'warn');return;}
+        const hint=where==='suggested'?rc8SuggestedEditAnchor(rows,rc8LtzEditKey(name),rc8EditorRowLabel):null;
+        const at=hint?rows.indexOf(hint.row)+(hint.before?0:1):fixed?rows.indexOf(anchor):rows.length;
+        const target=rows[at]||null;
+        if(editVoidIds.length&&target){showToast(rc8MoveText('ቦታ ከመቀየርዎ በፊት የተሰረዙትን ረድፎች ለውጥ ብቻ ያስቀምጡ።','Save row removals separately before inserting in the middle.'),'warn');return;}
+        const row=document.createElement('div');row.className='b-row ed-line-row rc8-edit-basket-row';
+        row.dataset.newKey=String(wrap.rc8Next+plan.length+1);
+        row.innerHTML=`<span class="b-drag" role="button" tabindex="0" aria-label="${esc(rc8MoveText('ተራ ቀይር','Reorder row'))}"></span><div class="rc8-edit-pick"><select class="sel ed-item-sel">${wrap.rc8Options(id,name)}</select></div><input class="b-qty ed-qty-inp" type="number" inputmode="numeric" min="1" step="1" value="${raw}" aria-label="${esc(t('qtyPh'))}"><button type="button" class="b-del" aria-label="${esc(rc8MoveText('አስወግድ','Remove'))}">${ico('close','ic-xs')}</button>`;
+        plan.push({row,target});rows.splice(at,0,row);
+      }
+      wrap.rc8Next+=plan.length;
+      for(const {row,target} of plan){
+        wrap.insertBefore(row,target);
+        row.querySelector('.b-del').onclick=()=>{row.remove();rc8RenumberEditRows();};
+        rc8SearchPicker(row.querySelector('select'),{itemSearch:true});
+        rc8BindEditDrag(row);
+      }
+      qtyEl.value='';sel.value='';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      rc8RenumberEditRows();vib(16);
+      return plan[0].row;
     }
 
     function prepareSaveEditDoc(docId, docType, origDocNo) {
@@ -9884,6 +10070,7 @@
       const rows=Array.from(wrap.querySelectorAll('.ed-line-row'));const original=wrap.rc8Original;
       const changes=[],updates=[],deltaMap={},appendCopy=[];let pos=0;
       const active=rows.filter(row=>!editVoidIds.includes(String(row.dataset.lid)));
+      if(active.length>250){showToast(t('errTooManyItems'),'warn');return;}
       const desired=active.map(row=>row.dataset.lid||'new:'+row.dataset.newKey);
       const defaultOrder=original.filter(x=>!editVoidIds.includes(x.ledger_id)).map(x=>x.ledger_id).concat(active.filter(row=>row.dataset.newKey).map(row=>'new:'+row.dataset.newKey));
       const ordered=desired.some((x,i)=>x!==defaultOrder[i]);
