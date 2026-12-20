@@ -784,11 +784,67 @@
     .doc-review .doc-warning { color:var(--rose-ink);border-left:3px solid var(--rose);padding:4px 10px;font-size:12px;line-height:1.6; }
     #modalBody .doc-danger { background:transparent;border:1px solid var(--border-strong);color:var(--rose-ink);min-height:44px; }
 
+    /* A document line has its own full-width edit surface in the existing modal.
+       Do not change the DOM order or the ledger identity of the draft rows. */
+    #mainModal.rc8-line-open {
+      bottom:auto;height:var(--rc8-vh,100vh);top:var(--rc8-vtop,0px);
+      padding:max(8px,env(safe-area-inset-top,0px)) 8px max(8px,env(safe-area-inset-bottom,0px));
+    }
+    #mainModal.rc8-line-open .modal-card {max-width:520px;min-width:0;max-height:100%;height:min(614px,100%);padding:11px;gap:6px;}
+    #mainModal.rc8-line-open #modalBody {min-height:0;display:block;overflow:auto;}
+    #mainModal.rc8-line-open #modalBody>:not(.rc8-line-panel),#mainModal.rc8-line-open #modalFoot{display:none!important;}
+    #mainModal .rc8-line-panel {width:100%;height:100%;min-height:0;margin:0;border:0;display:flex;flex-direction:column;padding:0;gap:7px;}
+    #mainModal .rc8-line-panel>* {flex:none;min-width:0;width:100%;}
+    #mainModal .rc8-line-panel .rc8-pick-list {flex:1 1 auto;min-height:62px;max-height:none;align-content:start;overflow-x:hidden;grid-template-columns:minmax(0,1fr);}
+    .rc8-line-panel .rc8-pick-option {align-content:center;padding:9px 11px;gap:2px;}
+    .rc8-line-panel .rc8-pick-option strong {font-size:14px;}
+    .rc8-line-panel .rc8-pick-option.selected {box-shadow:inset 4px 0 var(--teal);color:var(--teal-ink);}
+    .rc8-line-panel .inp {height:44px;font-size:16px;min-width:0;}
+    .rc8-line-panel .rc8-line-value {display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,32%);align-items:center;gap:8px;padding:8px;border:1px solid var(--teal);border-radius:12px;background:var(--seg-teal-bg);}
+    .rc8-line-value strong {font-size:14px;line-height:1.3;color:var(--teal-ink);overflow-wrap:anywhere;max-height:64px;overflow:auto;display:block;}
+    .rc8-line-value small {display:block;color:var(--muted);font-size:11px;margin-bottom:3px;font-weight:700;}
+    .rc8-line-value .inp {width:100%;font-weight:800;text-align:center;}
+    .rc8-line-panel .btn {min-height:44px;}
+    .rc8-line-panel .grid-2 {gap:7px;}
+    .rc8-line-panel .lbl-sm {margin:0;}
+    .rc8-line-panel .rc8-status-error {color:var(--rose-ink);font-weight:800;}
+    .rc8-line-panel .rc8-line-apply:disabled {opacity:.5;}
+    .rc8-line-panel .rc8-pick-option:focus-visible {outline:2px solid var(--teal);outline-offset:-3px;}
+    .rc8-edit-basket-row .rc8-pick-trigger {min-height:40px;}
+    #modalBody .rc8-fresh-line {display:grid;grid-template-columns:minmax(0,1fr) 68px 42px;align-items:center;gap:5px;}
+    #modalBody .rc8-fresh-line .btn,#modalBody .rc8-fresh-line .inp {min-height:42px;padding:4px;}
+    #modalBody .rc8-fresh-line .btn {padding:0;}
+    #modalBody .rc8-fresh-line .rc8-pick-trigger {font-size:13px;}
+    #mainModal.rc8-line-compact .modal-card {padding:7px 10px;}
+    #mainModal.rc8-line-compact .rc8-line-panel {gap:4px;}
+    #mainModal.rc8-line-compact .rc8-line-value {padding:4px 8px;}
+    #mainModal.rc8-line-compact .rc8-line-panel .inp {height:38px;}
+    #mainModal.rc8-line-compact .rc8-line-panel .btn {min-height:38px;}
+
+
     /* Count, timing and history share one surface. Keep the trigger above the thumb rest. */
-    #tallyStage { margin-bottom:0; }
+    /* Reserve space outside the card. Shrink the visual pane first and
+       keep the trigger, cadence, history and save actions on one surface. */
+    .shell.view-tally { max-height:var(--rc8-vh,100vh);max-height:min(100dvh,var(--rc8-vh,100vh)); }
+    #viewTally {
+      --thumb-rest:clamp(10px,calc(var(--rc8-vh,100vh)*.26 - 94px),170px);
+      padding-bottom:12px;
+      padding-bottom:max(var(--thumb-rest),calc(8px + env(safe-area-inset-bottom,0px)));
+      overflow-y:auto;overscroll-behavior:contain;
+    }
+    #tallyStage { margin-bottom:0; min-height:334px; }
+    #tallyStage .t-visual:not(.tally-mode){justify-content:flex-start;}
+    #tallyStage .t-visual:not(.tally-mode)>:first-child{margin-top:auto;}
+    #tallyStage .t-visual:not(.tally-mode)>:last-child{margin-bottom:auto;}
+    #tallyStage .t-journal button{min-width:0;padding:4px;line-height:1.25;}
+    #tallyStage .t-count-dock .tap-btn,#tallyStage .t-count-dock .pp-btn,#tallyStage .t-count-dock .mc-btn {height:clamp(58px,calc(var(--rc8-vh,100vh)*.10),88px);}
+    @media(max-height:555px) {
+      #viewTally {--thumb-rest:8px;}
+      #tallyStage {min-height:310px;}
+    }
     #tallyStage .t-kpi-val { font-variant-numeric:tabular-nums; }
     #tallyStage .t-kpi-val.t-wide { font-size:clamp(10px,3.3vw,14px); }
-    #tallyStage .t-count-dock { gap:0;padding:0 10px max(4vh,env(safe-area-inset-bottom,0px));padding-bottom:max(clamp(12px,6dvh,76px),env(safe-area-inset-bottom,0px)); }
+    #tallyStage .t-count-dock { gap:0;padding:0 10px 5px; }
     #tallyStage .cadence-bar { background:transparent;border:0;border-radius:0;min-height:42px;padding:6px 0; }
     #tallyStage .cadence-bar .c-pill { font-variant-numeric:tabular-nums; }
     #tallyStage .t-visual>* { flex-shrink:0; }
@@ -808,7 +864,7 @@
     .count-line strong { color:var(--teal);white-space:nowrap; }
     .count-runs { white-space:pre-line;line-height:1.8;max-height:24vh;overflow:auto;background:var(--stats-bg);border-radius:10px;padding:8px; }
     @media(max-height:700px){
-      #tallyStage .t-count-dock { padding:0 7px max(12px,env(safe-area-inset-bottom,0px)); }
+      #tallyStage .t-count-dock { padding:0 7px 4px; }
       #tallyStage .cadence-bar { min-height:34px;padding:4px 0; }
       #tallyStage .dot-ring { gap:5px;padding:1px 2px; }
       #tallyStage .b-dot { height:32px; }
@@ -816,7 +872,7 @@
     }
     @media(max-height:555px){
       #viewTally { overflow-y:auto; }
-      #tallyStage { flex:1 0 337px; }
+      #tallyStage { flex:1 0 310px; }
       #tallyStage .batch-summary { padding:3px 5px; }
       #tallyStage .t-visual { justify-content:flex-start; }
     }
@@ -4477,7 +4533,9 @@
 
       const sorted = isOut ? (whData._sortedItemsOut || whData.items || []) : (whData._sortedItemsIn || whData.items || []);
       const qCanon = q ? canonicalItemKey(q) : '';
+      const canLocate=q&&(whData.is_branch_admin||whData.is_org_admin||session?.user?.role==='SUPER_ADMIN'||hasPerm('can_view_map',false));
       const filtered = sorted.filter((it) => {
+        if(canLocate && normalizeForSort(rc8ItemSlots(it)).includes(q))return true;
         if(q&&/^\d+(?:\.\d+)?ø/i.test(rc8EditSearchKey(q))) return rc8EditPickerMatches(q,{text:it.name,dataset:{detail:it.category_name}});
         if (q) return (it._normName || normalizeForSort(it.name)).includes(q) || (it._normCat || normalizeForSort(it.category_name || '')).includes(q) || (qCanon && (it._canonKey || canonicalItemKey(it.name)).includes(qCanon));
         const bal = Number(it.stock || 0);
@@ -7987,7 +8045,9 @@
             renderSheet();
             if (scrollBottom) {
               const wrap = document.getElementById('shGridWrap');
-              if (wrap) requestAnimationFrame(() => { wrap.scrollTop = wrap.scrollHeight; });
+              if (wrap) requestAnimationFrame(() => {
+                if(mySeq===dailyLoadSeq && myWh===currentWhId && sheetTab==='DAILY' && !wrap.rc8Search && !zeroFilter)wrap.scrollTop=wrap.scrollHeight;
+              });
             }
           }
           showToast(t('offCachedView'), 'warn');
@@ -8014,7 +8074,9 @@
             renderSheet();
             if (scrollBottom) {
               const wrap = document.getElementById('shGridWrap');
-              if (wrap) requestAnimationFrame(() => { wrap.scrollTop = wrap.scrollHeight; });
+              if (wrap) requestAnimationFrame(() => {
+                if(mySeq===dailyLoadSeq && myWh===currentWhId && sheetTab==='DAILY' && !wrap.rc8Search && !zeroFilter)wrap.scrollTop=wrap.scrollHeight;
+              });
             }
           }
         }
@@ -8091,7 +8153,7 @@
     }
 
     function buildOrderedStockGroups(sourceRows, queryText = '') {
-      const q = normalizeForSort(queryText), byCat = {}, sortMap = {};
+      const q = normalizeForSort(queryText), byCat = Object.create(null), sortMap = Object.create(null);
       sourceRows.forEach((r) => {
         const cat = (r.category_name || 'ጠቅላላ').trim();
         if (q && !normalizeForSort(r.item_name).includes(q) && !normalizeForSort(cat).includes(q)) return;
@@ -8464,8 +8526,30 @@
       const shInp = document.getElementById('inpShSearch');
       if (shInp) shInp.placeholder = isDaily ? t('dailySearchPh') : t('stockSearchPh');
       const q = normalizeForSort(shInp?.value || '');
+      const sheetWrap=document.getElementById('shGridWrap');
+      if (sheetWrap && sheetWrap.rc8Search!==q) {
+        if(q && !sheetWrap.rc8Search)sheetWrap.rc8BeforeSearch={tab:sheetTab,wh:currentWhId,x:sheetWrap.scrollLeft,y:sheetWrap.scrollTop};
+        if(q){sheetWrap.scrollTop=0;sheetWrap.scrollLeft=0;}
+        sheetWrap.rc8Search=q;
+      }
       const showAct = !sheetEditMode && (isDaily ? Boolean(uiCfg.showDailyActions) : Boolean(uiCfg.showStockActions));
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
+      // A physical slot is a current catalog fact, distinct from the ledger's
+      // permanent-in-this-view row number. Do not infer it from row order.
+      const slots=new Map();
+      if(q && (isBrAdm || hasPerm('can_view_map',false))) {
+        for(const it of whData.items||[]){
+          if(!it.id || (it.warehouse_id && it.warehouse_id!==currentWhId))continue;
+          const value=rc8ItemSlots(it);
+          if(value)slots.set(it.id,value);
+        }
+      }
+      const showPositions=rows=>{
+        if(sheetEditMode || !slots.size || !rows.some(r=>slots.has(r.item_id)))return;
+        let width=104;for(const value of slots.values())width=Math.min(300,Math.max(width,value.length*8+20));
+        cols.splice(cols.findIndex(c=>c.k==='item')+1,0,{k:'currentSlot',lbl:rc8MoveText('የአሁኑ ቦታ','Current slot'),width});
+      };
+      const positionCell=r=>'<td class="c-num">'+esc(slots.get(r.item_id)||'—')+'</td>';
 
       const tabTitle = isDaily ? t('shTabDaily') : t({ WEEK:'shTabWeek', LAST_WEEK:'shTabLastWeek', MONTH:'shTabMonth', ALL:'shTabAll' }[sheetTab] || 'shTabWeek');
       document.getElementById('shWhTitle').textContent = `${whData.warehouse?.name || getActiveBrand()} · ${tabTitle}`;
@@ -8483,20 +8567,30 @@
 
       if (isDaily) {
         cols = getActiveDailyCols(cfg, showAct);
-        let inT = 0, outT = 0, vCnt = 0, lastDoc = null, rn = 2, dataRowIdx = 0;
+        let inT = 0, outT = 0, vCnt = 0, lastDoc = null, dataRowIdx = 0;
         const ordered = getSortedDailyRows(dailyRows, false, Boolean(cfg.includeOpeningInDaily));
-        const matchedDaily = [];
+        // Number the whole sorted ledger, including document separators, before
+        // searching, zero-stock filtering or windowing. Never renumber a match.
+        const matchedDaily = [], sheetRows=new Map(), partialDocs=new Set(), selectedDocs=new Set();
+        let sheetNumber=1, priorDoc=null;
         ordered.forEach((r) => {
+          const doc=r.document_id || r.ledger_id;
+          if(priorDoc && doc!==priorDoc) sheetNumber++;
+          sheetRows.set(r,++sheetNumber); priorDoc=doc;
+          if(pdfSelectType==='daily' && r.ledger_id && !r.is_voided && r.status!=='VOIDED' && ['IN','OUT'].includes(r.doc_type)){
+            (selectedPdfIds[r.ledger_id]?selectedDocs:partialDocs).add(doc);
+          }
           const isVoidPre = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
           if (zeroFilter && !(r.is_zero_stock || (!isVoidPre && r.doc_type === 'OUT' && Number(r.closing_bal) === 0))) return;
           if (q) {
             const txt = normalizeForSort(`${r.doc_no} ${r.item_name} ${r.party_name} ${r.ref_no} ${r.date_str} ${r.recorder_name || ''}`);
-            if (!txt.includes(q)) return;
+            if (!txt.includes(q) && !normalizeForSort(slots.get(r.item_id)||'').includes(q)) return;
           }
           if (isVoidPre) vCnt++; else { inT += Number(r.qty_in || 0); outT += Number(r.qty_out || 0); }
           matchedDaily.push(r);
         });
 
+        showPositions(matchedDaily);
         const useChunk = !q && !zeroFilter && matchedDaily.length > dailyVisibleLimit;
         let sliceStart = useChunk ? Math.max(0, matchedDaily.length - dailyVisibleLimit) : 0;
         // Align chunk boundary to document start so multi-line docs are never split visually
@@ -8513,11 +8607,9 @@
           const nextStep = Math.min(250, hiddenCount);
           bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">↑</td><td colspan="${cols.length}" style="height:28px!important;padding:2px 8px!important;text-align:center!important;cursor:pointer;color:var(--primary-ink);font-size:10.5px;font-weight:900;" onclick="showMoreDailyRows()"><u>${esc(t('shShowMoreRows')(nextStep, hiddenCount.toLocaleString()))}</u></td></tr>`);
         }
-        rn = 2 + hiddenCount;
-
         visibleDaily.forEach((r) => {
-          const docKey = r.document_id || r.ledger_id;
-          if (!q && lastDoc && lastDoc !== docKey) bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">${rn++}</td><td colspan="${cols.length}"></td></tr>`);
+          const docKey = r.document_id || r.ledger_id, rn=sheetRows.get(r);
+          if (!q && !zeroFilter && lastDoc && lastDoc !== docKey) bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">${rn-1}</td><td colspan="${cols.length}"></td></tr>`);
           const same = (!q && lastDoc === docKey); lastDoc = docKey;
           const isVoid = r.status === 'VOIDED' || r.is_voided || r.doc_type === 'VOID';
 
@@ -8530,10 +8622,11 @@
           const cls = [baseCls, (!baseCls && isAlt) ? 'sg-alt' : '', isSel ? 'sg-sel' : ''].filter(Boolean).join(' ');
 
           const tds = cols.map((c) => {
+            if(c.k==='currentSlot')return positionCell(r);
             const cSel = selectedColKey === c.k ? ' col-sel-cell' : '';
             const isNum = !isTextSheetCol(c.k);
             const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isVoid || isSel);
-            if (c.k === 'doc') return `<td class="c-num${cSel}"${stAttr}>${!same && !isVoid && r.document_id && ['IN','OUT'].includes(r.doc_type) ? `<button type="button" class="rc8-doc-select" aria-label="${esc(rc8MoveText('ሙሉ ሰነድ ምረጥ','Select whole document'))}" aria-pressed="${rc8DailyDocumentKeys(r.document_id).every(k=>!!selectedPdfIds[k]) && pdfSelectType==='daily'}" onclick="event.stopPropagation();rc8ToggleDailyDocument('${escJs(r.document_id)}')">${esc(r.doc_no)}</button>` : esc(same ? '↳' : r.doc_no)}</td>`;
+            if (c.k === 'doc') return `<td class="c-num${cSel}"${stAttr}>${!same && !isVoid && r.document_id && ['IN','OUT'].includes(r.doc_type) ? `<button type="button" class="rc8-doc-select" aria-label="${esc(rc8MoveText('ሙሉ ሰነድ ምረጥ','Select whole document'))}" aria-pressed="${selectedDocs.has(docKey) && !partialDocs.has(docKey)}" onclick="event.stopPropagation();rc8ToggleDailyDocument('${escJs(r.document_id)}')">${esc(r.doc_no)}</button>` : esc(same ? '↳' : r.doc_no)}</td>`;
             if (c.k === 'item') return `<td class="c-txt${cSel}"${stAttr}>${esc(isVoid ? t('voidLabel') : r.item_name)}</td>`;
             if (c.k === 'open') return `<td class="c-num${cSel}"${stAttr}>${isVoid ? '-' : Number(r.opening_bal || 0).toLocaleString()}</td>`;
             if (c.k === 'inq') return `<td class="c-num${cSel}"${stAttr}>${!isVoid && r.qty_in ? Number(r.qty_in).toLocaleString() : ''}</td>`;
@@ -8565,7 +8658,7 @@
             return `<td class="sg-actions"><div class="act-pair">${actionBtns}</div></td>`;
           }).join('');
 
-          bodyRows.push(`<tr class="${cls}" onclick="togglePdfRow('daily','${escJs(selKey)}',this)"><td class="sh-rn">${rn++}</td>${tds}</tr>`);
+          bodyRows.push(`<tr class="${cls}" onclick="togglePdfRow('daily','${escJs(selKey)}',this)"><td class="sh-rn">${rn}</td>${tds}</tr>`);
         });
 
         document.getElementById('shMetricsLine').textContent = `+${inT.toLocaleString()}  |  -${outT.toLocaleString()}  |  ${t('metricVoid')}: ${vCnt}`;
@@ -8573,7 +8666,22 @@
         const filteredBase = !cfg.stockShowZero
           ? stockRows.filter((r) => Number(r.closing_qty || 0) > 0 || Number(r.in_qty || 0) > 0 || Number(r.out_qty || 0) > 0 || Number(r.adj_net_qty || 0) !== 0)
           : stockRows;
-        renderedStockGroups = buildOrderedStockGroups(filteredBase, q);
+        const stockNo=new Map(), categoryNo=new Map(), stockSpacers=new Set();
+        let sheetNumber=1;
+        renderedStockGroups=buildOrderedStockGroups(filteredBase).map(({cat,items},idx)=>{
+          if(idx)sheetNumber++;
+          categoryNo.set(cat,++sheetNumber);
+          let previous=null;
+          const all=!q||normalizeForSort(cat).includes(q);
+          const visible=items.filter(r=>{
+            const group=parseLtzInfo(r.item_name)?.groupKey;
+            if(group&&previous&&group!==previous){sheetNumber++;stockSpacers.add(r);}
+            previous=group;
+            stockNo.set(r,++sheetNumber);
+            return all||normalizeForSort(r.item_name).includes(q)||normalizeForSort(slots.get(r.item_id)||'').includes(q);
+          });
+          return {cat,items:visible};
+        }).filter(g=>g.items.length);
         if (isLiveWeeklyBalOnlyLocked()) {
           cols = [{ k: 'item', lbl: t('sPdfMap').item }, { k: 'bal', lbl: t('sPdfMap').bal }];
           if (showAct) cols.push({ k: 'act', lbl: '' });
@@ -8581,20 +8689,19 @@
           cols = getActiveStockCols(cfg, filteredBase, showAct);
         }
 
-        const lowLim = whData.warehouse?.low_limit || 20;
-        let rn = 2, itemCnt = 0, balTot = 0;
+        if(slots.size)showPositions(renderedStockGroups.flatMap(g=>g.items));
+        const lowLim = whData.warehouse?.low_limit ?? 20;
+        let itemCnt = 0, balTot = 0;
 
         renderedStockGroups.forEach((grp, gIdx) => {
-          if (gIdx > 0) bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">${rn++}</td><td colspan="${cols.length}"></td></tr>`);
+          if (gIdx > 0) bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">${categoryNo.get(grp.cat)-1}</td><td colspan="${cols.length}"></td></tr>`);
           const allSel = grp.items.length > 0 && pdfSelectType === 'stock' && grp.items.every((it) => Boolean(selectedPdfIds[it.item_id]));
-          bodyRows.push(`<tr class="sg-cat ${allSel ? 'cat-sel' : ''}" onclick="togglePdfCategory(${gIdx})"><td class="sh-rn">${rn++}</td><td colspan="${cols.length}">${esc(grp.cat)}</td></tr>`);
+          bodyRows.push(`<tr class="sg-cat ${allSel ? 'cat-sel' : ''}" onclick="togglePdfCategory(${gIdx})"><td class="sh-rn">${categoryNo.get(grp.cat)}</td><td colspan="${cols.length}">${esc(grp.cat)}</td></tr>`);
 
-          let prevLtzKey = null;
           grp.items.forEach((r) => {
             itemCnt++; balTot += Number(r.closing_qty || 0);
-            const ltz = parseLtzInfo(r.item_name);
-            if (ltz && prevLtzKey && ltz.groupKey !== prevLtzKey) bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">${rn++}</td><td colspan="${cols.length}"></td></tr>`);
-            prevLtzKey = ltz ? ltz.groupKey : null;
+            const rn=stockNo.get(r);
+            if(!q && stockSpacers.has(r))bodyRows.push(`<tr class="sg-sp"><td class="sh-rn">${rn-1}</td><td colspan="${cols.length}"></td></tr>`);
 
             const isSel = pdfSelectType === 'stock' && Boolean(selectedPdfIds[r.item_id]);
             const clNum = Number(r.closing_qty || 0);
@@ -8603,6 +8710,7 @@
             const cls = [baseCls, (!baseCls && (itemCnt % 2 === 0)) ? 'sg-alt' : '', isSel ? 'sg-sel' : ''].filter(Boolean).join(' ');
 
             const tds = cols.map((c) => {
+              if(c.k==='currentSlot')return positionCell(r);
               const cSel = selectedColKey === c.k ? ' col-sel-cell' : '';
               const isNum = c.k !== 'item';
               const stAttr = c.k === 'act' ? '' : buildCellInlineStyle(cfg, c.k, isNum, isSel);
@@ -8617,7 +8725,7 @@
               return `<td class="sg-actions"><div class="act-pair">${histBtn}${editBtn}</div></td>`;
             }).join('');
 
-            bodyRows.push(`<tr class="${cls}" onclick="togglePdfRow('stock','${escJs(r.item_id)}',this)"><td class="sh-rn">${rn++}</td>${tds}</tr>`);
+            bodyRows.push(`<tr class="${cls}" onclick="togglePdfRow('stock','${escJs(r.item_id)}',this)"><td class="sh-rn">${rn}</td>${tds}</tr>`);
           });
         });
 
@@ -8628,7 +8736,7 @@
       const rnScaled = Math.max(16, Math.round(32 * zCur));
       let totalTablePx = rnScaled;
       const colTags = cols.map((c) => {
-        const px = getColPxVal(cfg, c.k, fallbackPx);
+        const px = c.width || getColPxVal(cfg, c.k, fallbackPx);
         const sw = Math.max(14, Math.round(px * zCur));
         totalTablePx += sw;
         return `<col data-col-key="${c.k}" data-base-px="${px}" style="width:${sw}px;">`;
@@ -8641,7 +8749,7 @@
 
       const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
       const lettersRow = `<tr class="sh-letters-row"><th class="sh-corner" onclick="enterSheetEditMode(null)"></th>` + cols.map((c, idx) => {
-        const isSel = selectedColKey === c.k, canResize = c.k !== 'act';
+        const isSel = selectedColKey === c.k, canResize = c.k !== 'act' && c.k !== 'currentSlot';
         const isLast = idx === cols.length - 1;
         const resizer = (isSel && canResize) ? `<div class="sh-resizer ${isLast ? 'last-col' : ''}" data-resize-key="${c.k}" onclick="event.stopPropagation()"><div class="sh-resizer-knob">↔</div></div>` : '';
         return `<th class="${isSel ? 'col-sel' : ''}" onclick="${canResize ? `selectSheetCol('${c.k}')` : ''}">${letters[idx] || ''}${resizer}</th>`;
@@ -8651,7 +8759,13 @@
       document.getElementById('shHead').innerHTML = lettersRow + hdrRow;
       document.getElementById('shBody').innerHTML = bodyRows.length
         ? bodyRows.join('')
-        : `<tr><td class="sh-rn">2</td><td colspan="${cols.length}" style="text-align:center;padding:24px;color:var(--muted);">${esc(t('noItems'))}</td></tr>`;
+        : `<tr><td class="sh-rn">—</td><td colspan="${cols.length}" style="text-align:center;padding:24px;color:var(--muted);">${esc(t('noItems'))}</td></tr>`;
+
+      if(!q && sheetWrap?.rc8BeforeSearch){
+        const saved=sheetWrap.rc8BeforeSearch;
+        delete sheetWrap.rc8BeforeSearch;
+        if(saved.tab===sheetTab && saved.wh===currentWhId){sheetWrap.scrollLeft=saved.x;sheetWrap.scrollTop=saved.y;}
+      }
 
       if (sheetEditMode) {
         const selIdx = cols.findIndex((c) => c.k === selectedColKey);
@@ -9234,6 +9348,162 @@
       return out;
     }
 
+    // Keep changes local to this panel until the user accepts the line. Neither
+    // choosing an item nor accepting a line posts the parent document.
+    function rc8ItemSlots(it){
+      if(!it)return '';
+      const slots=Array.isArray(it.slots)?it.slots:[];
+      const details=Array.isArray(it.slot_details)?it.slot_details:[];
+      return [...new Set([...slots,...details.map(d=>d?.slot_code)].filter(s=>typeof s==='string' && s.trim()))].join(', ');
+    }
+    function rc8LinePicker(sel){
+      const tx=rc8MoveText,adding=sel.id==='edNewItemSel',row=sel.closest('.ed-line-row');
+      const qty=adding?document.getElementById('edNewItemQty'):row?.querySelector('.ed-qty-inp');
+      const modal=document.getElementById('mainModal'),body=document.getElementById('modalBody');
+      const title=document.getElementById('modalTitle'),lines=document.getElementById('edLinesWrap');
+      const make=(tag,cls,label)=>{
+        const el=document.createElement(tag);el.className=cls;
+        if(tag==='button')el.type='button';
+        if(label!=null)el.textContent=label;
+        return el;
+      };
+      const host=make('div','rc8-picker'),trigger=make('button','rc8-pick-trigger');
+      const empty=tx('ዕቃ ምረጥ','Select item');
+      host.append(trigger);sel.after(host);
+      const refresh=()=>{
+        trigger.textContent=(sel.value?sel.selectedOptions[0]?.text||empty:empty)+' ▾';
+        trigger.disabled=sel.disabled;
+      };
+      refresh();sel.addEventListener('change',refresh);
+      trigger.setAttribute('aria-expanded','false');
+      const current=()=>lines?.isConnected && qty?.isConnected && sel.isConnected && !sel.disabled && !qty.disabled &&
+        !lines.rc8CatalogPending && modal.classList.contains('open') && rc8ReceiptCurrent(lines.rc8Context) &&
+        (adding || (row?.parentElement===lines && !editVoidIds.includes(String(row.dataset.lid))));
+      let lastQuery='',dismiss=null;
+      trigger.onclick=()=>{
+        if(modal.rc8LineClose || !current())return;
+        const oldTitle=title.textContent,scroll=body.scrollTop;
+        const panel=make('div','rc8-pick-panel rc8-line-panel');
+        const search=make('input','inp');search.type='search';search.autocomplete='off';
+        search.placeholder=sel.querySelector('option[data-slot]:not([data-slot=""])')
+          ?tx('ዕቃ በስም ወይም በቦታ ፈልግ…','Search by item or location…')
+          :tx('ዕቃ በስም ፈልግ…','Find item by name…');
+        search.setAttribute('aria-label',search.placeholder);
+        const info=make('div','lbl-sm');info.setAttribute('role','status');
+        const list=make('div','rc8-pick-list');
+        const summary=make('div','rc8-line-value'),nameBox=make('div',''),choice=make('strong','');
+        nameBox.append(make('small','',tx('የተመረጠ ዕቃ','Selected item')),choice);
+        const label=make('label',''),amount=make('input','inp mono');
+        amount.type='text';amount.inputMode='numeric';amount.autocomplete='off';amount.value=qty.value;amount.placeholder=t('qtyPh');
+        label.append(make('small','',tx('ብዛት (ፍሬ)','Quantity (pcs)')),amount);
+        summary.append(nameBox,label);
+        const actions=make('div','grid-2'),cancel=make('button','btn muted',t('cancel'));
+        const apply=make('button','btn teal rc8-line-apply',adding?tx('ዕቃ ጨምር','Add item'):tx('ለውጡን ተቀበል','Apply change'));
+        actions.append(cancel,apply);
+        panel.append(search,info,list,summary,actions);
+        let selected=sel.value,finished=false;
+        const entries=Array.from(sel.options).filter(o=>o.value&&!o.disabled).map(o=>{
+          const name=o.dataset.title||o.text,detail=[o.dataset.detail,o.dataset.slot].filter(Boolean).join(' · ');
+          return {id:o.value,name,detail,option:o,keys:[name,detail,o.dataset.search||''].map(rc8EditSearchKey)};
+        });
+        const sync=()=>{
+          const item=entries.find(v=>v.id===selected);
+          choice.textContent=item?.name||empty;apply.disabled=!item;
+          for(const b of list.querySelectorAll('button[data-value]')){
+            const active=b.dataset.value===selected;
+            b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));
+          }
+        };
+        const leave=(focus=true)=>{
+          if(finished)return;
+          finished=true;lastQuery=search.value;dismiss=null;
+          modal.rc8LineClose=null;modal.classList.remove('rc8-line-open','rc8-line-compact');
+          window.visualViewport?.removeEventListener('scroll',rc8SyncViewport);
+          panel.remove();title.textContent=oldTitle;
+          trigger.setAttribute('aria-expanded','false');refresh();
+          body.scrollTop=scroll;
+          if(focus&&trigger.isConnected)trigger.focus({preventScroll:true});
+        };
+        const update=()=>{
+          const terms=rc8EditSearchKey(search.value).split(/\s+/).filter(Boolean);
+          const matches=entries.filter(v=>rc8MatchEditFields(terms,v.keys));
+          list.replaceChildren();list.scrollTop=0;
+          info.classList.remove('rc8-status-error');
+          info.textContent=matches.length?tx('ውጤቶች፦ ','Matches: ')+matches.length:tx('የሚዛመድ ዕቃ አልተገኘም።','No matching items.');
+          let cursor=0;
+          const more=()=>{
+            const end=Math.min(cursor+40,matches.length);
+            for(;cursor<end;cursor++){
+              const item=matches[cursor],b=make('button','rc8-pick-option');
+              b.dataset.value=item.id;b.append(make('strong','',item.name));
+              if(item.detail)b.append(make('small','',item.detail));
+              b.onclick=()=>{
+                if(finished || !current())return;
+                selected=item.id;sync();amount.focus();amount.select();
+              };
+              list.append(b);
+            }
+            if(end<matches.length){
+              const next=make('button','btn muted',tx('ተጨማሪ አሳይ','Show more')+' · '+end+' / '+matches.length);
+              next.onclick=()=>{const y=list.scrollTop;next.remove();more();list.scrollTop=y;};
+              list.append(next);
+            }
+            sync();
+          };
+          more();
+        };
+        if(adding && (sel.value||qty.value)){
+          const reset=make('button','btn muted',tx('ያልተጨመረውን ምርጫ አጽዳ','Clear pending item'));
+          reset.onclick=()=>{
+            if(finished || !current())return;
+            sel.value='';qty.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));leave();
+          };
+          panel.append(reset);
+        }
+        const confirm=()=>{
+          if(finished || apply.disabled)return;
+          const entry=entries.find(v=>v.id===selected);
+          if(!current() || !entry || entry.option.disabled || entry.option.value!==selected || !sel.contains(entry.option)){
+            leave();showToast(tx('ዝርዝሩ ተቀይሯል። እንደገና ይምረጡ።','Selection expired. Please select again.'),'warn');return;
+          }
+          const value=amount.value.trim();
+          if(!/^\d+$/.test(value)||Number(value)<1||Number(value)>10000000){
+            info.textContent=t('errInvalidQty');info.classList.add('rc8-status-error');
+            amount.focus();amount.select();return;
+          }
+          leave(false);
+          qty.value=String(Number(value));sel.value=selected;
+          sel.dispatchEvent(new Event('change',{bubbles:true}));
+          qty.dispatchEvent(new Event('input',{bubbles:true}));
+          if(adding)appendEditLine();
+          else trigger.focus({preventScroll:true});
+        };
+        const onSearch=e=>{
+          if(e.isComposing)return;
+          onSmartDimInput(search);
+          selected=search.value.trim()?'':sel.value;
+          update();
+        };
+        search.oninput=onSearch;search.addEventListener('compositionend',onSearch);
+        cancel.onclick=()=>leave();apply.onclick=confirm;
+        panel.onkeydown=e=>{
+          if(e.isComposing)return;
+          if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();}
+          if(e.key==='Enter' && e.target===amount){e.preventDefault();confirm();}
+          if(e.key==='Enter' && e.target===search){e.preventDefault();list.querySelector('button[data-value]')?.focus();}
+        };
+        modal.rc8LineClose=dismiss=leave;
+        title.textContent=adding?t('addForgotten'):tx('ዕቃና ብዛት ቀይር','Change item and quantity');
+        modal.classList.add('rc8-line-open');
+        window.visualViewport?.addEventListener('scroll',rc8SyncViewport);
+        rc8SyncViewport();
+        body.append(panel);body.scrollTop=0;trigger.setAttribute('aria-expanded','true');
+        update();search.focus();
+      };
+      return {refresh,close:()=>dismiss?.(),query:()=>lastQuery,focus:()=>trigger.focus()};
+    }
+
+
     // Keep dimension search separate from catalog identity and save only a selected item ID.
     function rc8EditSearchKey(value) {
       return normalizeForSort(formatSmartDim(String(value??'').normalize('NFKC').replace(/[∅⌀]/g,'Ø')))
@@ -9243,6 +9513,9 @@
     function rc8EditPickerMatches(query, option) {
       const terms=rc8EditSearchKey(query).split(/\s+/).filter(Boolean);
       const fields=[option.dataset.title||option.text,option.dataset.detail||'',option.dataset.search||''].map(rc8EditSearchKey);
+      return rc8MatchEditFields(terms,fields);
+    }
+    function rc8MatchEditFields(terms,fields){
       return terms.every(term=>fields.some(field=>{
         if (!/^\d/.test(term)||!term.includes('ø')) return field.includes(term);
         // '22Ø' must not match '122Ø' or '2.22Ø'.
@@ -9269,6 +9542,7 @@
     function rc8SearchPicker(sel, config={}) {
       if(!sel || sel.dataset.rc8Picker) return null;
       sel.dataset.rc8Picker='1'; sel.hidden=true; sel.style.display='none';
+      if(config.itemSearch)return rc8LinePicker(sel);
       const tx=rc8MoveText, wrap=document.createElement('div');wrap.className='rc8-picker';
       const trigger=document.createElement('button');trigger.type='button';trigger.className='rc8-pick-trigger';trigger.setAttribute('aria-expanded','false');
       const panel=document.createElement('div');panel.className='rc8-pick-panel';panel.hidden=true;
@@ -9281,9 +9555,7 @@
       const render=()=>{
         const norm=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/×/g,'x').trim();
         const terms=norm(search.value).split(/\s+/).filter(Boolean);
-        const matches=Array.from(sel.options).filter(o=>o.value&&!o.disabled&&(config.itemSearch
-          ? rc8EditPickerMatches(search.value,o)
-          : terms.every(t=>norm(o.text+' '+(o.dataset.search||'')).includes(t))));
+        const matches=Array.from(sel.options).filter(o=>o.value&&!o.disabled&&terms.every(t=>norm(o.text+' '+(o.dataset.search||'')).includes(t)));
         list.replaceChildren();count.textContent=tx('ውጤቶች፦ ','Matches: ')+matches.length+(matches.length>60?tx(' · 60 ብቻ፤ ፍለጋውን ያጥቡ',' · first 60; refine search'):'');
         for(const o of matches.slice(0,60)){
           const b=document.createElement('button');b.type='button';b.className='rc8-pick-option';b.setAttribute('aria-pressed',String(sel.value===o.value));
@@ -9295,7 +9567,7 @@
         if(!matches.length){const n=document.createElement('div');n.className='lbl-sm';n.textContent=tx('ውጤት የለም።','No matching records.');list.append(n);}
       };
       trigger.onclick=()=>{if(sel.disabled)return;const wasOpen=!panel.hidden;document.querySelectorAll('.rc8-pick-panel').forEach(p=>{p.hidden=true;p.previousElementSibling?.setAttribute('aria-expanded','false');});if(wasOpen)return;panel.hidden=false;trigger.setAttribute('aria-expanded','true');search.value='';render();search.focus();};
-      const onSearch=e=>{if(e.isComposing)return;if(config.itemSearch)onSmartDimInput(search);render();};
+      const onSearch=e=>{if(e.isComposing)return;render();};
       search.oninput=onSearch;search.addEventListener('compositionend',onSearch);
       search.onkeydown=e=>{if(e.key==='Escape'){close();trigger.focus();}};
       sel.addEventListener('change',showSelected);
@@ -9319,10 +9591,11 @@
       const refreshItems=()=>{sortedItems=(whData.items||[]).filter(it=>it.is_active!==false).slice().sort((a,b)=>compareItemsSmart(a.name,b.name,a.category_name||''));};
       refreshItems();
 
+      const showSlots=isBrAdm||hasPerm('can_view_map',false);
       const allOpts = (selId, fallbackName = '') => {
         const exists = selId && sortedItems.some((it) => it.id === selId);
         const extra = (selId && !exists) ? `<option value="${esc(selId)}" selected>${esc(fallbackName || selId)}</option>` : '';
-        return (selId?'':'<option value="">'+esc(rc8MoveText('ዕቃ ምረጥ','Select item'))+'</option>') + extra + sortedItems.map((it) => `<option value="${esc(it.id)}" ${it.id === selId ? 'selected' : ''} data-detail="${esc(it.category_name||'')}">${esc(it.name)}</option>`).join('');
+        return (selId?'':'<option value="">'+esc(rc8MoveText('ዕቃ ምረጥ','Select item'))+'</option>') + extra + sortedItems.map((it) => `<option value="${esc(it.id)}" ${it.id === selId ? 'selected' : ''} data-detail="${esc(it.category_name||'')}" data-slot="${esc(showSlots?rc8ItemSlots(it):'')}">${esc(it.name)}</option>`).join('');
       };
 
       const rowsHtml = lines.map((l,i) => `
@@ -9377,9 +9650,9 @@
         </div>
         <div class="sub-card">
           <span class="lbl-sm">+ ${esc(t('addForgotten'))}</span>
-          <div style="display:grid;grid-template-columns:1fr 64px 36px;gap:4px;">
+          <div class="rc8-fresh-line">
             <select id="edNewItemSel" class="sel">${allOpts('')}</select>
-            <input type="number" id="edNewItemQty" class="inp mono" min="1" step="1" inputmode="numeric" placeholder="${esc(t('qtyPh'))}">
+            <input type="number" id="edNewItemQty" class="inp mono" aria-label="${esc(t('qtyPh'))}" min="1" step="1" inputmode="numeric" placeholder="${esc(t('qtyPh'))}">
             <button type="button" class="btn primary" style="height:34px;padding:0;" aria-label="${esc(t('addForgotten'))}" onclick="appendEditLine()">${ico('plus', 'ic-sm')}</button>
           </div>
           <label for="edRowPosition" class="lbl-sm">${esc(rc8MoveText('ዕቃው በሰነዱ ውስጥ የሚቀመጥበት ረድፍ','Item position within this document'))}</label>
@@ -9490,7 +9763,7 @@
           wrap.rc8ReloadOptions();
           for(const sel of [...wrap.querySelectorAll('.ed-item-sel'),selected]){
             const keep=sel.value, label=sel.selectedOptions[0]?.text;
-            sel.innerHTML=wrap.rc8Options(keep,label);
+            sel.innerHTML=wrap.rc8Options(sel===selected?'':keep,label);
             sel.value=keep;sel.dispatchEvent(new Event('change',{bubbles:true}));
           }
           if(docType==='IN'){
@@ -9580,13 +9853,16 @@
     function markLineVoid(btnEl,lid){
       const row=btnEl.closest('.ed-line-row');lid=String(lid);
       if(editVoidIds.includes(lid)){editVoidIds=editVoidIds.filter(x=>x!==lid);row.style.opacity='1';}
-      else{editVoidIds.push(lid);row.style.opacity='0.35';}rc8RenumberEditRows();vib(16);
+      else{editVoidIds.push(lid);row.style.opacity='0.35';}
+      for(const el of row.querySelectorAll('.ed-item-sel,.rc8-pick-trigger,.ed-qty-inp'))el.disabled=editVoidIds.includes(lid);
+      rc8RenumberEditRows();vib(16);
     }
     function appendEditLine(){
       const wrap=document.getElementById('edLinesWrap'),sel=document.getElementById('edNewItemSel'),qtyEl=document.getElementById('edNewItemQty');
       if(!wrap||!rc8ReceiptCurrent(wrap.rc8Context))return;
       if(wrap.rc8CatalogPending)return;
-      const raw=Number(qtyEl.value);if(!sel.value){showToast(rc8MoveText('መጀመሪያ ዕቃ ምረጥ','Select an item first'),'warn');return;}
+      const raw=Number(qtyEl.value);
+      if(!sel.value){sel.parentElement.querySelector('.rc8-pick-trigger')?.click();return;}
       if(!Number.isSafeInteger(raw)||raw<1||raw>10000000){showToast(t('errInvalidQty'),'warn');return;}
       const row=document.createElement('div');row.className='b-row ed-line-row rc8-edit-basket-row';row.dataset.newKey=String(++wrap.rc8Next);
       row.innerHTML=`<span class="b-drag" role="button" tabindex="0" aria-label="${esc(rc8MoveText('ተራ ቀይር','Reorder row'))}"></span><div class="rc8-edit-pick"><select class="sel ed-item-sel">${wrap.rc8Options(sel.value)}</select></div><input class="b-qty ed-qty-inp" type="number" inputmode="numeric" min="1" step="1" value="${raw}" aria-label="${esc(t('qtyPh'))}"><button type="button" class="b-del" aria-label="${esc(rc8MoveText('አስወግድ','Remove'))}">${ico('close','ic-xs')}</button>`;
@@ -9600,6 +9876,11 @@
     function prepareSaveEditDoc(docId, docType, origDocNo) {
       const wrap=document.getElementById('edLinesWrap');if(!wrap||!rc8ReceiptCurrent(wrap.rc8Context))return;
       if(wrap.rc8CatalogPending){showToast(rc8MoveText('የዕቃው ምዝገባ እስኪጠናቀቅ ይጠብቁ።','Wait for the catalog registration to finish.'),'warn');return;}
+      const pending=document.getElementById('edNewItemSel');
+      if(pending?.value || document.getElementById('edNewItemQty')?.value){
+        showToast(rc8MoveText('ያልተጨመረ ዕቃ አለ። ዕቃውን ይጨምሩ ወይም ምርጫውን ያጽዱ።','Add or clear the pending item first.'),'warn');
+        pending?.parentElement.querySelector('.rc8-pick-trigger')?.click();return;
+      }
       const rows=Array.from(wrap.querySelectorAll('.ed-line-row'));const original=wrap.rc8Original;
       const changes=[],updates=[],deltaMap={},appendCopy=[];let pos=0;
       const active=rows.filter(row=>!editVoidIds.includes(String(row.dataset.lid)));
@@ -10081,21 +10362,17 @@
       const barH=compact?55:wide?78:86,confirmH=compact?29:wide?48:56;
       const sign=g.showSign!==false,span=inner*.304;
       const recorder=rc8Field(g.recorder_name)||'—';
-      const namesOnLine=v=>v&&v!=='—'?wrap(v,span-6,17):[];
-      const signatures=out?[
-        ['ያስረከበው (መጋዘን)',rc8Field(g.preparedBy)===recorder?[]:namesOnLine(g.preparedBy)],
-        ['የተረከበው (ደንበኛ)',[]],
-        ['ያረጋገጠው (አስተዳዳሪ)',namesOnLine(g.approvedBy)]
-      ]:[
-        ['ያስረከበው (ሹፌር/አቅራቢ)',[]],
-        ['የተረከበው (መጋዘን)',[]],
-        ['ያረጋገጠው (አስተዳዳሪ)',namesOnLine(g.approvedBy)]
+      // Let the signature start immediately to the right of its role.
+      const labelW=Math.min(span*.46,wide?86:78), lineW=span-labelW-8;
+      const namesOnLine=v=>rc8Field(v)&&rc8Field(v)!=='—'&&rc8Field(v)!==recorder?wrap(v,lineW-6,15):[];
+      const signatures=[
+        ['ያስረከበው',out?'መጋዘን':'ሹፌር / አቅራቢ',out?namesOnLine(g.preparedBy):[]],
+        ['የተረከበው',out?'ደንበኛ':'መጋዘን',[]],
+        ['ያረጋገጠው','አስተዳዳሪ',namesOnLine(g.approvedBy)]
       ];
-      // The recorder is attribution, not a signature.
-
       const foot=wrap(recorder,inner*.39,16);
-      const sigRows=Math.max(1,...signatures.map(s=>s[1].length));
-      const signH=sign?(compact?60:wide?74:82)+(sigRows-1)*21:0;
+      const sigRows=Math.max(1,...signatures.map(s=>s[2].length));
+      const signH=sign?(compact?51:58)+(sigRows-1)*19:0;
       const footerH=barH+confirmH+Math.max(0,foot.length-1)*20+signH+note.length*19+(compact?35:44);
       // The phone export is rendered at 2x. Respect both the long edge and pixel count.
       const sheetLimit=print?paperH:Math.floor(Math.min(4000/2,4800000/(4*width)));
@@ -10230,12 +10507,13 @@
             foot.forEach((v,i)=>str((i?'':'መዝጋቢ፦ ')+v,right,statusY+5+i*20,16,ink,inner*.50,'right'));
             y+=confirmH+Math.max(0,foot.length-1)*20;rect(left,y,inner,1,line);
             if(sign){
-              const base=y+signH-10;
-              signatures.forEach(([label,lines],i)=>{
-                const x=col(.155+.345*i);
-                mid(label,x,y+(compact?18:25),16,ink,span,900);
-                lines.forEach((v,j)=>mid(v,x,base-6-(lines.length-1-j)*21,17,ink,span-6,900));
-                rect(x-span/2,base,span,1.15,'#577286');
+              const base=y+signH-24;
+              signatures.forEach(([label,role,lines],i)=>{
+                const x=col(.155+.345*i)-span/2, start=x+labelW+8;
+                str(label,x,base-2,16,ink,labelW);
+                str(role,x,base+14,13,gray,labelW,'left',700);
+                lines.forEach((v,j)=>mid(v,start+lineW/2,base-5-(lines.length-1-j)*19,15,ink,lineW-6,900));
+                rect(start,base,lineW,1.3,'#486678');
               });
               y+=signH;
             }
@@ -17219,6 +17497,7 @@
     // ==================== Smart Focus Mode + Clean Back History + WakeLock Resume ====================
     function openMainModal(title, bodyHtml, footHtml) {
       closeSheetMenu();
+      document.getElementById('mainModal')?.rc8LineClose?.(false);
       const mb = document.getElementById('modalBody');
       document.getElementById('modalTitle').textContent = title;
       mb.innerHTML = bodyHtml;
@@ -17233,6 +17512,8 @@
     }
 
     function closeMainModal(silent = false) {
+      const lineClose=document.getElementById('mainModal')?.rc8LineClose;
+      if(lineClose){lineClose(!silent);if(!silent)return;}
       stopQrCamera();
       docReadyShareCache = null;
       laborReadyShareCache = null;
@@ -17242,6 +17523,26 @@
         popOverlayHistorySafely();
       }
     }
+
+    // The keyboard and Android navigation bars can cover part of the layout viewport.
+    function rc8SyncViewport(){
+      const vv=window.visualViewport, root=document.documentElement;
+      if(vv && Math.abs(vv.scale-1)>.01)return;
+      const height=Math.floor(Math.min(window.innerHeight,vv?.height||window.innerHeight));
+      const modal=document.getElementById('mainModal');
+      if(modal?.classList.contains('rc8-line-open')){
+        modal.style.setProperty('--rc8-vtop',Math.max(0,Math.floor(vv?.offsetTop||0))+'px');
+        modal.classList.toggle('rc8-line-compact',height<435);
+      }
+      if(height>0 && height!==rc8SyncViewport.height){
+        root.style.setProperty('--rc8-vh',height+'px');
+        rc8SyncViewport.height=height;
+      }
+    }
+    window.visualViewport?.addEventListener('resize',rc8SyncViewport);
+    window.addEventListener('resize',rc8SyncViewport);
+    window.addEventListener('pageshow',rc8SyncViewport);
+    rc8SyncViewport();
 
     function updateShellFocusState() {
       const shell = document.getElementById('appShell'); if (!shell) return;
@@ -17326,7 +17627,10 @@
     window.addEventListener('popstate', () => {
       if (pendingHistPops > 0) { pendingHistPops--; return; }
       if (document.getElementById('mainModal')?.classList.contains('open')) {
-        overlayHistPushed = false; closeMainModal(true); return;
+        overlayHistPushed=false;
+        const lineClose=document.getElementById('mainModal').rc8LineClose;
+        if(lineClose){lineClose();pushOverlayHistory();return;}
+        closeMainModal(true); return;
       }
       if (document.getElementById('drawer')?.classList.contains('open')) {
         overlayHistPushed = false; closeDrawer(true); return;

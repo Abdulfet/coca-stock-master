@@ -1,13 +1,13 @@
 // KoraStock RC8 Core release service worker; pin the exact deployed shell.
 const SCOPE = new URL(self.registration.scope);
 const CACHE_PREFIX = `erp-shell-scoped:${encodeURIComponent(SCOPE.href)}:`;
-const CACHE = CACHE_PREFIX + 'rc8-count-5add613f4588';
+const CACHE = CACHE_PREFIX + 'rc8-mobile-bc16ed6c2a31';
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
 const CDN_TIMEOUT_MS = 12000;
 const INDEX = new URL('index.html', SCOPE).href;
 const ROOT = SCOPE.href;
-const INDEX_SHA256 = '5add613f4588eef9621a051fd089820cb80037b029a93e1d1852808eaea47a6f';
+const INDEX_SHA256 = 'bc16ed6c2a31e957263c988a210daf8024ffaf7c1f086e95d0bc6785f773a8d2';
 const OPTIONAL = new Map([
   ['manifest.json', /^(application\/(manifest\+json|json))\b/i],
   ['icon.svg', /^image\/svg\+xml\b/i],
