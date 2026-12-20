@@ -1,13 +1,13 @@
 // KoraStock RC8 Core release service worker; pin the exact deployed shell.
 const SCOPE = new URL(self.registration.scope);
 const CACHE_PREFIX = `erp-shell-scoped:${encodeURIComponent(SCOPE.href)}:`;
-const CACHE = CACHE_PREFIX + 'rc8-mobile-ef18265d7f8c';
+const CACHE = CACHE_PREFIX + 'rc8-mobile-b117f93175fc';
 const CORE_TIMEOUT_MS = 10000;
 const OPTIONAL_TIMEOUT_MS = 6000;
 const CDN_TIMEOUT_MS = 12000;
 const INDEX = new URL('index.html', SCOPE).href;
 const ROOT = SCOPE.href;
-const INDEX_SHA256 = 'ef18265d7f8cad601d136ed9c8214cfad1b9790d056d5c42fd5b8729b6c2314b';
+const INDEX_SHA256 = 'b117f93175fc43b76fdf20bfb0c42a597c47ade9b6f2a7fea59889153b86784d';
 const OPTIONAL = new Map([
   ['manifest.json', /^(application\/(manifest\+json|json))\b/i],
   ['icon.svg', /^image\/svg\+xml\b/i],
@@ -86,16 +86,22 @@ self.addEventListener('fetch', e => {
   if (!route) return;
   e.respondWith((async () => {
     try {
-      const cache = await caches.open(CACHE);
-      const hit = await cache.match(route.url);
-      if (cacheable(hit, route.type)) {
-        await assertShellVersion(route.url, hit);
-        return hit;
-      }
+      // An evicted, unreadable or stale local shell should not lock out
+      // online users. Re-fetch only this allowed static asset with the same
+      // response and version checks. Never serve a mismatched cache entry.
+      let cache;
+      try {
+        cache = await caches.open(CACHE);
+        const hit = await cache.match(route.url);
+        if (cacheable(hit, route.type)) {
+          await assertShellVersion(route.url, hit);
+          return hit;
+        }
+      } catch {}
       const res = await fetchPublic(route.url, route.timeout);
       if (!cacheable(res, route.type)) return new Response('Static resource unavailable', {status:503});
       await assertShellVersion(route.url, res);
-      try { await cache.put(route.url,res.clone()); } catch {} // online result remains usable
+      try { if (cache) await cache.put(route.url,res.clone()); } catch {} // online result remains usable
       return res;
     } catch {
       return new Response('Offline / static resource unavailable', {status:503});

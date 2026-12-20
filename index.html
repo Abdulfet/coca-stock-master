@@ -393,6 +393,9 @@
 
     .preset-grid-modal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .preset-btn-lg { height: 42px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: var(--surface-deep); color: var(--text); font-family: ui-monospace, monospace; font-size: 14px; font-weight: 900; cursor: pointer; }
+    .preset-btn-lg.carry-choice {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:48px;height:auto;padding:5px 2px;min-width:0;overflow-wrap:anywhere;font-size:15px;}
+    .carry-choice small {font:700 10px/1.3 system-ui,sans-serif;color:var(--teal-ink);}
+    .carry-choice.active small {color:inherit;}
     .preset-btn-lg.active { background: var(--teal); border-color: var(--teal); color: var(--btn-teal-clr); }
 
     .alert-box { display: none; padding: 6px 10px; border-radius: 10px; text-align: center; font-size: 11.5px; font-weight: 900; margin-bottom: 5px; flex-shrink: 0; }
@@ -4129,7 +4132,9 @@
       itemByIdMap = new Map(list.map((it) => [it.id, it]));
     }
 
-    function applyWarehousePayload(res, whId) {
+    function applyWarehousePayload(res, whId, freshCatalog=false) {
+      if(whId!==currentWhId || (res.warehouse?.id && res.warehouse.id!==whId))return;
+      const hasCatalog=Array.isArray(res.items);
       if (res.server_now) { const srvMs = Date.parse(res.server_now); if (!isNaN(srvMs)) serverClockOffsetMs = srvMs - Date.now(); }
       if (res.user_full_name && session?.user && session.user.full_name !== res.user_full_name) { session.user.full_name = res.user_full_name; persistSessionMetadata(); }
       whData = applyPendingOfflineOverlays(res, whId);
@@ -4170,13 +4175,14 @@
 
       const itemsList = Array.isArray(res.items) ? res.items : (res.items = []);
       const racksList = Array.isArray(res.racks) ? res.racks : (res.racks = []);
-      if (!itemsList.some((x) => x.id === auditTally.itemId)) {
-        auditTally.itemId = itemsList.length ? itemsList[0].id : '';
-        auditTally.strokes = [];
-        saveTallyState();
+      if(hasCatalog && itemsList.length && !itemsList.some(x=>x.id===auditTally.itemId)){
+        if((!auditTally.itemId&&!auditTally.strokes?.length) || (freshCatalog && archiveAuditCount())){
+          auditTally={itemId:itemsList[0].id,strokes:[]};
+          saveTallyState();
+        }
       }
       if (racksList.length && !racksList.some((r) => r.code === activeRack)) activeRack = racksList[0].code;
-      pruneDeletedItemsFromDrafts(itemsList);
+      if(freshCatalog && hasCatalog)pruneDeletedItemsFromDrafts(itemsList);
       sanitizeTicketsState();
 
       applyLivePermissionUi(); renderDrawerMenu(); renderEntryFilterChips(); renderTiles(); renderBasket(); renderTally(false); renderMap(); renderWeightItemsDatalist(); if (currentView === 'weight') renderWeightView(); updateNavBadges();
@@ -4256,7 +4262,7 @@
         if(rc8PermissionFingerprint(whData)!==rc8PermissionFingerprint(res) && whData.warehouse?.id===whId)rc8CloseStalePermissionViews();
         rc8ClearAccessGate();rc8AccessRefreshAt=Date.now();
         saveWhCache(whId, res);
-        applyWarehousePayload(res, whId);
+        applyWarehousePayload(res, whId, true);
         refreshCachedChannels();
         if (currentView === 'sheet') loadActiveSheetTab(false);
       } catch (e) {
@@ -4287,7 +4293,11 @@
         showToast(t('errStorageFull'),'err');return;
       }
       flushWeightDraftNow();
-      flushTallyStateNow();
+      if(flushTallyStateNow()===false && (auditTally.strokes?.length ||
+        freeCounts.some(f=>f.strokes?.length) || tickets.some(tk=>tk.items.some(x=>x.strokes?.length)))){
+        if(sel)sel.value=currentWhId;
+        return;
+      }
       if (sel) sel.value = id;
       baskets = { OUT: [], IN: [] };
       dailyRows = []; stockRows = []; cachedChannels = []; selectedPdfIds = {};
@@ -4465,6 +4475,14 @@
         if (baskets[m].length !== before) bChanged = true;
       });
       if (bChanged) saveBasketDraft();
+      const retired=[];
+      for(const tk of tickets || []){
+        for(const item of tk.items || []){
+          if(!validIds.has(item.item_id) && item.strokes?.length)
+            retired.push(tallySnapshot(tk.dir,item,tk.docNo));
+        }
+      }
+      if(retired.length&&!rememberTallies(retired,'cleared'))return;
       let tChanged = false;
       (tickets || []).forEach((tk) => {
         const before = (tk.items || []).length;
@@ -5552,10 +5570,15 @@
       saveCurrentSessionMult();
       if (tallyPaused) setTallyPausedState(false);
       tickets = (tickets || []).filter((x) => (x.items || []).length > 0);
+      const beforeTicket={id:activeTicketId,tab:tallyTab,mult:carryMult};
       tickets.push(newTk);
       activeTicketId = id; tallyTab = 'TICKET';
       if (newTk.activeItemId) applyBundleMultForItem(newTk.activeItemId);
-      saveTallyState();
+      saveCurrentSessionMult();
+      if(saveTallyState(true)===false){
+        tickets.pop();activeTicketId=beforeTicket.id;tallyTab=beforeTicket.tab;carryMult=beforeTicket.mult;
+        updateNavBadges();return;
+      }
 
       const prevNum = docNumInt(raw.docNo);
       clearEntryInputs();
@@ -5592,7 +5615,13 @@
     }
 
     async function submitGenericDocument(docType, docNo, party, ref, itemsPayload, onSuccess, btnEl = null) {
-      const validItems = (itemsPayload || []).filter((p) => Number(p.qty || 0) > 0);
+      const origin=rc8ReceiptContext();
+      const current=()=>rc8ReceiptCurrent(origin) && hasPerm(docType==='IN'?'can_in':'can_out');
+      if(!current()){showToast(t('errPermDenied'),'warn');return;}
+      if(!Array.isArray(itemsPayload)||itemsPayload.some(p=>!p?.item_id||!Number.isSafeInteger(Number(p.qty))||Number(p.qty)<=0)){
+        showToast(t('errInvalidQty'),'warn');return;
+      }
+      const validItems=itemsPayload;
       if (!validItems.length) { showToast(t('errNeedCount'), 'warn'); return; }
       if (docType === 'OUT' && !docNo) { showToast(t('errNeedDoc'), 'err'); return; }
       if (docType === 'OUT' && !navigator.onLine && hasPendingOfflineDocNo(currentWhId, docNo)) {
@@ -5604,7 +5633,10 @@
         for (const p of validItems) reqByItem[p.item_id] = (reqByItem[p.item_id] || 0) + Number(p.qty || 0);
         for (const [iid, reqQty] of Object.entries(reqByItem)) {
           const it = (itemByIdMap.get(iid) || (whData.items || []).find((x) => x.id === iid));
-          if (it && reqQty > Number(it.stock || 0)) {
+          if (!it || it.is_active===false || it.stock==null || !Number.isSafeInteger(Number(it.stock)) || !Number.isSafeInteger(reqQty)) {
+            showToast(rc8MoveText('የዕቃው ቀሪ አልተረጋገጠም። የመጋዘኑን መረጃ ያድሱ።','Stock unavailable. Refresh the warehouse.'),'warn');return;
+          }
+          if (reqQty > Number(it.stock)) {
             vib([60, 35, 60]);
             showToast(t('errStockExceed')(it.name, Number(it.stock || 0).toLocaleString()), 'err');
             return;
@@ -5621,6 +5653,7 @@
           try {
             chk = await callRpc('rpc_check_doc_sequence', { p_token: session.token, p_warehouse_id: currentWhId, p_doc_no: docNo }, 6000);
           } catch {}
+          if(!current())return;
           if (chk && chk.success) {
             if (chk.last_doc_num !== undefined) whData.last_doc_num = chk.last_doc_num;
             if (chk.next_doc_num !== undefined) whData.next_doc_num = chk.next_doc_num;
@@ -5629,14 +5662,14 @@
           }
           if (chk && chk.is_duplicate) {
             openDuplicateModal(docNo, chk.existing, (adminPin, confirmBtn, startNewPad) =>
-              withBusy(confirmBtn, () => executePostDocument(docType, docNo, party, ref, validItems, null, adminPin, onSuccess, idemKey, null, startNewPad))
+              withBusy(confirmBtn, () => current() && executePostDocument(docType, docNo, party, ref, validItems, null, adminPin, onSuccess, idemKey, null, startNewPad))
             );
             return;
           }
           const nVal = docNumInt(docNo);
           if (whData.last_doc_num > 0 && nVal > whData.next_doc_num && !/^\d+-\d+$/.test(docNo)) {
             openSeqJumpModal(docNo, whData.next_doc_num, (voidRange, confirmBtn, voidReason) =>
-              withBusy(confirmBtn, () => executePostDocument(docType, docNo, party, ref, validItems, voidRange, null, onSuccess, idemKey, voidReason, false))
+              withBusy(confirmBtn, () => current() && executePostDocument(docType, docNo, party, ref, validItems, voidRange, null, onSuccess, idemKey, voidReason, false))
             );
             return;
           }
@@ -5659,7 +5692,10 @@
         for (const b of curBasket) reqByItem[b.item_id] = (reqByItem[b.item_id] || 0) + Math.floor(Number(b.qty || 0));
         for (const [iid, reqQty] of Object.entries(reqByItem)) {
           const it = (itemByIdMap.get(iid) || (whData.items || []).find((x) => x.id === iid));
-          if (it && reqQty > Number(it.stock || 0)) {
+          if (!it || it.is_active===false || it.stock==null || !Number.isSafeInteger(Number(it.stock)) || !Number.isSafeInteger(reqQty)) {
+            showToast(rc8MoveText('የዕቃው ቀሪ አልተረጋገጠም። የመጋዘኑን መረጃ ያድሱ።','Stock unavailable. Refresh the warehouse.'),'warn');return;
+          }
+          if (reqQty > Number(it.stock)) {
             vib([60, 35, 60]);
             showToast(t('errStockExceed')(it.name, Number(it.stock || 0).toLocaleString()), 'err');
             return;
@@ -5671,11 +5707,17 @@
         const sp = Array.isArray(b.slot_picks) && b.slot_picks.length ? rescaleLocalSlotPicks(b.slot_picks, q) : null;
         return { item_id: b.item_id, name: b.name, qty: q, slot_code: b.slot_code || null, slot_picks: sp && sp.length ? sp : null, tally_proof: b.tally_proof || null };
       });
-      ensureSlotsBeforePost(entryMode, itemsPayload, (finalItems) => {
+      const origin=rc8ReceiptContext(),mode=entryMode;
+      ensureSlotsBeforePost(mode, itemsPayload, (finalItems) => {
+        if(!rc8ReceiptCurrent(origin)||entryMode!==mode)return;
         submitGenericDocument(
-          entryMode, hdr.docNo, hdr.party, hdr.ref,
+          mode, hdr.docNo, hdr.party, hdr.ref,
           finalItems.map(({ item_id, qty, slot_code, slot_picks, tally_proof }) => ({ item_id, qty, slot_code: slot_code || null, slot_picks: slot_picks || null, tally_proof: tally_proof || null })),
-          () => clearEntryInputs(), btnEl
+          () => {
+            if(!rc8ReceiptCurrent(origin))return;
+            if(entryMode===mode)clearEntryInputs();
+            else{baskets[mode]=[];saveBasketDraft(true);}
+          }, btnEl
         );
       });
     }
@@ -5797,11 +5839,11 @@
       }
       try {
         const res = await callRpc('rpc_post_document', params);
-        if (session?.token !== params.p_token || currentWhId !== params.p_warehouse_id) return;
+        if (!rc8ReceiptCurrent({token:params.p_token,wh:params.p_warehouse_id})) return;
         if (!res.success) {
           if (res.duplicate_blocked && !adminPin) {
             openDuplicateModal(docNo, res.existing_doc || {}, (ovPin, confirmBtn, isNewPad) =>
-              withBusy(confirmBtn, () => executePostDocument(docType, docNo, party, ref, itemsPayload, voidRangeFirst, ovPin, onSuccess, idemKey, voidRangeReason, isNewPad))
+              withBusy(confirmBtn, () => rc8ReceiptCurrent({token:params.p_token,wh:params.p_warehouse_id}) && hasPerm(docType==='IN'?'can_in':'can_out') && executePostDocument(docType, docNo, party, ref, itemsPayload, voidRangeFirst, ovPin, onSuccess, idemKey, voidRangeReason, isNewPad))
             );
             return;
           }
@@ -5957,14 +5999,23 @@
     function tallyJournalKey() {
       return session?.user?.id && currentWhId ? getTallyStorageKey() + '_journal1' : '';
     }
+    function carryCaption(g){
+      const fmt=x=>Number(x).toLocaleString('en-US');
+      if(g.hasOdd)return '×'+fmt(g.size)+' · '+fmt(g.count)+' '+rc8MoveText('ሸክም','loads')+' · '+fmt(g.qty)+' '+rc8MoveText('ፍሬ','pcs');
+      return fmt(g.count)+' × '+fmt(g.size)+' = '+fmt(g.qty);
+    }
     function tallySnapshot(mode, item, docNo='', label='') {
       const strokes = item?.strokes || [], runs = [];
       if (!strokes.length) return null;
+      let previous=0;
       for (const st of strokes) {
-        const q = Number(st.qty), w = Number.isInteger(st.worker) ? st.worker : -1;
-        const last = runs[runs.length-1];
-        if (last && last[0]===q && last[2]===w) last[1]++;
-        else runs.push([q,1,w]);
+        const q=Number(st.qty), w=Number.isInteger(st.worker)?st.worker:-1;
+        const size=carrySizeOf(st,previous);
+        previous=size;
+        const last=runs[runs.length-1];
+        // The fourth field is optional. Old history stores exact quantities only.
+        if(last && last[0]===q && last[2]===w && (last[3]??q)===size)last[1]++;
+        else runs.push(q===size?[q,1,w]:[q,1,w,size]);
       }
       const at = Number(strokes[strokes.length-1].ts) || Date.now();
       const id = [mode,item.item_id||item.id||'',strokes[0].ts||at,at,strokes.length].join('|');
@@ -6000,7 +6051,7 @@
     }
     function archiveAuditCount() {
       const it=itemByIdMap.get(auditTally.itemId);
-      return rememberTallies([tallySnapshot('AUDIT',{...auditTally,item_id:auditTally.itemId,name:it?.name,target:it?.stock})],'cleared');
+      return rememberTallies([tallySnapshot('AUDIT',{...auditTally,item_id:auditTally.itemId,name:it?.name||auditTally.name||auditTally.itemId,target:it?.stock})],'cleared');
     }
     function openCountJournal(saveMode=false) {
       const key=tallyJournalKey(), L=rc8MoveText;
@@ -6014,8 +6065,13 @@
       const states={saved:L('የተቀመጠ','Saved'),entry:L('ወደ መመዝገቢያ የተላለፈ','Transferred to entry'),ticket:L('የሰነድ ቆጠራ','Document count'),audit:L('የተቆጠረ','Counted'),cleared:L('ከቆጣሪው የጸዳ','Cleared from counter')};
       const breakdown=x=>{
         const groups=new Map(); let total=0,taps=0;
-        for(const [q,n] of x.runs){groups.set(q,(groups.get(q)||0)+n);total+=q*n;taps+=n;}
-        const eq=[...groups].map(([q,n])=>fmt(n)+' × '+fmt(q)+' = '+fmt(n*q)).join('  ·  ');
+        for(const [q,n,,size=q] of x.runs){
+          const g=groups.get(size)||{size,count:0,qty:0,hasOdd:false};
+          g.count+=n;g.qty+=q*n;
+          if(q!==size)g.hasOdd=true;
+          groups.set(size,g);total+=q*n;taps+=n;
+        }
+        const eq=Array.from(groups.values(),carryCaption).join('  ·  ');
         return {total,taps,eq};
       };
       if(saveMode){
@@ -6059,9 +6115,9 @@
           el.ontoggle=()=>{
             if(!el.open||key!==tallyJournalKey())return;
             let at=0;
-            el.querySelector('.count-runs').textContent=matched[i].x.runs.map(([qty,n,w])=>{
+            el.querySelector('.count-runs').textContent=matched[i].x.runs.map(([qty,n,w,size=qty])=>{
               const from=at+1; at+=n;
-              return '#'+from+(n>1?'–'+at:'')+'   ·   '+fmt(n)+' × '+fmt(qty)+' = '+fmt(n*qty)+(w>=0?'   ·   '+t('workerLbl')(Number(w)+1):'');
+              return '#'+from+(n>1?'–'+at:'')+'   ·   '+fmt(n)+' × '+fmt(qty)+' = '+fmt(n*qty)+(size!==qty?'  (×'+fmt(size)+')':'')+(w>=0?'   ·   '+t('workerLbl')(Number(w)+1):'');
             }).join('\n');
           };
         });
@@ -6131,12 +6187,15 @@
       if (_tallySaveTimer) { clearTimeout(_tallySaveTimer); _tallySaveTimer = null; }
       if (!session?.user?.id || !currentWhId) return;
       syncActiveFreeRef();
-      if(!saveJson(getTallyStorageKey(), { tallyTab, carryMult, tickets, activeTicketId, freeCounts, activeFreeId, freeTally, auditTally })) showToast(t('errStorageFull'),'warn');
+      // freeTally references an entry in freeCounts. Store the taps only once.
+      const ok=saveJson(getTallyStorageKey(),{tallyTab,carryMult,tickets,activeTicketId,freeCounts,activeFreeId,auditTally});
+      if(!ok)showToast(t('errStorageFull'),'warn');
+      return ok;
     }
     function saveTallyState(immediate = false) {
       syncActiveFreeRef();
       updateNavBadges();
-      if (immediate) { flushTallyStateNow(); return; }
+      if (immediate) return flushTallyStateNow();
       if (_tallySaveTimer) clearTimeout(_tallySaveTimer);
       _tallySaveTimer = setTimeout(flushTallyStateNow, 180);
     }
@@ -6148,7 +6207,7 @@
       } else if (tallyTab === 'TICKET') {
         const it = getActiveTicketItem();
         if (it) it.mult = carryMult;
-      }
+      } else if (tallyTab === 'AUDIT') auditTally.mult=carryMult;
     }
 
     function restoreActiveSessionMult() {
@@ -6158,7 +6217,7 @@
       } else if (tallyTab === 'TICKET') {
         const it = getActiveTicketItem();
         if (it && it.mult > 0) carryMult = it.mult;
-      }
+      } else if (tallyTab==='AUDIT' && auditTally.mult>0) carryMult=auditTally.mult;
     }
 
     function startNewParkedFreeCount(silent = false) {
@@ -6636,7 +6695,7 @@
         const tkIdx = Math.max(0, tickets.findIndex((x) => x.id === tk.id));
         const tkName = getTicketDisplayLabel(tk, tkIdx);
         const item = getActiveTicketItem();
-        const cnt = item ? sumStrokes(item.strokes) : 0;
+        const cnt = item ? carryIndex(item.strokes).total : 0;
         const stat = item ? (item.target > 0 ? `${cnt}/${item.target}` : String(cnt)) : `+ ${t('tkAddItem')}`;
         const dirCls = tk.dir === 'OUT' ? 'dir-out' : 'dir-in';
         const itemPart = item ? `<span style="opacity:0.45;">·</span><span style="color:var(--teal-ink);">${esc(item.name)}</span>` : '';
@@ -6666,7 +6725,7 @@
       }
 
       const fIdx = Math.max(0, freeCounts.findIndex((x) => x.id === activeFreeId));
-      const cnt = sumStrokes(freeTally.strokes), hasTrg = freeTally.target > 0;
+      const cnt = carryIndex(freeTally.strokes).total, hasTrg = freeTally.target > 0;
       const stat = hasTrg ? `${cnt}/${freeTally.target}` : String(cnt);
       const lbl = (freeTally.label || '').trim() || (freeCounts.length > 1 ? `${t('tFree')} ${fIdx + 1}` : t('tFree'));
       bar.innerHTML = `
@@ -6813,17 +6872,24 @@
 
     function applyAuditItemPick() {
       const id = document.getElementById('audModSel')?.value;
-      if (id && id !== auditTally.itemId) { if(!archiveAuditCount())return; auditTally.itemId = id; auditTally.strokes = []; saveTallyState(); }
+      if (id && id !== auditTally.itemId) { if(!archiveAuditCount())return; auditTally = {itemId:id,strokes:[],mult:carryMult}; saveTallyState(); }
       vib(18); closeMainModal(); renderTally(true);
     }
 
     function openCarryMultModal() {
       vib(16);
-      const isP = PRESETS.includes(carryMult);
+      const groups=carryIndex(getActiveStrokeContext().strokes).bySize;
+      const sizes=Array.from(new Set([...PRESETS,...groups.keys(),Number(carryMult)]))
+        .filter(n=>Number.isSafeInteger(n)&&n>0);
+      const choices=sizes.map(n=>{
+        const g=groups.get(n),active=n===Number(carryMult);
+        const info=g?g.count.toLocaleString()+' '+t('tLoads'):'';
+        return `<button type="button" class="preset-btn-lg carry-choice ${active?'active':''}" aria-pressed="${active}" onclick="pickCarryMult(${n})"><span>×${n}</span>${g?' <small>'+esc(info)+'</small>':''}</button>`;
+      }).join('');
       openMainModal(t('perCarry'), `
         <div class="preset-grid-modal">
-          ${PRESETS.map((n) => `<button type="button" class="preset-btn-lg ${carryMult === n ? 'active' : ''}" onclick="pickCarryMult(${n})">+${n}</button>`).join('')}
-          <button type="button" class="preset-btn-lg ${!isP ? 'active' : ''}" style="color:var(--amber);font-size:12px;" onclick="openNumModal('custom')">${!isP ? '+' + carryMult : esc(t('other'))}</button>
+          ${choices}
+          <button type="button" class="preset-btn-lg carry-choice" style="color:var(--amber);font-size:12px;" onclick="openNumModal('custom')">${esc(t('other'))}</button>
         </div>`,
         `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
@@ -6840,8 +6906,11 @@
           saveCurrentSessionMult();
           if (tallyPaused) setTallyPausedState(false);
           tallyTab = 'AUDIT';
-          if (auditTally.itemId !== itemId) { if(!archiveAuditCount())return; auditTally.itemId = itemId; auditTally.strokes = []; }
-          applyBundleMultForItem(itemId);
+          if (auditTally.itemId !== itemId) {
+            if(!archiveAuditCount())return;
+            applyBundleMultForItem(itemId);
+            auditTally={itemId,strokes:[],mult:carryMult,name:it.name};
+          }else restoreActiveSessionMult();
           saveTallyState(); switchView('tally');
         } else {
           tallyTab = 'FREE';
@@ -6923,9 +6992,14 @@
         if (avail <= 0) { showToast(t('errStockExceed')(it.name, '0'), 'err'); return; }
         if (target > avail) { showToast(t('errStockExceed')(it.name, avail.toLocaleString()), 'err'); return; }
       }
+      saveCurrentSessionMult();
       const ex = tk.items.find((x) => x.item_id === itemId);
       if (ex) ex.target = target; else tk.items.push({ item_id: it.id, name: it.name, target, strokes: [] });
-      tk.activeItemId = itemId; vib(20); saveTallyState(); renderTally(true); openTicketAddItemModal();
+      tk.activeItemId=itemId;
+      if(ex?.mult>0)carryMult=ex.mult;
+      else applyBundleMultForItem(itemId);
+      saveCurrentSessionMult();
+      vib(20); saveTallyState(); renderTally(true); openTicketAddItemModal();
     }
 
     function removeTicketItem(itemId) {
@@ -6933,7 +7007,11 @@
       const tk = getActiveTicket(); if (!tk) return;
       if(!rememberTallies([tallySnapshot(tk.dir,tk.items.find(x=>x.item_id===itemId),tk.docNo)],'cleared'))return;
       tk.items = tk.items.filter((x) => x.item_id !== itemId);
-      if (tk.activeItemId === itemId) tk.activeItemId = tk.items[0]?.item_id || '';
+      if (tk.activeItemId === itemId){
+        tk.activeItemId=tk.items[0]?.item_id||'';
+        if(tk.items[0]?.mult>0)carryMult=tk.items[0].mult;
+        else if(tk.activeItemId)applyBundleMultForItem(tk.activeItemId);
+      }
       if (!tk.items.length) {
         tickets = tickets.filter((x) => x.id !== tk.id);
         sanitizeTicketsState();
@@ -6952,46 +7030,53 @@
       const tk = getActiveTicket(), item = getActiveTicketItem();
       if (!tk || !item) return { strokes: [], target: 0, stockCap: null, itemName: '', hardStop: false, isAudit: false, dir: 'OUT', enabled: false };
       const whItem = (itemByIdMap.get(item.item_id) || (whData.items || []).find((x) => x.id === item.item_id));
-      const stockCap = tk.dir === 'OUT' && whItem ? Math.max(0, Number(whItem.stock || 0)) : null;
+      // Missing or invalid stock must never act as an unlimited OUT allowance.
+      const available=Number(whItem?.stock);
+      const stockCap=tk.dir==='OUT' ? (Number.isSafeInteger(available)&&available>0 ? available : 0) : null;
       return { strokes: item.strokes, target: Number(item.target || 0), stockCap, itemName: item.name, hardStop: tk.dir === 'OUT', isAudit: false, dir: tk.dir, enabled: true };
     }
 
-    // Only the current uninterrupted run drives load feedback. Pieces and
-    // stock checks still use the entire array. Existing saved strokes lack mult.
-    function activeCarryRun(strokes,mult=carryMult) {
-      const size=Number(mult), n=strokes.length, tail=strokes[n-1];
-      const cache=activeCarryRun.cache ||= new WeakMap();
-      const prev=cache.get(strokes);
-      if(prev && prev.size===size && prev.n===n && prev.tail===tail)return prev;
-      let start=n, qty=0;
-      while(start>0){
-        const st=strokes[start-1];
-        if(st.runEnd)break;
-        if(prev && prev.n===start && prev.tail===st && prev.size===size){
-          start=prev.start;qty+=prev.qty;break;
-        }
-        const key=Number(st.mult || (st.isOdd?0:st.qty));
-        if(key && key!==size){
-          // An older short final load belongs to the preceding size.
-          while(start<n && !strokes[start].mult && strokes[start].isOdd){
-            qty-=Number(strokes[start].qty||0);start++;
-          }
-          break;
-        }
-        --start;qty+=Number(st.qty||0);
+    // Each item owns a chronological tap log. The view is indexed by selected
+    // size, even across switches. Legacy runEnd markers do not split a size.
+    function carrySizeOf(st,previous) {
+      const size=Number(st.mult);
+      if(Number.isSafeInteger(size)&&size>0)return size;
+      // Old drafts only recorded the actual quantity for a partial load.
+      return st.isOdd && previous ? previous : Number(st.qty);
+    }
+    function carryGroup(size) {
+      return {size,indices:[],count:0,qty:0,hasOdd:false,workers:[0,0,0,0]};
+    }
+    function carryIndex(strokes) {
+      const cache=carryIndex.cache ||= new WeakMap();
+      let state=cache.get(strokes);
+      // Taps are immutable. Only append extends the index. Undo, clear and
+      // replacement rebuild it from the log. No index is written to storage.
+      if(!state || state.length>strokes.length || (state.length && state.tail!==strokes[state.length-1])){
+        state={length:0,bySize:new Map(),total:0,previous:0};
+        cache.set(strokes,state);
       }
-      const run={size,n,tail,start,count:n-start,qty};
-      cache.set(strokes,run);
-      return run;
+      for(let i=state.length;i<strokes.length;i++){
+        const st=strokes[i],size=carrySizeOf(st,state.previous),q=Number(st.qty);
+        let g=state.bySize.get(size);
+        if(!g){g=carryGroup(size);state.bySize.set(size,g);}
+        g.indices.push(i);g.count++;g.qty+=q;
+        if(q!==size)g.hasOdd=true;
+        if(Number.isInteger(st.worker)&&st.worker>=0&&st.worker<4)g.workers[st.worker]++;
+        state.total+=q;state.previous=size;state.tail=st;
+      }
+      state.length=strokes.length;
+      return state;
+    }
+    function activeCarryRun(strokes,mult=carryMult) {
+      const size=Number(mult);
+      return carryIndex(strokes).bySize.get(size)||carryGroup(size);
     }
     function changeCarrySize(n) {
-      if(Number(carryMult)!==Number(n)){
-        stopAllVoiceNow();
-        const a=getActiveStrokeContext().strokes;
-        // Record the boundary even when switching back without a tap.
-        if(a.length)a[a.length-1]={...a[a.length-1],runEnd:true};
-      }
-      carryMult=Number(n);
+      const size=Number(n);
+      if(!Number.isSafeInteger(size)||size<=0)return;
+      if(Number(carryMult)!==size)stopAllVoiceNow();
+      carryMult=size;
       saveCurrentSessionMult();
     }
     function tallyProofStrokes(strokes) {
@@ -7087,6 +7172,7 @@
       undoTallyBuf = null;
       const entry = { qty: add, isOdd, ts: now, mult:Number(carryMult) };
       if (workerIdx !== null && workerIdx >= 0) entry.worker = workerIdx;
+      if(ctx.isAudit)auditTally.name=ctx.itemName;
       ctx.strokes.push(entry);
       saveTallyState();
 
@@ -7120,7 +7206,9 @@
       if (tallyPaused) { vib(20); showToast(t('pauseLockedHint'), 'warn'); return; }
       const ctx = getActiveStrokeContext(); if (!ctx.strokes.length) return;
       stopAllVoiceNow();
-      ctx.strokes.pop(); vib(24); saveTallyState();
+      const lastSize=carryIndex(ctx.strokes).previous;
+      const removed=ctx.strokes.pop(); vib(24); saveTallyState();
+      if(lastSize!==Number(carryMult))showToast(rc8MoveText('የተመለሰው ሸክም','Undone load')+' ×'+lastSize+' (−'+Number(removed.qty)+')');
       renderTallyCapsule(); renderTallyVisual(); renderTallyStats(); renderTallyTrigger(false); updateCadenceStrip();
       if (tallyCfg.carriers >= 2) updateMultiCarrierCounts();
     }
@@ -7153,14 +7241,16 @@
       workerLastTap = [0, 0, 0, 0]; vib([40, 25, 40]); saveTallyState();
       renderTallyCapsule(); renderTallyVisual(); renderTallyStats(); renderTallyTrigger(false); updateCadenceStrip();
       if (tallyCfg.carriers >= 2) updateMultiCarrierCounts();
+      const cleared=undoTallyBuf, scope=getTallyStorageKey();
       showToast(t('clear'), 'warn', () => {
-        if (undoTallyBuf) {
+        if (undoTallyBuf===cleared && scope===getTallyStorageKey()) {
           if (undoTallyBuf.mode === 'FREE') {
-            const origF = freeCounts.find((f) => f.id === undoTallyBuf.freeId) || freeTally;
+            const origF = freeCounts.find((f) => f.id === undoTallyBuf.freeId);
+            if(!origF||origF.strokes.length)return;
             origF.label = undoTallyBuf.label || '';
             origF.target = Number(undoTallyBuf.target || 0);
             (undoTallyBuf.strokes || []).forEach((x) => origF.strokes.push(x));
-          } else if (Array.isArray(undoTallyBuf.targetArr)) {
+          } else if (Array.isArray(undoTallyBuf.targetArr) && !undoTallyBuf.targetArr.length) {
             (undoTallyBuf.strokes || []).forEach((x) => undoTallyBuf.targetArr.push(x));
           }
           undoTallyBuf = null; saveTallyState();
@@ -7257,7 +7347,7 @@
 
       const tk = getActiveTicket();
       if (!tk) return;
-      const journalKey=tallyJournalKey();
+      const journalKey=tallyJournalKey(),ticketToken=session?.token;
       const countedItems = tk.items
         .map((x) => {
           const q = sumStrokes(x.strokes);
@@ -7279,7 +7369,7 @@
       const journalItems=tk.items.map(x=>tallySnapshot(tk.dir,x,hdr.docNo));
       const postNow = (keepUncounted) => {
         ensureSlotsBeforePost(tk.dir, countedItems, (finalItems) => {
-          if(!journalKey || journalKey!==tallyJournalKey())return;
+          if(!journalKey || journalKey!==tallyJournalKey() || ticketToken!==session?.token || !tickets.includes(tk))return;
           submitGenericDocument(
             tk.dir, hdr.docNo, hdr.party, hdr.ref,
             finalItems.map(({ item_id, qty, slot_code, slot_picks, tally_proof }) => ({ item_id, qty, slot_code: slot_code || null, slot_picks: slot_picks || null, tally_proof: tally_proof || null })),
@@ -7360,26 +7450,9 @@
 
     function buildTallyBreakdownHtml(strokes) {
       if (!strokes || !strokes.length) return '';
-      const order = [], map = new Map();
-      strokes.forEach((st) => {
-        const q = Number(st.qty || 0);
-        if (q <= 0) return;
-        if (!map.has(q)) {
-          const rec = { qty: q, count: 0, total: 0, hasOdd: false };
-          map.set(q, rec);
-          order.push(rec);
-        }
-        const rec = map.get(q);
-        rec.count++;
-        rec.total += q;
-        if (st.isOdd) rec.hasOdd = true;
-      });
-      if (!order.length) return '';
-
-      const chips = order.map((g) => {
-        const isCur = g.qty === Number(carryMult) && activeCarryRun(strokes).count>0;
-        const cls = isCur ? 'cur' : (g.hasOdd ? 'odd' : '');
-        return `<span class="tb-chip ${cls}">${g.count.toLocaleString()} × ${g.qty.toLocaleString()} = ${g.total.toLocaleString()}</span>`;
+      const chips=Array.from(carryIndex(strokes).bySize.values(),g=>{
+        const cls=g.size===Number(carryMult)?'cur':(g.hasOdd?'odd':'');
+        return `<span class="tb-chip ${cls}">${esc(carryCaption(g))}</span>`;
       }).join('');
       return `<div class="tally-breakdown">${chips}</div>`;
     }
@@ -7401,7 +7474,7 @@
       if (tallyCfg.visualMode !== 'TALLY5') {
         box.className = 't-visual';
         const compBatches = Math.floor(n / 10);
-        const curSlice = s.slice(run.start + compBatches * 10), curSum = sumStrokes(curSlice);
+        const curSlice=run.indices.slice(compBatches*10).map(i=>s[i]), curSum=sumStrokes(curSlice);
         const compSum = run.qty - curSum;
 
         const dots = [];
@@ -7429,9 +7502,9 @@
       }
 
       const skipHundreds = n > 100 ? Math.floor((n - 1) / 100) * 100 : 0;
-      let runningQty = sumStrokes(s.slice(run.start, run.start + skipHundreds));
+      const vis=run.indices.slice(skipHundreds).map(i=>s[i]);
+      let runningQty=skipHundreds?run.qty-sumStrokes(vis):0;
       let html = (skipHundreds > 0 ? `<div class="tally-compact-bar">${esc(t('tallyCompBar')(skipHundreds, runningQty.toLocaleString()))}</div>` : '') + breakdownHtml;
-      const vis = s.slice(run.start+skipHundreds);
       for (let r = 0; r < vis.length; r += 25) {
         const rowChunk = vis.slice(r, r + 25);
         runningQty += sumStrokes(rowChunk);
@@ -7452,14 +7525,14 @@
 
     function renderTallyStats() {
       const ctx = getActiveStrokeContext();
-      const cnt = sumStrokes(ctx.strokes), run=activeCarryRun(ctx.strokes), loads=run.count, trg = ctx.target;
+      const cnt=carryIndex(ctx.strokes).total, run=activeCarryRun(ctx.strokes), loads=run.count, trg=ctx.target;
       const mult = Math.max(1, Number(carryMult || 1));
 
       document.getElementById('lblTCounted').textContent = ctx.dir === 'OUT' ? t('tLoaded') : (ctx.dir === 'IN' ? t('tUnloaded') : t('counted'));
       document.getElementById('lblTStrokes').textContent = t('tLoads')+' ×'+mult;
       document.getElementById('tAllLabel').textContent=rc8MoveText('ጠቅላላ ሸክም','Total loads');
       document.getElementById('tAllLoads').textContent=ctx.strokes.length.toLocaleString();
-      document.getElementById('tRunLabel').textContent=rc8MoveText('የአሁኑ ብዜት ፍሬ','Pieces this run')+' · ×'+mult;
+      document.getElementById('tRunLabel').textContent=rc8MoveText('የብዜቱ ጠቅላላ ፍሬ','Pieces at this size')+' · ×'+mult;
       document.getElementById('tRunPieces').textContent=run.qty.toLocaleString();
       document.getElementById('valTCounted').textContent = cnt.toLocaleString();
       document.getElementById('valTStrokes').textContent = loads.toLocaleString();
@@ -7527,25 +7600,28 @@
       const timerEl = document.getElementById('cadenceTimer'), pillsEl = document.getElementById('cadencePills');
       const run=activeCarryRun(s);
       if (!run.count) { timerEl.className = 'cadence-timer stale'; timerEl.innerHTML = `${ico('clock', 'ic-xs')}<span>${esc(t('noTapYet'))}</span>`; pillsEl.innerHTML = ''; return; }
-      const diffSec = Math.max(0, Math.floor((Date.now() - (s[s.length - 1].ts || 0)) / 1000));
+      const stamp=Number(s[run.indices[run.count-1]].ts);
+      const diffSec=Math.max(0,Math.floor((Date.now()-stamp)/1000));
       timerEl.className = 'cadence-timer ' + (diffSec <= 4 ? 'fresh' : 'stale');
-      const txt = diffSec < 60 ? t('secAgo')(diffSec) : (diffSec < 3600 ? t('minAgo')(Math.floor(diffSec / 60), diffSec % 60) : (diffSec < 86400 ? t('hrAgo')(Math.floor(diffSec / 3600)) : t('dayAgo')(Math.floor(diffSec / 86400))));
+      const txt = !(stamp>0&&Number.isFinite(stamp))?'—':diffSec < 60 ? t('secAgo')(diffSec) : (diffSec < 3600 ? t('minAgo')(Math.floor(diffSec / 60), diffSec % 60) : (diffSec < 86400 ? t('hrAgo')(Math.floor(diffSec / 3600)) : t('dayAgo')(Math.floor(diffSec / 86400))));
       timerEl.innerHTML = `${ico('clock', 'ic-xs')}<span>${esc(txt)}</span>`;
 
-      const recent = s.slice(Math.max(run.start,s.length-3)).reverse();
-      pillsEl.innerHTML = recent.map((st, idx) => {
-        const realIdx = s.length - 1 - idx, prev = realIdx > run.start ? s[realIdx - 1] : null;
-        const gap = prev && prev.ts ? ((st.ts - prev.ts) / 1000) : null;
+      const recent=run.indices.slice(-3).reverse();
+      pillsEl.innerHTML=recent.map((pos,idx)=>{
+        const ordinal=run.count-idx, st=s[pos];
+        // Never attribute time spent at another size to this load.
+        const prev=ordinal>1 && run.indices[ordinal-2]===pos-1 ? s[pos-1] : null;
+        const gap=prev?.ts && !prev.runEnd && st.ts>=prev.ts ? (st.ts-prev.ts)/1000 : null;
         let gapTxt = '•';
         if (gap !== null) gapTxt = gap < 10 ? `${gap.toFixed(1)}s` : (gap < 60 ? `${Math.round(gap)}s` : (gap < 3600 ? `${Math.floor(gap / 60)}m` : t('gapHourPlus')));
-        return `<span class="c-pill ${gap !== null && gap < 1.3 ? 'fast' : ''}">${realIdx + 1 - run.start} · ${gapTxt}</span>`;
+        return `<span class="c-pill ${gap !== null && gap < 1.3 ? 'fast' : ''}">${ordinal} · ${gapTxt}</span>`;
       }).join('');
     }
 
     function renderTallyTrigger(force = false) {
       const area = document.getElementById('tallyTriggerArea'); if (!area) return;
       const ctx = getActiveStrokeContext();
-      const counted=sumStrokes(ctx.strokes);
+      const counted=carryIndex(ctx.strokes).total;
       const stockLeft=ctx.stockCap===null?Infinity:Math.max(0,ctx.stockCap-counted);
       const isTargetDoneLock = Boolean(ctx.enabled && ctx.hardStop && ctx.target > 0 && counted >= ctx.target);
       const effMult = Math.min(stockLeft, pendingOddFinishQty || carryMult);
@@ -7651,11 +7727,7 @@
     }
 
     function updateMultiCarrierCounts() {
-      const ctx = getActiveStrokeContext(), counts = [0, 0, 0, 0];
-      for(let j=activeCarryRun(ctx.strokes).start;j<ctx.strokes.length;j++){
-        const w=ctx.strokes[j].worker;
-        if(Number.isInteger(w)&&w>=0&&w<4)counts[w]++;
-      }
+      const counts=activeCarryRun(getActiveStrokeContext().strokes).workers;
       for (let i = 0; i < 4; i++) { const el = document.getElementById(`mcCnt${i}`); if (el) el.textContent = String(counts[i]); }
     }
 
