@@ -298,8 +298,13 @@
     .mm-rack-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .mm-rack-tab.has-mine { border-color: var(--emerald); }
     .mm-rack-badge { font-family: ui-monospace, monospace; font-size: 9.5px; padding: 1px 5px; border-radius: 7px; background: var(--emerald); color: #022c22; font-weight: 900; }
-    .mm-grid-wrap { overflow: auto; max-height: 225px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 6px; background: var(--surface-deep); }
-    .mm-grid { display: grid; grid-auto-rows: max-content; gap: 4px; }
+    .rc8-rack-host {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;}
+    .rc8-rack-host .mm-rack-tabs {position:relative;min-width:0;}
+    .rc8-rack-host .mm-rack-tab {min-height:35px;}
+    .rc8-rack-host .mm-bin-id {white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+    .rc8-catalog-slots > summary {cursor:pointer;font-size:12px;font-weight:800;background:var(--surface-deep);border:1px solid var(--border-strong);border-radius:9px;padding:10px;margin:5px 0;}
+    .mm-grid-wrap { overflow:auto; max-height:55vh;max-height:max(250px,52dvh); border: 1px solid var(--border-strong); border-radius: 10px; padding: 6px; background: var(--surface-deep); }
+    .mm-grid { display:grid;grid-auto-rows:max-content;gap:3px; }
     .mm-bin { min-width: 0; min-height: 44px; border-radius: 7px; border: 1.2px solid var(--border-strong); background: var(--surface); padding: 3px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; }
     .mm-bin.empty { border-style: dashed; border-color: rgba(16,185,129,0.45); background: var(--surface-deep); }
     .mm-bin.other { opacity: 0.52; background: var(--surface-deep); }
@@ -696,6 +701,14 @@
     .toast.t-err { background: var(--alert-err-bg); border-color: var(--alert-err-brd); color: var(--alert-err-clr); }
     .toast.t-warn { background: var(--alert-warn-bg); border-color: var(--alert-warn-brd); color: var(--alert-warn-clr); }
     .toast.t-ok { background: var(--alert-ok-bg); border-color: var(--alert-ok-brd); color: var(--alert-ok-clr); }
+    .toast.rc8-posted {position:static;transform:none;width:100%;max-width:100%;margin:0 0 5px;padding:3px 7px 3px 10px;
+      flex:0 0 auto;min-height:34px;z-index:auto;box-shadow:none;gap:5px;border-radius:9px;justify-content:space-between;font-size:12px;line-height:1.35;}
+    .rc8-posted > span {min-width:0;overflow-wrap:anywhere;}
+    .rc8-posted small {display:inline!important;margin:0!important;white-space:nowrap;font-size:11px;}
+    .rc8-posted small::before {content:' · ';}
+    .rc8-posted .toast-btn {flex:none;min-height:30px;}
+    .t-cap-txt > span {text-overflow:ellipsis;overflow:hidden;white-space:nowrap;}
+    #tallyItemsStrip .t-item-chip {min-height:32px;}
     .toast-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 900; cursor: pointer; }
     video.qr-video { width: 100%; border-radius: 12px; background: #000; max-height: 260px; object-fit: cover; }
 
@@ -736,6 +749,9 @@
     .doc-chip.on { border-color: var(--teal); background: var(--seg-teal-bg); color: var(--teal-ink); }
     @supports (-webkit-touch-callout: none) { input.inp:not(.sm), select.sel:not(.sm), textarea.txtarea, .doc-combo input { font-size: 16px; } }
     .doc-deliv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .rc8-share-preview { max-height:25vh;overflow:auto;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;line-height:1.6;background:var(--stats-bg);border-radius:10px;padding:10px; }
+    #rc8GrnActions .btn,.doc-ready-box .btn {min-width:0;height:auto;min-height:40px;padding:7px 9px;line-height:1.4;white-space:normal;}
+    #rc8GrnActions,#rc8GrnActions > * {min-width:0;overflow-wrap:anywhere;}
     .doc-ready-box { background: var(--alert-ok-bg); border: 1.5px solid var(--emerald); border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .inp-paste-row { display: flex; gap: 4px; align-items: center; }
     .inp-paste-row .inp { flex: 1; min-width: 0; }
@@ -880,11 +896,32 @@
     #tallyStage.timer-off .t-journal { margin-top:16px; }
     .count-review,.doc-review { display:grid;gap:10px;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
     .count-review small,.doc-review small { color:var(--muted);font-size:11px; }
-    .count-review details { padding:10px 2px;border-bottom:1px solid var(--border); }
-    .count-review summary { cursor:pointer; }
-    .count-line { display:flex;gap:8px;justify-content:space-between;font-size:14px;margin:4px 0; }
-    .count-line strong { color:var(--teal);white-space:nowrap; }
-    .count-runs { white-space:pre-line;line-height:1.8;max-height:24vh;overflow:auto;background:var(--stats-bg);border-radius:10px;padding:8px; }
+    .count-review { grid-template-columns:minmax(0,1fr); }
+    .count-tools { position:sticky;top:0;z-index:1;background:var(--surface);padding-bottom:6px;display:grid;gap:5px; }
+    .count-tools input { width:100%;min-width:0; }
+    #countList { display:grid;grid-template-columns:minmax(0,1fr);gap:9px; }
+    #countList details { border:1px solid var(--border);border-radius:13px;background:var(--surface); }
+    #countList details[open] { border-color:var(--teal); }
+    #countList summary { display:grid;grid-template-columns:minmax(0,1fr);list-style:none;gap:6px;padding:10px 11px;cursor:pointer; }
+    #countList summary::-webkit-details-marker { display:none; }
+    .count-line {display:flex;gap:6px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font-size:14px;}
+    .count-line strong {color:var(--teal-ink);font-size:16px;font-weight:900;}
+    .count-line small {font-variant-numeric:tabular-nums;}
+    .count-equations {display:flex;gap:5px;flex-wrap:wrap;}
+    .count-equations span {background:var(--stats-bg);border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:12px;font-weight:700;max-width:100%;}
+    .count-meta {display:flex;align-items:center;justify-content:space-between;gap:6px;}
+    .count-meta::after {content:"";flex:0 0 6px;height:6px;border:solid var(--teal-ink);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 3px 0;}
+    details[open] .count-meta::after {transform:rotate(225deg);margin-top:5px;}
+    .count-runs {border-top:1px solid var(--border);margin:0 10px;padding:6px 0 9px;}
+    .count-runs table {table-layout:fixed;width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;}
+    .count-runs th,.count-runs td {padding:6px 4px;text-align:right;white-space:normal;overflow-wrap:anywhere;}
+    .count-runs th {color:var(--muted);font-size:11px;}
+    .count-runs td:last-child {font-weight:800;color:var(--teal-ink);}
+    .count-runs tr:nth-child(odd) td {background:var(--stats-bg);}
+    .count-runs :is(th,td):first-child {text-align:left;width:34%;}
+    .count-runs :is(th,td):nth-child(2) {width:40%;}
+    #countList .btn {width:100%;margin-top:5px;}
+
     @media(max-height:700px){
       #tallyStage .t-count-dock { padding:0 7px 4px; }
       #tallyStage .cadence-bar { min-height:34px;padding:4px 0; }
@@ -2968,7 +3005,11 @@
         b.onclick = () => { vib(18); el.remove(); actCb(); };
         el.appendChild(b);
       }
-      document.body.appendChild(el);
+      const top=maybeUndo?.posted&&document.getElementById('mainTopbar');
+      if(top){
+        el.classList.add('rc8-posted');
+        top.after(el);
+      }else document.body.appendChild(el);
       setTimeout(() => el.remove(), actCb ? 5500 : (kind === 'err' ? 3200 : 2400));
     }
 
@@ -4009,6 +4050,7 @@
       whData = EMPTY_WH_DATA();
       baskets = { OUT: [], IN: [] };
       dailyRows = []; stockRows = []; cachedChannels = []; cachedAllChannels = []; cachedOrgStaff = []; currentWhId = '';
+      document.querySelector('.rc8-posted')?.remove();
       serverClockOffsetMs = 0; chShowAllBranches = false; stShowAllBranches = false; lastPostedGrnText = ''; lastPostedOutText = ''; dailyLoadAll = false; ttsServerMissing = false;
       selectedPdfIds = {}; tickets = []; activeTicketId = '';
       freeCounts = [{ id: 'fr_1', label: '', target: 0, lockTarget: true, mult: 5, strokes: [] }]; activeFreeId = 'fr_1'; freeTally = freeCounts[0];
@@ -4680,7 +4722,7 @@
             ${isInMode
               ? `<input type="hidden" id="qNewOpen" value="0">`
               : `<span class="lbl-sm">${esc(t('phOpening'))}</span><input type="number" id="qNewOpen" class="inp mono" min="0" inputmode="numeric" value="${sugOpen}" placeholder="${esc(t('phOpening'))}">`}
-            ${hasRacks ? `<span class="lbl-sm">${esc(t('slotOptLbl'))}</span><select id="qNewSlot" class="sel">${buildRackSlotOptionsHtml('')}</select>` : ''}
+            ${hasRacks ? `<span class="lbl-sm">${esc(t('slotOptLbl'))}</span>${rc8CatalogSlots('qNewSlot')}` : ''}
           </div>`,
           `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
            <button type="button" class="btn teal" id="btnQNewGo">${esc(t('add'))}</button>`);
@@ -4806,41 +4848,90 @@
       }
     }
 
+    function rc8SlotState(line,mode){
+      const it=itemByIdMap.get(line.item_id)||(whData.items||[]).find(x=>x.id===line.item_id);
+      const mineMap=Object.create(null);
+      for(const sc of it?.slots||[])if(sc)mineMap[String(sc).trim().toUpperCase()]=0;
+      for(const d of it?.slot_details||[])if(d?.slot_code)mineMap[String(d.slot_code).trim().toUpperCase()]=Number(d.qty)||0;
+      const racks=whData.racks||[],totalQty=Number(line.qty);
+      const picks=line.slot_picks?.length?rescaleLocalSlotPicks(line.slot_picks,totalQty):
+        line.slot_code&&!String(line.slot_code).includes(',')?[{slot_code:String(line.slot_code).trim().toUpperCase(),qty:totalQty}]:[];
+      const sc=picks[0]?.slot_code||Object.keys(mineMap)[0]||'';
+      const rack=racks.find(r=>String(r.code).toUpperCase()===sc.slice(0,sc.lastIndexOf('-')))||racks[0];
+      return {mode,itemId:line.item_id,itemName:line.name||it?.name||'—',totalQty,activeRack:rack?.code,
+        mineMap,hadExistingSlots:Object.keys(mineMap).length>0,picks};
+    }
+    function rc8SlotExists(code){
+      const dash=code.lastIndexOf('-'),index=Number(code.slice(dash+1));
+      if(dash<1||!Number.isInteger(index)||index<1||String(index).padStart(2,'0')!==code.slice(dash+1))return false;
+      const r=(whData.racks||[]).find(r=>String(r.code).toUpperCase()===code.slice(0,dash));
+      return !!r&&index<=Math.min(40,Number(r.cols)||6)*Math.min(40,Number(r.rows)||5);
+    }
     function openBasketSlotPicker(bIdx) {
-      const curBasket = getBasket();
-      const b = curBasket[bIdx]; if (!b) return;
-      const it = (itemByIdMap.get(b.item_id) || (whData.items || []).find((x) => x.id === b.item_id));
-      const racks = whData.racks || [];
-      if (!racks.length) return;
-      const details = Array.isArray(it?.slot_details) ? it.slot_details : (it?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
-      const totalQty = Math.max(1, Math.floor(Number(b.qty || 1)));
+      const row=getBasket()[bIdx];
+      if(!row||!whData.racks?.length)return;
+      if(!Number.isSafeInteger(Number(row.qty))||Number(row.qty)<1){showToast(t('errNeedQty'),'warn');return;}
       vib(15);
+      mmState={...rc8SlotState(row,entryMode),bIdx,row,origin:rc8ReceiptContext()};
+      renderMiniMapPickerModal();
+    }
+    function rc8MapCurrent(){
+      if(!mmState||!rc8ReceiptCurrent(mmState.origin))return false;
+      if(mmState.batch)return !mmState.batch.done&&hasPerm(mmState.mode==='OUT'?'can_out':'can_in');
+      return entryMode===mmState.mode&&getBasket()[mmState.bIdx]===mmState.row&&
+        mmState.row.item_id===mmState.itemId&&Number(mmState.row.qty)===mmState.totalQty;
+    }
 
-      let initPicks = [];
-      if (Array.isArray(b.slot_picks) && b.slot_picks.length) {
-        initPicks = rescaleLocalSlotPicks(b.slot_picks, totalQty);
-      } else if (b.slot_code && !String(b.slot_code).includes(',')) {
-        initPicks = [{ slot_code: String(b.slot_code).trim().toUpperCase(), qty: totalQty }];
+    function rc8RackGrid(state,catalog=false){
+      const racks=whData.racks||[],rk=racks.find(r=>r.code===state.activeRack)||racks[0];
+      if(!rk)return '';
+      const pickMap = Object.create(null);
+      state.picks.forEach((p) => { pickMap[p.slot_code] = Number(p.qty || 0); });
+
+      const tabsHtml = racks.map((r,index) => {
+        const prefix = String(r.code || '').toUpperCase() + '-';
+        const mineCnt = Object.keys(state.mineMap).filter(sc=>sc.slice(0,sc.lastIndexOf('-')+1)===prefix).length;
+        const lbl = r.name && r.name !== r.code ? `${r.name} (${r.code})` : r.code;
+        return `<button type="button" class="mm-rack-tab ${r.code === rk.code ? 'active' : ''} ${mineCnt > 0 ? 'has-mine' : ''}" data-rack="${index}">
+          <span>${esc(lbl)}</span>${mineCnt > 0 ? `<span class="mm-rack-badge">📍${mineCnt}</span>` : ''}
+        </button>`;
+      }).join('');
+
+      const cols = Math.min(40, Math.max(1, Math.floor(Number(rk.cols) || 6)));
+      const rows = Math.min(40, Math.max(1, Math.floor(Number(rk.rows) || 5)));
+      const gridMinW=cols>6?`${cols*54}px`:'100%';
+      const cells = [];
+      for (let i = 1; i <= cols * rows; i++) {
+        const sid = `${rk.code}-${i < 10 ? '0' + i : i}`.toUpperCase();
+        const slotList = whData.slot_map?.[sid] || [];
+        const isMine = Object.prototype.hasOwnProperty.call(state.mineMap, sid);
+        const isSel = Object.prototype.hasOwnProperty.call(pickMap, sid);
+        const otherItems = slotList.filter((x) => catalog||x.item_id !== state.itemId);
+        const cls = isSel ? 'sel' : (isMine ? 'mine' : (otherItems.length ? 'other' : 'empty'));
+        let subTxt = t('emptySlot');
+        if (isSel) {
+          subTxt = catalog?'✓':state.picks.length > 1 ? `✓ ${pickMap[sid].toLocaleString()}` : (isMine && state.mineMap[sid] > 0 ? `✓ (${state.mineMap[sid].toLocaleString()})` : '✓');
+        } else if (isMine) {
+          subTxt = state.mineMap[sid] > 0 ? `📍 ${state.mineMap[sid].toLocaleString()}` : '📍';
+        } else if (otherItems.length) {
+          subTxt = String(otherItems[0].item_name || '—');
+        }
+        cells.push(`<button type="button" class="mm-bin ${cls}" data-slot="${esc(sid)}" aria-label="${esc(sid+' · '+subTxt)}" aria-pressed="${isSel}"><span class="mm-bin-id">${esc(sid)}</span><span class="mm-bin-sub">${esc(subTxt)}</span></button>`);
       }
 
-      const mineMap = {};
-      details.forEach((d) => { mineMap[String(d.slot_code || '').toUpperCase()] = Number(d.qty || 0); });
-      const firstMineSlot = initPicks[0]?.slot_code || details[0]?.slot_code || '';
-      const firstRackCode = firstMineSlot && firstMineSlot.includes('-')
-        ? firstMineSlot.slice(0, firstMineSlot.lastIndexOf('-')).toUpperCase()
-        : '';
-      const initRack = racks.find((r) => String(r.code || '').toUpperCase() === firstRackCode)?.code || racks[0].code;
-
-      mmState = {
-        bIdx, mode: entryMode, itemId: b.item_id, itemName: b.name, totalQty,
-        activeRack: initRack, mineMap, hadExistingSlots: details.length > 0,
-        picks: initPicks,
-      };
-      renderMiniMapPickerModal();
+      return `<div class="mm-rack-tabs">${tabsHtml}</div>
+        <div class="mm-grid-wrap"><div class="mm-grid" style="grid-template-columns:repeat(${cols}, minmax(0,1fr));min-width:${gridMinW};">${cells.join('')}</div></div>`;
     }
 
     function renderMiniMapPickerModal() {
-      if (!mmState) return;
+      if(!rc8MapCurrent())return;
+      const state=mmState,batch=state.batch,tx=rc8MoveText;
+      const last=!batch||batch.index===batch.pages.length-1;
+      const step=batch&&batch.pages.length>1?' · '+(batch.index+1)+'/'+batch.pages.length:'';
+      const body=document.getElementById('modalBody'),old=body?.querySelector('.rc8-rack-host');
+      const retain=old&&old.dataset.rack===state.activeRack&&old.dataset.item===state.itemId;
+      const prev=old?.querySelector('.mm-grid-wrap');
+      const scroll=retain?[prev?.scrollLeft||0,prev?.scrollTop||0,body.scrollTop||0]:[0,0,0];
       const racks = whData.racks || [];
       const rk = racks.find((r) => r.code === mmState.activeRack) || racks[0];
       if (!rk) return;
@@ -4850,42 +4941,8 @@
       const title = isOut ? t('slotPickOutTitle') : t('slotPickInTitle');
       const qtySign = isOut ? '-' : '+';
       const qtyClr = isOut ? 'var(--rose)' : 'var(--emerald)';
-      const pickMap = {};
-      mmState.picks.forEach((p) => { pickMap[p.slot_code] = Number(p.qty || 0); });
-
-      const tabsHtml = racks.map((r) => {
-        const prefix = String(r.code || '').toUpperCase() + '-';
-        const mineCnt = Object.keys(mmState.mineMap).filter((sc) => sc.startsWith(prefix)).length;
-        const lbl = r.name && r.name !== r.code ? `${r.name} (${r.code})` : r.code;
-        return `<button type="button" class="mm-rack-tab ${r.code === rk.code ? 'active' : ''} ${mineCnt > 0 ? 'has-mine' : ''}" onclick="switchMiniMapRack('${escJs(r.code)}')">
-          <span>${esc(lbl)}</span>${mineCnt > 0 ? `<span class="mm-rack-badge">📍${mineCnt}</span>` : ''}
-        </button>`;
-      }).join('');
-
-      const cols = Math.min(40, Math.max(1, Math.floor(Number(rk.cols) || 6)));
-      const rows = Math.min(40, Math.max(1, Math.floor(Number(rk.rows) || 5)));
-      const gridMinW = cols > 6 ? `${cols * 54}px` : '100%';
-      const cells = [];
-      for (let i = 1; i <= cols * rows; i++) {
-        const sid = `${rk.code}-${i < 10 ? '0' + i : i}`.toUpperCase();
-        const slotList = whData.slot_map?.[sid] || [];
-        const isMine = Object.prototype.hasOwnProperty.call(mmState.mineMap, sid);
-        const isSel = Object.prototype.hasOwnProperty.call(pickMap, sid);
-        const otherItems = slotList.filter((x) => x.item_id !== mmState.itemId);
-        const cls = isSel ? 'sel' : (isMine ? 'mine' : (otherItems.length ? 'other' : 'empty'));
-        let subTxt = t('emptySlot');
-        if (isSel) {
-          subTxt = mmState.picks.length > 1 ? `✓ ${pickMap[sid].toLocaleString()}` : (isMine && mmState.mineMap[sid] > 0 ? `✓ (${mmState.mineMap[sid].toLocaleString()})` : '✓');
-        } else if (isMine) {
-          subTxt = mmState.mineMap[sid] > 0 ? `📍 ${mmState.mineMap[sid].toLocaleString()}` : '📍';
-        } else if (otherItems.length) {
-          subTxt = String(otherItems[0].item_name || '').slice(0, 10);
-        }
-        cells.push(`<button type="button" class="mm-bin ${cls}" onclick="toggleMiniMapSlot('${escJs(sid)}')"><span class="mm-bin-id">${esc(sid)}</span><span class="mm-bin-sub">${esc(subTxt)}</span></button>`);
-      }
-
       const pickSum = mmState.picks.reduce((s, p) => s + Math.max(0, Math.floor(Number(p.qty || 0))), 0);
-      const sumOk = mmState.picks.length === 0 || pickSum === mmState.totalQty;
+      const sumOk = !mmState.picks.length || (pickSum===mmState.totalQty&&mmState.picks.every(p=>p.qty>0));
       const picksHtml = mmState.picks.length ? `
         <div id="mmSplitCard" class="sub-card" style="gap:5px;border-color:${sumOk ? 'var(--emerald)' : 'var(--amber)'};">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -4907,8 +4964,8 @@
           }).join('')}
         </div>` : `<div style="font-size:10.5px;font-weight:800;color:var(--muted);text-align:center;">${esc(isOut && !mmState.hadExistingSlots ? t('slotOutUnassignedHint') : t('slotSplitHint'))}</div>`;
 
-      openMainModal(title, `
-        <div class="sub-card" style="gap:4px;">
+      openMainModal(title+step, `
+        <div class="sub-card" style="gap:4px;overflow-wrap:anywhere;">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:900;">
             <span>${esc(mmState.itemName)}</span>
             <span style="font-family:ui-monospace,monospace;color:${qtyClr};">${qtySign}${mmState.totalQty.toLocaleString()}</span>
@@ -4920,11 +4977,32 @@
             <span><i class="mm-leg-dot" style="background:var(--border-strong);opacity:0.65;"></i>${esc(t('slotLegOther'))}</span>
           </div>
         </div>
-        <div class="mm-rack-tabs">${tabsHtml}</div>
-        <div class="mm-grid-wrap"><div class="mm-grid" style="grid-template-columns:repeat(${cols}, minmax(46px, 1fr));min-width:${gridMinW};">${cells.join('')}</div></div>
-        ${picksHtml}`,
-        `<button type="button" class="btn muted" onclick="clearMiniMapSlots()">${esc(t('slotAutoBtn'))}</button>
-         <button type="button" class="btn teal" onclick="confirmMiniMapSlotSelection()">${ico('check', 'ic-sm')}<span>${esc(t('ok'))}</span></button>`);
+        <div class="rc8-rack-host" data-rack="${esc(rk.code)}" data-item="${esc(state.itemId)}">${rc8RackGrid(state)}</div>
+        ${picksHtml}
+        ${batch&&!last?`<button type="button" class="btn muted" id="mmFinish">${tx('የቀሩትን ቦታዎች በራስ ምረጥ','Use automatic slots for remaining items')}</button>`:''}
+        ${batch&&batch.index>0?`<button type="button" class="btn muted" id="mmPrev">${tx('ቀዳሚ ዕቃ','Previous item')}</button>`:''}`,
+        `<button type="button" class="btn muted" id="btnSlotSkipGo" ${batch&&!state.picks.length?'disabled':''}>${batch?tx('ምርጫ አጽዳ','Clear selection'):esc(t('slotAutoBtn'))}</button>
+         <button type="button" class="btn teal" id="btnSlotOkGo">${ico('check','ic-sm')}<span>${batch?(last?(state.picks.length?esc(t('slotPromptConfirm')):tx('በራስ መዝግብ','Post with auto slot')):tx('ቀጣይ ዕቃ','Next item')):esc(t('ok'))}</span></button>`);
+      const host=body.querySelector('.rc8-rack-host'),wrap=host.querySelector('.mm-grid-wrap');
+      const live=()=>host.isConnected&&document.getElementById('mainModal').classList.contains('open')&&state===mmState&&rc8MapCurrent();
+      rc8RackFocus(host);
+      wrap.scrollLeft=scroll[0];wrap.scrollTop=scroll[1];body.scrollTop=scroll[2];
+      host.onclick=e=>{
+        if(!live())return;
+        const btn=e.target.closest('button');if(!btn||!host.contains(btn))return;
+        if(btn.dataset.slot)toggleMiniMapSlot(btn.dataset.slot);
+        else if(btn.dataset.rack!==undefined&&racks[Number(btn.dataset.rack)])switchMiniMapRack(racks[Number(btn.dataset.rack)].code);
+      };
+      const finish=document.getElementById('mmFinish');
+      if(finish)finish.onclick=()=>{
+        if(!live()||!batch||last||!rc8ValidPicks(state))return;
+        if(!confirm(tx('የተመረጡትን ቦታዎች ጠብቆ ለቀሩት በራስ ቦታ በመምረጥ ሰነዱ ይመዝገብ?','Keep selected slots and post with automatic allocation for remaining items?'))||!live())return;
+        confirmMiniMapSlotSelection(true);
+      };
+      const previous=document.getElementById('mmPrev');
+      if(previous)previous.onclick=()=>{if(live())rc8SlotPage(batch.index-1);};
+      document.getElementById('btnSlotSkipGo').onclick=()=>{if(live())clearMiniMapSlots();};
+      document.getElementById('btnSlotOkGo').onclick=()=>{if(live())confirmMiniMapSlotSelection();};
     }
 
     function switchMiniMapRack(code) {
@@ -4938,6 +5016,7 @@
       if (!mmState) return;
       vib(15);
       const sc = String(slotCode || '').trim().toUpperCase();
+      if(!rc8SlotExists(sc))return;
       const idx = mmState.picks.findIndex((p) => p.slot_code === sc);
       if (idx >= 0) {
         mmState.picks.splice(idx, 1);
@@ -4973,10 +5052,10 @@
 
     function updateMiniMapSplitQty(idx, val) {
       if (!mmState || !mmState.picks[idx]) return;
-      const q = Math.max(0, Math.floor(Number(val || 0)));
-      mmState.picks[idx].qty = q;
+      const q=Number.isSafeInteger(Number(val))&&Number(val)>0?Number(val):0;
+      mmState.picks[idx].qty=q;
       const sum = mmState.picks.reduce((s, p) => s + Math.max(0, Math.floor(Number(p.qty || 0))), 0);
-      const ok = sum === mmState.totalQty;
+      const ok = sum===mmState.totalQty&&mmState.picks.every(p=>p.qty>0);
       const lbl = document.getElementById('mmSplitSumLbl');
       const card = document.getElementById('mmSplitCard');
       if (lbl) {
@@ -4994,156 +5073,99 @@
     }
 
     function clearMiniMapSlots() {
-      if (!mmState) { closeMainModal(); return; }
-      const curBasket = getBasket();
-      const row = curBasket[mmState.bIdx];
-      if (row) { row.slot_code = ''; row.slot_picks = []; saveBasketDraft(); }
-      mmState = null;
-      vib(16);
-      closeMainModal();
-      renderBasket();
+      if(!rc8MapCurrent())return;
+      if(mmState.batch){mmState.picks=[];renderMiniMapPickerModal();return;}
+      mmState.picks=[];confirmMiniMapSlotSelection();
     }
-
-    function confirmMiniMapSlotSelection() {
-      if (!mmState) { closeMainModal(); return; }
-      const cleanPicks = mmState.picks.filter((p) => p && p.slot_code && Math.floor(Number(p.qty || 0)) > 0)
-        .map((p) => ({ slot_code: p.slot_code, qty: Math.floor(Number(p.qty || 0)) }));
-      if (cleanPicks.length > 0) {
-        const sum = cleanPicks.reduce((s, p) => s + p.qty, 0);
-        if (sum !== mmState.totalQty) {
-          vib(35);
-          showToast(t('slotSplitMismatch')(sum.toLocaleString(), mmState.totalQty.toLocaleString()), 'warn');
-          return;
+    function rc8ValidPicks(state){
+      const seen=new Set();
+      let sum=0;
+      for(const p of state.picks){
+        if(!Number.isSafeInteger(p.qty)||p.qty<1||seen.has(p.slot_code)||!rc8SlotExists(p.slot_code)){
+          showToast(rc8MoveText('ቦታውንና ብዛቱን ያረጋግጡ።','Check the slot and its quantity.'),'warn');return false;
         }
+        seen.add(p.slot_code);sum+=p.qty;
       }
-      const curBasket = getBasket();
-      const row = curBasket[mmState.bIdx];
-      const st = { ...mmState };
-      mmState = null;
-      if (!row) { closeMainModal(); return; }
-
-      if (!cleanPicks.length) {
-        row.slot_code = ''; row.slot_picks = [];
-      } else if (cleanPicks.length === 1) {
-        row.slot_code = cleanPicks[0].slot_code;
-        row.slot_picks = cleanPicks;
-      } else {
-        row.slot_code = cleanPicks.map((p) => p.slot_code).join(', ');
-        row.slot_picks = cleanPicks;
+      if(seen.size&&sum!==state.totalQty){
+        showToast(t('slotSplitMismatch')(sum.toLocaleString(),state.totalQty.toLocaleString()),'warn');return false;
       }
-      saveBasketDraft();
-      vib(18);
-      closeMainModal();
-      renderBasket();
-
-      // Unassigned OUT item slots are persisted atomically with exact post-OUT balance inside rpc_post_document (zero network race!)
+      return true;
     }
-
-    function getAllRackSlotEntries() {
-      const list = [];
-      (whData.racks || []).forEach((rk) => {
-        const total = Math.min(40, Math.max(1, Number(rk.cols || 6))) * Math.min(40, Math.max(1, Number(rk.rows || 5)));
-        for (let i = 1; i <= total; i++) {
-          const sid = `${rk.code}-${i < 10 ? '0' + i : i}`;
-          const usedList = whData.slot_map?.[sid] || [];
-          list.push({ sid, used: usedList.length > 0, count: usedList.length });
-        }
+    function rc8SlotValues(state){
+      return {slot_code:state.picks.map(p=>p.slot_code).join(', ')||null,
+        slot_picks:state.picks.length?state.picks.map(p=>({...p})):null};
+    }
+    function rc8SlotPage(index){
+      if(!rc8MapCurrent()||!mmState.batch)return;
+      const batch=mmState.batch;
+      if(!batch.pages[index])return;
+      batch.index=index;
+      mmState=batch.pages[index];
+      renderMiniMapPickerModal();
+    }
+    function confirmMiniMapSlotSelection(finish=false){
+      if(!rc8MapCurrent()){showToast(t('errPermDenied'),'warn');return;}
+      const st=mmState,batch=st.batch;
+      if(!rc8ValidPicks(st))return;
+      if(!batch){
+        const result=rc8SlotValues(st);
+        st.row.slot_code=result.slot_code||'';st.row.slot_picks=result.slot_picks||[];
+        mmState=null;saveBasketDraft();vib(18);closeMainModal();renderBasket();return;
+      }
+      if(!finish&&batch.index+1<batch.pages.length){rc8SlotPage(batch.index+1);return;}
+      for(let i=0;i<batch.pages.length;i++){
+        if(!rc8ValidPicks(batch.pages[i])){rc8SlotPage(i);return;}
+      }
+      const items=batch.items.slice();
+      for(const page of batch.pages)items[page.lineIndex]={...items[page.lineIndex],...rc8SlotValues(page)};
+      batch.done=true;mmState=null;closeMainModal(true);batch.onProceed(items);
+    }
+    function ensureSlotsBeforePost(docType,itemsList,onProceed){
+      if(!whData.racks?.length||!itemsList?.length||!['IN','OUT'].includes(docType)){onProceed(itemsList);return;}
+      const origin=rc8ReceiptContext(),batch={items:itemsList,onProceed,index:0,done:false,pages:[]};
+      itemsList.forEach((line,lineIndex)=>{
+        const state=rc8SlotState(line,docType);
+        // Existing allocations are already reviewed in the basket. Revisit stale codes.
+        if(line.slot_picks?.length&&state.picks.length&&state.picks.every(p=>rc8SlotExists(p.slot_code))&&
+            state.picks.reduce((n,p)=>n+p.qty,0)===state.totalQty&&new Set(state.picks.map(p=>p.slot_code)).size===state.picks.length)return;
+        state.picks=[];
+        const codes=Object.keys(state.mineMap).filter(rc8SlotExists);
+        const prior=String(line.slot_code||'').trim().toUpperCase();
+        const suggested=rc8SlotExists(prior)?prior:codes.length===1?codes[0]:'';
+        if(suggested)state.picks=[{slot_code:suggested,qty:state.totalQty}];
+        batch.pages.push({...state,lineIndex,batch,origin});
       });
-      return list;
+      if(!batch.pages.length){onProceed(itemsList);return;}
+      mmState=batch.pages[0];vib(18);renderMiniMapPickerModal();
     }
 
-    function buildRackSlotOptionsHtml(selectedSlot = '', itemObj = null) {
-      const existingDetails = Array.isArray(itemObj?.slot_details) ? itemObj.slot_details : (itemObj?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
-      const existingSet = new Set(existingDetails.map((d) => d.slot_code));
-      const all = getAllRackSlotEntries();
-      const emptySlots = all.filter((s) => !s.used && !existingSet.has(s.sid));
-      const otherUsed = all.filter((s) => s.used && !existingSet.has(s.sid));
-
-      const opts = [`<option value="">${esc(t('slotNoneOpt'))}</option>`];
-      if (existingDetails.length) {
-        opts.push(`<optgroup label="${esc(t('slotCurHead'))}">${existingDetails.map((d) => {
-          const qt = Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : '';
-          return `<option value="${esc(d.slot_code)}" ${selectedSlot === d.slot_code ? 'selected' : ''}>📍 ${esc(getRackLabelForSlot(d.slot_code) + qt)}</option>`;
-        }).join('')}</optgroup>`);
-      }
-      if (emptySlots.length) {
-        opts.push(`<optgroup label="${esc(t('emptySlot'))}">${emptySlots.map((s) => `<option value="${esc(s.sid)}" ${selectedSlot === s.sid ? 'selected' : ''}>${esc(getRackLabelForSlot(s.sid))} (${esc(t('emptySlot'))})</option>`).join('')}</optgroup>`);
-      }
-      if (otherUsed.length) {
-        opts.push(`<optgroup label="${esc(t('slotPickEmptyHead'))}">${otherUsed.map((s) => `<option value="${esc(s.sid)}" ${selectedSlot === s.sid ? 'selected' : ''}>${esc(getRackLabelForSlot(s.sid))} (${s.count})</option>`).join('')}</optgroup>`);
-      }
-      return opts.join('');
+    // A new catalog item has one optional slot and no posting quantity.
+    function rc8CatalogSlots(id){
+      return `<details class="rc8-catalog-slots" ontoggle="if(this.open)rc8ShowCatalogRack(this,0)">
+        <summary>${esc(t('slotNoneOpt'))}</summary><input type="hidden" id="${id}" value="">
+        <div class="rc8-rack-host"></div></details>`;
     }
-
-    function ensureSlotsBeforePost(docType, itemsList, onProceed) {
-      const hasRacks = (whData.racks || []).length > 0;
-      if (!hasRacks || !Array.isArray(itemsList) || !itemsList.length) { onProceed(itemsList); return; }
-
-      const needPrompt = [];
-      itemsList.forEach((line, idx) => {
-        const it = (itemByIdMap.get(line.item_id) || (whData.items || []).find((x) => x.id === line.item_id));
-        const sDetails = Array.isArray(it?.slot_details) ? it.slot_details : (it?.slots || []).map((s) => ({ slot_code: s, qty: 0 }));
-        const hasPicked = Boolean(line.slot_code) || (Array.isArray(line.slot_picks) && line.slot_picks.length > 0);
-        if (docType === 'IN') {
-          if (!hasPicked) {
-            if (sDetails.length === 1) line.slot_code = sDetails[0].slot_code;
-            else needPrompt.push({ idx, line, it, sDetails });
-          }
-        } else if (docType === 'OUT') {
-          if (!hasPicked && sDetails.length > 1) {
-            needPrompt.push({ idx, line, it, sDetails });
-          } else if (!hasPicked && sDetails.length === 1) {
-            line.slot_code = sDetails[0].slot_code;
-          }
-        }
-      });
-
-      if (!needPrompt.length) { onProceed(itemsList); return; }
-
-      vib(18);
-      const rowsHtml = needPrompt.map((p) => {
-        const itName = p.it?.name || p.line.name || '-';
-        const qtyTxt = `${docType === 'IN' ? '+' : '-'}${Number(p.line.qty || 0).toLocaleString()}`;
-        let selHtml = '';
-        if (docType === 'OUT') {
-          selHtml = `<select class="sel sm pre-slot-sel" data-line-idx="${p.idx}">
-            ${p.sDetails.map((d) => `<option value="${esc(d.slot_code)}">📍 ${esc(getRackLabelForSlot(d.slot_code))}${Number(d.qty || 0) > 0 ? ` (${Number(d.qty).toLocaleString()})` : ''}</option>`).join('')}
-            <option value="">${esc(t('slotAutoBtn'))}</option>
-          </select>`;
-        } else {
-          const defVal = p.sDetails.length ? p.sDetails[0].slot_code : '';
-          selHtml = `<select class="sel sm pre-slot-sel" data-line-idx="${p.idx}">${buildRackSlotOptionsHtml(defVal, p.it)}</select>`;
-        }
-        return `
-          <div class="sub-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;">
-              <span>${esc(itName)}</span>
-              <span style="font-family:ui-monospace,monospace;color:${docType === 'IN' ? 'var(--emerald)' : 'var(--rose)'};">${qtyTxt}</span>
-            </div>
-            ${selHtml}
-          </div>`;
-      }).join('');
-
-      openMainModal(docType === 'IN' ? t('slotPromptInTitle') : t('slotPromptOutTitle'), rowsHtml, `
-        <button type="button" class="btn muted" id="btnSlotSkipGo">${esc(t('slotPromptSkip'))}</button>
-        <button type="button" class="btn teal" id="btnSlotOkGo">${ico('check', 'ic-sm')}<span>${esc(t('slotPromptConfirm'))}</span></button>`);
-
-      let fired = false;
-      document.getElementById('btnSlotSkipGo').onclick = () => {
-        if (fired) return; fired = true;
-        closeMainModal(true);
-        onProceed(itemsList);
+    function rc8ShowCatalogRack(box,index){
+      const rack=whData.racks?.[index];if(!rack)return;
+      const input=box.querySelector('input'),host=box.querySelector('.rc8-rack-host');
+      const state={activeRack:rack.code,mineMap:Object.create(null),picks:input.value?[{slot_code:input.value,qty:1}]:[]};
+      host.innerHTML=rc8RackGrid(state,true)+'<button type="button" class="btn muted" style="width:100%" data-unset>'+esc(t('slotNoneOpt'))+'</button>';
+      host.onclick=e=>{
+        const btn=e.target.closest('button');if(!btn||!host.contains(btn))return;
+        if(btn.dataset.rack!==undefined){rc8ShowCatalogRack(box,Number(btn.dataset.rack));return;}
+        const code=btn.dataset.slot||'';
+        if(code&&!rc8SlotExists(code))return;
+        input.value=code;
+        box.querySelector('summary').textContent=code?getRackLabelForSlot(code):t('slotNoneOpt');
+        box.open=false;
       };
-      document.getElementById('btnSlotOkGo').onclick = () => {
-        if (fired) return; fired = true;
-        document.querySelectorAll('#modalBody .pre-slot-sel').forEach((sel) => {
-          const lIdx = Number(sel.dataset.lineIdx);
-          if (itemsList[lIdx]) itemsList[lIdx].slot_code = sel.value || null;
-        });
-        closeMainModal(true);
-        onProceed(itemsList);
-      };
+      rc8RackFocus(host);
     }
+    function rc8RackFocus(host){
+      const tab=host?.querySelector('.mm-rack-tab.active');
+      if(tab&&tab.parentElement)tab.parentElement.scrollLeft=Math.max(0,tab.offsetLeft-tab.parentElement.offsetLeft-12);
+    }
+
 
     function confirmClearBasket() {
       if (!getBasket().length) return;
@@ -5708,7 +5730,10 @@
         return { item_id: b.item_id, name: b.name, qty: q, slot_code: b.slot_code || null, slot_picks: sp && sp.length ? sp : null, tally_proof: b.tally_proof || null };
       });
       const origin=rc8ReceiptContext(),mode=entryMode;
-      ensureSlotsBeforePost(mode, itemsPayload, (finalItems) => {
+      let handedOff=false;
+      ensureSlotsBeforePost(mode,itemsPayload,(finalItems)=>{
+        if(handedOff)return;
+        handedOff=true;
         if(!rc8ReceiptCurrent(origin)||entryMode!==mode)return;
         submitGenericDocument(
           mode, hdr.docNo, hdr.party, hdr.ref,
@@ -5891,22 +5916,23 @@
           const canPresent=()=>rc8ReceiptCurrent(ctx) && currentView===postingView &&
             !modal?.classList.contains('open') && body?.firstChild===modalContent;
           showToast(statusText.title, 'ok', {
-            detail:statusText.detail,
+            posted:true,detail:statusText.detail,
             label: rc8MoveText('ሰነዱን ክፈት','Open receipt'),
             fn: () => rc8OpenGrn(res.document_id, ctx, 'png',null,null,res.posted_lines),
           });
           // Open the existing authenticated chooser only, not a share/download or a bot send.
           if (!res.idempotent_replay && canPresent()) void rc8OpenGrn(res.document_id,ctx,'png',null,canPresent,res.posted_lines);
         } else if (docType === 'OUT' && lastPostedOutText) {
+          const sharedText=lastPostedOutText,ctx={token:params.p_token,wh:params.p_warehouse_id};
           showToast(statusText.title, 'ok', {
-            detail:statusText.detail,
+            posted:true,detail:statusText.detail,
             label: rc8MoveText('አጋራ','Share'),
             fn: () => {
-              openTextShareModal(t('outShareTitle'), lastPostedOutText);
+              if(rc8ReceiptCurrent(ctx)&&hasPerm('can_out'))openTextShareModal(t('outShareTitle'),sharedText);
             },
           });
         } else {
-          showToast(statusText.title, 'ok', {detail:statusText.detail});
+          showToast(statusText.title, 'ok', {posted:true,detail:statusText.detail});
         }
         loadWarehouseData(currentWhId);
       } catch (e) {
@@ -6038,10 +6064,10 @@
         if(!Array.isArray(old))throw Error('journal');
         const ids=new Set(next.map(x=>x.id));
         const newer=next.map(x=>{
-          const prior=old.find(y=>y.id===x.id);
+          const prior=old.find(y=>y?.id===x.id);
           return {...x,name:x.name||prior?.name||'',reason:prior?.reason==='saved'&&reason==='cleared'?'saved':reason};
         });
-        const all=newer.concat(old.filter(x=>!ids.has(x.id))).slice(0,Math.max(300,newer.length));
+        const all=newer.concat(old.filter(x=>x&&!ids.has(x.id))).slice(0,Math.max(300,newer.length));
         localStorage.setItem(key,JSON.stringify(all));
         return true;
       } catch {
@@ -6060,7 +6086,8 @@
       if(saveMode && !current){showToast(t('errNeedCount'),'warn');return;}
       const title=L('የቆጠራ ታሪክ','Count history');
       const back='<button type="button" class="btn muted" onclick="closeMainModal()">'+esc(t('close'))+'</button>';
-      const fmt=x=>Number(x).toLocaleString('en-US');
+      const formatter=new Intl.NumberFormat('en-US');
+      const fmt=x=>formatter.format(Number(x));
       const kind={IN:L('ገቢ','Receipt'),OUT:L('ወጪ','Issue'),FREE:L('ነፃ ቆጠራ','Free count'),AUDIT:L('የክምችት ቆጠራ','Stock check')};
       const states={saved:L('የተቀመጠ','Saved'),entry:L('ወደ መመዝገቢያ የተላለፈ','Transferred to entry'),ticket:L('የሰነድ ቆጠራ','Document count'),audit:L('የተቆጠረ','Counted'),cleared:L('ከቆጣሪው የጸዳ','Cleared from counter')};
       const breakdown=x=>{
@@ -6071,16 +6098,18 @@
           if(q!==size)g.hasOdd=true;
           groups.set(size,g);total+=q*n;taps+=n;
         }
-        const eq=Array.from(groups.values(),carryCaption).join('  ·  ');
-        return {total,taps,eq};
+        const captions=Array.from(groups.values(),carryCaption);
+        return {total,taps,captions};
+
       };
+      const equations=rows=>'<div class="count-equations">'+rows.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>';
       if(saveMode){
         const b=breakdown(current);
         const field=current.mode==='FREE'?
           '<input class="inp" id="countName" maxlength="120" placeholder="'+esc(t('freeLabelPh'))+'" value="'+esc(current.name)+'">':
           '<strong>'+esc(current.name)+'</strong>';
         openMainModal(L('ቆጠራ አስቀምጥ','Save count'),'<div class="count-review">'+field+
-          '<b>'+fmt(b.total)+' '+L('ፍሬ','pcs')+'</b><div>'+esc(b.eq)+'</div><small>'+
+          '<b>'+fmt(b.total)+' '+L('ፍሬ','pcs')+'</b>'+equations(b.captions)+'<small>'+
           L('ይህ ቆጠራ በታሪክ ውስጥ ይቀመጣል። የመጋዘኑ ቀሪ አይቀየርም።','Saves a copy to history without changing stock.')+'</small></div>',
           back+'<button type="button" id="saveCountNow" class="btn teal">'+esc(t('save'))+'</button>');
         document.getElementById('saveCountNow').onclick=()=>{
@@ -6095,35 +6124,89 @@
       }
       const hint=L('በዚህ መሣሪያ ላይ ለዚህ መጋዘን የተቀመጡ የቅርብ 300 ቆጠራዎች','Latest 300 counts for this warehouse on this device');
       const search=L('የዕቃ ስም፣ ቀን፣ ብዛት ወይም ሰነድ ቁጥር','Item, date, quantity or document no.');
-      openMainModal(title,'<div class="count-review"><small>'+hint+'</small><input type="search" class="inp" id="countFind" aria-label="'+search+'" placeholder="'+search+'"><div id="countList"></div></div>',back);
+      openMainModal(title,'<div class="count-review"><div class="count-tools"><input type="search" class="inp" id="countFind" aria-label="'+search+'" placeholder="'+search+'"><small>'+hint+'</small></div><div id="countList"></div></div>',
+        '<button type="button" class="btn muted" style="grid-column:1/-1" onclick="closeMainModal()">'+esc(t('close'))+'</button>');
       const field=document.getElementById('countFind'),list=document.getElementById('countList');
-      const data=loadJson(key,[]);
-      const cards=(Array.isArray(data)?data:[]).filter(x=>x&&Array.isArray(x.runs)&&x.runs.every(Array.isArray)).map(x=>{
-        const stamp=new Date(x.at), d=getAddisDateStr(stamp)+' · '+stamp.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Africa/Addis_Ababa'});
-        const {total,taps,eq}=breakdown(x);
-        const name=x.name||kind[x.mode], sub=[kind[x.mode]!==name?kind[x.mode]:'',x.doc,states[x.reason]].filter(Boolean).join(' · ');
-        const info=fmt(taps)+' '+L('ጊዜ','taps')+(x.target>0?' · '+(x.mode==='AUDIT'?L('የመዝገብ ቀሪ','Book balance'):L('ዕላማ','Target'))+' '+fmt(x.target):'');
-        const html='<details><summary><small>'+esc(d)+'</small><div class="count-line"><b>'+esc(name)+'</b><strong>'+fmt(total)+' '+L('ፍሬ','pcs')+'</strong></div><div>'+esc(eq)+'</div><small>'+esc(sub)+'</small></summary><b>'+info+'</b><div class="count-runs"></div></details>';
-        return {x,html,query:[d,name,sub,eq,total].join(' ').toLowerCase()};
-      });
+      const allowed=()=>key===tallyJournalKey()&&!rc8WarehouseBlocked()&&hasPerm('can_tally');
+      const data=loadJson(key,[]),cards=[];
+      const day=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Africa/Addis_Ababa'});
+      const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Africa/Addis_Ababa'});
+      const normalize=v=>String(v).trim().toLowerCase().replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/(\d)\s*[x×*]\s*(?=\d)/g,'$1×').replace(/\s+/g,' ');
+      const positive=v=>Number.isSafeInteger(v)&&v>0;
+      const validRun=r=>Array.isArray(r)&&positive(r[0])&&positive(r[1])&&(r[3]===undefined||positive(r[3]));
+      let skipped=0;
+      for(const x of Array.isArray(data)?data:[]){
+        if(!x||!Array.isArray(x.runs)||!x.runs.length||!x.runs.every(validRun)||!Number.isFinite(new Date(x.at).getTime())){skipped++;continue;}
+        const {total,taps,captions}=breakdown(x);
+        if(!positive(total)||!positive(taps)){skipped++;continue;}
+        const stamp=new Date(x.at),date=getAddisDateStr(stamp,day)+' · '+clock.format(stamp);
+        const name=x.name||kind[x.mode]||title;
+        const sub=[kind[x.mode]!==name?kind[x.mode]:'',x.doc,states[x.reason]].filter(Boolean).join(' · ');
+        const target=x.target>0?' · '+(x.mode==='AUDIT'?L('የመዝገብ ቀሪ','Book balance'):L('ዕላማ','Target'))+' '+fmt(x.target):'';
+        const query=normalize([date,name,sub,...captions,total,taps,target].join(' '));
+        cards.push({x,date,name,sub,target,captions,query,total,taps});
+      }
+      const more=L('ተጨማሪ አሳይ','Show more');
+      function cardHtml(c){
+        return '<details><summary><div class="count-line"><small>'+esc(c.date)+'</small><small>'+fmt(c.taps)+' '+L('ሸክም','loads')+'</small></div>'+
+          '<div class="count-line"><b>'+esc(c.name)+'</b><strong>'+fmt(c.total)+' '+L('ፍሬ','pcs')+'</strong></div>'+
+          equations(c.captions.slice(0,5))+'<div class="count-meta"><small>'+esc(c.sub+c.target)+(c.captions.length>5?' · +'+(c.captions.length-5):'')+'</small></div></summary>'+
+          '<div class="count-runs"></div></details>';
+      }
+      function showRuns(box,c){
+        const rows=c.x.runs;
+        box.innerHTML=(c.captions.length>5?equations(c.captions.slice(5)):'')+
+          '<table><thead><tr><th scope="col">'+L('ተራ','Sequence')+'</th><th scope="col">'+L('ሸክም × ፍሬ','Loads × pcs')+
+          '</th><th scope="col">'+L('ድምር','Subtotal')+'</th></tr></thead><tbody></tbody></table><button type="button" class="btn muted"></button>';
+        const body=box.querySelector('tbody'),button=box.querySelector('button');
+        let at=0,pos=0;
+        const append=()=>{
+          if(!allowed()){list.textContent='';return;}
+          const end=Math.min(rows.length,pos+30);
+          let html='';
+          while(pos<end){
+            const [qty,n,w,size=qty]=rows[pos++],from=at+1;
+            at+=n;
+            const staff=Number.isInteger(w)&&w>=0?'<br><small>'+esc(t('workerLbl')(w+1))+'</small>':'';
+            const partial=size!==qty?'<br><small>'+L('ብዜት','Size')+' ×'+fmt(size)+'</small>':'';
+            html+='<tr><td>#'+from+(n>1?'–'+at:'')+staff+'</td><td>'+fmt(n)+' × '+fmt(qty)+partial+'</td><td>'+fmt(n*qty)+'</td></tr>';
+          }
+          body.insertAdjacentHTML('beforeend',html);
+          button.textContent=more+' · '+pos+' / '+rows.length;
+          button.style.display=pos<rows.length?'':'none';
+        };
+        button.onclick=append;append();
+      }
       field.oninput=()=>{
-        if(key!==tallyJournalKey()){list.textContent='';return;}
-        const q=field.value.trim().toLowerCase();
-        const matched=cards.filter(c=>c.query.includes(q));
-        list.innerHTML=matched.map(c=>c.html).join('')||'<small>'+L('ቆጠራ አልተገኘም።','No counts found.')+'</small>';
-        list.querySelectorAll('details').forEach((el,i)=>{
-          el.ontoggle=()=>{
-            if(!el.open||key!==tallyJournalKey())return;
-            let at=0;
-            el.querySelector('.count-runs').textContent=matched[i].x.runs.map(([qty,n,w,size=qty])=>{
-              const from=at+1; at+=n;
-              return '#'+from+(n>1?'–'+at:'')+'   ·   '+fmt(n)+' × '+fmt(qty)+' = '+fmt(n*qty)+(size!==qty?'  (×'+fmt(size)+')':'')+(w>=0?'   ·   '+t('workerLbl')(Number(w)+1):'');
-            }).join('\n');
-          };
-        });
+        if(!allowed()){list.textContent='';return;}
+        const q=normalize(field.value),matched=cards.filter(c=>c.query.includes(q));
+        const notice=skipped?'<small>'+L('ሊነበቡ ያልቻሉ ቆጠራዎች','Unreadable counts')+' · '+skipped+'</small>':'';
+        const batch=20;
+        let shown=0;
+        function display(){
+          if(!allowed()){list.textContent='';return;}
+          const next=matched.slice(shown,shown+batch);
+          const offset=shown;shown+=next.length;
+          const button=shown<matched.length?'<button type="button" class="btn muted" data-count-more>'+more+' · '+shown+' / '+matched.length+'</button>':'';
+          const html=next.map(cardHtml).join('');
+          if(!offset)list.innerHTML=notice+(html||'<small>'+L('ቆጠራ አልተገኘም።','No counts found.')+'</small>')+button;
+          else{list.querySelector('[data-count-more]')?.remove();list.insertAdjacentHTML('beforeend',html+button);}
+          list.querySelectorAll('details').forEach((el,i)=>{
+            if(i<offset)return;
+            el.ontoggle=()=>{
+              if(!allowed()){list.textContent='';return;}
+              const box=el.querySelector('.count-runs');
+              if(!el.open){box.textContent='';return;}
+              showRuns(box,matched[i]);
+            };
+          });
+          if(button)list.querySelector('[data-count-more]').onclick=display;
+        }
+        display();
       };
       field.oninput();
     }
+
     function normalizeTicket(tk) {
       return {
         id: tk.id || ('tk_' + Date.now()), dir: tk.dir === 'IN' ? 'IN' : 'OUT',
@@ -6485,8 +6568,8 @@
 
     function willTallyParkStripShow() {
       const showFree = shouldShowFreeChipsInStrip();
-      const cnt = (tickets || []).length + (showFree ? freeCounts.length : 0);
-      return (tickets || []).length >= 1 || cnt >= 2;
+      const n=tickets.length-(tallyTab==='TICKET'&&tickets.length?1:0)+(showFree?freeCounts.length:0);
+      return tickets.length?n>0:n>=2;
     }
 
     function renderTallyItemsStrip() {
@@ -6495,9 +6578,8 @@
         strip.innerHTML = ''; strip.classList.remove('show'); return;
       }
       const tk = getActiveTicket();
-      if (!tk || !tk.items.length) {
-        strip.innerHTML = ''; strip.classList.remove('show'); return;
-      }
+      if(!tk){strip.innerHTML='';strip.classList.remove('show');return;}
+      getActiveTicketItem();
       const pills = tk.items.map((x) => {
         const cnt = sumStrokes(x.strokes), isDone = x.target > 0 && cnt >= x.target;
         const isAct = x.item_id === tk.activeItemId;
@@ -6517,14 +6599,14 @@
       const chips = [];
 
       (tickets || []).forEach((tk, idx) => {
-        const isAct = tallyTab === 'TICKET' && tk.id === activeTicketId;
+        if(tallyTab==='TICKET'&&tk===getActiveTicket())return;
         const totCnt = (tk.items || []).reduce((s, it) => s + sumStrokes(it.strokes), 0);
         const totTrg = (tk.items || []).reduce((s, it) => s + Number(it.target || 0), 0);
         const lbl = getTicketDisplayLabel(tk, idx);
         const stat = totTrg > 0 ? `${totCnt}/${totTrg}` : String(totCnt);
         const dirCls = tk.dir === 'OUT' ? 'dir-out' : 'dir-in';
         chips.push({
-          html: `<div class="t-park-chip ${dirCls} ${isAct ? 'active' : ''}" onclick="selectTicket('${escJs(tk.id)}')">
+          html: `<div class="t-park-chip ${dirCls}" onclick="selectTicket('${escJs(tk.id)}')">
             ${ico('truck', 'ic-xs')}<span>${esc(lbl)}</span><span class="t-park-cnt">${esc(stat)}</span>
             <button type="button" class="t-park-x" onclick="event.stopPropagation();confirmCloseTicketById('${escJs(tk.id)}')">${ico('close', 'ic-xs')}</button>
           </div>`
@@ -6548,7 +6630,7 @@
         });
       }
 
-      if (chips.length >= 2 || tickets.length >= 1) {
+      if(chips.length&&willTallyParkStripShow()){
         strip.innerHTML = chips.map((c) => c.html).join('');
         strip.classList.add('show');
         const actChip = strip.querySelector('.t-park-chip.active');
@@ -6694,17 +6776,14 @@
         const tk = getActiveTicket();
         const tkIdx = Math.max(0, tickets.findIndex((x) => x.id === tk.id));
         const tkName = getTicketDisplayLabel(tk, tkIdx);
-        const item = getActiveTicketItem();
-        const cnt = item ? carryIndex(item.strokes).total : 0;
-        const stat = item ? (item.target > 0 ? `${cnt}/${item.target}` : String(cnt)) : `+ ${t('tkAddItem')}`;
-        const dirCls = tk.dir === 'OUT' ? 'dir-out' : 'dir-in';
-        const itemPart = item ? `<span style="opacity:0.45;">·</span><span style="color:var(--teal-ink);">${esc(item.name)}</span>` : '';
-
-        bar.innerHTML = `
+        const dirCls=tk.dir==='OUT'?'dir-out':'dir-in';
+        const party=tk.dir==='OUT'&&tk.party&&tk.party!=='-'?' · '+tk.party:'';
+        bar.innerHTML=`
           <button type="button" class="t-cap-main ${dirCls}" onclick="openTallyCapsuleModal()">
-            <span class="t-cap-txt">${ico('truck', 'ic-xs')}<span>${esc(tkName)}</span>${itemPart}</span>
-            <span class="t-cap-badges"><span class="t-cap-badge">${esc(stat)} ▾</span></span>
+            <span class="t-cap-txt">${ico('truck','ic-xs')}<span>${esc(tkName+party)}</span></span>
+            <span aria-hidden="true">▾</span>
           </button>
+          <button type="button" class="t-cap-nav" aria-label="${esc(t('close')+' '+tkName)}" onclick="confirmCloseTicketById('${escJs(tk.id)}')">${ico('close','ic-sm')}</button>
           ${plusBtn}${multBtn}`;
         renderTallyParkStrip();
         return;
@@ -7367,8 +7446,12 @@
       }
 
       const journalItems=tk.items.map(x=>tallySnapshot(tk.dir,x,hdr.docNo));
+      const direction=tk.dir;
+      let handedOff=false;
       const postNow = (keepUncounted) => {
-        ensureSlotsBeforePost(tk.dir, countedItems, (finalItems) => {
+        ensureSlotsBeforePost(direction,countedItems,(finalItems)=>{
+          if(handedOff||tk.dir!==direction)return;
+          handedOff=true;
           if(!journalKey || journalKey!==tallyJournalKey() || ticketToken!==session?.token || !tickets.includes(tk))return;
           submitGenericDocument(
             tk.dir, hdr.docNo, hdr.party, hdr.ref,
@@ -10020,10 +10103,11 @@
 
     function rc8PostedNotice(type,no,zeros){
       const tx=rc8MoveText, id=String(no||'').trim();
-      const title=(type==='IN'?tx('የዕቃ ገቢ ሰነዱ ተቀምጧል።','Receipt recorded.'):type==='OUT'?tx('የዕቃ ወጪ ሰነዱ ተቀምጧል።','Issue recorded.'):tx('ሰነዱ ተመዝግቧል።','Document recorded.'));
+      const tag=type==='IN'?tx('ገቢ','Receipt'):type==='OUT'?tx('ወጪ','Issue'):tx('ሰነድ','Document');
+      const num=id&&!['-','ገ','ገቢ'].includes(id)?' № '+id:'';
+      const title='✓ '+tag+num+tx(' ተመዝግቧል',' recorded');
       const parts=[];
-      if(id&&id!=='-'&&id!=='ገ')parts.push(tx('ሰነድ ቁጥር፦ ','Document no. ')+id);
-      if(Array.isArray(zeros)&&zeros.length)parts.push(tx('ቀሪያቸው ዜሮ የሆኑ ዕቃዎች፦ ','Items now at zero stock: ')+zeros.length);
+      if(Array.isArray(zeros)&&zeros.length)parts.push(tx('ዜሮ ቀሪ ','Zero stock ')+zeros.length);
       return {title,detail:parts.join(' · ')};
     }
     function rc8LtzEditKey(name){
@@ -10357,7 +10441,7 @@
     }
 
     // ==================== ፈጣን የቴሌግራም አፕ ጽሑፍ ማጋሪያ / ኮፒ ====================
-    let lastShareTextBuf = '';
+
 
     function parseGrnRefLocal(rawRef) {
       const clean = String(rawRef || '').trim();
@@ -10493,7 +10577,7 @@
       }
       return fields;
     }
-    function rc8MovementText(g,rich=false){
+    function rc8MovementText(g,rich=false,compact=false){
       const out=g.doc_type==='OUT',kind=out?'ወጪ':'ገቢ',o=g.options||{};
       const wide='━━━━━━━━━━━━━━━━',thin='────────────';
       const b=s=>rich?'<b>'+esc(s)+'</b>':s;
@@ -10504,6 +10588,7 @@
       for(const f of rc8Fields(g))head.push(f.icon+' '+b(f.label+'፦')+' '+val(f.value));
       const items=g.lines.map((l,i)=>{
         const slot=o.slot&&rc8Field(l.slot_code)?'  📍 '+rc8Field(l.slot_code):'';
+        if(compact)return String(i+1).padStart(2,'0')+'. '+(rc8Field(l.item_name)||'—')+slot+'   '+rc8Amount(l.opening_bal)+(out?' − ':' + ')+rc8Amount(l.qty)+' = '+rc8Amount(l.closing_bal);
         return [b('▫️ '+String(i+1).padStart(2,'0')+'. '+(rc8Field(l.item_name)||'—')+slot),thin,
           b((out?'የወጣ ብዛት፦ [−':'የገባ ብዛት፦ [+')+rc8Amount(l.qty)+']'),
           'የቀድሞ ቀሪ፦ '+rc8Amount(l.opening_bal),'የአሁኑ ቀሪ፦ '+b(rc8Amount(l.closing_bal))].join('\n');
@@ -10513,6 +10598,10 @@
         '▫️ ጠቅላላ '+kind+'፦ '+b(rc8Amount(qty)+' ፍሬ')];
       if(o.weight&&g.weightValue)tail.push('⚖ ጠቅላላ ክብደት፦ '+b(g.weightValue));
       tail.push(wide,'✍ '+b('መዝጋቢ፦')+' '+val(rc8Field(g.recorder_name)||'—'));
+      if(compact){
+        const legend=out?'የቀድሞ ቀሪ − ወጪ = የአሁኑ ቀሪ':'የቀድሞ ቀሪ + ገቢ = የአሁኑ ቀሪ';
+        return [...head,'',legend,...items,'',...tail.filter(line=>line!==thin)].join('\n');
+      }
       return [head.join('\n'),...items,tail.join('\n')].join('\n'+wide+'\n');
     }
     function rc8ReceiptText(g){return rc8MovementText(g);}
@@ -10538,22 +10627,101 @@
         docNo:h.doc_no,partyName:h.party_name,refNo:h.ref_no,recorderName:h.recorder_name,
         lines:rows.map(r=>({...r,qty:Number(h.doc_type==='OUT'?r.qty_out:r.qty_in)}))},h.doc_type==='OUT');
     }
+    // Keep a receipt line with its quantities. For an unusually long field, avoid
+    // splitting an emoji or combining sequence even on older Android WebViews.
     function rc8GrnTextParts(text){
-      // Keep each item intact. Only oversized individual blocks need a line fallback.
-      const groups=String(text).split(/\n(?=▫️ \d+\. |▰ )/),parts=[];
-      let current='';
-      for(let group of groups){
-        if(current&&(current.length+1+group.length>3500)){parts.push(current);current='';}
-        while(group.length>3500){
-          let cut=group.lastIndexOf('\n',3500);
-          if(cut<=0){cut=3500;if(/[\uD800-\uDBFF]/.test(group[cut-1]))cut--;}
-          parts.push(group.slice(0,cut));group=group.slice(cut).replace(/^\n/,'');
+      const limit=3500, parts=[];
+      const blocks=String(text).split(/\n(?=▫️ \d+\. |▰ )/);
+      let pending='';
+      function pushBlock(block){
+        if(pending&&pending.length+1+block.length>limit){parts.push(pending);pending='';}
+        if(block.length>limit){
+          const lines=block.split('\n');
+          if(lines.length>1){for(const line of lines)pushBlock(line);return;}
+          const segments=typeof Intl.Segmenter==='function'
+            ? new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(block)
+            : block.match(/\P{M}\p{M}*(?:\u200d.\p{M}*)*|\p{M}+/gu)||[];
+          for(const entry of segments){
+            const cluster=entry.segment??entry;
+            if(pending&&pending.length+cluster.length>limit){parts.push(pending);pending='';}
+            if(cluster.length>limit){
+              for(const ch of cluster){
+                if(pending.length+ch.length>limit){parts.push(pending);pending='';}
+                pending+=ch;
+              }
+            }else pending+=cluster;
+          }
+          return;
         }
-        current+=(current?'\n':'')+group;
+        pending+=(pending?'\n':'')+block;
       }
-      if(current)parts.push(current);
+      for(const block of blocks)pushBlock(block);
+      if(pending)parts.push(pending);
       return parts;
     }
+
+    // Web Share only acknowledges handoff. Keep a conservative UTF-16 budget
+    // for captions, and require a fresh tap for each part and the final file.
+    function rc8PhoneFlow(text,files=[],compact='',separate=false){
+      const hasFiles=files.length>0;
+      const fit=s=>s&&s.length<=1000;
+      const caption=hasFiles&&!!text&&!separate&&(fit(text)?text:fit(compact)?compact:'');
+      const steps=[];
+      if(text&&!caption){
+        const parts=rc8GrnTextParts(text);
+        parts.forEach((part,i)=>steps.push({text:parts.length===1?part:'['+(i+1)+'/'+parts.length+']\n'+part}));
+      }
+      if(hasFiles)steps.push(caption?{files,text:caption}:{files});
+      return {steps,at:0,compact:!!caption&&caption!==text,busy:false,original:text,files};
+    }
+    function rc8CanShareFiles(payload){
+      try{return Boolean(navigator.share&&navigator.canShare?.(payload));}catch{return false;}
+    }
+    function rc8PhoneLabel(flow){
+      const step=flow.steps[flow.at],L=rc8MoveText;
+      if(!step)return L('ለስልኩ ተሰጥቷል','Handed to phone');
+      if(flow.busy)return L('በማጋራት ላይ…','Sharing…');
+      const label=step.files?(step.text?L('ፋይልና ጽሑፍ አጋራ','Share file & text'):L('ፋይል አጋራ','Share file')):L('ጽሑፍ አጋራ','Share text');
+      return label+(flow.steps.length>1?' · '+(flow.at+1)+'/'+flow.steps.length:'');
+    }
+    function rc8PhoneHint(flow){
+      const L=rc8MoveText;
+      if(!flow.steps[flow.at])return L('በውይይቱ ውስጥ መድረሱን ያረጋግጡ።','Check delivery in the chat.');
+      if(flow.compact)return L('ሁሉም ዕቃዎችና ቀሪዎች በአጭር አቀማመጥ ከፋይሉ ጋር ይጋራሉ።','The file includes a compact caption with all items and balances.');
+      if(flow.steps.length>1){
+        if(flow.at)return L('ቀዳሚው ክፍል መድረሱን አረጋግጠው በዚያው ውይይት ይቀጥሉ።','Check the previous part, then continue in the same chat.');
+        return flow.files.length?L('መጀመሪያ ጽሑፉን፣ ቀጥሎ ፋይሉን በዚያው ውይይት ያጋሩ።','Share the text first, then the file in the same chat.'):
+          L('እያንዳንዱን ክፍል በቅደም ተከተል በዚያው ውይይት ያጋሩ።','Share each numbered part in order in the same chat.');
+      }
+      return '';
+    }
+    async function rc8PhoneSend(flow,current){
+      const step=flow.steps[flow.at];
+      if(!step||flow.busy||!current())return false;
+      const split=()=>{
+        Object.assign(flow,rc8PhoneFlow(flow.original,flow.files,'',true));
+        showToast(rc8MoveText('ጽሑፉንና ፋይሉን ለየብቻ ያጋሩ።','Share text and file separately.'),'warn');
+        return false;
+      };
+      flow.busy=true;flow.cancelled=false;
+      try{
+        if(!navigator.share||(step.files&&!rc8CanShareFiles({files:step.files}))){
+          showToast(t('docShareUnsup'),'warn');return false;
+        }
+        if(step.files&&step.text&&!rc8CanShareFiles(step))return split();
+        await navigator.share(step);
+        if(!current())return false;
+        flow.at++;
+        return true;
+      }catch(e){
+        if(!current())return false;
+        if(e?.name==='AbortError'){flow.cancelled=true;return false;}
+        if(step.files&&step.text&&['DataError','TypeError','NotSupportedError'].includes(e?.name))return split();
+        showToast(rc8MoveText('ማጋራት አልተረጋገጠም። ከመድገምዎ በፊት ውይይቱን ይፈትሹ።','Check the chat before retrying. Handoff unconfirmed.'),'warn');
+        return false;
+      }finally{flow.busy=false;}
+    }
+
 
     // One measured layout for GRN photos, PDF pages and individual issue slips.
     function rc8MovementPages(g,print=false,landscape=print){
@@ -10820,16 +10988,20 @@
           }
         }
         const text = rc8ReceiptText(g);
-        const textParts=rc8GrnTextParts(text);let textIndex=0;
+        const compact=text.length>1000?rc8MovementText(g,false,true):'';
+        let flow=null,originalLayout=false;
         const fileBase = rc8ReceiptFileBase(g);
-        let working=false, preparing=false, mode=['png','pdf','text'].includes(initialMode)?initialMode:'png', files=null, preparedMode='', fileShared=false, renderError='', shareNotice='', fileOnlyFallback=false;
-        openMainModal('የዕቃ ገቢ ሰነድ', `<div id="rc8GrnActions" style="display:grid;gap:8px;min-width:0;"><div style="font-size:14px;font-weight:800;color:var(--text);overflow-wrap:anywhere;">${esc(g.wh_name)}</div><div style="font-size:12px;line-height:1.5;color:var(--muted);font-weight:700;">${g.lines.length} ዓይነት (${g.lines.reduce((a,l)=>a+l.qty,0).toLocaleString()} ፍሬ)${g.options.weight?' · '+esc(g.weightLabel):''}</div><div id="rc8GrnPreview" class="txtarea" style="height:clamp(128px,30dvh,280px);resize:none;padding:12px;line-height:1.6;font-size:12px;overflow:auto;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;">${rc8MovementText(g,true)}</div>${g.can_export===true?`<div class="seg" role="group" aria-label="የፋይል ዓይነት" style="margin:0;"><button type="button" class="seg-btn teal" aria-pressed="true" style="height:44px;" data-tab="png">${ico('image','ic-xs')} ፎቶ (PNG)</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="pdf">${ico('form','ic-xs')} PDF</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="text">${ico('send','ic-xs')} ጽሑፍ</button>${g.options.more?`<button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="csv">CSV</button>`:''}</div><select id="rc8GrnPaper" class="inp" aria-label="የወረቀት አቀማመጥ" style="display:none;width:100%;min-height:38px"><option value="auto">A4 · ራስ-ሰር</option><option value="landscape">A4 · አግድም</option><option value="portrait">A4 · ቁመት</option></select><label id="rc8GrnInclude" class="chk-row" style="min-height:36px;"><input type="checkbox" checked> ከፋይሉ ጋር ሙሉ ጽሑፉን አጋራ</label>`:''}<select id="rc8GrnTarget" class="inp" style="width:100%;min-height:40px;display:none" aria-label="መድረሻ"><option value="">በስልክ አጋራ</option></select><div id="rc8GrnHint"  role="status" style="font-size:11px;color:var(--muted);line-height:1.5;"></div><div class="grid-2" style="gap:8px;"><button type="button" class="btn teal" id="rc8GrnShare" style="min-height:44px;">በስልክ አጋራ</button><button type="button" class="btn muted" id="rc8GrnDownload" style="min-height:44px;">አውርድ</button></div>${g.can_export===true&&g.options.more?`<div class="grid-2"><button type="button" class="btn muted" data-export="txt">TXT አውርድ</button></div>`:''}</div>`, `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button><button type="button" class="btn teal" id="rc8GrnCopy">${ico('form','ic-sm')} ጽሑፍ ቅዳ</button>`);
+        let working=false, preparing=false, mode=['png','pdf','text'].includes(initialMode)?initialMode:'png', files=null, preparedMode='', recoverText=false, renderError='', shareNotice='';
+        openMainModal('የዕቃ ገቢ ሰነድ', `<div id="rc8GrnActions" style="display:grid;gap:8px;min-width:0;"><div style="font-size:14px;font-weight:800;color:var(--text);overflow-wrap:anywhere;">${esc(g.wh_name)}</div><div style="font-size:12px;line-height:1.5;color:var(--muted);font-weight:700;">${g.lines.length} ዓይነት (${g.lines.reduce((a,l)=>a+l.qty,0).toLocaleString()} ፍሬ)${g.options.weight?' · '+esc(g.weightLabel):''}</div><div id="rc8GrnPreview" class="txtarea" style="height:clamp(128px,30dvh,280px);resize:none;padding:12px;line-height:1.6;font-size:12px;overflow:auto;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;">${rc8MovementText(g,true)}</div>${g.can_export===true?`<div class="seg" role="group" aria-label="የፋይል ዓይነት" style="margin:0;"><button type="button" class="seg-btn teal" aria-pressed="true" style="height:44px;" data-tab="png">${ico('image','ic-xs')} ፎቶ (PNG)</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="pdf">${ico('form','ic-xs')} PDF</button><button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="text">${ico('send','ic-xs')} ጽሑፍ</button>${g.options.more?`<button type="button" class="seg-btn" aria-pressed="false" style="height:44px;" data-tab="csv">CSV</button>`:''}</div><select id="rc8GrnPaper" class="inp" aria-label="የወረቀት አቀማመጥ" style="display:none;width:100%;min-height:38px"><option value="auto">A4 · ራስ-ሰር</option><option value="landscape">A4 · አግድም</option><option value="portrait">A4 · ቁመት</option></select><label id="rc8GrnInclude" class="chk-row" style="min-height:36px;"><input type="checkbox" checked> ከፋይሉ ጋር ሙሉ ጽሑፉን አጋራ</label>`:''}<select id="rc8GrnTarget" class="inp" style="width:100%;min-height:40px;display:none" aria-label="መድረሻ"><option value="">በስልክ አጋራ</option></select><div id="rc8GrnHint" role="status" style="font-size:12px;color:var(--muted);line-height:1.5;"></div><details id="rc8GrnDetail" style="font-size:12px;min-width:0;" hidden><summary style="cursor:pointer;color:var(--teal-ink);padding:5px 0;">የሚጋራውን ጽሑፍ ይመልከቱ</summary><div id="rc8GrnPart" class="rc8-share-preview"></div></details><div class="grid-2" style="gap:8px;"><button type="button" class="btn teal" id="rc8GrnShare" style="min-height:44px;">በስልክ አጋራ</button><button type="button" class="btn muted" id="rc8GrnDownload" style="min-height:44px;">አውርድ</button></div><button type="button" id="rc8GrnAction" class="btn muted" style="display:none"></button>${g.can_export===true&&g.options.more?`<div class="grid-2"><button type="button" class="btn muted" data-export="txt">TXT አውርድ</button></div>`:''}</div>`, `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('close'))}</button><button type="button" class="btn teal" id="rc8GrnCopy">${ico('form','ic-sm')} ጽሑፍ ቅዳ</button>`);
         const host=document.getElementById('rc8GrnActions');
         const current=()=>loadSeq===rc8GrnLoadSeq&&rc8ReceiptCurrent(ctx)&&host.isConnected&&document.getElementById('mainModal').classList.contains('open');
         const share=host.querySelector('#rc8GrnShare'),download=host.querySelector('#rc8GrnDownload'),hint=host.querySelector('#rc8GrnHint'),include=host.querySelector('#rc8GrnInclude input'),copy=document.getElementById('rc8GrnCopy');
         if(g.can_export!==true)mode='text';
         const wantText=()=>!!include?.checked;
-        const textPhase=()=>mode==='text'||(fileShared&&wantText());
+        const textPhase=()=>mode==='text'||recoverText;
+        const resetPhone=()=>{flow=null;recoverText=false;shareNotice='';originalLayout=false;};
+        const phoneCurrent=()=>current()&&(!flow?.files.length||g.can_export===true);
+
         // A native share target can discard a caption. Offer a separate, explicitly
         // addressed Telegram delivery, and never route a phone share to a default group.
         const destination=host.querySelector('#rc8GrnTarget');
@@ -10837,14 +11009,14 @@
         if(paper)paper.onchange=()=>{
           if(!current()||working||preparing||mode!=='pdf')return;
           previewSrc='';previewSheets=[];pageIndex=0;previewMode='';files=null;preparedMode='';
-          shareNotice='';fileOnlyFallback=false;renderError='';void prepare();
+          resetPhone();renderError='';void prepare();
         };
         const grnOpts=rc8GrnBotOptions();
         const tgDelivery=()=>!!destination?.value && (mode==='png'||mode==='pdf') && !textPhase();
         const delivered=new Set();
         const deliveryKey=()=>[destination?.value,mode,wantText()].join('|');
         if(destination){
-          destination.onchange=()=>{shareNotice='';fileShared=false;textIndex=0;fileOnlyFallback=false;sync();};
+          destination.onchange=()=>{if(!working){resetPhone();sync();}};
           if(g.can_export===true && typeof hasPerm==='function' && hasPerm('send_grn')){
             callBot({action:'grn_telegram_choices',warehouse_id:ctx.wh,document_id:docId}).then(r=>{
               if(!current()||!r?.success||!Array.isArray(r.channels))return;
@@ -10883,7 +11055,7 @@
               delivered.add(key);
               shareNotice=label+' · '+(withText?'ፋይሉና ሙሉ ጽሑፉ ተልከዋል።':'ፋይሉ ተልኳል።');
             }else if(r?.file_sent){
-              delivered.add(key);fileShared=true;textIndex=0;
+              delivered.add(key);recoverText=true;flow=null;
               shareNotice='ፋይሉ ተልኳል። ጽሑፉ ሙሉ በሙሉ መድረሱ አልተረጋገጠም። መድረሻውን ይፈትሹ። የቀረውን ጽሑፍ ብቻ ያጋሩ።';
             }else if(r?.error==='RECEIPT_CHANGED')shareNotice='ሰነዱ ተቀይሯል። ከመላክዎ በፊት እንደገና ይክፈቱት።';
             else if(['FILE_TOO_LARGE','PHOTO_TOO_LARGE','TOO_MANY_PHOTOS'].includes(r?.error))shareNotice='ፋይሉ ትልቅ ነው። PDF ይምረጡ።';
@@ -10892,7 +11064,15 @@
           }catch{if(current())shareNotice=unknown;}
           finally{clearTimeout(timer);}
         }
-        const preview=host.querySelector('#rc8GrnPreview');
+        const preview=host.querySelector('#rc8GrnPreview'),detail=host.querySelector('#rc8GrnDetail'),
+          partView=host.querySelector('#rc8GrnPart'),action=host.querySelector('#rc8GrnAction');
+        action.onclick=()=>{
+          if(!current()||working||preparing||!flow)return;
+          if(flow.at&&flow.steps.length>1)flow.at--;
+          else if(flow.at&&flow.steps[0]?.files&&flow.steps[0].text){recoverText=true;flow=null;}
+          else if(!flow.at){originalLayout=!originalLayout;flow=null;}
+          shareNotice='';sync();
+        };
         let previewMode='text', previewSrc='', previewSheets=[], pageIndex=0;
         function updatePreview(){
           const key=textPhase()?'text':mode;
@@ -10939,15 +11119,31 @@
             destination.style.display=g.can_export===true&&destination.options?.length>1&&!follow&&['png','pdf'].includes(mode)?'block':'none';
             destination.disabled=working||preparing;
           }
-          share.textContent=working?'በመላክ ላይ…':follow?(textIndex>=textParts.length?'ጽሑፍ ተጋርቷል':(fileShared&&!fileOnlyFallback?'ጽሑፍ ከቀረ አጋራ':'ጽሑፍ አጋራ')+(textParts.length>1?' ('+(textIndex+1)+'/'+textParts.length+')':'')):
-            preparing?'በማዘጋጀት ላይ…':renderError?'እንደገና አዘጋጅ':done?'ተልኳል':direct?'በቴሌግራም ላክ':fileOnlyFallback?'ፋይሉን ብቻ አጋራ':wantText()?'ፋይልና ጽሑፍ አጋራ':'በስልክ አጋራ';
-          share.disabled=working||preparing||done||(!follow&&!ready&&!renderError)||(!navigator.share&&follow)||(follow&&textIndex>=textParts.length);
+          if(!flow&&!direct&&(follow||ready)){
+            flow=rc8PhoneFlow(follow||wantText()?text:'',follow?[]:files,compact,originalLayout);
+          }
+          const phone=direct?null:flow, step=phone?.steps[phone.at];
+          const L=rc8MoveText;
+          share.textContent=working?'በመላክ ላይ…':preparing?'በማዘጋጀት ላይ…':renderError?'እንደገና አዘጋጅ':
+            done?'ተልኳል':direct?'በቴሌግራም ላክ':phone?rc8PhoneLabel(phone):'በስልክ አጋራ';
+          share.disabled=working||preparing||done||(!direct&&!renderError&&(!step||!navigator.share));
+          const showPart=!!step?.text&&(phone.compact||phone.steps.length>1);
+          detail.hidden=!showPart;
+          const nextText=showPart?step.text:'';
+          if(partView.textContent!==nextText){partView.textContent=nextText;partView.scrollTop=0;detail.open=false;}
+          let secondary='';
+          if(phone?.at&&phone.steps.length>1)secondary=L('ወደ ቀዳሚው ክፍል ተመለስ','Back one step');
+          else if(phone?.at&&phone.steps[0]?.files&&phone.steps[0].text)secondary=L('ጽሑፉ ካልደረሰ ለብቻው አዘጋጅ','Prepare missing text separately');
+          else if(phone?.compact)secondary=L('ዝርዝር ጽሑፍና ፋይል ለየብቻ አጋራ','Use original text, then file');
+          else if(phone&&originalLayout)secondary=L('ወደ አጭር አቀማመጥ ተመለስ','Use compact caption');
+          action.textContent=secondary;action.style.display=secondary?'':'none';action.disabled=working||preparing;
           download.style.display=isText?'none':'';
           download.textContent=mode==='pdf'?'PDF አውርድ':mode==='csv'?'CSV አውርድ':'ፎቶ አውርድ';
           download.disabled=working||preparing||!ready;
           copy.disabled=working||preparing;
-          hint.textContent=g.can_export!==true?'ፋይል ለማውረድ ፈቃድ ያስፈልጋል።':renderError||shareNotice||
-            (direct&&wantText()?'ሙሉ ጽሑፉ ከፋይሉ ጋር ይላካል። ረጅም ከሆነ ከፋይሉ ቀጥሎ ይደርሳል።':
+          hint.textContent=renderError||shareNotice||(phone&&rc8PhoneHint(phone))||
+            (g.can_export!==true?'ፋይል ለማውረድ ፈቃድ ያስፈልጋል።':
+            direct&&wantText()?'ረጅም ጽሑፍ ከፋይሉ ቀጥሎ ይላካል።':
             !direct&&!isText&&wantText()&&destination?.options?.length>1?'በቀጥታ ለመላክ ከላይ የቴሌግራም መድረሻ ይምረጡ።':'');
         }
         async function renderFiles(fmt){
@@ -10989,39 +11185,18 @@
           catch(e){if(current()){renderError=String(e.message||e);previewMode='';}}
           finally{preparing=false;sync();}
         }
-        async function copyText(){if(!current()||working||preparing)return;working=true;sync();try{await navigator.clipboard.writeText(text);if(current())showToast('ጽሑፉ ተቀድቷል።','ok');}catch(e){if(current())showToast(String(e.message||e),'err');}finally{working=false;sync();}}
+        async function copyText(){if(!current()||working||preparing)return;working=true;sync();try{if(!await copyTextSilent(text))throw Error('ጽሑፉ አልተቀዳም።');if(current())showToast('ጽሑፉ ተቀድቷል።','ok');}catch(e){if(current())showToast(String(e.message||e),'err');}finally{working=false;sync();}}
         copy.onclick=copyText;
-        if(include)include.onchange=()=>{fileShared=false;textIndex=0;fileOnlyFallback=false;shareNotice='';sync();};
+        if(include)include.onchange=()=>{if(!working){resetPhone();sync();}};
         share.onclick=async()=>{
           if(!current()||working||preparing)return;
           if(renderError&&!textPhase()){void prepare();return;}
           working=true;sync();
           try{
             if(tgDelivery()){await sendToTelegram();return;}
-            if(textPhase()){
-              if(textIndex>=textParts.length||!navigator.share)return;
-              if(textIndex>0&&!confirm('ቀዳሚው የጽሑፍ ክፍል ደርሷል? / Previous text part received?'))return;
-              if(!current())return;
-              await navigator.share({text:textParts[textIndex]});
-              if(current()){textIndex++;shareNotice=textIndex<textParts.length?'የቀዳሚውን ጽሑፍ መድረስ አረጋግጠው ቀጣዩን ክፍል ያጋሩ።':'ጽሑፉ ለማጋሪያ ተሰጥቷል፤ በመድረሻው መድረሱን ያረጋግጡ።';}
-            }
-            else if(g.can_export===true&&files&&preparedMode===mode){
-              if(!navigator.share||!navigator.canShare?.({files})){showToast('ፋይሉን አውርደው በስልክ ያጋሩ።','warn');return;}
-              const combine=wantText()&&!fileOnlyFallback;
-              const fallback=()=>{fileOnlyFallback=true;shareNotice='ስልኩ ፋይልና ጽሑፍ አብሮ ማጋራት አልቻለም። መድረሻ ይምረጡ ወይም ፋይሉንና ጽሑፉን በተናጠል ያጋሩ።';};
-              const payload=combine?{files,text}:{files};
-              try{
-                if(combine&&!navigator.canShare(payload)){fallback();return;}
-                await navigator.share(payload);
-              }catch(e){
-                if(combine&&current()&&['DataError','TypeError','NotSupportedError'].includes(e.name)){fallback();return;}
-                throw e;
-              }
-              if(current()){
-                fileShared=wantText();textIndex=0;
-                shareNotice=combine?'ፋይሉና ጽሑፉ ለስልኩ ተሰጥተዋል። ቴሌግራም ጽሑፉን ካላሳየ ብቻ ጽሑፉን ያጋሩ።':fileShared?'አሁን ጽሑፉን በዚያው ውይይት ያጋሩ።':'ፋይሉ ለስልኩ ተሰጥቷል።';
-              }
-            }
+            if(!flow||!phoneCurrent()||(!textPhase()&&(!files||preparedMode!==mode)))return;
+            const active=flow;
+            if(await rc8PhoneSend(active,()=>flow===active&&phoneCurrent()))shareNotice='';
           }catch(e){if(current()&&e.name!=='AbortError')showToast(String(e.message||e),'err');}
           finally{working=false;sync();}
         };
@@ -11030,14 +11205,14 @@
           if(mode==='text')return;
           if(g.can_export!==true||!files||preparedMode!==mode)return;
           for(const f of files){if(!current())break;downloadBlobLocally(f,f.name);}
-          if(current())shareNotice='ፋይሉ ወርዷል፤ ከመድረሻው ጽሑፍ ለመጨመር ጽሑፍ ቅዳን ይጠቀሙ።';
+          if(current()&&!flow?.at)shareNotice='ፋይሉ ወርዷል።';
           sync();
         };
         host.addEventListener('click',e=>{
           if(!current()||working||preparing)return;
           const tab=e.target.closest('button[data-tab]');
-          if(tab){const next=tab.dataset.tab;if(next===mode){if(fileShared||textIndex){fileShared=false;textIndex=0;shareNotice='';sync();}return;}if(next==='pdf'||next==='png'){previewSrc='';previewSheets=[];pageIndex=0;previewMode='';}
-            mode=next;fileShared=false;textIndex=0;fileOnlyFallback=false;shareNotice='';files=null;preparedMode='';renderError='';sync();if(mode!=='text')void prepare();return;}
+          if(tab){const next=tab.dataset.tab;if(next===mode){if(recoverText||(flow&&flow.at===flow.steps.length)){resetPhone();sync();}return;}if(next==='pdf'||next==='png'){previewSrc='';previewSheets=[];pageIndex=0;previewMode='';}
+            mode=next;resetPhone();files=null;preparedMode='';renderError='';sync();if(mode!=='text')void prepare();return;}
           const b=e.target.closest('button[data-export]');if(b&&g.can_export===true&&g.options.more){const fmt=b.dataset.export;if(!['txt','csv'].includes(fmt))return;downloadBlobLocally(new Blob([fmt==='csv'?rc8ReceiptCsv(g):text],{type:fmt==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}),`${fileBase}.${fmt}`);}
         });
         // Reposition remains in the registered-document editor only. Preserve existing duplicate-review capability.
@@ -11349,15 +11524,59 @@
       return lines.join('\n');
     }
 
-    function openTextShareModal(title, text) {
-      if (!text) { showToast(t('noItems'), 'warn'); return; }
-      lastShareTextBuf = text;
+    function openTextShareModal(title,text){
+      if(!text){showToast(t('noItems'),'warn');return;}
+      const ctx=rc8ReceiptContext(),flow=rc8PhoneFlow(text),L=rc8MoveText;
       vib(18);
-      openMainModal(title || t('txtShareTitle'), `
-        <textarea id="txtSharePreview" class="txtarea" style="height:210px;" readonly>${esc(text)}</textarea>
-        ${navigator.share ? `<button type="button" class="btn primary" style="height:36px;" onclick="shareViaSystemText()">${ico('share', 'ic-sm')}<span>${esc(t('sendViaPhone'))}</span></button>` : ''}`,
-        `<button type="button" class="btn muted" onclick="copyShareTextNow()">${esc(t('copyTextBtn'))}</button>
-         <button type="button" class="btn teal" onclick="openNativeTelegramShare()">${ico('send', 'ic-sm')}<span>${esc(t('tgAppShareBtn'))}</span></button>`);
+      openMainModal(title||t('txtShareTitle'),`
+        <textarea id="txtSharePreview" class="txtarea" style="height:clamp(150px,33dvh,300px);" readonly></textarea>
+        <small id="txtHint" role="status" style="color:var(--muted)"></small>
+        <button type="button" class="btn muted" id="txtBack">${L('ወደ ቀዳሚው ክፍል ተመለስ','Back one step')}</button>
+        <button type="button" class="btn primary" id="txtPhone"></button>`,
+        `<button type="button" class="btn muted" id="txtCopy">${esc(t('copyTextBtn'))}</button>
+         <button type="button" class="btn teal" id="txtTelegram">${ico('send','ic-sm')}<span>${esc(t('tgAppShareBtn'))}</span></button>`);
+      const el=id=>document.getElementById(id),preview=el('txtSharePreview'),hint=el('txtHint'),
+        phone=el('txtPhone'),tg=el('txtTelegram'),copy=el('txtCopy'),back=el('txtBack');
+      const current=()=>preview.isConnected&&el('mainModal').classList.contains('open')&&rc8ReceiptCurrent(ctx);
+      let busy=false;
+      function sync(){
+        const step=flow.steps[flow.at];
+        const shown=step?.text??text;
+        if(preview.value!==shown){preview.value=shown;preview.scrollTop=0;}
+        hint.textContent=rc8PhoneHint(flow);
+        back.style.display=flow.at?'':'none';
+        phone.style.display=navigator.share?'':'none';
+        phone.textContent=flow.steps.length===1&&step?t('sendViaPhone'):rc8PhoneLabel(flow);
+        phone.disabled=tg.disabled=busy||!step;back.disabled=copy.disabled=busy;
+      }
+      back.onclick=()=>{if(current()&&!busy&&flow.at){flow.at--;sync();}};
+      copy.onclick=async()=>{
+        if(!current()||busy)return;
+        busy=true;sync();
+        try{
+          const ok=await copyTextSilent(text);
+          if(current())showToast(ok?t('mcCopied'):L('ጽሑፉ አልተቀዳም።','Copy failed.'),ok?'ok':'warn');
+        }finally{busy=false;if(current())sync();}
+      };
+      async function send(telegram){
+        const step=flow.steps[flow.at];
+        if(!current()||!step||busy)return;
+        busy=true;sync();vib(18);
+        try{
+          const link=telegram?encodeURIComponent(step.text):'';
+          if(telegram&&link.length<=1800&&flow.steps.length===1){
+            window.location.href='tg://msg?text='+link;
+          }else if(navigator.share)await rc8PhoneSend(flow,current);
+          else if(await copyTextSilent(step.text)){
+            if(!current())return;
+            showToast(t('tgCopiedFallback'),'warn');
+            window.location.href='tg://';
+            if(flow.steps.length>1)flow.at++;
+          }else if(current()){preview.focus();preview.select();showToast(L('ጽሑፉን በእጅ ይቅዱ።','Copy the selected text manually.'),'warn');}
+        }catch{if(current())showToast(t('errGeneric'),'warn');}
+        finally{busy=false;if(current())sync();}
+      }
+      phone.onclick=()=>send(false);tg.onclick=()=>send(true);sync();
     }
 
     function openDocTextShareModal(docIds) {
@@ -11377,40 +11596,6 @@
         const rows = (dailyRows || []).filter((r) => ids.includes(String(r.ledger_id || r.document_id)));
         openTextShareModal(t('txtShareTitle'), buildDailyTextReport(rows));
       }
-    }
-
-    async function copyShareTextNow() {
-      if (!lastShareTextBuf) return;
-      vib(16);
-      try {
-        await navigator.clipboard.writeText(lastShareTextBuf);
-        showToast(t('mcCopied'), 'ok');
-      } catch {
-        const ta = document.getElementById('txtSharePreview');
-        if (ta) { ta.focus(); ta.select(); try { ta.setSelectionRange(0, 99999); } catch {} try { document.execCommand('copy'); showToast(t('mcCopied'), 'ok'); } catch {} }
-      }
-    }
-
-    async function openNativeTelegramShare() {
-      if (!lastShareTextBuf) return;
-      vib(20);
-      const enc = encodeURIComponent(lastShareTextBuf);
-      if (enc.length > 1800) {
-        await copyShareTextNow();
-        showToast(t('tgCopiedFallback'), 'warn');
-        if (navigator.share) {
-          try { await navigator.share({ text: lastShareTextBuf }); return; } catch {}
-        }
-        window.location.href = 'tg://';
-        return;
-      }
-      window.location.href = `tg://msg?text=${enc}`;
-    }
-
-    async function shareViaSystemText() {
-      if (!lastShareTextBuf || !navigator.share) return;
-      vib(18);
-      try { await navigator.share({ text: lastShareTextBuf }); } catch {}
     }
 
     function verifySaveStockItem(itemId, oldName) {
@@ -11559,10 +11744,10 @@
       return { fPx, fSize, rowH, padY, vAlign, txtAlign, numAlign, txtPadX, numPadX, border, brdColor, brdW, theme, bannerCss, tdTextCss, tdNumCss, thCss, catCss };
     }
 
-    function getAddisDateStr(dt = null) {
+    function getAddisDateStr(dt = null, formatter = null) {
       const d = dt || new Date(Date.now() + serverClockOffsetMs);
       try {
-        return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+        return (formatter || new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Addis_Ababa', day: '2-digit', month: '2-digit', year: 'numeric' })).format(d);
       } catch {
         return d.toLocaleDateString('en-GB');
       }
@@ -11929,20 +12114,29 @@
       }
     }
 
-    function renderDocReadyShareCardHtml() {
-      const c = docReadyShareCache;
-      if (!rc8ReadyShareCurrent(c) || !c.files || !c.files.length) return '';
-      const canSysShare = Boolean(navigator.share && (c.fileHandedOff || navigator.canShare?.({files:c.files})));
-      return `
-        <div class="doc-ready-box" id="docReadyShareBox">
-          <div style="display:flex;flex-direction:column;min-width:0;gap:1px;">
-            <span style="font-size:11.5px;font-weight:900;color:var(--alert-ok-clr);">${ico('check', 'ic-xs')} ${esc(t('docReadyTitle'))}</span>
-            <span class="doc-ready-meta">${esc(c.summary)}</span>
-          </div>
-          ${canSysShare
-            ? `<button type="button" class="btn primary" style="height:36px;padding:0 12px;font-size:11.5px;flex-shrink:0;" onclick="triggerCachedNativeShare(this)">${ico('share', 'ic-xs')}<span>${esc(c.fileHandedOff&&c.caption?rc8MoveText('ጽሑፍ አጋራ','Share text'):t('sendViaPhone'))}</span></button>`
-            : `<button type="button" class="btn primary" style="height:36px;padding:0 12px;font-size:11.5px;flex-shrink:0;" onclick="downloadCachedShareFiles()">${ico('download', 'ic-xs')}<span>${esc(c.isPhoto ? t('docDownPhoto') : t('downloadLocal'))}</span></button>`}
-        </div>`;
+    function rc8ReadyShareBox(c,labor){
+      const files=labor?[c.file]:c.files;
+      const flow=c.flow||(c.flow=rc8PhoneFlow(c.caption,files));
+      const hint=rc8PhoneHint(flow),canSend=rc8CanShareFiles({files});
+      const send=labor?'triggerLaborReadyShare':'triggerCachedNativeShare';
+      const download=labor?'downloadLaborReadyFile':'downloadCachedShareFiles';
+      const done=flow.at===flow.steps.length;
+      return `<div class="doc-ready-box" style="flex-wrap:wrap" id="${labor?'laborReadyBox':'docReadyShareBox'}">
+        <div style="display:grid;min-width:0;gap:2px">
+          <b style="font-size:12px;color:var(--alert-ok-clr)">${esc(t('docReadyTitle'))}</b>
+          <span class="doc-ready-meta">${esc(c.summary)}</span>
+          ${hint?'<small role="status">'+esc(hint)+'</small>':''}
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          ${canSend&&flow.at?`<button type="button" class="btn muted" onclick="${send}(this,true)">${rc8MoveText('ተመለስ','Back')}</button>`:''}
+          ${canSend&&!done?`<button type="button" class="btn primary" onclick="${send}(this)">${esc(rc8PhoneLabel(flow))}</button>`:''}
+          ${labor||!canSend||flow.steps.length>1?`<button type="button" class="btn teal" onclick="${download}()">${esc(t(labor?'pdfDown':c.isPhoto?'docDownPhoto':'downloadLocal'))}</button>`:''}
+        </div>
+      </div>`;
+    }
+    function renderDocReadyShareCardHtml(){
+      const c=docReadyShareCache;
+      return rc8ReadyShareCurrent(c)&&c.files?.length?rc8ReadyShareBox(c,false):'';
     }
 
     function renderDocStudioModalBody() {
@@ -12108,7 +12302,7 @@
       vib(16);
       try {
         const plan = buildDocumentRenderPlan(docStudioState, docStudioMovedThisWeek);
-        await copyTextSilent(plan.tgCaption);
+        if(!await copyTextSilent(plan.tgCaption))throw Error('copy');
         if (btnEl) {
           const orig = btnEl.innerHTML;
           btnEl.innerHTML = `${ico('check', 'ic-xs')}<span>${esc(t('docCopiedBtn'))}</span>`;
@@ -12124,34 +12318,34 @@
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
-    function rc8ConfirmFileVisible(){return confirm(rc8MoveText('ፋይሉ በተፈለገው ውይይት ላይ መድረሱን አረጋግጠዋል? ጽሑፉን በዚያው ውይይት ይላኩ።','Have you verified the file arrived in the intended chat? Share text to that same chat.'));}
-    async function invokeNativeFilesShare(files,title,caption,isPhoto,stillCurrent=()=>true){
-      if(!stillCurrent())return {ok:false,aborted:true};
-      if(!navigator.share||!navigator.canShare?.({files}))return {ok:false,unsupported:true};
-      try{const payload=caption?{files,text:caption}:{files};if(!navigator.canShare(payload))return {ok:false,unsupported:true};await navigator.share(payload);return {ok:true,combined:!!caption};}
-      catch(e){return {ok:false,aborted:e?.name==='AbortError',expired:e?.name==='NotAllowedError',unsupported:!['AbortError','NotAllowedError'].includes(e?.name)};}
+    async function rc8ReadyStep(c,current,btn,back){
+      if(!c?.flow||c.busy||c.flow.busy||!current())return;
+      if(back){if(c.flow.at)c.flow.at--;}
+      else{
+        c.busy=true;if(btn)btn.disabled=true;
+        try{await rc8PhoneSend(c.flow,current);}
+        finally{c.busy=false;if(btn?.isConnected)btn.disabled=false;}
+      }
+      if(!current())return;
+      const labor=!!c.file,box=document.getElementById(labor?'laborReadyBox':'docReadyShareBox');
+      if(c.flow.steps.length===1&&c.flow.at===1){
+        if(labor)laborReadyShareCache=null;
+        else docReadyShareCache=null;
+        if(!labor&&!document.getElementById('docPrevViewport'))closeMainModal();
+        else box?.remove();
+      }else if(box)box.outerHTML=rc8ReadyShareBox(c,labor);
     }
-    async function rc8ShareCaptionAfterFile(c,current){
-      if(!current()||!c.fileHandedOff||!c.caption||!rc8ConfirmFileVisible())return false;
-      if(!current())return false;
-      try{await navigator.share({title:c.title,text:c.caption});return current();}
-      catch(e){if(e?.name!=='AbortError'&&current())showToast(rc8MoveText('ጽሑፍ አልተጋራም፤ እንደገና ሞክሩ።','Text handoff failed; retry manually.'),'warn');return false;}
-    }
-
-    async function triggerCachedNativeShare(btnEl=null){
-      const c=docReadyShareCache;const current=()=>docReadyShareCache===c&&rc8ReadyShareCurrent(c);
-      if(!current()||!c.files?.length||c.busy)return;c.busy=true;if(btnEl)btnEl.disabled=true;
-      try{
-        if(c.fileHandedOff&&c.caption){if(await rc8ShareCaptionAfterFile(c,current))docReadyShareCache=null;}
-        else {const r=await invokeNativeFilesShare(c.files,c.title,c.caption,c.isPhoto,current);if(!current())return;if(r.ok){docReadyShareCache=null;}else if(!r.aborted)showToast(t('docShareUnsup'),'warn');}
-      }finally{c.busy=false;if(btnEl?.isConnected)btnEl.disabled=false;if(rc8ReadyShareCurrent(c)&&document.getElementById('mainModal')?.classList.contains('open')){if(document.getElementById('docPrevViewport'))renderDocStudioModalBody();else if(docReadyShareCache===c)openStandaloneReadyShareModal();else closeMainModal();}}
+    async function triggerCachedNativeShare(btn=null,back=false){
+      const c=docReadyShareCache;
+      return rc8ReadyStep(c,()=>docReadyShareCache===c&&rc8ReadyShareCurrent(c)&&
+        document.getElementById('mainModal')?.classList.contains('open')&&!!document.getElementById('docReadyShareBox'),btn,back);
     }
 
     async function copyCachedShareCaption(btnEl = null) {
       const c = docReadyShareCache;
       if (!rc8ReadyShareCurrent(c) || !c.caption) return;
       vib(16);
-      await copyTextSilent(c.caption);
+      if(!await copyTextSilent(c.caption)){showToast(t('errGeneric'),'warn');return;}
       if (btnEl) {
         const orig = btnEl.innerHTML;
         btnEl.innerHTML = `${ico('check', 'ic-xs')}<span>${esc(t('docCopiedBtn'))}</span>`;
@@ -12440,7 +12634,7 @@
           const fileBaseName=rc8ReceiptFileBase(g).replace(/^GRN_/,'OUT_');
           return {isStock,isPhoto,isSharp,stagePx:pages[0].width,pw:wideReceipt?841.89:595.28,ph:wideReceipt?595.28:841.89,totalPages:pages.length,
             recordCount:g.lines.length,pageBg:'#fff',brand,bannerTitle,reportType:'SELECTED_DAILY',
-            tgTypeLine:bannerTitle,tgFooterLine:footerNote,tgCaption:rc8MovementText(g),fileBaseName,fileName:fileBaseName+'.pdf',
+            tgTypeLine:bannerTitle,tgFooterLine:footerNote,tgCaption:rc8MovementText(g),compactCaption:rc8MovementText(g,false,true),fileBaseName,fileName:fileBaseName+'.pdf',
             getPageHeightPx:i=>pages[i].height,renderPageCanvas:(i,scale)=>pages[i].render(scale)};
         }
       }
@@ -13051,24 +13245,17 @@
       const countLbl = isPhoto ? (files.length > 1 ? `${files.length} HD` : '1 HD') : 'PDF';
       const inStudio = Boolean(document.getElementById('docPrevViewport'));
 
-      // Always try direct 1-tap native Share immediately (with full formatted caption for BOTH PDF & Photo!)
-      const shRes = await invokeNativeFilesShare(files, files[0].name, plan.tgCaption, isPhoto, () => rc8ReportCurrent(ctx) && canExportLocallyDocStudio(perms));
-      if (!rc8ReportCurrent(ctx) || !canExportLocallyDocStudio(perms)) return false;
-      if (shRes.ok) {
-        docReadyShareCache=null;
-        if(docReadyShareCache){if(inStudio)renderDocStudioModalBody();else openStandaloneReadyShareModal();}
-        vib([25,25,35]);return true;
+      const current=()=>rc8ReportCurrent(ctx)&&canExportLocallyDocStudio(perms)&&
+        (!inStudio||!!document.getElementById('docPrevViewport'));
+      const flow=rc8PhoneFlow(plan.tgCaption||'',files,plan.compactCaption);
+      // A split handoff must be visible before the first tap.
+      if(flow.steps.length===1&&rc8CanShareFiles({files})){
+        if(await rc8PhoneSend(flow,current)){docReadyShareCache=null;vib([25,25,35]);return true;}
+        if(!current()||flow.cancelled)return false;
       }
-      if (shRes.aborted) {
-        docReadyShareCache = null;
-        return false;
-      }
-
-      // Only show compact 1-button Ready bar if render took >5s (Android gesture expired) or browser lacks Share
-      docReadyShareCache = {
-        ctx, perms, files, caption: plan.tgCaption || '', title: files[0].name, isPhoto,
-        summary: `${countLbl} · ${formatBytesShort(totalBytes)}`,
-      };
+      if(!current())return false;
+      docReadyShareCache={ctx,perms,files,flow,caption:plan.tgCaption||'',title:files[0].name,isPhoto,
+        summary:`${countLbl} · ${formatBytesShort(totalBytes)}`};
       vib([20, 20, 30]);
       if (inStudio) renderDocStudioModalBody();
       else openStandaloneReadyShareModal();
@@ -15130,21 +15317,9 @@
       return rem > 0 ? `${base.toLocaleString()} ${t('laborBirr')} (${t('laborRemTag')(rem)})` : `${base.toLocaleString()} ${t('laborBirr')}`;
     }
 
-    function renderLaborReadyBoxHtml() {
-      const c = laborReadyShareCache;
-      if (!c || !c.file) return '';
-      const canSysShare = Boolean(navigator.share && (c.fileHandedOff || navigator.canShare?.({files:[c.file]})));
-      return `
-        <div class="doc-ready-box" id="laborReadyBox">
-          <div style="display:flex;flex-direction:column;min-width:0;gap:1px;">
-            <span style="font-size:11.5px;font-weight:900;color:var(--alert-ok-clr);">${ico('check', 'ic-xs')} ${esc(t('docReadyTitle'))}</span>
-            <span class="doc-ready-meta">${esc(c.summary)}</span>
-          </div>
-          <div style="display:flex;gap:5px;flex-shrink:0;">
-            ${canSysShare ? `<button type="button" class="btn primary" style="height:34px;padding:0 10px;font-size:11px;" onclick="triggerLaborReadyShare()">${ico('share', 'ic-xs')}<span>${esc(c.fileHandedOff&&c.caption?rc8MoveText('ጽሑፍ አጋራ','Share text'):t('sendViaPhone'))}</span></button>` : ''}
-            <button type="button" class="btn teal" style="height:34px;padding:0 10px;font-size:11px;" onclick="downloadLaborReadyFile()">${ico('download', 'ic-xs')}<span>${esc(t('pdfDown'))}</span></button>
-          </div>
-        </div>`;
+    function renderLaborReadyBoxHtml(){
+      const c=laborReadyShareCache;
+      return c?.file?rc8ReadyShareBox(c,true):'';
     }
 
     function renderLaborPayModal() {
@@ -15537,17 +15712,14 @@
           const rw = document.getElementById('laborReadyWrap');
           if (rw) rw.innerHTML = renderLaborReadyBoxHtml();
 
-          const shareRes = await invokeNativeFilesShare([outFile], vTitle, laborReadyShareCache.caption, !isPdf,laborCurrent);
-          if(!laborCurrent())return;
-          if (shareRes.ok) {
-            if(laborReadyShareCache?.file===outFile){laborReadyShareCache=null;if(rw)rw.innerHTML=renderLaborReadyBoxHtml();}
-            vib([25, 25, 35]);
-          } else if (shareRes.expired) {
-            showToast(t('laborShareReadyToast'), 'ok');
-            document.getElementById('laborReadyBox')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else if (shareRes.unsupported) {
-            downloadBlobLocally(outFile, outFile.name);
-            showToast(isPdf ? t('pdfLocal') : t('docPhotoSaved'), 'ok');
+          const ready=laborReadyShareCache;
+          if(!rc8CanShareFiles({files:[outFile]})){
+            downloadBlobLocally(outFile,outFile.name);
+            showToast(isPdf?t('pdfLocal'):t('docPhotoSaved'),'ok');
+          }else{
+            if(ready.flow.steps.length===1)await triggerLaborReadyShare();
+            if(laborCurrent()&&laborReadyShareCache===ready&&!ready.flow.cancelled)
+              document.getElementById('laborReadyBox')?.scrollIntoView({behavior:'smooth',block:'nearest'});
           }
         } catch (e) {
           showToast(t('errGeneric'), 'err');
@@ -15558,12 +15730,10 @@
       });
     }
 
-    async function triggerLaborReadyShare(){
-      const c=laborReadyShareCache;const current=()=>laborReadyShareCache===c&&!!document.getElementById('laborReadyWrap')&&(!c.current||c.current());
-      if(!c?.file||!current()||c.busy)return;c.busy=true;
-      try{if(c.fileHandedOff&&c.caption){if(await rc8ShareCaptionAfterFile(c,current))laborReadyShareCache=null;}
-      else{const r=await invokeNativeFilesShare([c.file],c.title,c.caption,c.isPhoto,current);if(!current())return;if(r.ok)laborReadyShareCache=null;else if(!r.aborted)showToast(t('docShareUnsup'),'warn');}}
-      finally{c.busy=false;const rw=document.getElementById('laborReadyWrap');if(rw&&(laborReadyShareCache===c||!laborReadyShareCache))rw.innerHTML=renderLaborReadyBoxHtml();}
+    async function triggerLaborReadyShare(btn=null,back=false){
+      const c=laborReadyShareCache;
+      return rc8ReadyStep(c,()=>laborReadyShareCache===c&&!!document.getElementById('laborReadyWrap')&&
+        (!c.current||c.current())&&document.getElementById('mainModal')?.classList.contains('open'),btn,back);
     }
 
     function downloadLaborReadyFile() {
@@ -17263,7 +17433,7 @@
           <input id="itNewName" class="inp" placeholder="${esc(t('phItemName'))}" oninput="onCatalogNewItemInput(this)">
           <select id="itNewCat" class="sel" onchange="this.dataset.userPicked='1'"><option value="">-</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
           <input id="itNewOp" type="number" class="inp mono" value="0" min="0" inputmode="numeric" placeholder="${esc(t('phOpening'))}">
-          ${(whData.racks || []).length ? `<select id="itNewSlot" class="sel">${buildRackSlotOptionsHtml('')}</select>` : ''}
+          ${(whData.racks || []).length ? `${rc8CatalogSlots('itNewSlot')}` : ''}
           <button type="button" class="btn teal" onclick="addItemNow(this)">${ico('plus', 'ic-sm')}<span>${esc(t('add'))}</span></button>
         </div>
         ${catRowsHtml}
@@ -17771,6 +17941,7 @@
     }
 
     function closeMainModal(silent = false) {
+      mmState=null;
       const lineClose=document.getElementById('mainModal')?.rc8LineClose;
       if(lineClose){lineClose(!silent);if(!silent)return;}
       stopQrCamera();
