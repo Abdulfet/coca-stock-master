@@ -39,6 +39,7 @@ jobs:
             if [ -f "$f" ]; then cp "$f" _site/; fi
           done
           if [ -d voice ]; then cp -r voice _site/; fi
+          node stage.mjs
           ls -la _site
 
       - name: Setup Pages
