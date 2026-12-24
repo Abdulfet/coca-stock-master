@@ -67,6 +67,7 @@ const fetchStatic=async name=>{
     await p.locator('#ksRouteInfo').waitFor({state:'visible'})
     assert.equal(new URL(p.url()).origin,new URL(old).origin)
     assert(await p.locator('#btnLoginSubmit').isVisible())
+    if(mode==='recovery')await (await import('./entry-browser.mjs')).checkEntry(p,360)
     if(mode==='race')assert(await p.evaluate(()=>localStorage.getItem('erp_weight_draft_v23_u_B')))
     if(mode==='corrupt')assert.equal(await p.evaluate(()=>localStorage.getItem('erp_offline_queue_v4')),'BAD')
    }
