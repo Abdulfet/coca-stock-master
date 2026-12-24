@@ -31,6 +31,17 @@ jobs:
         with:
           ref: main
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify regression tests and shell integrity
+        run: |
+          node tests/quintal.cjs
+          node tests/audit-regression.cjs
+          node --check sw.js
+          node tests/check-shell.cjs
+
       - name: Stage public web files only
         run: |
           rm -rf _site

@@ -2096,7 +2096,9 @@
     let stShowAllBranches = false;
     let lastPostedGrnText = '';
     let lastPostedOutText = '';
-    let dailyLoadAll = false;
+    let dailyLoadAll = false, dailyHistoryComplete = false;
+    let dailyRowsVerified = false, stockRowsVerified = false;
+    let warehouseEpoch = 0;
     let dailyVisibleLimit = 250;
     let isExportingDoc = false;
     let cachedAllChannels = [];
@@ -3064,16 +3066,12 @@
 
     function applyOfflineStockDelta(docType, itemsPayload, whId = currentWhId) {
       if (!whId || whId !== currentWhId) return;
-      if (!whData?.items?.length || !Array.isArray(itemsPayload)) return;
-      const sign = docType === 'IN' ? 1 : (docType === 'OUT' ? -1 : 0);
-      if (!sign) return;
-      itemsPayload.forEach((p) => {
-        const it = (itemByIdMap.get(p.item_id) || whData.items.find((x) => x.id === p.item_id));
-        if (it) it.stock = Math.max(0, Number(it.stock || 0) + sign * Number(p.qty || 0));
-      });
-      rebuildWarehouseItemIndexes();
-      renderEntryFilterChips();
-      renderTiles();
+      const base=loadWhCache(whId);
+      if(base?.success){applyWarehousePayload(base,whId);return;}
+      // No trustworthy base: never invent/reverse a local balance.
+      whData={...whData,items:(whData.items||[]).map(x=>({...x,stock:null}))};
+      rebuildWarehouseItemIndexes();renderEntryFilterChips();renderTiles();
+      showToast(rc8MoveText('የክምችት ቀሪ አልተረጋገጠም። መረጃ ያድሱ።','Stock balance unknown. Refresh warehouse before posting.'),'warn');
     }
 
     function applyPendingOfflineOverlays(whObj, whId) {
@@ -3081,6 +3079,7 @@
       const jobs = getMyOfflineQueue().filter((j) => j.params?.p_warehouse_id === whId && !queuePostingUnconfirmed(j));
       if (!jobs.length) return whObj;
       const items = (whObj.items || []).map((x) => ({ ...x }));
+      const itemIndex=new Map(items.map(x=>[x.id,x]));
       let maxDoc = Number(whObj.last_doc_num || 0);
       jobs.forEach((j) => {
         const p = j.params || {};
@@ -3092,8 +3091,10 @@
         const sign = dt === 'IN' ? 1 : (dt === 'OUT' ? -1 : 0);
         if (sign && Array.isArray(p.p_items)) {
           p.p_items.forEach((ln) => {
-            const it = items.find((x) => x.id === ln.item_id);
-            if (it) it.stock = Math.max(0, Number(it.stock || 0) + sign * Number(ln.qty || 0));
+            const it = itemIndex.get(ln.item_id);
+            if(it){const stock=Number(it.stock),qty=Number(ln.qty),next=stock+sign*qty;
+              it.stock=it.stock!=null&&Number.isSafeInteger(stock)&&Number.isSafeInteger(qty)&&qty>0&&Number.isSafeInteger(next)?next:null;
+            }
           });
         }
       });
@@ -3219,14 +3220,13 @@
     };
 
     function isOrgAdminNow() {
-      if(rc8WarehouseBlocked())return false;
-      if(whData?.warehouse?.id===currentWhId && typeof whData.is_org_admin==='boolean') return whData.is_org_admin;
-      const role = session?.user?.role;
-      return Boolean(role === 'SUPER_ADMIN' || role === 'ORG_ADMIN');
+      return !rc8WarehouseBlocked() && !!session?.token && !!currentWhId &&
+        whData?.warehouse?.id===currentWhId && whData.is_org_admin===true;
     }
 
     function isBranchAdminNow() {
-      return !rc8WarehouseBlocked() && Boolean(whData?.is_branch_admin === true || isOrgAdminNow());
+      return !rc8WarehouseBlocked() && !!session?.token && !!currentWhId &&
+        whData?.warehouse?.id===currentWhId && (whData.is_branch_admin===true || isOrgAdminNow());
     }
 
     function canUseStockAdjustNow() {
@@ -3277,22 +3277,17 @@
     }
 
     function canExportLocallyDocStudio(s) {
-      if (isBranchAdminNow()) return true;
-      if (hasPerm('can_export_local', false)) return true;
-      return canSendDocStudioToBot(s);
+      return canViewStockPeriodTab(s.isStock ? sheetTab : 'DAILY') && hasPerm('can_export_local', false);
     }
 
-    function hasPerm(permKey, fallback = true) {
-      if(rc8WarehouseBlocked())return false;
+    function hasPerm(permKey, _legacyFallback = false) {
+      if(rc8WarehouseBlocked() || !session?.token || !currentWhId || whData?.warehouse?.id!==currentWhId)return false;
       if (isBranchAdminNow()) return true;
       const p = whData?.permissions;
-      if (!p || typeof p !== 'object') return fallback;
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return false;
+      if (Object.prototype.hasOwnProperty.call(p,permKey)) return p[permKey] === true || p[permKey] === 'true';
       if (p.all === true) return true;
-      if (permKey in p) return p[permKey] === true || p[permKey] === 'true';
-      if (permKey === 'send_stock_bal_only' && 'send_stock_week' in p) return p.send_stock_week === true || p.send_stock_week === 'true';
-      if (permKey === 'send_risk_audit') return false;
-      if (permKey.startsWith('send_') && 'can_send_reports' in p) return p.can_send_reports === true || p.can_send_reports === 'true';
-      return fallback;
+      return false;
     }
 
     function getReportEventCodeUi(isStock, onlyIds, todayOnly, tabName) {
@@ -3325,6 +3320,7 @@
     }
 
     function canSendDocStudioToBot(s) {
+      if (!canViewStockPeriodTab(s.isStock ? sheetTab : 'DAILY')) return false;
       const forcedBal = isWeeklyBalanceOnlyForced(s);
       const permKey = getReportPermKeyUi(s.isStock, s.onlyIds, s.todayOnly, sheetTab, Boolean(s.balanceOnly || forcedBal));
       return hasPerm(permKey) || (permKey === 'send_stock_bal_only' && hasPerm('send_stock_week'));
@@ -3572,7 +3568,7 @@
       return lang === 'am' ? 'የሰነዱ ሁኔታ አልተረጋገጠም። ዳግም Sync ሞክር ወይም የመጋዘኑን መዝገብ ፈትሽ።' : 'Posting is unconfirmed. Retry sync or check warehouse records before editing or deleting.';
     }
     function postingMayHaveCommitted(e) {
-      return isNetworkError(e) || e?.status >= 500 ||
+      return isNetworkError(e) || e?.message==='STALE_SESSION' || e?.status === 429 || e?.status >= 500 ||
         (e?.isHttpError && e.status >= 200 && e.status < 300);
     }
 
@@ -3594,6 +3590,9 @@
         const all = readOfflineQueueStrict();
         const key = safeParams.p_idempotency_key;
         if (!key) return false;
+        if(all.some(j=>j.params?.p_warehouse_id===safeParams.p_warehouse_id && j.review_required && j.params.p_idempotency_key!==key)){
+          showToast(offlinePendingWarning(),'warn');return false;
+        }
         const existing = all.find(j => j.params?.p_idempotency_key === key);
         if (existing) {
           if (existing.user_id !== ownerId || JSON.stringify(existing.params) !== JSON.stringify(safeParams)) {
@@ -3615,6 +3614,44 @@
         if (!postUnconfirmed) applyOfflineStockDelta(safeParams.p_doc_type, safeParams.p_items, safeParams.p_warehouse_id);
         updateSyncPill(); renderDrawerMenu();
         return true;
+      });
+    }
+
+    // Durable online intent shares the offline queue lock. Never persist a token/PIN.
+    // Unknown outcomes keep the original request ID and payload. A crash leaves
+    // a review-required job, not an automatically replayed draft.
+    async function postDocumentDurably(params, acceptDraft) {
+      const ownerId=session?.user?.id,token=params.p_token,wh=params.p_warehouse_id;
+      const current=()=>ownerId===session?.user?.id&&rc8ReceiptCurrent({token,wh});
+      const credential=Boolean(params.p_admin_override_pin||params.p_start_new_pad);
+      const safe={...params};delete safe.p_token;delete safe.p_admin_override_pin;
+      return withQueueLock(async()=>{
+        if(!current())return {kind:'blocked'};
+        const queue=readOfflineQueueStrict();
+        if(queue.some(j=>j.params?.p_warehouse_id===wh)){
+          showToast(rc8MoveText('የሚጠብቁ ሰነዶችን መጀመሪያ ያረጋግጡ።','Resolve pending documents in this warehouse first.'),'warn');return {kind:'blocked'};
+        }
+        const job={id:makeIdemKey('off'),user_id:ownerId,org_id:session?.organization?.id||'',params:safe,meta:{},ts:Date.now(),last_error:'',grn_sent:false,post_unconfirmed:true,review_required:true,credential_intent:credential};
+        if(!saveJson(QUEUE_KEY,[...queue,job]))return {kind:'blocked'};
+        updateSyncPill();
+        let result;
+        try{result=await callRpc('rpc_post_document',params);}
+        catch(e){
+          // Including timeout, stale session or HTTP error: no claim of rejection.
+          if(current()&&!credential){
+            let accepted=false;try{accepted=acceptDraft()!==false;}catch{}
+            if(accepted)saveJson(QUEUE_KEY,readOfflineQueueStrict().map(j=>j.id===job.id?{...j,review_required:false,last_error:offlinePendingWarning()}:j));
+          }
+          return {kind:'pending'};
+        }
+        if(result?.success===false&&!['IDEMPOTENCY_CONFLICT','IDEMPOTENCY_DOCUMENT_REMOVED'].includes(result.error)){
+          if(!saveJson(QUEUE_KEY,readOfflineQueueStrict().filter(j=>j.id!==job.id)))return {kind:'pending'};
+          return {kind:'rejected',result};
+        }
+        if(result?.success!==true||!current())return {kind:'pending'};
+        let accepted=false;try{accepted=acceptDraft()!==false;}catch{}
+        if(!accepted||!saveJson(QUEUE_KEY,readOfflineQueueStrict().filter(j=>j.id!==job.id)))return {kind:'pending'};
+        return {kind:'posted',result};
       });
     }
 
@@ -3661,6 +3698,8 @@
           const jWh = job.params?.p_warehouse_id || '';
           // Strict FIFO per warehouse: never jump over a failed earlier document in the same branch!
           if (!onlyJobId && jWh && blockedWhs.has(jWh)) continue;
+          if(job.credential_intent || (!onlyJobId && (job.review_required||job.permanent_err||Number(job.next_retry_at||0)>Date.now()))){blockedWhs.add(jWh);continue;}
+          if(job.review_required && !confirm(rc8MoveText('ይህ የማይረጋገጥ ሰነድ ነው። የቀድሞውን draft አትድገሙ። በተመሳሳይ መለያ ዳግም ይላክ?','Unconfirmed posting. Do not resubmit its original draft. Retry with the original request ID?'))){blockedWhs.add(jWh);continue;}
           if (typeof job.params?.p_idempotency_key !== 'string' || !job.params.p_idempotency_key.trim()) {
             if (jWh) blockedWhs.add(jWh);
             showToast(offlinePendingWarning(), 'warn');
@@ -3668,7 +3707,8 @@
           }
           const pending = readOfflineQueueStrict();
           if (!pending.some(x => x.id === job.id && x.user_id === ownerId)) break;
-          if (!saveJson(QUEUE_KEY, pending.map(x => x.id === job.id ? { ...x, post_unconfirmed: true } : x))) break;
+          const useOverride=Boolean(onlyJobId && overrideSecret && !queuePostingUnconfirmed(job) && job.server_rejected === true && job.is_duplicate);
+          if (!saveJson(QUEUE_KEY, pending.map(x => x.id === job.id ? { ...x, post_unconfirmed: true, ...(useOverride?{credential_intent:true,review_required:true}:{}) } : x))) break;
           overlayChanged ||= !queuePostingUnconfirmed(job);
           try {
             const rpcArgs = {
@@ -3676,14 +3716,14 @@
               p_token: ownerToken,
               p_occurred_at: Object.prototype.hasOwnProperty.call(job.params, "p_occurred_at") ? job.params.p_occurred_at : (job.ts ? new Date(job.ts).toISOString() : null),
             };
-            if (onlyJobId && overrideSecret && !queuePostingUnconfirmed(job) && job.server_rejected === true && job.is_duplicate) {
+            if (useOverride) {
               rpcArgs.p_admin_override_pin = overrideSecret;
               if (startNewPad) rpcArgs.p_start_new_pad = true;
             }
             const r = await callRpc('rpc_post_document', rpcArgs, 15000);
             if (r && r.success) {
               const shouldSendGrn = job.params.p_doc_type === 'IN' && r.document_id && !job.grn_sent && (jWh !== currentWhId || hasPerm('send_grn'));
-              if (!saveJson(QUEUE_KEY, getAllOfflineQueue().filter((x) => x.id !== job.id))) break;
+              if (!saveJson(QUEUE_KEY, readOfflineQueueStrict().filter((x) => x.id !== job.id))) break;
               synced++;
               if (session?.token !== ownerToken || session?.user?.id !== ownerId) break;
               if (shouldSendGrn) {
@@ -3695,14 +3735,14 @@
               const errMsg = isDup ? (overrideSecret ? t('authVerifyWrong') : t('dupTitle')) : mapRpcError(r?.error || 'FAILED');
               const receiptConflict = ['IDEMPOTENCY_CONFLICT','IDEMPOTENCY_DOCUMENT_REMOVED'].includes(r?.error);
               const unconfirmed = queuePostingUnconfirmed(job) || r?.success !== false || receiptConflict;
-              if (!saveJson(QUEUE_KEY, readOfflineQueueStrict().map((x) => x.id === job.id ? { ...x, post_unconfirmed: unconfirmed, last_error: receiptConflict ? errMsg : (unconfirmed ? offlinePendingWarning() : errMsg), server_rejected: !unconfirmed, is_duplicate: !unconfirmed && isDup, permanent_err: true, existing_doc: r?.existing_doc || null } : x))) break;
+              if (!saveJson(QUEUE_KEY, readOfflineQueueStrict().map((x) => x.id === job.id ? { ...x, post_unconfirmed: unconfirmed, ...(useOverride&&!unconfirmed?{credential_intent:false,review_required:false}:{}), last_error: receiptConflict ? errMsg : (unconfirmed ? offlinePendingWarning() : errMsg), server_rejected: !unconfirmed, is_duplicate: !unconfirmed && isDup, permanent_err: true, existing_doc: r?.existing_doc || null } : x))) break;
             }
           } catch (e) {
             if (String(e?.message).includes('UNAUTHORIZED') || e?.message === 'STALE_SESSION' || !session?.token) break;
             if (jWh) blockedWhs.add(jWh);
-            const isNet = isNetworkError(e);
+            const isNet = isNetworkError(e)||e?.status===429||e?.status>=500;
             const friendlyErr = isNet ? t('errOfflineOnly') : mapRpcError(e?.message);
-            if (!saveJson(QUEUE_KEY, readOfflineQueueStrict().map((x) => x.id === job.id ? { ...x, last_error: offlinePendingWarning() + ' ' + friendlyErr, server_rejected: false, is_duplicate: false, permanent_err: !isNet } : x))) break;
+            if (!saveJson(QUEUE_KEY, readOfflineQueueStrict().map((x) => x.id === job.id ? { ...x, last_error: offlinePendingWarning() + ' ' + friendlyErr, server_rejected: false, is_duplicate: false, permanent_err: !isNet, retry_count:Math.min(10,Number(x.retry_count||0)+1), next_retry_at:isNet?Date.now()+Math.min(900000,60000*2**Math.min(4,Number(x.retry_count||0))):0 } : x))) break;
           }
         }
       } finally {
@@ -3733,7 +3773,7 @@
     window.addEventListener('online', () => {rc8RefreshAccess(true);syncOfflineQueue();});
     window.addEventListener('focus',()=>rc8RefreshAccess());
     window.addEventListener('pageshow',e=>{if(e.persisted)rc8RefreshAccess();});
-    setInterval(() => { if (!document.hidden && navigator.onLine && session?.token && !isSyncingQueue && getMyOfflineQueue().some((j) => !j.permanent_err)) syncOfflineQueue(); }, 60000);
+    setInterval(() => { if (!document.hidden && navigator.onLine && session?.token && !isSyncingQueue && getMyOfflineQueue().some((j) => !j.permanent_err&&!j.review_required&&!j.credential_intent&&Number(j.next_retry_at||0)<=Date.now())) syncOfflineQueue(); }, 60000);
 
     function openOfflineQueueModal() {
       vib(18);
@@ -3750,10 +3790,11 @@
               <b>${esc(typeLbl)} ${esc(p.p_doc_no || '-')} · ${esc(p.p_party_name || '-')}</b>
               <span class="lbl-sm">${esc(dt)} (${cnt})</span>
             </div>
+            ${j.credential_intent?'<div class=lbl-sm>'+esc(rc8MoveText('የአስተዳዳሪ ምዝገባ፤ መዝገቡን በአስተዳዳሪ ያረጋግጡ።','Admin posting: reconcile authoritative records with an administrator. No automatic replay.'))+'</div>':''}
             ${j.last_error ? `<div style="font-size:10.5px;color:var(--rose);font-weight:900;">${esc(j.last_error)}</div>` : ''}
             ${canEditDoc && j.server_rejected === true && j.is_duplicate ? `<div style="display:flex;gap:4px;"><input type="text" id="offDoc_${esc(j.id)}" class="inp sm mono" value="${esc(p.p_doc_no || '')}" placeholder="${esc(t('offEditDocPh'))}"><button type="button" class="pdf-pill" onclick="updateOfflineJobDocNo('${escJs(j.id)}')">${esc(t('save'))}</button></div>` : ''}
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" class="pdf-pill" style="border-color:var(--teal);color:var(--teal);" onclick="retryOfflineJob('${escJs(j.id)}',this)">${ico('refresh', 'ic-xs')}<span>${esc(t('pdfSend'))}</span></button>
+              <button type="button" class="pdf-pill" style="border-color:var(--teal);color:var(--teal);" onclick="retryOfflineJob('${escJs(j.id)}',this)" ${j.credential_intent?'disabled':''}>${ico('refresh', 'ic-xs')}<span>${esc(t('pdfSend'))}</span></button>
               ${j.server_rejected === true && j.is_duplicate ? `<button type="button" class="pdf-pill" style="border-color:var(--amber);color:var(--amber-ink);" onclick="overrideOfflineDuplicateJob('${escJs(j.id)}')">${ico('key', 'ic-xs')}<span>${esc(t('offOverrideBtn'))}</span></button>` : ''}
               <button type="button" class="pdf-pill" style="color:var(--rose-ink);" onclick="removeOfflineJob('${escJs(j.id)}')">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>
             </div>
@@ -3824,8 +3865,7 @@
             if (inp && !docNoDirty && whData.next_doc_num) inp.value = String(whData.next_doc_num);
             renderEntryFilterChips(); renderTiles(); renderBasket();
           } else {
-            const revType = job.params.p_doc_type === 'OUT' ? 'IN' : (job.params.p_doc_type === 'IN' ? 'OUT' : '');
-            if (revType) applyOfflineStockDelta(revType, job.params.p_items, job.params.p_warehouse_id);
+            applyOfflineStockDelta(job.params.p_doc_type,[],job.params.p_warehouse_id);
           }
         }
       }
@@ -4036,14 +4076,21 @@
     async function doLogout() {
       if (session?.token && !activeRequestSession(session.token)) { location.reload(); return; }
       vib(25);
-      if(_tallySaveTimer)flushTallyStateNow();
+      if(session?.token&&currentWhId){
+        const saved=[flushBasketDraftNow(),flushWeightDraftNow(),flushTallyStateNow()];
+        if(saved.includes(false)&&!isHandlingUnauthorized){
+          showToast(t('errStorageFull'),'err');
+          if(!confirm(rc8MoveText('ረቂቁ አልተቀመጠም። ያልተቀመጠውን ትተው ይውጡ?', 'Draft could not be saved. Sign out anyway?')))return;
+        }
+      }
       cancelAllPendingDraftTimers();
       stopAllVoiceNow();
       if (session?.token) callRpc('rpc_logout', { p_token: session.token }).catch(() => {});
       releaseWakeLock();
       session = null;
       rc8ClearAccessGate();
-      ++whLoadSeq; ++dailyLoadSeq; ++stockLoadSeq;
+      ++whLoadSeq; ++dailyLoadSeq; ++stockLoadSeq; ++warehouseEpoch;
+      dailyHistoryComplete=dailyRowsVerified=stockRowsVerified=false;
       dailyVisibleLimit = 250;
       whData = EMPTY_WH_DATA();
       baskets = { OUT: [], IN: [] };
@@ -4067,7 +4114,7 @@
       try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const k = localStorage.key(i);
-          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith(SHEET_CACHE_PREFIX) || k.startsWith(WEIGHT_DRAFT_PREFIX) || k.startsWith(RECENT_PARTIES_PREFIX) || k === ITEM_WEIGHTS_KEY || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
+          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith(SHEET_CACHE_PREFIX) || k.startsWith(RECENT_PARTIES_PREFIX) || k === ITEM_WEIGHTS_KEY || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
         }
       } catch {}
       closeDrawer(true); closeSheetMenu(); closeMainModal(true); exitSheetEditMode();
@@ -4244,6 +4291,7 @@
     function rc8BlockWarehouse(whId){
       if(whId!==currentWhId)return;
       rc8DeniedWarehouse=whId;
+      ++warehouseEpoch;dailyRows=[];stockRows=[];dailyHistoryComplete=dailyRowsVerified=stockRowsVerified=false;
       rc8CloseStalePermissionViews();
       try{
         for(const key of [scopedCacheKey(WH_CACHE_PREFIX,whId),...['DAILY','WEEK','LAST_WEEK','MONTH','ALL'].map(tab=>scopedCacheKey(SHEET_CACHE_PREFIX,`${whId}_${tab}`))])if(key)localStorage.removeItem(key);
@@ -4275,6 +4323,7 @@
       if (!whId || !session?.token) return;
       const mySeq = ++whLoadSeq;
       const whChanged = currentWhId && currentWhId !== whId;
+      if(whChanged){++warehouseEpoch;++dailyLoadSeq;++stockLoadSeq;dailyHistoryComplete=dailyRowsVerified=stockRowsVerified=false;}
       currentWhId = whId;
       if (whChanged) { entryFilter = 'ALL'; docNoDirty = false; dailyLoadAll = false; loadTallyState(); loadBasketDraft(whId); loadWeightDraft(whId); }
 
@@ -4299,7 +4348,11 @@
           return;
         }
         if(res.warehouse?.id!==whId) {showToast(t('errWhDenied'),'err');rc8BlockWarehouse(whId);return;}
-        if(rc8PermissionFingerprint(whData)!==rc8PermissionFingerprint(res) && whData.warehouse?.id===whId)rc8CloseStalePermissionViews();
+        if(rc8PermissionFingerprint(whData)!==rc8PermissionFingerprint(res) && whData.warehouse?.id===whId) {
+          rc8CloseStalePermissionViews();++warehouseEpoch;
+          dailyRows=[];stockRows=[];dailyHistoryComplete=dailyRowsVerified=stockRowsVerified=false;
+          for(const tab of ['DAILY','WEEK','LAST_WEEK','MONTH','ALL']){try{localStorage.removeItem(scopedCacheKey(SHEET_CACHE_PREFIX,`${whId}_${tab}`));}catch{}}
+        }
         rc8ClearAccessGate();rc8AccessRefreshAt=Date.now();
         saveWhCache(whId, res);
         applyWarehousePayload(res, whId, true);
@@ -4332,7 +4385,8 @@
         if(sel)sel.value=currentWhId;
         showToast(t('errStorageFull'),'err');return;
       }
-      flushWeightDraftNow();
+      if(flushWeightDraftNow()===false){if(sel)sel.value=currentWhId;return;}
+      if(isBusyAction||isSyncingQueue){if(sel)sel.value=currentWhId;showToast(t('busyTxt'),'warn');return;}
       if(flushTallyStateNow()===false && (auditTally.strokes?.length ||
         freeCounts.some(f=>f.strokes?.length) || tickets.some(tk=>tk.items.some(x=>x.strokes?.length)))){
         if(sel)sel.value=currentWhId;
@@ -4610,6 +4664,7 @@
       const curBasket = getBasket(), picked = {};
       curBasket.forEach((b) => { picked[b.item_id] = b.qty; });
       const grid = document.getElementById('tilesGrid'), isOut = entryMode === 'OUT';
+      if(!hasPerm('can_view_entry')){grid.textContent='';return;}
       const lowLim = Number(whData.warehouse?.low_limit || 20);
 
       const sorted = isOut ? (whData._sortedItemsOut || whData.items || []) : (whData._sortedItemsIn || whData.items || []);
@@ -4639,7 +4694,7 @@
           <div class="tile ${picked[it.id] ? 'picked' : ''} ${isOut && isZero ? 'out-zero' : ''}" onclick="pickTile('${escJs(it.id)}')">
             <div class="tile-top">
               <span class="tile-name">${esc(it.name)}</span>
-              <span class="tile-bal ${isZero ? 'zero' : (isLow ? 'low' : '')}">${bal.toLocaleString()}</span>
+              <span class="tile-bal ${isZero ? 'zero' : (isLow ? 'low' : '')}">${it.stock==null?'—':bal.toLocaleString()}</span>
             </div>
             <div class="tile-bot">
               <span class="tile-sub">${subHtml}</span>
@@ -5861,8 +5916,15 @@
         showToast(t('offlineSaved'), 'warn'); return;
       }
       try {
-        const res = await callRpc('rpc_post_document', params);
+        const outcome=await postDocumentDurably(params,()=>{
+          if(onSuccess)onSuccess();
+          return ![flushBasketDraftNow(),flushTallyStateNow()].includes(false);
+        });
         if (!rc8ReceiptCurrent({token:params.p_token,wh:params.p_warehouse_id})) return;
+        updateSyncPill();renderDrawerMenu();
+        if(!outcome||outcome.kind==='blocked')return;
+        if(outcome.kind==='pending'){showToast(offlinePendingWarning(),'warn');return;}
+        const res=outcome.result;
         if (!res.success) {
           if (res.duplicate_blocked && !adminPin) {
             openDuplicateModal(docNo, res.existing_doc || {}, (ovPin, confirmBtn, isNewPad) =>
@@ -5903,7 +5965,6 @@
         }
         if (startNewPad) { whData.last_doc_num = 0; whData.next_doc_num = 1; }
         advanceLocalDocNumber(docType, docNo, false);
-        if (onSuccess) onSuccess();
         advanceLocalDocNumber(docType, docNo, true);
         const statusText=rc8PostedNotice(docType,res.doc_no||docNo,res.zero_out_items);
         if (docType === 'IN' && res.success === true && typeof res.document_id === 'string' &&
@@ -5934,17 +5995,7 @@
         }
         loadWarehouseData(currentWhId);
       } catch (e) {
-        if (String(e?.message).includes('UNAUTHORIZED')) return;
-        if (postingMayHaveCommitted(e)) {
-          if (!await enqueueOfflineJob(params, {}, true)) return;
-          advanceLocalDocNumber(docType, docNo, false);
-          if (onSuccess) onSuccess();
-          advanceLocalDocNumber(docType, docNo, true);
-          renderBasket();
-          showToast(t('offlineSaved'), 'warn');
-        } else {
-          showToast(mapRpcError(e?.message), 'err');
-        }
+        if(rc8ReceiptCurrent({token:params.p_token,wh:params.p_warehouse_id}))showToast(offlinePendingWarning(),'warn');
       }
     }
 
@@ -5990,8 +6041,12 @@
           return;
         }
         try {
-          const res = await callRpc('rpc_post_document', params);
-          if (session?.token !== params.p_token || currentWhId !== params.p_warehouse_id) return;
+          const outcome=await postDocumentDurably(params,()=>true);
+          if (!rc8ReceiptCurrent({token:params.p_token,wh:params.p_warehouse_id})) return;
+          updateSyncPill();renderDrawerMenu();
+          if(!outcome||outcome.kind==='blocked')return;
+          if(outcome.kind==='pending'){showToast(offlinePendingWarning(),'warn');return;}
+          const res=outcome.result;
           if (res.success) {
             docNoDirty = false;
             advanceLocalDocNumber('VOID', docNo, true);
@@ -6001,15 +6056,7 @@
             showToast(res.duplicate_blocked ? t('errDupDoc') : mapRpcError(res.error), 'err');
           }
         } catch (e) {
-          if (String(e?.message).includes('UNAUTHORIZED')) return;
-          if (postingMayHaveCommitted(e)) {
-            docNoDirty = false;
-            if (!await enqueueOfflineJob(params, {}, true)) return;
-            advanceLocalDocNumber('VOID', docNo, true);
-            showToast(t('offlineSaved'), 'warn');
-          } else {
-            showToast(mapRpcError(e?.message), 'err');
-          }
+          if(rc8ReceiptCurrent({token:params.p_token,wh:params.p_warehouse_id}))showToast(offlinePendingWarning(),'warn');
         }
       });
     }
@@ -8118,7 +8165,8 @@
       vib(16);
       const prevTab = sheetTab;
       sheetTab = tab; selectedPdfIds = {}; selectedColKey = null; activeFmtSub = null;
-      if (tab !== 'DAILY') stockRows = [];
+      if (tab !== 'DAILY') {stockRows = [];stockRowsVerified=false;}
+      ++stockLoadSeq;setSheetLoading(false);
       updatePdfBar(); closeSheetMenu(); renderSheetTabBar(); updateSheetUndoBtns();
       const shInp = document.getElementById('inpShSearch');
       if (shInp) {
@@ -8261,7 +8309,10 @@
     async function loadDaily(scrollBottom = true) {
       const myWh = currentWhId;
       if (!session?.token || !myWh) return;
-      const mySeq = ++dailyLoadSeq;
+      const mySeq = ++dailyLoadSeq, token=session.token, epoch=warehouseEpoch;
+      const current=()=>mySeq===dailyLoadSeq&&myWh===currentWhId&&epoch===warehouseEpoch&&activeRequestSession(token)&&hasPerm('can_view_reports')&&hasPerm('can_view_daily');
+      if(!current())return;
+      dailyRowsVerified=dailyHistoryComplete=false;
       if (!navigator.onLine) {
         const cached = loadSheetCache(myWh, 'DAILY');
         if (cached) {
@@ -8283,7 +8334,8 @@
       }
       setSheetLoading(true);
       try {
-        const rpcParams = { p_token: session.token, p_warehouse_id: myWh };
+        const rpcParams = { p_token: token, p_warehouse_id: myWh };
+        const requestedAll=dailyLoadAll;
         if (!dailyLoadAll) {
           const EAT_MS = 3 * 3600 * 1000;
           const eatNow = new Date(Date.now() + serverClockOffsetMs + EAT_MS);
@@ -8291,9 +8343,10 @@
           rpcParams.p_start = new Date(eatStart30.getTime() - EAT_MS).toISOString();
         }
         const res = await callRpc('rpc_get_daily_ledger', rpcParams, dailyLoadAll ? 45000 : 18000);
-        if (mySeq !== dailyLoadSeq || myWh !== currentWhId) return;
-        if (res.success) {
-          dailyRows = res.rows || [];
+        if (!current()) return;
+        if (res.success && Array.isArray(res.rows)) {
+          dailyRows = res.rows;
+          dailyRowsVerified=true;dailyHistoryComplete=requestedAll;
           saveSheetCache(myWh, 'DAILY', dailyRows);
           if (sheetTab === 'DAILY') {
             renderSheet();
@@ -8306,7 +8359,7 @@
           }
         }
       } catch (e) {
-        if (String(e?.message).includes('UNAUTHORIZED')) return;
+        if(!current() || String(e?.message).includes('UNAUTHORIZED')) return;
         const cached = loadSheetCache(myWh, 'DAILY');
         if (cached && isNetworkError(e)) {
           dailyRows = cached;
@@ -8316,7 +8369,7 @@
           showToast(navigator.onLine ? t('errGeneric') : t('errOfflineOnly'), 'err');
         }
       } finally {
-        if (mySeq === dailyLoadSeq) setSheetLoading(false);
+        if (current() && sheetTab==='DAILY') setSheetLoading(false);
       }
     }
 
@@ -8344,7 +8397,10 @@
     async function loadStock(period = 'WEEK') {
       const myWh = currentWhId;
       if (!session?.token || !myWh) return;
-      const mySeq = ++stockLoadSeq;
+      const mySeq = ++stockLoadSeq,token=session.token,epoch=warehouseEpoch;
+      const current=()=>mySeq===stockLoadSeq&&myWh===currentWhId&&sheetTab===period&&epoch===warehouseEpoch&&activeRequestSession(token)&&canViewStockPeriodTab(period);
+      if(!current())return;
+      stockRowsVerified=false;
       if (!navigator.onLine) {
         const cached = loadSheetCache(myWh, period);
         if (cached) {
@@ -8360,10 +8416,10 @@
       try {
         const b = getPeriodBounds(period);
         const res = await callRpc('rpc_get_period_stock_report', { p_token: session.token, p_warehouse_id: myWh, p_start: b.start, p_end: b.end, p_active_only: false });
-        if (mySeq !== stockLoadSeq || myWh !== currentWhId || sheetTab !== period) return;
-        if (res.success) { stockRows = res.rows || []; saveSheetCache(myWh, period, stockRows); renderSheet(); }
+        if (!current()) return;
+        if (res.success && Array.isArray(res.rows)) { stockRows = res.rows;stockRowsVerified=true; saveSheetCache(myWh, period, stockRows); renderSheet(); }
       } catch (e) {
-        if (String(e?.message).includes('UNAUTHORIZED')) return;
+        if(!current() || String(e?.message).includes('UNAUTHORIZED')) return;
         const cached = loadSheetCache(myWh, period);
         if (cached && isNetworkError(e)) {
           stockRows = cached;
@@ -8373,7 +8429,7 @@
           showToast(navigator.onLine ? t('errGeneric') : t('errOfflineOnly'), 'err');
         }
       } finally {
-        if (mySeq === stockLoadSeq) setSheetLoading(false);
+        if (current()) setSheetLoading(false);
       }
     }
 
@@ -11331,7 +11387,7 @@
     function rc8InvalidateCorrectionCaches(ctx){
       if(!rc8ReceiptCurrent(ctx))return;
       ++dailyLoadSeq;++stockLoadSeq;
-      dailyRows=[];stockRows=[];
+      dailyRows=[];stockRows=[];dailyHistoryComplete=dailyRowsVerified=stockRowsVerified=false;
       try {
       for(const tab of ['DAILY','WEEK','LAST_WEEK','MONTH','ALL']){const key=scopedCacheKey(SHEET_CACHE_PREFIX,`${ctx.wh}_${tab}`);if(key)localStorage.removeItem(key);}
       const key=scopedCacheKey(WH_CACHE_PREFIX,ctx.wh);if(key)localStorage.removeItem(key);
@@ -11597,12 +11653,14 @@
     }
 
     function openDocTextShareModal(docIds) {
+      if(!canExportLocallyDocStudio({isStock:false})){showToast(t('errPermDenied'),'warn');return;}
       const rows = (dailyRows || []).filter((r) => docIds.includes(r.document_id));
       if(docIds.length===1&&rows.length&&rows.every(r=>r.doc_type==='IN'&&r.status!=='VOIDED')){rc8OpenGrn(docIds[0]);return;}
       openTextShareModal(t('txtShareTitle'), buildDailyTextReport(rows));
     }
 
     function shareSelectedAsText(skipGrn=false) {
+      if(!canExportLocallyDocStudio({isStock:pdfSelectType==='stock'})){showToast(t('errPermDenied'),'warn');return;}
       const ids = Object.keys(selectedPdfIds);
       if (!ids.length) return;
       if (pdfSelectType === 'stock') {
@@ -11800,7 +11858,7 @@
     function csvCell(v) {
       let s = String(v ?? '');
       const isPureNegNum = /^-\d+(?:\.\d+)?$/.test(s);
-      if (/^[=+@\t\r]/.test(s) || (s.startsWith('-') && !isPureNegNum)) s = "'" + s;
+      if (/^[\s\uFEFF]*[=+@]/u.test(s) || /^[\t\r\n]/.test(s) || (/^[\s\uFEFF]*-/u.test(s) && !isPureNegNum)) s = "'" + s;
       s = s.replace(/"/g, '""');
       return /[",\n\r]/.test(s) ? `"${s}"` : s;
     }
@@ -11819,17 +11877,19 @@
           ? { startYmd: getAddisYmd(0), endYmd: getAddisYmd(0), isTodayOnly: true, isAll: false, label: t('pdfTodaySub'), needsFullHistory: false }
           : (fromStudio
             ? resolveDailyDateRange(docStudioState)
-            : { startYmd: '', endYmd: '', isTodayOnly: false, isAll: true, label: t('pdfDailySub'), needsFullHistory: false }))
+            : { startYmd: '', endYmd: '', isTodayOnly: false, isAll: true, label: t('pdfDailySub'), needsFullHistory: true }))
         : null;
-      if (!isStock && !selIds && dRng?.needsFullHistory && !dailyLoadAll && navigator.onLine && session?.token && currentWhId) {
+      if (!isStock && !selIds && dRng?.needsFullHistory && !dailyHistoryComplete) {
+        if(!navigator.onLine||!session?.token||!currentWhId){showToast(rc8MoveText('ሙሉ ታሪክ አልተገኘም። ኢንተርኔት ያስፈልጋል።','Full history unavailable. Reconnect before exporting.'),'warn');return;}
         try {
           showToast(t('busyTxt'));
           const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId }, 45000);
           if(!rc8ReportCurrent(csvCtx)||!canExportLocallyDocStudio(csvPerms))return;
           if(!fullRes?.success||!Array.isArray(fullRes.rows)){showToast(t('errGeneric'),'err');return;}
-          dailyRows=fullRes.rows;dailyLoadAll=true;
+          ++dailyLoadSeq;dailyRows=fullRes.rows;dailyLoadAll=dailyHistoryComplete=dailyRowsVerified=true;
         } catch {showToast(t('errGeneric'),'err');return;}
       }
+      if(isStock ? !stockRowsVerified : !dailyRowsVerified){showToast(rc8MoveText('የሪፖርት መረጃ አልተረጋገጠም። እንደገና ያድሱ።','Report data is not verified. Refresh before export.'),'warn');return;}
       const addisDate = getAddisDateStr(), dateStr = addisDate.replace(/\//g, '-'), lines = [];
       const brand = getActiveBrand(), whName = whData.warehouse?.name || '';
       const incWt = fromStudio ? Boolean(docStudioState.includeWeight) : Boolean(formCfg.grnShowWeight);
@@ -12420,15 +12480,15 @@
     }
 
     function ensureDocStudioFullDailyPreview() {
-      if (docStudioState.isStock || docStudioState.onlyIds || dailyLoadAll || !navigator.onLine || !session?.token || !currentWhId) return;
+      if (docStudioState.isStock || docStudioState.onlyIds || dailyHistoryComplete || !navigator.onLine || !session?.token || !currentWhId) return;
       const rng = resolveDailyDateRange(docStudioState);
       if (!rng.needsFullHistory) return;
-      const reqWh = currentWhId;
-      callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: reqWh }, 45000)
+      const reqWh = currentWhId,token=session.token,epoch=warehouseEpoch,seq=++dailyLoadSeq;
+      callRpc('rpc_get_daily_ledger', { p_token: token, p_warehouse_id: reqWh }, 45000)
         .then((fullRes) => {
-          if (reqWh !== currentWhId || !fullRes?.success) return;
-          dailyRows = fullRes.rows || [];
-          dailyLoadAll = true;
+          if (reqWh !== currentWhId || epoch!==warehouseEpoch || seq!==dailyLoadSeq || !activeRequestSession(token) || !hasPerm('can_view_daily') || !fullRes?.success || !Array.isArray(fullRes.rows)) return;
+          dailyRows = fullRes.rows;
+          dailyLoadAll=dailyHistoryComplete=dailyRowsVerified=true;
           if (document.getElementById('mainModal')?.classList.contains('open') && document.getElementById('docPrevViewport')) {
             updateDocStudioLivePreview();
           }
@@ -13245,15 +13305,16 @@
           const expDailyRng = (!isStock && !onlyIds)
             ? (extraOpts.dailyScopeTab ? resolveDailyDateRange(extraOpts) : (todayOnly ? resolveDailyDateRange({ dailyScopeTab: 'DAY', dailyDayPreset: 'TODAY' }) : resolveDailyDateRange({ dailyScopeTab: 'SEASON', dailySeasonPreset: 'ALL' })))
             : null;
-          if (!isStock && !onlyIds && expDailyRng?.needsFullHistory && !dailyLoadAll) {
+          if (!isStock && !onlyIds && expDailyRng?.needsFullHistory && !dailyHistoryComplete) {
             if (!navigator.onLine) throw Error('FULL_HISTORY_UNAVAILABLE');
             {
               const fullRes = await callRpc('rpc_get_daily_ledger', { p_token: exportCtx.token, p_warehouse_id: exportCtx.wh }, 45000);
               assertExportCurrent();
               if (!fullRes?.success || !Array.isArray(fullRes.rows)) throw Error('FULL_HISTORY_UNAVAILABLE');
-              dailyRows = fullRes.rows; dailyLoadAll = true;
+              ++dailyLoadSeq;dailyRows=fullRes.rows;dailyLoadAll=dailyHistoryComplete=dailyRowsVerified=true;
             }
           }
+          if(isStock ? !stockRowsVerified : !dailyRowsVerified)throw Error('REPORT_DATA_UNVERIFIED');
           let movedThisWeek = null;
           const showZero = extraOpts.showZeroStock !== undefined ? Boolean(extraOpts.showZeroStock) : Boolean(sheetCfgs.stock.stockShowZero);
           if (isStock && !onlyIds && !showZero && sheetTab === 'ALL' && session?.token) {
@@ -14765,12 +14826,14 @@
     function flushWeightDraftNow() {
       if (_wtSaveTimer) { clearTimeout(_wtSaveTimer); _wtSaveTimer = null; }
       if (!currentWhId) return;
-      saveJson(getWeightDraftKey(currentWhId), weightDraft);
+      const ok=saveJson(getWeightDraftKey(currentWhId), weightDraft);
+      if(!ok)showToast(t('errStorageFull'),'err');
+      return ok;
     }
     function saveWeightDraft(immediate = false) {
       if (!currentWhId) return;
       updateNavBadges();
-      if (immediate) { flushWeightDraftNow(); return; }
+      if (immediate) return flushWeightDraftNow();
       if (_wtSaveTimer) clearTimeout(_wtSaveTimer);
       _wtSaveTimer = setTimeout(flushWeightDraftNow, 220);
     }
@@ -14778,9 +14841,9 @@
       if (laborPayState?.source !== 'WEIGHT_TAB') return;
       const keptZeroRows = (weightDraft.items || []).filter((x) => Math.floor(Number(x.qty || 0)) <= 0);
       const updatedValid = (laborPayState.items || []).map((it, idx) => ({
-        id: it.id || ('wl_' + Date.now() + '_' + idx),
+        ...it,id: it.id || ('wl_' + Date.now() + '_' + idx),
         name: String(it.name || '-'), weightSource:it.weightSource,
-        qty: Math.max(1, Math.floor(Number(it.qty || 1))),
+        qty: Number(it.qty),
         unitKg: Math.max(0, Number(it.unitKg || 0)),
         kg: Math.max(0, Number(it.kg || 0)),
         isExtra: Boolean(it.isExtra),
@@ -14820,16 +14883,17 @@
         let pending='';
         for(const line of lines){
           const head=line.trim().match(/^▫️?\s*\d+\.\s+(.+?)(?:\s+📍.*)?$/u);
-          if(head){pending=head[1];continue;}
+          if(head){if(pending)return [];pending=head[1];continue;}
           const moved=line.trim().match(/^የ(?:ገባ|ወጣ) ብዛት፦\s*\[[+−-](\d+(?:,\d{3})*)\]/u);
           if(moved&&pending){
             const name=rc8ItemInputName(pending),qty=Number(moved[1].replace(/,/g,''));
+            if(!name||!Number.isSafeInteger(qty)||qty<=0)return [];
             if(!name||!Number.isSafeInteger(qty)||qty<=0)return [];
             out.push(laborLine({name,qty,unitKg:resolveFreeItemUnitWeightKg(name),isExtra:true}));
             pending='';
           }
         }
-        return out;
+        return pending?[]:out;
       }
       if(lines.some(l=>/^\s*↳/.test(l))){
         for(let i=0;i<lines.length;i++){
@@ -15055,20 +15119,24 @@
       if (!hasPerm('can_view_entry')) { showToast(t('errPermDenied'), 'warn'); return; }
       const curBasket = getBasket();
       if (!curBasket.length) { showToast(t('wtBasketEmptyWarn'), 'warn'); return; }
+      if(curBasket.some(b=>!Number.isSafeInteger(Number(b.qty))||Number(b.qty)<=0)){showToast(t('errNeedQty'),'warn');return;}
       const raw = readEntryRawFields();
       const hdr = buildHeaderPayload(entryMode, raw);
       if (hdr.party && !weightDraft.party) weightDraft.party = hdr.party;
       if (hdr.docNo && !weightDraft.docNo) weightDraft.docNo = hdr.docNo;
       if (hdr.ref && hdr.ref !== '-' && !weightDraft.ref) weightDraft.ref = hdr.ref;
-      weightDraft.workType = entryMode === 'IN' ? 'IN' : 'OUT';
+      const direction=entryMode==='IN'?'IN':'OUT';
+      const basketSource=JSON.stringify([direction,hdr.docNo||'',hdr.party||'',curBasket.map(b=>[b.item_id,Number(b.qty)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))]);
+      if(weightDraft.items.some(x=>x.basketSource===basketSource)){showToast(rc8MoveText('ይህ ዝርዝር ተጨምሯል።','This basket has already been imported.'),'warn');return;}
+      weightDraft.workType=weightDraft.items.length&&weightDraft.workType!==direction?'MIXED':direction;
       let added = 0;
       curBasket.forEach((b) => {
-        const q = Math.max(1, Math.floor(Number(b.qty || 0)));
+        const q = Number(b.qty);
         const it = (itemByIdMap.get(b.item_id) || (whData.items || []).find((x) => x.id === b.item_id));
         const uw = it ? getItemUnitWeightKg(it) : resolveFreeItemUnitWeightKg(b.name, 0);
         weightDraft.items.push({
           id: 'wl_' + Date.now() + '_' + Math.floor(Math.random() * 9999) + '_' + added,
-          name: b.name, weightSource:laborOrigin(it), qty: q, unitKg: uw, kg: uw * q, isExtra: false,
+          name: b.name, weightSource:laborOrigin(it), qty: q, unitKg: uw, kg: uw * q, isExtra: false, sourceParty:String(hdr.party||'').trim(),sourceDir:direction,basketSource,
         });
         added++;
       });
@@ -15081,22 +15149,28 @@
     async function openPullDailyDocToWeightModal() {
       if (!(hasPerm('can_view_reports') && hasPerm('can_view_daily'))) { showToast(t('errPermDenied'), 'warn'); return; }
       vib(16);
-      if (!dailyRows.length && navigator.onLine && session?.token && currentWhId) {
+      const ctx=rc8ReceiptContext(),epoch=warehouseEpoch;
+      const current=()=>rc8ReceiptCurrent(ctx)&&epoch===warehouseEpoch&&hasPerm('can_view_reports')&&hasPerm('can_view_daily');
+      if(!current())return;
+      let rows=dailyRows.slice();
+      if (!rows.length && navigator.onLine && session?.token && currentWhId) {
         showToast(t('busyTxt'));
         try {
           const EAT_MS = 3 * 3600 * 1000;
           const eatNow = new Date(Date.now() + serverClockOffsetMs + EAT_MS);
           const eatStart14 = new Date(Date.UTC(eatNow.getUTCFullYear(), eatNow.getUTCMonth(), eatNow.getUTCDate() - 14, 0, 0, 0, 0));
           const res = await callRpc('rpc_get_daily_ledger', { p_token: session.token, p_warehouse_id: currentWhId, p_start: new Date(eatStart14.getTime() - EAT_MS).toISOString() }, 18000);
-          if (res?.success) dailyRows = res.rows || [];
+          if(!current())return;
+          if (res?.success&&Array.isArray(res.rows)) rows = res.rows;
         } catch {}
       }
-      if (!dailyRows.length) {
-        const cached = loadSheetCache(currentWhId, 'DAILY');
-        if (cached) dailyRows = cached;
+      if(!current())return;
+      if (!rows.length) {
+        const cached = loadSheetCache(ctx.wh, 'DAILY');
+        if (cached) rows = cached;
       }
       const docMap = new Map();
-      (dailyRows || []).forEach((r) => {
+      rows.forEach((r) => {
         if (r.is_voided || r.status === 'VOIDED' || (r.doc_type !== 'OUT' && r.doc_type !== 'IN')) return;
         const dk = String(r.document_id || r.ledger_id);
         if (!docMap.has(dk)) {
@@ -15105,6 +15179,7 @@
         docMap.get(dk).lines.push(r);
       });
       const docs = Array.from(docMap.values()).reverse().slice(0, 30);
+      weightDailyPicker={ctx,epoch,rows};
       const listHtml = docs.length ? docs.map((d) => {
         const pcs = d.lines.reduce((s, r) => s + Number(r.doc_type === 'IN' ? (r.qty_in || 0) : (r.qty_out || 0)), 0);
         return `
@@ -15120,15 +15195,21 @@
       openMainModal(t('wtPullDailyTitle'), listHtml, `<button type="button" class="btn muted" style="grid-column:span 2;" onclick="closeMainModal()">${esc(t('close'))}</button>`);
     }
 
+    let weightDailyPicker=null;
     function pullDailyDocIntoWeight(docId) {
-      const lines = (dailyRows || []).filter((r) => String(r.document_id || r.ledger_id) === docId && !r.is_voided && r.status !== 'VOIDED' && (r.doc_type === 'IN' || r.doc_type === 'OUT'));
+      const pick=weightDailyPicker;
+      if(!pick||pick.epoch!==warehouseEpoch||!rc8ReceiptCurrent(pick.ctx)||!hasPerm('can_view_reports')||!hasPerm('can_view_daily')){showToast(t('errPermDenied'),'warn');return;}
+      const lines = pick.rows.filter((r) => String(r.document_id || r.ledger_id) === docId && !r.is_voided && r.status !== 'VOIDED' && (r.doc_type === 'IN' || r.doc_type === 'OUT'));
       if (!lines.length) { closeMainModal(); return; }
+      if(lines.some(r=>!Number.isSafeInteger(Number(r.doc_type==='IN'?r.qty_in:r.qty_out))||Number(r.doc_type==='IN'?r.qty_in:r.qty_out)<=0)){showToast(t('errNeedQty'),'warn');return;}
+      if(weightDraft.items.some(x=>x.sourceDoc===docId)){showToast(rc8MoveText('ይህ ሰነድ ተጨምሯል።','This document is already in the weight draft.'),'warn');return;}
       const head = lines[0];
       if (head.party_name && head.party_name !== '-' && !weightDraft.party) weightDraft.party = head.party_name;
       if (head.doc_no && head.doc_no !== '-' && head.doc_no !== 'ገ' && !weightDraft.docNo) weightDraft.docNo = head.doc_no;
       const rf = displayRef(head.ref_no, head.doc_type);
       if (rf && rf !== '-' && !weightDraft.ref) weightDraft.ref = rf;
-      weightDraft.workType = head.doc_type === 'IN' ? 'IN' : 'OUT';
+      const direction=head.doc_type==='IN'?'IN':'OUT';
+      weightDraft.workType=weightDraft.items.length&&weightDraft.workType!==direction?'MIXED':direction;
       let added = 0;
       lines.forEach((r) => {
         const q = r.doc_type === 'IN' ? Number(r.qty_in || 0) : Number(r.qty_out || 0);
@@ -15137,7 +15218,7 @@
         const uw = getItemUnitWeightKg(itObj);
         weightDraft.items.push({
           id: 'wl_' + Date.now() + '_' + Math.floor(Math.random() * 9999) + '_' + added,
-          name: r.item_name || '-', weightSource:laborOrigin(itObj), qty: q, unitKg: uw, kg: uw * q, isExtra: false,
+          name: r.item_name || '-', weightSource:laborOrigin(itObj), qty: q, unitKg: uw, kg: uw * q, isExtra: false,sourceDoc:docId,sourceParty:String(r.party_name||'').trim(),sourceDir:direction,
         });
         added++;
       });
@@ -15242,13 +15323,14 @@
       
       openLaborPayModal({
         mode: 'CLIENT_WEIGHT',
+        multiParty: weightDraft.items.some(x=>Object.prototype.hasOwnProperty.call(x,'sourceParty') && (!x.sourceParty||x.sourceParty==='-'||x.sourceParty.trim().toLowerCase()!==String(weightDraft.party||'').trim().toLowerCase())),
         kg: totKg,
         workType: weightDraft.workType || 'OUT',
         docNo: weightDraft.docNo || '',
         party: weightDraft.party || '',
         ref: weightDraft.ref || '',
         dateStr: getAddisDateStr(),
-        items: valid.map((x) => ({ id: x.id, name: x.name, weightSource:x.weightSource, qty: Math.floor(Number(x.qty || 0)), unitKg: Number(x.unitKg || 0), kg: Math.max(0, Number(x.kg || 0)), isExtra: Boolean(x.isExtra) })),
+        items: valid.map((x) => ({ ...x,id: x.id, name: x.name, weightSource:x.weightSource, qty: Math.floor(Number(x.qty || 0)), unitKg: Number(x.unitKg || 0), kg: Math.max(0, Number(x.kg || 0)), isExtra: Boolean(x.isExtra) })),
         source: 'WEIGHT_TAB',
       });
     }
@@ -15309,7 +15391,7 @@
         const q = Math.max(0, Number(it.qty || 0));
         const kg = Math.max(0, Number(it.kg || 0));
         const uKg = Number(it.unitKg ?? (q > 0 ? kg / q : 0));
-        return { id: it.id || '', name: String(it.name || '-'), qty: q, unitKg: uKg, kg, weightSource:it.weightSource, isExtra: Boolean(it.isExtra) };
+        return { ...it,id: it.id || '', name: String(it.name || '-'), qty: q, unitKg: uKg, kg, weightSource:it.weightSource, isExtra: Boolean(it.isExtra) };
       });
       laborPayState = {
         mode: keep && laborPayState.mode ? laborPayState.mode : (opts.mode || 'INTERNAL'),
@@ -16148,6 +16230,7 @@
       const res = computeMetalCalc();
       if (!it || !res.ok) return;
       const kgVal = Number(res.kgPerPc.toFixed(4));
+      const ctx=rc8ReceiptContext();
       const isBrAdm = whData.is_branch_admin || whData.is_org_admin || session?.user?.role === 'SUPER_ADMIN';
       if (isBrAdm && navigator.onLine && session?.token && currentWhId) {
         let serverOk = false;
@@ -16158,6 +16241,7 @@
               p_token: session.token, p_warehouse_id: currentWhId, p_action: 'UPDATE_ITEM',
               p_payload: { item_id: it.id, name: it.name, unit_weight_kg: kgVal },
             });
+            if(!rc8ReceiptCurrent(ctx))return;
             if (rpcRes?.success) {
               serverOk = true;
             } else {
@@ -16165,6 +16249,7 @@
               showToast(mapRpcError(rpcRes?.error), 'err');
             }
           } catch (e) {
+            if(!rc8ReceiptCurrent(ctx))return;
             if (isNetworkError(e)) {
               setLocalItemWeightKg(it.id, kgVal);
               showToast(`${it.name}: ${kgVal.toFixed(3)} ${t('kgUnit')} (${t('offlineSaved')})`, 'warn');
@@ -16177,6 +16262,7 @@
         });
         if (!serverOk) return;
       }
+      if(!rc8ReceiptCurrent(ctx))return;
       setLocalItemWeightKg(it.id, kgVal);
       vib([20, 20, 30]);
       showToast(`${it.name}: ${kgVal.toFixed(3)} ${t('kgUnit')}`, 'ok');
