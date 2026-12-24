@@ -1,0 +1,30 @@
+name: Pages handover checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  handover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Verify the local client, stock receipts and routing rules
+        run: |
+          node tests/quintal.cjs
+          node --check sw.js
+          node tests/check-shell.cjs
+          node tests/cutover.cjs
+      - name: Test the Pages client and the public Vercel release together in Chrome
+        run: |
+          npm ci --prefix tests --no-audit --no-fund --ignore-scripts
+          node tests/pages-browser.cjs
