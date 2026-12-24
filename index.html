@@ -2,8 +2,9 @@
 <html lang="am" id="docRoot" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>መጋዘን</title>
+  <title>KoraStock · መጋዘን</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" sizes="512x512" href="./icon-maskable-512.png">
@@ -256,7 +257,32 @@
     .view.basket-expanded .filter-strip { display: none !important; }
     .view.basket-dragging .tiles, .view.basket-custom .tiles { flex: 1 1 0 !important; min-height: 0 !important; }
     .tile { min-width: 0; min-height: 52px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 4px; transition: opacity 0.12s ease, border-color 0.12s ease; }
-    .tile.out-zero { opacity: 0.56; }
+    /* Keep the last row and count buttons above the floating navigation. */
+    .shell:not(.nav-hidden) #tilesGrid:not(.has-basket) {
+      margin-bottom: calc(66px + max(8px, env(safe-area-inset-bottom, 0px)));
+      padding-bottom: 4px;
+    }
+    #tilesGrid { overscroll-behavior: contain; overflow-anchor: none; }
+    #tilesGrid .tile { gap: 3px; min-height: 58px; padding: 6px 7px; }
+    #tilesGrid .tile-top { line-height: 1.45; }
+    #tilesGrid .tile-bal { font: 800 12px/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--teal-ink); }
+    #tilesGrid .tile-bal.low { color: var(--amber-ink); }
+    #tilesGrid .tile-bal.zero, #tilesGrid .tile-bal.check {
+      display: inline-flex; align-items: center; gap: 4px; padding: 0 5px;
+      color: var(--muted); background: var(--ico-box-bg); border-radius: 5px;
+    }
+    #tilesGrid .tile-bal.check { color: var(--alert-err-clr); background: var(--alert-err-bg); }
+    #tilesGrid .tile-bal small { font-weight: 700; font-size: 10px; }
+    #tilesGrid .tile-cnt-btn { min-height: 26px; line-height: 1.4; font-size: 10.5px; }
+    #entryFilterBar { position: relative; }
+    #entryFilterBar .f-chip { height: 32px; padding: 0 10px; border-radius: 16px; line-height: 1.4; font-size: 11px; }
+    #entryFilterBar .f-chip b { font-variant-numeric: tabular-nums; font-size: 10px; }
+    #entryFilterBar .f-chip.on { box-shadow: inset 0 0 0 1px currentColor; }
+    @media(max-width:359px) {
+      #tilesGrid .tile-bal small { display: none; }
+      #tilesGrid .tile-name { font-size: 11px; }
+      #tilesGrid .tile-cnt-btn { padding-inline: 5px; }
+    }
     .tile.picked { opacity: 1; border-color: var(--emerald); background: var(--tile-picked-bg); }
     .tile-top { min-width: 0; flex-shrink: 0; display: flex; justify-content: space-between; gap: 4px; align-items: center; }
     .tile-name { min-width: 0; font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -998,7 +1024,7 @@
         </div>
         <div class="drawer-foot-r">
           <button type="button" class="drawer-lang-btn" id="btnDrawerLang" onclick="toggleLang()"></button>
-          <span class="ver-pill">RC8-DEV-GRN2</span>
+          <span class="ver-pill">KoraStock · Pages</span>
         </div>
       </div>
       <button type="button" class="btn danger" id="btnLogout" onclick="doLogout()"></button>
@@ -1452,7 +1478,7 @@
         themeLight: 'የቀን ብርሃን', themeDark: 'የሌሊት ገጽታ', mLightModeToggle: 'የቀን ብርሃን ገጽታ',
         navEntry: 'መመዝገቢያ', navTally: 'ቆጠራ', navSheet: 'መዝገብ', navMap: 'ካርታ',
         pageMapTitle: 'የመጋዘን ካርታ',
-        fltAll: 'ሁሉም', fltInStock: 'ያለ (>0)', fltLow: 'ዝቅተኛ',
+        fltAll: 'ሁሉም', fltInStock: 'ያለ', fltLow: 'ዝቅተኛ', fltZero: 'ያለቀ', fltCheck: 'ይረጋገጥ',
         shTabDaily: 'ዕለታዊ', shTabWeek: 'ሳምንታዊ', shTabLastWeek: 'ያለፈው', shTabMonth: 'ወርሃዊ', shTabAll: 'ሁሉም',
         shEditModeTitle: 'የሠንጠረዥ ቅርጸት',
         shDragHint: 'ዓምድ ለማስፋት A, B, C ን ነክተው ጠርዙን ይጎትቱ',
@@ -1744,7 +1770,7 @@
         themeLight: 'Light Mode', themeDark: 'Dark Mode', mLightModeToggle: 'Light Mode',
         navEntry: 'Entry', navTally: 'Tally', navSheet: 'Ledger', navMap: 'Map',
         pageMapTitle: 'Warehouse Map',
-        fltAll: 'All', fltInStock: 'In Stock', fltLow: 'Low Stock',
+        fltAll: 'All', fltInStock: 'In stock', fltLow: 'Low stock', fltZero: 'Out of stock', fltCheck: 'Review',
         shTabDaily: 'Daily', shTabWeek: 'Weekly', shTabLastWeek: 'Last Week', shTabMonth: 'Monthly', shTabAll: 'All Time',
         shEditModeTitle: 'Sheet Formatting',
         shDragHint: 'Tap A, B, C header to drag-resize column',
@@ -3025,7 +3051,11 @@
       const bWt = document.getElementById('badgeNavWeight');
       const wtCnt = (weightDraft?.items || []).length;
       if (bEntry) { bEntry.textContent = String(basketCnt); bEntry.classList.toggle('show', basketCnt > 0); }
-      if (bTally) { bTally.textContent = String(tallyActiveCnt); bTally.classList.toggle('show', tallyActiveCnt > 0); }
+      if (bTally) {
+        const localLabel=rc8MoveText('በዚህ መሣሪያ የተጀመሩ ቆጠራዎች','Active counts on this device');
+        bTally.title=localLabel;
+        bTally.setAttribute('aria-label',localLabel+' '+tallyActiveCnt);
+        bTally.textContent = String(tallyActiveCnt); bTally.classList.toggle('show', tallyActiveCnt > 0); }
       if (bSheet) { bSheet.textContent = String(pendCnt); bSheet.classList.toggle('show', pendCnt > 0); }
       if (bWt) { bWt.textContent = String(wtCnt); bWt.classList.toggle('show', wtCnt > 0); }
     }
@@ -4068,20 +4098,17 @@
     }
 
     function flushAllPendingDraftTimers() {
-      flushWeightDraftNow();
-      flushBasketDraftNow();
-      flushTallyStateNow();
+      if(_wtSaveTimer)flushWeightDraftNow();
+      if(_basketSaveTimer)flushBasketDraftNow();
+      if(_tallySaveTimer)flushTallyStateNow();
     }
 
     async function doLogout() {
       if (session?.token && !activeRequestSession(session.token)) { location.reload(); return; }
       vib(25);
-      if(session?.token&&currentWhId){
-        const saved=[flushBasketDraftNow(),flushWeightDraftNow(),flushTallyStateNow()];
-        if(saved.includes(false)&&!isHandlingUnauthorized){
-          showToast(t('errStorageFull'),'err');
-          if(!confirm(rc8MoveText('ረቂቁ አልተቀመጠም። ያልተቀመጠውን ትተው ይውጡ?', 'Draft could not be saved. Sign out anyway?')))return;
-        }
+      if(session?.user?.id&&currentWhId){
+        const saved=[_basketSaveTimer&&flushBasketDraftNow(),_wtSaveTimer&&flushWeightDraftNow(),_tallySaveTimer&&flushTallyStateNow()];
+        if(saved.includes(false)&&!isHandlingUnauthorized&&!confirm(rc8MoveText('ረቂቁ አልተቀመጠም። ያልተቀመጠውን ትተው ይውጡ?','Draft could not be saved. Sign out anyway?')))return;
       }
       cancelAllPendingDraftTimers();
       stopAllVoiceNow();
@@ -4114,7 +4141,7 @@
       try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const k = localStorage.key(i);
-          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith(SHEET_CACHE_PREFIX) || k.startsWith(RECENT_PARTIES_PREFIX) || k === ITEM_WEIGHTS_KEY || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
+          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith(SHEET_CACHE_PREFIX) || k.startsWith(RECENT_PARTIES_PREFIX) || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
         }
       } catch {}
       closeDrawer(true); closeSheetMenu(); closeMainModal(true); exitSheetEditMode();
@@ -4127,6 +4154,7 @@
       if (entryMode !== 'OUT') setEntryMode('OUT');
       document.getElementById('appShell').style.display = 'none';
       document.getElementById('loginGate').style.display = 'flex';
+      ksCutover.notice();
       ['inpLoginEmail','inpLoginPass','inpOrgCode','inpLoginPin'].forEach((id) => {
         const el = document.getElementById(id); if (el) el.disabled = false;
       });
@@ -4187,6 +4215,7 @@
       updateNavBadges();
       bindClearHoldBtn();
       bindBasketHandleDrag();
+      ksCutover.notice();
       updateSyncPill();
       syncOfflineQueue();
     }
@@ -4206,10 +4235,10 @@
         it._catOrd = _getCatOrd(it.category_name);
       });
       whData._sortedItemsIn = list.slice().sort((a, b) => {
-        const ca = (a.category_name || '').localeCompare(b.category_name || '', undefined, { sensitivity: 'base' });
+        const ca = (a.category_name || '').localeCompare(b.category_name || '', 'en', { sensitivity: 'base' });
         if (ca !== 0) return ca;
         if (a._catOrd !== b._catOrd) return a._catOrd - b._catOrd;
-        return compareItemsSmart(a.name, b.name, a.category_name || '');
+        return compareItemsSmart(a.name, b.name, a.category_name || '') || String(a.id).localeCompare(String(b.id),'en');
       });
       whData._sortedItemsOut = whData._sortedItemsIn.slice().sort((a, b) => {
         const aHas = Number(a.stock || 0) > 0 ? 0 : 1, bHas = Number(b.stock || 0) > 0 ? 0 : 1;
@@ -4492,19 +4521,60 @@
       renderTiles();
     }
 
+    function entryBalance(it) {
+      const raw=it.stock;
+      if(typeof raw!=='number' && !(typeof raw==='string' && raw.trim()))return null;
+      const n=Number(raw);
+      return Number.isSafeInteger(n)?n:null;
+    }
+
+    function entryMatches(it, filter, limit) {
+      const n=entryBalance(it);
+      switch(filter) {
+        case 'IN_STOCK': return n>0;
+        case 'LOW': return n>0 && n<=limit;
+        case 'ZERO': return n===0;
+        case 'CHECK': return n===null || n<0;
+        default: return !filter.startsWith('cat:') || (it.category_name||'').trim()===filter.slice(4);
+      }
+    }
+
     function renderEntryFilterChips() {
       const bar = document.getElementById('entryFilterBar'); if (!bar) return;
-      const items = whData.items || [];
-      const lowLim = Number(whData.warehouse?.low_limit || 20);
-      const lowCnt = items.filter((it) => Number(it.stock || 0) > 0 && Number(it.stock || 0) <= lowLim).length;
-      const cats = Array.from(new Set(items.map((it) => (it.category_name || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
-
-      bar.innerHTML = [
-        `<button type="button" class="f-chip ${entryFilter === 'ALL' ? 'on' : ''}" onclick="setEntryFilter('ALL')">${esc(t('fltAll'))}</button>`,
-        `<button type="button" class="f-chip ${entryFilter === 'IN_STOCK' ? 'on' : ''}" onclick="setEntryFilter('IN_STOCK')">${esc(t('fltInStock'))}</button>`,
-        `<button type="button" class="f-chip warn-chip ${entryFilter === 'LOW' ? 'on' : ''}" onclick="setEntryFilter('LOW')">${esc(t('fltLow'))}${lowCnt ? ` (${lowCnt})` : ''}</button>`,
-        ...cats.map((c) => `<button type="button" class="f-chip ${entryFilter === 'cat:' + c ? 'on' : ''}" onclick="setEntryFilter('cat:${escJs(c)}')">${esc(c)}</button>`),
-      ].join('');
+      if(!hasPerm('can_view_entry')){bar.replaceChildren();return;}
+      const items = whData.items || [], limit=Number(whData.warehouse?.low_limit ?? 20);
+      const cats=new Set();
+      let positive=0,low=0,zero=0,review=0;
+      for(const it of items){
+        const n=entryBalance(it),cat=(it.category_name||'').trim();
+        if(cat)cats.add(cat);
+        if(n>0){positive++;if(n<=limit)low++;}
+        else if(n===0)zero++;
+        else review++;
+      }
+      const options=[['ALL',t('fltAll'),items.length],['IN_STOCK',t('fltInStock'),positive],
+        ['LOW',t('fltLow'),low],['ZERO',t('fltZero'),zero]];
+      if(review)options.push(['CHECK',t('fltCheck'),review]);
+      for(const c of [...cats].sort((a,b)=>a.localeCompare(b,'en')))options.push(['cat:'+c,c]);
+      if(!options.some(([id])=>id===entryFilter))entryFilter='ALL';
+      const fragment=document.createDocumentFragment();
+      for(const [id,label,count] of options){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='f-chip'+(['LOW','CHECK'].includes(id)?' warn-chip':'')+(entryFilter===id?' on':'');
+        button.setAttribute('aria-pressed',String(entryFilter===id));
+        button.textContent=label;
+        if(count!==undefined){
+          const total=document.createElement('b');
+          total.textContent=String(count);button.append(' ',total);
+        }
+        button.onclick=()=>setEntryFilter(id);
+        fragment.append(button);
+      }
+      bar.replaceChildren(fragment);
+      const active=bar.querySelector('.on');
+      if(active && (active.offsetLeft<bar.scrollLeft || active.offsetLeft+active.offsetWidth>bar.scrollLeft+bar.clientWidth))
+        bar.scrollLeft=Math.max(0,active.offsetLeft-(bar.clientWidth-active.offsetWidth)/2);
     }
 
     function showStockInlineAlert(it, availRem) {
@@ -4661,23 +4731,24 @@
 
     function renderTiles() {
       const q = normalizeForSort(document.getElementById('inpSearch').value);
-      const curBasket = getBasket(), picked = {};
+      const curBasket = getBasket(), picked = Object.create(null);
       curBasket.forEach((b) => { picked[b.item_id] = b.qty; });
       const grid = document.getElementById('tilesGrid'), isOut = entryMode === 'OUT';
-      if(!hasPerm('can_view_entry')){grid.textContent='';return;}
-      const lowLim = Number(whData.warehouse?.low_limit || 20);
+      if(!hasPerm('can_view_entry')){grid.textContent='';delete grid.dataset.scope;return;}
+      // Language and background refreshes preserve place. A changed search,
+      // mode, category or warehouse starts at the first matching row.
+      const scope=JSON.stringify([currentWhId,entryMode,entryFilter,q]);
+      if(grid.dataset.scope!==scope){grid.scrollTop=0;grid.dataset.scope=scope;}
+      const lowLim = Number(whData.warehouse?.low_limit ?? 20);
 
       const sorted = isOut ? (whData._sortedItemsOut || whData.items || []) : (whData._sortedItemsIn || whData.items || []);
       const qCanon = q ? canonicalItemKey(q) : '';
       const canLocate=q&&(whData.is_branch_admin||whData.is_org_admin||session?.user?.role==='SUPER_ADMIN'||hasPerm('can_view_map',false));
       const filtered = sorted.filter((it) => {
+        if(!entryMatches(it,entryFilter,lowLim))return false;
         if(canLocate && normalizeForSort(rc8ItemSlots(it)).includes(q))return true;
         if(q&&/^\d+(?:\.\d+)?ø/i.test(rc8EditSearchKey(q))) return rc8EditPickerMatches(q,{text:it.name,dataset:{detail:it.category_name}});
         if (q) return (it._normName || normalizeForSort(it.name)).includes(q) || (it._normCat || normalizeForSort(it.category_name || '')).includes(q) || (qCanon && (it._canonKey || canonicalItemKey(it.name)).includes(qCanon));
-        const bal = Number(it.stock || 0);
-        if (entryFilter === 'IN_STOCK' && bal <= 0) return false;
-        if (entryFilter === 'LOW' && (bal <= 0 || bal > lowLim)) return false;
-        if (entryFilter.startsWith('cat:') && (it.category_name || '').trim() !== entryFilter.slice(4)) return false;
         return true;
       });
 
@@ -4687,18 +4758,21 @@
       }
 
       grid.innerHTML = filtered.map((it) => {
-        const bal = Number(it.stock || 0), isZero = bal <= 0, isLow = bal > 0 && bal <= lowLim;
+        const bal=entryBalance(it), isZero=bal===0, isLow=bal>0 && bal<=lowLim;
+        const check=bal===null||bal<0;
+        const label=isZero?t('fltZero'):check?t('fltCheck'):'';
+        const amount=bal===null?'—':bal.toLocaleString('en-US');
         const slots = (it.slots || []).filter(Boolean);
         const subHtml = slots.length ? `${ico('pin', 'ic-xs')}<span>${esc(slots.join(', '))}</span>` : `<span>${esc(it.category_name || '')}</span>`;
         return `
           <div class="tile ${picked[it.id] ? 'picked' : ''} ${isOut && isZero ? 'out-zero' : ''}" onclick="pickTile('${escJs(it.id)}')">
             <div class="tile-top">
               <span class="tile-name">${esc(it.name)}</span>
-              <span class="tile-bal ${isZero ? 'zero' : (isLow ? 'low' : '')}">${it.stock==null?'—':bal.toLocaleString()}</span>
+              <span class="tile-bal ${check?'check':isZero?'zero':isLow?'low':''}" aria-label="${esc((label+' '+amount).trim())}">${label?'<small>'+esc(label)+'</small>':''}${amount}</span>
             </div>
             <div class="tile-bot">
               <span class="tile-sub">${subHtml}</span>
-              ${hasPerm('can_tally') ? `<button type="button" class="tile-cnt-btn" onclick="event.stopPropagation(); openInTally('${escJs(it.id)}')">${ico('tally', 'ic-xs')}<span>${esc(t('countBtn'))}</span></button>` : ''}
+              ${hasPerm('can_tally') ? `<button type="button" class="tile-cnt-btn" aria-label="${esc(t('countBtn')+' '+it.name)}" onclick="event.stopPropagation(); openInTally('${escJs(it.id)}')">${ico('tally', 'ic-xs')}<span>${esc(t('countBtn'))}</span></button>` : ''}
             </div>
           </div>`;
       }).join('');
@@ -12778,7 +12852,7 @@
         endDividerTxt = onlyIds ? t('pdfSelEndList') : t('pdfEndList');
 
         let opT = 0, inT = 0, outT = 0, adjT = 0, clT = 0, totalItems = 0;
-        const lowLim = Number(whData.warehouse?.low_limit || 20);
+        const lowLim = Number(whData.warehouse?.low_limit ?? 20);
 
         const makeItemRow = (r) => {
           const opV = Number(r.opening_qty || 0), inV = Number(r.in_qty || 0), outV = Number(r.out_qty || 0), adjV = Number(r.adj_net_qty || 0), clV = Number(r.closing_qty || 0);
@@ -14230,7 +14304,7 @@
         return;
       }
 
-      const lowLim = Number(whData.warehouse?.low_limit || 20), all = whData.items || [];
+      const lowLim = Number(whData.warehouse?.low_limit ?? 20), all = whData.items || [];
       let zeros = all.filter((x) => Number(x.stock || 0) <= 0).map((x) => ({ item_id: x.id, name: x.name, bal: 0 })).sort((a, b) => a.name.localeCompare(b.name));
       let lows = all.filter((x) => Number(x.stock || 0) > 0 && Number(x.stock || 0) <= lowLim).map((x) => ({ item_id: x.id, name: x.name, bal: Number(x.stock || 0) })).sort((a, b) => a.bal - b.bal);
       if (navigator.onLine && session?.token && reqWh) {
@@ -18097,6 +18171,7 @@
 
     function toggleLang() {
       lang = (lang === 'am') ? 'en' : 'am'; rc8WritePreference(LANG_KEY, lang); vib(18);
+      ksCutover.notice();
       renderStaticLabels(); renderDynamicFormFields();
       if (session) {
         document.getElementById('drawerUserRole').textContent = roleLabel(session.user?.role);
@@ -18288,7 +18363,8 @@ const ksMove=(()=>{
       (length(x.freeCounts)?x.freeCounts.reduce((a,row)=>a+taps(row),0):0)
     const active=Math.max(basket(baskets),basket(draft))+Math.max(length(wt.items),length(weightDraft?.items))+
       Math.max(counts(st),counts({tickets,freeCounts,auditTally}))
-    return {pending,active,clear:!pending&&!active&&!isBusyAction&&!isSyncingQueue}
+    const device=ksCutover.scan()
+    return {pending,active,branches:device.branches,clear:!pending&&!active&&!device.blocked}
   }
   function sourceData(c,r){
     const journal=hasPerm('can_tally')?historyRows(read(tallyJournalKey(),[])):[]
@@ -18403,6 +18479,11 @@ const ksMove=(()=>{
       msg.textContent='✓ '+label+' · '+L('የሚጠብቁ','Pending')+' '+state.pending+' · '+L('ተመን','Rate')+' '+(formCfg.laborRatePerQtl??50)+' '+L('ብር','ETB')
       if(!state.clear){
         el('strong',L('የሚጠብቅ ሥራ አለ። ያልተላኩ ሰነዶችን፣ ቅርጫት፣ ትኬት፣ ቆጠራና የክብደት ዝርዝር ይፈትሹ። ዳግም አይመዝግቡ።','Finish or review queued work, baskets, tickets, counts and weight drafts first. Do not post twice.'))
+        for(const w of session.warehouses||[]){
+          if(!state.branches.has(w.id))continue
+          el('strong',String(w.name||''))
+        }
+        el('small',L('ሌሎች መጋዘኖችንና በመሣሪያው ላይ ያሉ ሌሎች መለያዎችንም ይፈትሹ።','Check other warehouses and accounts on this device as well.'))
         if(state.pending)button('ksMoveQueue',L('የሚጠብቁ ሰነዶች','Review queue'),()=>openOfflineQueueModal())
         button('ksMoveRetry',L('እንደገና ፈትሽ','Check again'),open)
         return
@@ -18433,7 +18514,16 @@ const ksMove=(()=>{
             button('ksMoveAgain',L('ያንኑ ፋይል እንደገና አውርድ','Download same file again'),download,box).className='btn muted'
           })
         }
-        link('ksMoveStart',primary,L('አዲሱን KoraStock ክፈት','Open new KoraStock'))
+        button('ksMoveStart',L('አዲሱን KoraStock ክፈት','Open new KoraStock'),async()=>{
+          try{await ksCutover.choose()}catch{
+            warn.hidden=false
+            warn.textContent=L('ግንኙነቱንና የሚጠብቅ ሥራ ካለ ይፈትሹ። መረጃዎ እዚሁ አለ።','Check the connection and pending work. Your data is still here.')
+            return
+          }
+          if(!active())return
+          same(c);ok(status(c).clear)
+          ksCutover.confirmed()
+        })
         el('small',L('በአዲሱ ላይ ከጀመሩ በኋላ በዚህ ላይ ምዝገባ አይቀጥሉ። የድሮውን ዳታ አያጥፉ።','Once you switch, use only the new site for new entries. Retain old site data.'))
         return
       }
@@ -18476,8 +18566,161 @@ const ksMove=(()=>{
       button('ksMoveRetry',L('እንደገና ፈትሽ','Check again'),open)}
   }
   return {open,title}
-})();;
-      (function boot() {
+})();
+// Pages is the recovery client. Only the public release descriptor is read
+// across origins. All warehouse records remain in the original database.
+const ksCutover=(()=>{
+  const home='https://korastock-v24.vercel.app/'
+  const recovery=location.hash==='#recovery'
+  const routeOK=()=>location.origin==='https://abdulfet.github.io'&&
+    /^\/coca-stock-master\/(?:index\.html)?$/.test(location.pathname)&&window.top===window.self
+  const L=rc8MoveText
+  const record=v=>{if(!v||Array.isArray(v)||typeof v!=='object')throw Error('INVALID_DRAFT');return v}
+  const size=v=>{if(v===undefined)return 0;if(!Array.isArray(v))throw Error('INVALID_ROWS');return v.length}
+  const taps=row=>row===undefined?0:size(record(row).strokes)
+  const count=(kind,data)=>{
+
+    const d=record(data)
+    if(kind===BASKET_DRAFT_PREFIX){
+      if(!('IN' in d||'OUT' in d))throw Error('INVALID_BASKET')
+      return size(d.IN)+size(d.OUT)
+    }
+    if(kind===WEIGHT_DRAFT_PREFIX&&!('items' in d))throw Error('INVALID_WEIGHT')
+    if(kind===TALLY_STATE_PREFIX&&!['tickets','auditTally','freeTally','freeCounts'].some(k=>k in d))throw Error('INVALID_TALLY')
+    if(kind===WEIGHT_DRAFT_PREFIX)return size(d.items)||Number(Boolean(d.party||d.ref||d.docNo))
+    return size(d.tickets)+taps(d.auditTally)+taps(d.freeTally)+
+      (size(d.freeCounts)?d.freeCounts.reduce((n,x)=>n+taps(x),0):0)
+  }
+  function scan(){
+    const jobs=readOfflineQueueStrict()
+    const who=session?.user?.id
+    const prefix=who?who+'_':''
+    const branches=new Set()
+    let work=jobs.length,local=false
+    const auth=localStorage.getItem(SESSION_KEY)
+    if(auth!==null){
+      const saved=record(JSON.parse(auth))
+      if(!who||!saved.token||saved.token!==session?.token||saved.user?.id!==who)throw Error('SESSION_CHANGED')
+    }else if(who||session?.token)throw Error('SESSION_CHANGED')
+    for(const job of jobs){
+      if(job.user_id===who&&job.params.p_warehouse_id)branches.add(job.params.p_warehouse_id)
+    }
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i)
+      if(!k)continue
+      if(k===ITEM_WEIGHTS_KEY){if(Object.keys(record(JSON.parse(localStorage.getItem(k)))).length)local=true;continue}
+      const kind=[BASKET_DRAFT_PREFIX,WEIGHT_DRAFT_PREFIX,TALLY_STATE_PREFIX].find(x=>k.startsWith(x))
+      if(!kind){
+        if(k!==QUEUE_KEY&&/^erp_(offline_queue|basket_draft|weight_draft|tally_state)_v/.test(k))local=true
+        continue
+      }
+      const d=JSON.parse(localStorage.getItem(k))
+      if(kind===TALLY_STATE_PREFIX&&k.endsWith('_journal1')){
+        if(size(d))local=true
+        continue
+      }
+      const n=count(kind,d)
+      work+=n
+      if(n&&prefix&&k.startsWith(kind+prefix))branches.add(k.slice(kind.length+prefix.length))
+    }
+    if(formCfg.laborRatePerQtl!=null&&Number(formCfg.laborRatePerQtl)!==50)local=true
+    // Include edits that have not reached the debounced localStorage writes.
+    const editing=count(BASKET_DRAFT_PREFIX,baskets)+count(WEIGHT_DRAFT_PREFIX,weightDraft)+
+      count(TALLY_STATE_PREFIX,{tickets,freeCounts,auditTally,freeTally})
+    if(editing&&currentWhId)branches.add(currentWhId)
+    return {blocked:Boolean(work||editing||isBusyAction||isSyncingQueue),local,branches}
+  }
+  async function ready(){
+    if(!routeOK()||!navigator.onLine)return false
+    let timer
+    try{
+      const abort=new AbortController()
+      timer=setTimeout(()=>abort.abort(),4500)
+      const resp=await fetch(home+'release.json',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:abort.signal})
+      if(!resp.ok||!/^application\/json\b/i.test(resp.headers.get('content-type')||''))return false
+      const data=await resp.json()
+      return data.handover?.protocol==='rc8-pages-1'&&data.handover.canonical===home&&
+        /^[a-f0-9]{64}$/.test(data.sha256)&&data.edition==='operations-1'
+    }catch{return false}finally{clearTimeout(timer)}
+  }
+  function destination(){
+    return home+'#pages-'+(lang==='en'?'en':'am')
+  }
+  const preference=()=>session?.user?.id?'ks_moved_rc8_'+session.user.id:''
+  function navigate(){
+    if(!routeOK()||!navigator.onLine||scan().blocked)return false
+    location.replace(destination())
+    return true
+  }
+  async function choose(){
+    if(!await ready())throw Error('SITE_UNAVAILABLE')
+    if(scan().blocked)throw Error('WORK_PENDING')
+  }
+  function confirmed(){
+    if(scan().blocked||!navigator.onLine)throw Error('WORK_PENDING')
+    const key=preference()
+    if(key)rc8WritePreference(key,'1')
+    if(!navigate())throw Error('MOVE_BLOCKED')
+  }
+  function notice(){
+    document.getElementById('ksRouteInfo')?.remove()
+    const gate=!session?.token
+    const anchor=document.getElementById(gate?'lblGateSub':'mainTopbar')
+    if(!anchor)return
+    const wrap=document.createElement('div')
+    wrap.id='ksRouteInfo'
+    wrap.style.cssText='display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.45'
+    const msg=document.createElement('span')
+    msg.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere'
+    msg.setAttribute('role','status')
+    const b=document.createElement('button')
+    b.type='button';b.className='btn teal'
+    b.style.cssText='width:auto;height:auto;min-height:40px;padding:7px 12px;font-size:13px;white-space:normal'
+    function describe(){
+      let state
+      try{state=scan()}catch{}
+      if(!state)msg.textContent=L('የመሣሪያው ዳታ አልተነበበም። ዳታውን አያጥፉ።','Could not read device storage. Keep the original data.')
+      else if(state.blocked)msg.textContent=L('ያልተጠናቀቀ ሥራ አለ። በዚህ አፕ ያጠናቅቁ። ሰነዶችን አይድገሙ።','Finish pending work here before switching. Do not enter documents twice.')
+      else if(recovery)msg.textContent=L('ይህ የቀድሞው አፕ ነው። አዲስ ሰነድ በKoraStock ብቻ ይመዝግቡ።','Recovery mode. Use KoraStock for new documents.')
+      else if(!navigator.onLine)msg.textContent=L('ኢንተርኔት የለም። ሲገናኙ ወደ KoraStock ይቀይሩ።','Offline. Reconnect to switch to KoraStock.')
+      else if(state.local)msg.textContent=L('ከመቀየርዎ በፊት የስልኩን ታሪክ፣ ክብደትና ተመን ይፈትሹ።','Review local history, weights and rate before switching.')
+      else msg.textContent=L('የቀድሞው አፕ። የKoraStock ግንኙነት ይፈትሹ።','Original app. Check the connection to KoraStock.')
+      b.textContent=gate?L('ደግመው ይፈትሹ','Retry'):L('ወደ KoraStock','Switch')
+    }
+    describe()
+    b.onclick=async()=>{
+      try{
+        if(!gate){await ksMove.open();return}
+        b.disabled=true
+        const s=scan()
+        if(s.blocked||s.local){msg.textContent=L('የቀረውን ሥራ ለመፈተሽ በነባሩ መለያ ይግቡ።','Sign in here to review saved work before moving.');return}
+        if(!await ready()||session?.token||scan().local||!navigate())describe()
+      }catch{describe()}finally{b.disabled=false}
+    }
+    if(gate){anchor.parentElement.style.maxHeight='100%';anchor.parentElement.style.overflowY='auto'}
+    wrap.append(msg,b);anchor.after(wrap)
+  }
+  async function start(){
+    if(!routeOK()||recovery||!navigator.onLine||document.hidden)return false
+    const allow=()=>{
+      const s=scan()
+      return !s.blocked&&(!s.local||(preference()&&rc8ReadPreference(preference())==='1'))
+    }
+    try{
+      if(!allow())return false
+      const gate=document.getElementById('loginGate')
+      const hint=document.getElementById('lblGateSub')
+      gate.inert=true
+      const label=hint.textContent
+      hint.textContent=L('ከKoraStock ጋር በመገናኘት ላይ…','Connecting to KoraStock…')
+      try{return await ready()&&allow()&&!document.hidden&&navigate()}
+      finally{gate.inert=false;hint.textContent=label}
+    }catch{return false}
+  }
+  return {scan,start,notice,choose,confirmed}
+})();
+
+    (async function boot() {
       // Preserve all existing draft/queue data. An old durable session is not promoted if storage has become restricted.
       if (session?.token && !rc8StorageAvailable()) session=null;
       if (session?.token) purgeLegacyDataCaches();
@@ -18494,9 +18737,10 @@ const ksMove=(()=>{
       onLoginFieldChange();
 
       renderStaticLabels();
-      if (session?.token) enterApp();
-
       window.rc8BootDone=true;
+      if(await ksCutover.start())return;
+      if (session?.token) enterApp();
+      else ksCutover.notice();
       if(!session?.token){const issue=rc8BrowserLoginIssue();if(issue)showLoginErr(issue);}
       // A restricted browser can expose the property but deny reading it.
       let worker;

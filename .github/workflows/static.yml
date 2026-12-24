@@ -39,6 +39,7 @@ jobs:
         run: |
           node tests/quintal.cjs
           node tests/audit-regression.cjs
+          node tests/cutover.cjs
           node --check sw.js
           node tests/check-shell.cjs
 
