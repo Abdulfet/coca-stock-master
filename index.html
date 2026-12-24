@@ -2,8 +2,9 @@
 <html lang="am" id="docRoot" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>መጋዘን</title>
+  <title>KoraStock · መጋዘን</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" sizes="512x512" href="./icon-maskable-512.png">
@@ -4028,15 +4029,18 @@
     }
 
     function flushAllPendingDraftTimers() {
-      flushWeightDraftNow();
-      flushBasketDraftNow();
-      flushTallyStateNow();
+      if(_wtSaveTimer)flushWeightDraftNow();
+      if(_basketSaveTimer)flushBasketDraftNow();
+      if(_tallySaveTimer)flushTallyStateNow();
     }
 
     async function doLogout() {
       if (session?.token && !activeRequestSession(session.token)) { location.reload(); return; }
       vib(25);
-      if(_tallySaveTimer)flushTallyStateNow();
+      if(session?.user?.id&&currentWhId){
+        const saved=[_basketSaveTimer&&flushBasketDraftNow(),_wtSaveTimer&&flushWeightDraftNow(),_tallySaveTimer&&flushTallyStateNow()];
+        if(saved.includes(false)&&!isHandlingUnauthorized&&!confirm(rc8MoveText('ረቂቁ አልተቀመጠም። ያልተቀመጠውን ትተው ይውጡ?','Draft could not be saved. Sign out anyway?')))return;
+      }
       cancelAllPendingDraftTimers();
       stopAllVoiceNow();
       if (session?.token) callRpc('rpc_logout', { p_token: session.token }).catch(() => {});
@@ -4067,7 +4071,7 @@
       try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const k = localStorage.key(i);
-          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith(SHEET_CACHE_PREFIX) || k.startsWith(WEIGHT_DRAFT_PREFIX) || k.startsWith(RECENT_PARTIES_PREFIX) || k === ITEM_WEIGHTS_KEY || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
+          if (k && (k.startsWith(WH_CACHE_PREFIX) || k.startsWith(SHEET_CACHE_PREFIX) || k.startsWith(RECENT_PARTIES_PREFIX) || k.startsWith('erp_wh_cache_v21_') || k.startsWith('erp_wh_cache_v20_'))) localStorage.removeItem(k);
         }
       } catch {}
       closeDrawer(true); closeSheetMenu(); closeMainModal(true); exitSheetEditMode();
@@ -4080,6 +4084,7 @@
       if (entryMode !== 'OUT') setEntryMode('OUT');
       document.getElementById('appShell').style.display = 'none';
       document.getElementById('loginGate').style.display = 'flex';
+      ksCutover.notice();
       ['inpLoginEmail','inpLoginPass','inpOrgCode','inpLoginPin'].forEach((id) => {
         const el = document.getElementById(id); if (el) el.disabled = false;
       });
@@ -4140,6 +4145,7 @@
       updateNavBadges();
       bindClearHoldBtn();
       bindBasketHandleDrag();
+      ksCutover.notice();
       updateSyncPill();
       syncOfflineQueue();
     }
@@ -4332,7 +4338,7 @@
         if(sel)sel.value=currentWhId;
         showToast(t('errStorageFull'),'err');return;
       }
-      flushWeightDraftNow();
+      if(flushWeightDraftNow()===false){if(sel)sel.value=currentWhId;return;}
       if(flushTallyStateNow()===false && (auditTally.strokes?.length ||
         freeCounts.some(f=>f.strokes?.length) || tickets.some(tk=>tk.items.some(x=>x.strokes?.length)))){
         if(sel)sel.value=currentWhId;
@@ -14765,7 +14771,9 @@
     function flushWeightDraftNow() {
       if (_wtSaveTimer) { clearTimeout(_wtSaveTimer); _wtSaveTimer = null; }
       if (!currentWhId) return;
-      saveJson(getWeightDraftKey(currentWhId), weightDraft);
+      const ok=saveJson(getWeightDraftKey(currentWhId), weightDraft);
+      if(!ok)showToast(t('errStorageFull'),'err');
+      return ok;
     }
     function saveWeightDraft(immediate = false) {
       if (!currentWhId) return;
@@ -18011,6 +18019,7 @@
 
     function toggleLang() {
       lang = (lang === 'am') ? 'en' : 'am'; rc8WritePreference(LANG_KEY, lang); vib(18);
+      ksCutover.notice();
       renderStaticLabels(); renderDynamicFormFields();
       if (session) {
         document.getElementById('drawerUserRole').textContent = roleLabel(session.user?.role);
@@ -18202,7 +18211,8 @@ const ksMove=(()=>{
       (length(x.freeCounts)?x.freeCounts.reduce((a,row)=>a+taps(row),0):0)
     const active=Math.max(basket(baskets),basket(draft))+Math.max(length(wt.items),length(weightDraft?.items))+
       Math.max(counts(st),counts({tickets,freeCounts,auditTally}))
-    return {pending,active,clear:!pending&&!active&&!isBusyAction&&!isSyncingQueue}
+    const device=ksCutover.scan()
+    return {pending,active,branches:device.branches,clear:!pending&&!active&&!device.blocked}
   }
   function sourceData(c,r){
     const journal=hasPerm('can_tally')?historyRows(read(tallyJournalKey(),[])):[]
@@ -18317,6 +18327,11 @@ const ksMove=(()=>{
       msg.textContent='✓ '+label+' · '+L('የሚጠብቁ','Pending')+' '+state.pending+' · '+L('ተመን','Rate')+' '+(formCfg.laborRatePerQtl??50)+' '+L('ብር','ETB')
       if(!state.clear){
         el('strong',L('የሚጠብቅ ሥራ አለ። ያልተላኩ ሰነዶችን፣ ቅርጫት፣ ትኬት፣ ቆጠራና የክብደት ዝርዝር ይፈትሹ። ዳግም አይመዝግቡ።','Finish or review queued work, baskets, tickets, counts and weight drafts first. Do not post twice.'))
+        for(const w of session.warehouses||[]){
+          if(!state.branches.has(w.id))continue
+          el('strong',String(w.name||''))
+        }
+        el('small',L('ሌሎች መጋዘኖችንና በመሣሪያው ላይ ያሉ ሌሎች መለያዎችንም ይፈትሹ።','Check other warehouses and accounts on this device as well.'))
         if(state.pending)button('ksMoveQueue',L('የሚጠብቁ ሰነዶች','Review queue'),()=>openOfflineQueueModal())
         button('ksMoveRetry',L('እንደገና ፈትሽ','Check again'),open)
         return
@@ -18347,7 +18362,16 @@ const ksMove=(()=>{
             button('ksMoveAgain',L('ያንኑ ፋይል እንደገና አውርድ','Download same file again'),download,box).className='btn muted'
           })
         }
-        link('ksMoveStart',primary,L('አዲሱን KoraStock ክፈት','Open new KoraStock'))
+        button('ksMoveStart',L('አዲሱን KoraStock ክፈት','Open new KoraStock'),async()=>{
+          try{await ksCutover.choose()}catch{
+            warn.hidden=false
+            warn.textContent=L('ግንኙነቱንና የሚጠብቅ ሥራ ካለ ይፈትሹ። መረጃዎ እዚሁ አለ።','Check the connection and pending work. Your data is still here.')
+            return
+          }
+          if(!active())return
+          same(c);ok(status(c).clear)
+          ksCutover.confirmed()
+        })
         el('small',L('በአዲሱ ላይ ከጀመሩ በኋላ በዚህ ላይ ምዝገባ አይቀጥሉ። የድሮውን ዳታ አያጥፉ።','Once you switch, use only the new site for new entries. Retain old site data.'))
         return
       }
@@ -18390,8 +18414,161 @@ const ksMove=(()=>{
       button('ksMoveRetry',L('እንደገና ፈትሽ','Check again'),open)}
   }
   return {open,title}
-})();;
-      (function boot() {
+})();
+// Pages is the recovery client. Only the public release descriptor is read
+// across origins. All warehouse records remain in the original database.
+const ksCutover=(()=>{
+  const home='https://korastock-v24.vercel.app/'
+  const recovery=location.hash==='#recovery'
+  const routeOK=()=>location.origin==='https://abdulfet.github.io'&&
+    /^\/coca-stock-master\/(?:index\.html)?$/.test(location.pathname)&&window.top===window.self
+  const L=rc8MoveText
+  const record=v=>{if(!v||Array.isArray(v)||typeof v!=='object')throw Error('INVALID_DRAFT');return v}
+  const size=v=>{if(v===undefined)return 0;if(!Array.isArray(v))throw Error('INVALID_ROWS');return v.length}
+  const taps=row=>row===undefined?0:size(record(row).strokes)
+  const count=(kind,data)=>{
+
+    const d=record(data)
+    if(kind===BASKET_DRAFT_PREFIX){
+      if(!('IN' in d||'OUT' in d))throw Error('INVALID_BASKET')
+      return size(d.IN)+size(d.OUT)
+    }
+    if(kind===WEIGHT_DRAFT_PREFIX&&!('items' in d))throw Error('INVALID_WEIGHT')
+    if(kind===TALLY_STATE_PREFIX&&!['tickets','auditTally','freeTally','freeCounts'].some(k=>k in d))throw Error('INVALID_TALLY')
+    if(kind===WEIGHT_DRAFT_PREFIX)return size(d.items)||Number(Boolean(d.party||d.ref||d.docNo))
+    return size(d.tickets)+taps(d.auditTally)+taps(d.freeTally)+
+      (size(d.freeCounts)?d.freeCounts.reduce((n,x)=>n+taps(x),0):0)
+  }
+  function scan(){
+    const jobs=readOfflineQueueStrict()
+    const who=session?.user?.id
+    const prefix=who?who+'_':''
+    const branches=new Set()
+    let work=jobs.length,local=false
+    const auth=localStorage.getItem(SESSION_KEY)
+    if(auth!==null){
+      const saved=record(JSON.parse(auth))
+      if(!who||!saved.token||saved.token!==session?.token||saved.user?.id!==who)throw Error('SESSION_CHANGED')
+    }else if(who||session?.token)throw Error('SESSION_CHANGED')
+    for(const job of jobs){
+      if(job.user_id===who&&job.params.p_warehouse_id)branches.add(job.params.p_warehouse_id)
+    }
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i)
+      if(!k)continue
+      if(k===ITEM_WEIGHTS_KEY){if(Object.keys(record(JSON.parse(localStorage.getItem(k)))).length)local=true;continue}
+      const kind=[BASKET_DRAFT_PREFIX,WEIGHT_DRAFT_PREFIX,TALLY_STATE_PREFIX].find(x=>k.startsWith(x))
+      if(!kind){
+        if(k!==QUEUE_KEY&&/^erp_(offline_queue|basket_draft|weight_draft|tally_state)_v/.test(k))local=true
+        continue
+      }
+      const d=JSON.parse(localStorage.getItem(k))
+      if(kind===TALLY_STATE_PREFIX&&k.endsWith('_journal1')){
+        if(size(d))local=true
+        continue
+      }
+      const n=count(kind,d)
+      work+=n
+      if(n&&prefix&&k.startsWith(kind+prefix))branches.add(k.slice(kind.length+prefix.length))
+    }
+    if(formCfg.laborRatePerQtl!=null&&Number(formCfg.laborRatePerQtl)!==50)local=true
+    // Include edits that have not reached the debounced localStorage writes.
+    const editing=count(BASKET_DRAFT_PREFIX,baskets)+count(WEIGHT_DRAFT_PREFIX,weightDraft)+
+      count(TALLY_STATE_PREFIX,{tickets,freeCounts,auditTally,freeTally})
+    if(editing&&currentWhId)branches.add(currentWhId)
+    return {blocked:Boolean(work||editing||isBusyAction||isSyncingQueue),local,branches}
+  }
+  async function ready(){
+    if(!routeOK()||!navigator.onLine)return false
+    let timer
+    try{
+      const abort=new AbortController()
+      timer=setTimeout(()=>abort.abort(),4500)
+      const resp=await fetch(home+'release.json',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:abort.signal})
+      if(!resp.ok||!/^application\/json\b/i.test(resp.headers.get('content-type')||''))return false
+      const data=await resp.json()
+      return data.handover?.protocol==='rc8-pages-1'&&data.handover.canonical===home&&
+        /^[a-f0-9]{64}$/.test(data.sha256)&&data.edition==='operations-1'
+    }catch{return false}finally{clearTimeout(timer)}
+  }
+  function destination(){
+    return home+'#pages-'+(lang==='en'?'en':'am')
+  }
+  const preference=()=>session?.user?.id?'ks_moved_rc8_'+session.user.id:''
+  function navigate(){
+    if(!routeOK()||!navigator.onLine||scan().blocked)return false
+    location.replace(destination())
+    return true
+  }
+  async function choose(){
+    if(!await ready())throw Error('SITE_UNAVAILABLE')
+    if(scan().blocked)throw Error('WORK_PENDING')
+  }
+  function confirmed(){
+    if(scan().blocked||!navigator.onLine)throw Error('WORK_PENDING')
+    const key=preference()
+    if(key)rc8WritePreference(key,'1')
+    if(!navigate())throw Error('MOVE_BLOCKED')
+  }
+  function notice(){
+    document.getElementById('ksRouteInfo')?.remove()
+    const gate=!session?.token
+    const anchor=document.getElementById(gate?'lblGateSub':'mainTopbar')
+    if(!anchor)return
+    const wrap=document.createElement('div')
+    wrap.id='ksRouteInfo'
+    wrap.style.cssText='display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.45'
+    const msg=document.createElement('span')
+    msg.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere'
+    msg.setAttribute('role','status')
+    const b=document.createElement('button')
+    b.type='button';b.className='btn teal'
+    b.style.cssText='width:auto;height:auto;min-height:40px;padding:7px 12px;font-size:13px;white-space:normal'
+    function describe(){
+      let state
+      try{state=scan()}catch{}
+      if(!state)msg.textContent=L('የመሣሪያው ዳታ አልተነበበም። ዳታውን አያጥፉ።','Could not read device storage. Keep the original data.')
+      else if(state.blocked)msg.textContent=L('ያልተጠናቀቀ ሥራ አለ። በዚህ አፕ ያጠናቅቁ። ሰነዶችን አይድገሙ።','Finish pending work here before switching. Do not enter documents twice.')
+      else if(recovery)msg.textContent=L('ይህ የቀድሞው አፕ ነው። አዲስ ሰነድ በKoraStock ብቻ ይመዝግቡ።','Recovery mode. Use KoraStock for new documents.')
+      else if(!navigator.onLine)msg.textContent=L('ኢንተርኔት የለም። ሲገናኙ ወደ KoraStock ይቀይሩ።','Offline. Reconnect to switch to KoraStock.')
+      else if(state.local)msg.textContent=L('ከመቀየርዎ በፊት የስልኩን ታሪክ፣ ክብደትና ተመን ይፈትሹ።','Review local history, weights and rate before switching.')
+      else msg.textContent=L('የቀድሞው አፕ። የKoraStock ግንኙነት ይፈትሹ።','Original app. Check the connection to KoraStock.')
+      b.textContent=gate?L('ደግመው ይፈትሹ','Retry'):L('ወደ KoraStock','Switch')
+    }
+    describe()
+    b.onclick=async()=>{
+      try{
+        if(!gate){await ksMove.open();return}
+        b.disabled=true
+        const s=scan()
+        if(s.blocked||s.local){msg.textContent=L('የቀረውን ሥራ ለመፈተሽ በነባሩ መለያ ይግቡ።','Sign in here to review saved work before moving.');return}
+        if(!await ready()||session?.token||scan().local||!navigate())describe()
+      }catch{describe()}finally{b.disabled=false}
+    }
+    if(gate){anchor.parentElement.style.maxHeight='100%';anchor.parentElement.style.overflowY='auto'}
+    wrap.append(msg,b);anchor.after(wrap)
+  }
+  async function start(){
+    if(!routeOK()||recovery||!navigator.onLine||document.hidden)return false
+    const allow=()=>{
+      const s=scan()
+      return !s.blocked&&(!s.local||(preference()&&rc8ReadPreference(preference())==='1'))
+    }
+    try{
+      if(!allow())return false
+      const gate=document.getElementById('loginGate')
+      const hint=document.getElementById('lblGateSub')
+      gate.inert=true
+      const label=hint.textContent
+      hint.textContent=L('ከKoraStock ጋር በመገናኘት ላይ…','Connecting to KoraStock…')
+      try{return await ready()&&allow()&&!document.hidden&&navigate()}
+      finally{gate.inert=false;hint.textContent=label}
+    }catch{return false}
+  }
+  return {scan,start,notice,choose,confirmed}
+})();
+
+    (async function boot() {
       // Preserve all existing draft/queue data. An old durable session is not promoted if storage has become restricted.
       if (session?.token && !rc8StorageAvailable()) session=null;
       if (session?.token) purgeLegacyDataCaches();
@@ -18408,9 +18585,10 @@ const ksMove=(()=>{
       onLoginFieldChange();
 
       renderStaticLabels();
-      if (session?.token) enterApp();
-
       window.rc8BootDone=true;
+      if(await ksCutover.start())return;
+      if (session?.token) enterApp();
+      else ksCutover.notice();
       if(!session?.token){const issue=rc8BrowserLoginIssue();if(issue)showLoginErr(issue);}
       // A restricted browser can expose the property but deny reading it.
       let worker;
