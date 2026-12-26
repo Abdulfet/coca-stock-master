@@ -1,0 +1,38 @@
+name: Pages UI review (synthetic only)
+on:
+  push:
+    branches: [redat/pages-quintal-camera-review]
+permissions:
+  contents: read
+jobs:
+  isolated-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Existing receipts, shell and marker tests
+        run: |
+          node tests/quintal.cjs
+          node tests/audit-regression.cjs
+          node --check sw.js
+          node tests/check-shell.cjs
+          node tests/cutover.cjs
+          node tests/ui-marker.cjs
+      - name: Exact UI and isolated recovery tests
+        run: |
+          npm ci --prefix tests --no-audit --no-fund --ignore-scripts
+          node tests/pages-browser.cjs
+          node tests/quintal-camera-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-pages-ui-screenshots
+          path: qa-pages-ui/*.png
+          if-no-files-found: ignore
+          retention-days: 3

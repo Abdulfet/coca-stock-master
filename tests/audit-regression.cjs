@@ -35,14 +35,15 @@ await test('F02 stale daily and stock errors cannot overwrite new warehouse',asy
 });
 await test('F03 delayed picker cannot replace new warehouse data or open modal',async()=>{
  let resolve,opened=false;
- const c=make(['openPullDailyDocToWeightModal'],{dailyRows:[],serverClockOffsetMs:0,callRpc:()=>new Promise(r=>resolve=r),openMainModal:()=>opened=true});
+ const c=make(['openPullDailyDocToWeightModal'],{currentView:'weight',weightDialogSerial:1,dailyRows:[],serverClockOffsetMs:0,callRpc:()=>new Promise(r=>resolve=r),openMainModal:()=>opened=true});
  const a=c.openPullDailyDocToWeightModal();c.currentWhId='B';c.warehouseEpoch++;resolve({success:true,rows:[{document_id:'dA'}]});await a;
  assert.equal(c.dailyRows.length,0);assert.equal(opened,false);
+ opened=false; const d=make(['openPullDailyDocToWeightModal'],{currentView:'weight',weightDialogSerial:1,dailyRows:[],serverClockOffsetMs:0,callRpc:()=>new Promise(r=>resolve=r),openMainModal:()=>opened=true}); const late=d.openPullDailyDocToWeightModal();d.weightDialogSerial++;resolve({success:true,rows:[{document_id:'late'}]});await late;assert.equal(opened,false);
 });
 await test('F04 duplicate source and mixed-customer voucher protection',()=>{
  const rows=[{document_id:'1',doc_type:'IN',party_name:'A',doc_no:'1',qty_in:5,item_name:'Metal A'},{document_id:'2',doc_type:'OUT',party_name:'B',doc_no:'2',qty_out:6,item_name:'Metal B'}];let opts;
- const c=make(['pullDailyDocIntoWeight','openWeightDraftVoucherModal'],{weightDailyPicker:{ctx:{token:'test',wh:'A'},epoch:1,rows},weightDraft:{party:'',docNo:'',ref:'',items:[]},itemByIdMap:new Map(),whData:{items:[]},displayRef:()=>'-',getItemUnitWeightKg:()=>10,laborOrigin:()=> 'formula',saveWeightDraft:noop,closeMainModal:noop,renderWeightView:noop,t:()=>()=>'',getAddisDateStr:()=>'',openLaborPayModal:o=>opts=o});
- c.pullDailyDocIntoWeight('1');c.pullDailyDocIntoWeight('2');c.pullDailyDocIntoWeight('2');
+ const c=make(['pullDailyDocIntoWeight','openWeightDraftVoucherModal'],{currentView:'weight',weightDialogSerial:1,document:{activeElement:null},weightDailyPicker:{ctx:{token:'test',wh:'A'},epoch:1,dialog:1,rows},weightDraft:{party:'',docNo:'',ref:'',items:[]},itemByIdMap:new Map(),whData:{items:[]},displayRef:()=>'-',getItemUnitWeightKg:()=>10,laborOrigin:()=> 'formula',saveWeightDraft:noop,closeMainModal:noop,renderWeightView:noop,t:()=>()=>'',getAddisDateStr:()=>'',openLaborPayModal:o=>opts=o});
+ c.pullDailyDocIntoWeight('1');c.weightDialogSerial++;c.pullDailyDocIntoWeight('2');assert.equal(c.weightDraft.items.length,1);c.weightDailyPicker.dialog=c.weightDialogSerial;c.pullDailyDocIntoWeight('2');c.pullDailyDocIntoWeight('2');
  assert.equal(c.weightDraft.items.length,2);assert.equal(c.weightDraft.workType,'MIXED');c.openWeightDraftVoucherModal();assert.equal(opts.multiParty,true);assert.equal(opts.kg,110);
 });
 await test('F05 basket rejects zero, blank, negative, fractional and overflow',()=>{
