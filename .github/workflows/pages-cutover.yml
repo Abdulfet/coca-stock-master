@@ -24,6 +24,7 @@ jobs:
           node --check sw.js
           node tests/check-shell.cjs
           node tests/cutover.cjs
+          node tests/warehouse-domain.cjs
           node --check modern-preview-auth.js
           node --check modern-preview-ui.js
           node --check modern-preview-entry.js
@@ -36,3 +37,4 @@ jobs:
           node tests/modern-preview-browser.cjs
           node tests/pwa-id-pin-real-sw.cjs
           KORASTOCK_PAGE_PATH=/kora-stock-warehouse/ node tests/pages-browser.cjs
+          KORASTOCK_PAGE_ORIGIN=https://warehouse.korastock.et KORASTOCK_PAGE_PATH=/ node tests/pages-browser.cjs

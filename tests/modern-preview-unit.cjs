@@ -9,6 +9,15 @@ test('validates Ethiopian/E.164 phone, email, secure invite and organization cod
  a.throws(()=>A.invite('123456','https://abdulfet.github.io'),/INVITE_INVALID/);a.throws(()=>A.invite('https://abdulfet.github.io/other/workspace-preview.html?invite='+t,'https://abdulfet.github.io'),/INVITE_INVALID/);
  a.equal(A.score(''),0);a.equal(A.score('Unique-Passphrase!123'),4);
 });
+test('stable Warehouse callback and invite allow only exact origin/path pairs',()=>{
+ const token='ksi1_'+'b'.repeat(64);
+ a.equal(A.previewPath('https://warehouse.korastock.et'),'/workspace-preview.html');
+ a.equal(A.invite('https://warehouse.korastock.et/workspace-preview.html?invite='+token,'https://warehouse.korastock.et'),token);
+ a.throws(()=>A.invite('https://master.korastock.et/workspace-preview.html?invite='+token,'https://warehouse.korastock.et'),/INVITE_INVALID/);
+ a.throws(()=>A.invite('https://warehouse.korastock.et/other/workspace-preview.html?invite='+token,'https://warehouse.korastock.et'),/INVITE_INVALID/);
+ a.equal(A.previewPath('https://warehouse.korastock.et.evil.test'),null);
+ a.equal(A.previewPath('https://master.korastock.et'),null);
+});
 test('only exact PKCE verifier keys may persist in tab storage; raw sessions remain memory only',()=>{
  const raw=new Map(),tab={getItem:k=>raw.get(k)||null,setItem:(k,v)=>raw.set(k,v),removeItem:k=>raw.delete(k),key:i=>[...raw.keys()][i],get length(){return raw.size}};
  const key='coca-modern-v1-test',s=A.storage(tab,key);s.setItem(key,'DO_NOT_PERSIST_SESSION');s.setItem(key+'-code-verifier','SHORT_PKCE');s.setItem('arbitrary','SECRET');

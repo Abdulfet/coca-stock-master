@@ -1507,8 +1507,13 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
     const SUPABASE_KEY = 'sb_publishable_jNGXTSwErzYp0PKylU3TOA_29iorjMs';
     const BOT_FUNCTION = 'Sharp-bot';
     const RC8_RELEASE_ORIGIN = 'https://abdulfet.github.io';
+    const RC8_STABLE_ORIGIN = 'https://warehouse.korastock.et';
+    function rc8ReleaseLocation(origin, pathname) {
+      if (origin === RC8_RELEASE_ORIGIN) return ['/coca-stock-master/','/coca-stock-master/index.html','/kora-stock-warehouse/','/kora-stock-warehouse/index.html'].includes(pathname);
+      return origin === RC8_STABLE_ORIGIN && (pathname==='/' || pathname==='/index.html');
+    }
     const RC8_RELEASE_APPROVED = true;
-    if (!RC8_RELEASE_APPROVED || location.origin !== RC8_RELEASE_ORIGIN || SUPABASE_URL.endsWith('.invalid') || SUPABASE_KEY.startsWith('REVIEW_ONLY_')) {
+    if (!RC8_RELEASE_APPROVED || !rc8ReleaseLocation(location.origin,location.pathname) || SUPABASE_URL.endsWith('.invalid') || SUPABASE_KEY.startsWith('REVIEW_ONLY_')) {
       document.body.textContent = 'RC8 CORE REVIEW ONLY — NOT AUTHORIZED FOR DEPLOYMENT.';
       throw new Error('RC8_RELEASE_NOT_AUTHORIZED');
     }
