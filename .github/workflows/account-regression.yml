@@ -1,0 +1,27 @@
+name: Warehouse account review with synthetic identities
+on:
+  push:
+    branches: [codex/warehouse-account-review]
+permissions:
+  contents: read
+jobs:
+  accounts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Check the unchanged stock shell and identity handling
+        run: |
+          node tests/check-shell.cjs
+          node tests/quintal.cjs
+          node tests/audit-regression.cjs
+          node --test tests/modern-preview-unit.cjs
+      - name: Exercise mobile onboarding with all HTTP requests intercepted
+        run: |
+          npm ci --prefix tests --no-audit --no-fund --ignore-scripts
+          node tests/modern-preview-browser.cjs

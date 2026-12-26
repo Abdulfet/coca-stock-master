@@ -44,3 +44,33 @@ test('failed bridge-ending verification clears active account and cannot restore
  const f=mockEngine();await f.engine.signinEmail('fixture@example.test','test');f.deny();await a.rejects(f.engine.park(),/BACKEND_REQUIRED/);
  a.equal(f.engine.account(),null);a.deepEqual(f.engine.accounts(),[]);f.engine.dispose();
 });
+test('legacy invites still work and ambiguous or credentialed links are refused',()=>{
+ const origin='https://abdulfet.github.io',path='/kora-stock-warehouse/workspace-preview.html',token='ksi1_'+'d'.repeat(64);
+ for(const suffix of ['#invite='+token,'?invite='+token]){
+  a.equal(A.invite(origin+path+suffix,origin),token);
+ }
+ for(const suffix of ['?invite='+token+'#invite='+token,'#invite='+token+'&invite='+token,'#invite=invalid']){
+  a.throws(()=>A.invite(origin+path+suffix,origin),/INVITE_INVALID/);
+ }
+ a.throws(()=>A.invite('https://fake@abdulfet.github.io'+path+'#invite='+token,origin),/INVITE_INVALID/);
+});
+const settings={url:'https://synthetic.supabase.co',key:'sb_publishable_synthetic',redirectTo:'https://abdulfet.github.io/kora-stock-warehouse/workspace-preview.html',providers:{email:true},secure:true};
+test('auth endpoints refuse alternative ports and embedded credentials',()=>{
+ for(const options of [{url:'https://synthetic.supabase.co:5443'},{url:'https://x@synthetic.supabase.co'},{redirectTo:settings.redirectTo.replace('://','://x@')}]){
+  a.throws(()=>A.createEngine({...settings,...options,createClient:()=>{throw Error('must not initialize')}}),/BACKEND_REQUIRED/);
+ }
+});
+test('losing connection while signing in discards late identity responses',async()=>{
+ let done,ready;
+ const started=new Promise(r=>ready=r);
+ const auth={signInWithPassword(){ready();return new Promise(r=>done=r)},stopAutoRefresh:async()=>{}};
+ const engine=A.createEngine({...settings,createClient:()=>({auth})});
+ const login=engine.signinEmail('fixture@example.test','test');await started;
+ engine.clearView();done({data:{},error:null});await a.rejects(login,/STALE_CONTEXT/);
+ a.equal(engine.account(),null);a.deepEqual(engine.accounts(),[]);engine.dispose();
+});
+test('enforce actor binding on workspace selection',async()=>{
+ const f=mockEngine();await f.engine.signinEmail('fixture@example.test','test');
+ await a.rejects(f.engine.select({...f.second,staff_id:O},f.second.warehouses[0]),/INVALID_CONTEXT/);
+ f.engine.dispose();
+});
