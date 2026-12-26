@@ -6349,7 +6349,7 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
     function activeTallySnapshot(label='') {
       const c = getActiveStrokeContext();
       if (!c.enabled) return null;
-      if (tallyTab==='FREE') return tallySnapshot('FREE',freeTally,'',label);
+      if (tallyTab==='FREE') return tallySnapshot('FREE',freeTally,'',label||pagesFreeName(freeTally));
       if (c.isAudit) return tallySnapshot('AUDIT',{...c,item_id:auditTally.itemId,name:c.itemName});
       return tallySnapshot(c.dir,getActiveTicketItem(),getActiveTicket()?.docNo);
     }
@@ -6521,6 +6521,7 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
       return {
         id: f?.id || ('fr_' + (idx + 1) + '_' + Date.now()),
         label: String(f?.label || ''),
+        ...(f?.catalogBinding&&typeof f.catalogBinding==='object'?{catalogBinding:{itemId:String(f.catalogBinding.itemId||''),name:String(f.catalogBinding.name||''),userId:String(f.catalogBinding.userId||''),organizationId:String(f.catalogBinding.organizationId||''),warehouseId:String(f.catalogBinding.warehouseId||'')}}:{}),
         target: Math.max(0, Math.floor(Number(f?.target || 0))),
         lockTarget: f?.lockTarget !== false,
         mult: Math.max(1, Math.floor(Number(f?.mult || carryMult || 5))),
@@ -7104,7 +7105,7 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
       const fIdx = Math.max(0, freeCounts.findIndex((x) => x.id === activeFreeId));
       const cnt = carryIndex(freeTally.strokes).total, hasTrg = freeTally.target > 0;
       const stat = hasTrg ? `${cnt}/${freeTally.target}` : String(cnt);
-      const lbl = (freeTally.label || '').trim() || (freeCounts.length > 1 ? `${t('tFree')} ${fIdx + 1}` : t('tFree'));
+      const lbl = pagesFreeName(freeTally) || (freeCounts.length > 1 ? `${t('tFree')} ${fIdx + 1}` : t('tFree'));
       bar.innerHTML = `
         <button type="button" class="t-cap-main dir-free" onclick="openTallyCapsuleModal()">
           <span class="t-cap-txt">${ico('tally', 'ic-xs')}<span>${esc(lbl)}</span></span>
@@ -7126,6 +7127,23 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
         </div>`;
     }
 
+    let pagesFreeEditor=null;
+    function pagesFreeIdentity(){
+      const userId=String(session?.user?.id||''),organizationId=String(whData.warehouse?.organization_id||''),warehouseId=String(currentWhId||'');
+      if(!userId||!organizationId||!warehouseId||String(whData.warehouse?.id||'')!==warehouseId)return null;
+      return {userId,organizationId,warehouseId};
+    }
+    function pagesFreeBinding(f){
+      const c=pagesFreeIdentity(),b=f?.catalogBinding;
+      return c&&b?.itemId&&b.userId===c.userId&&b.organizationId===c.organizationId&&b.warehouseId===c.warehouseId?b:null;
+    }
+    function pagesFreeName(f){return String(f?.label||'').trim()||pagesFreeBinding(f)?.name||'';}
+    function pagesFreePicker(f){
+      const L=rc8MoveText,b=pagesFreeBinding(f),c=pagesFreeIdentity(),items=(whData.items||[]).filter(it=>it?.id&&it.is_active!==false).slice().sort((a,z)=>compareItemsSmart(a.name,z.name,a.category_name||''));
+      const locked=Boolean(f.catalogBinding&&f.strokes.length),valid=b&&items.some(it=>String(it.id)===b.itemId);
+      const opts=items.map(it=>'<option value="'+esc(String(it.id))+'" '+(b?.itemId===String(it.id)?'selected':'')+'>'+esc(String(it.name)+' · '+String(it.category_name||'')+' · '+String(it.id))+'</option>').join('');
+      return '<label for="pagesFreeItem" class="lbl-sm">'+esc(L('የዕቃ መዝገብ (አማራጭ)','Catalog item (optional)'))+'</label><select id="pagesFreeItem" class="sel" '+(!c||locked||f.catalogBinding&&!b?'disabled':'')+'><option value="">'+esc(L('በነፃ ስም ብቻ','Manual label only'))+'</option>'+(b&&!valid?'<option selected value="'+esc(b.itemId)+'">'+esc(b.name+' · '+L('የቀድሞ መለያ','Previous selection'))+'</option>':'')+opts+'</select><small style="color:var(--muted)">'+esc(locked?L('የተቆጠረ ዕቃ ለመቀየር አዲስ ቆጠራ ይክፈቱ።','Start a new count to change an already counted item.'):L('ማስቀመጥ የነፃ ቆጠራውን ብቻ ያገናኛል። መጋዘንን አይቀይርም።','Save links this free count only; no warehouse posting.'))+'</small>';
+    }
     function openTallyCapsuleModal() {
       vib(16);
       sanitizeTicketsState();
@@ -7211,7 +7229,7 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
 
       syncActiveFreeRef();
       const frTabsHtml = freeCounts.map((f, i) => {
-        const nm = (f.label || '').trim() || `${t('tFreeShort')} ${i + 1}`;
+        const nm = pagesFreeName(f) || `${t('tFreeShort')} ${i + 1}`;
         const c = sumStrokes(f.strokes);
         return `<button type="button" class="tk-tab ${f.id === activeFreeId ? 'active' : ''}" onclick="selectFreeCount('${escJs(f.id)}',true)"><span>${esc(nm)} (${c})</span></button>`;
       }).join('') + `<button type="button" class="tk-tab add" onclick="startNewParkedFreeCount(false)">${ico('plus', 'ic-xs')}<span>${esc(t('add'))}</span></button>`;
@@ -7223,20 +7241,31 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
             <span class="lbl-sm">${esc(t('tFree'))}</span>
             ${(freeCounts.length > 1 || tickets.length > 0 || sumStrokes(freeTally.strokes) > 0) ? `<button type="button" class="pdf-pill" style="height:24px;color:var(--rose-ink);" onclick="confirmCloseFreeCount('${escJs(activeFreeId)}')">${ico('trash', 'ic-xs')}<span>${esc(t('del'))}</span></button>` : ''}
           </div>
+          ${pagesFreePicker(freeTally)}
           <input type="text" id="modFreeLbl" class="inp" value="${esc(freeTally.label || '')}" placeholder="${esc(t('freeLabelPh'))}">
           <input type="number" id="modFreeTrg" class="inp mono" min="0" inputmode="numeric" value="${freeTally.target > 0 ? freeTally.target : ''}" placeholder="${esc(t('freeTargetPh'))}">
           <label class="chk-row"><input type="checkbox" id="modFreeLk" ${freeTally.lockTarget ? 'checked' : ''}><span>${esc(t('freeLockLbl'))}</span></label>
         </div>`,
         `<button type="button" class="btn muted" onclick="closeMainModal()">${esc(t('cancel'))}</button>
          <button type="button" class="btn teal" onclick="saveFreeModal()">${esc(t('save'))}</button>`);
+      pagesFreeEditor={node:document.getElementById("modFreeLbl"),free:freeTally,id:activeFreeId,ctx:rc8ReceiptContext(),epoch:warehouseEpoch,identity:pagesFreeIdentity()};
     }
 
     function saveFreeModal() {
-      vib(18);
-      freeTally.label = document.getElementById('modFreeLbl').value.trim();
-      freeTally.target = Math.max(0, Math.floor(Number(document.getElementById('modFreeTrg').value || 0)));
-      freeTally.lockTarget = document.getElementById('modFreeLk').checked;
-      saveTallyState(); closeMainModal(); renderTally(true);
+      const p=pagesFreeEditor,c=pagesFreeIdentity(),itemSel=document.getElementById('pagesFreeItem');
+      if(!p||!p.node?.isConnected||p.node!==document.getElementById('modFreeLbl')||!document.getElementById('mainModal').classList.contains('open')||tallyTab!=='FREE'||currentView!=='tally'||p.free!==freeTally||p.id!==activeFreeId||p.epoch!==warehouseEpoch||!hasPerm('can_tally')||!rc8ReceiptCurrent(p.ctx)||JSON.stringify(c)!==JSON.stringify(p.identity))return;
+      const label=p.node.value.trim(),target=Number(document.getElementById('modFreeTrg').value||0),lock=document.getElementById('modFreeLk').checked;
+      if(!Number.isSafeInteger(target)||target<0||target>0&&lock&&target<sumStrokes(freeTally.strokes)){showToast(t('errNeedQty'),'warn');return}
+      const prior={label:freeTally.label,target:freeTally.target,lockTarget:freeTally.lockTarget,catalogBinding:freeTally.catalogBinding};
+      if(itemSel&&!itemSel.disabled){
+        const id=itemSel.value,b=pagesFreeBinding(freeTally),it=(whData.items||[]).find(x=>String(x.id)===id&&x.is_active!==false);
+        if(id&&(!c||!it&&id!==b?.itemId)){showToast(t('errInvalidItem'),'warn');return}
+        if(id&&it)freeTally.catalogBinding={...c,itemId:id,name:String(it.name)};
+        else if(!id)delete freeTally.catalogBinding;
+      }
+      freeTally.label=label;freeTally.target=target;freeTally.lockTarget=lock;
+      if(!flushTallyStateNow()){Object.assign(freeTally,prior);if(!prior.catalogBinding)delete freeTally.catalogBinding;return}
+      pagesFreeEditor=null;vib(18);closeMainModal();renderTally(true);
     }
 
     function filterAuditItemSel(q) {
@@ -18918,9 +18947,9 @@ function pagesCameraAvailable(){return window.isSecureContext&&typeof navigator.
 function pagesCameraScope(){
   const ctx=rc8ReceiptContext(),free=freeTally;
   if(currentView!=='tally'||tallyTab!=='FREE'||tallyPaused||!hasPerm('can_tally')||!rc8ReceiptCurrent(ctx)||!free||!Array.isArray(free.strokes))return null;
-  return {ctx,epoch:warehouseEpoch,free,id:activeFreeId,strokes:free.strokes,length:free.strokes.length,tail:free.strokes.at(-1),total:sumStrokes(free.strokes),target:free.target,locked:free.lockTarget};
+  return {ctx,epoch:warehouseEpoch,free,id:activeFreeId,strokes:free.strokes,length:free.strokes.length,tail:free.strokes.at(-1),total:sumStrokes(free.strokes),target:free.target,locked:free.lockTarget,binding:free.catalogBinding};
 }
-function pagesCameraCurrent(s){const c=pagesCameraScope();return !!s&&pagesCameraSession===s&&c&&c.ctx.token===s.ctx.token&&c.ctx.wh===s.ctx.wh&&c.epoch===s.epoch&&c.free===s.free&&c.id===s.id&&c.strokes===s.strokes&&c.length===s.length&&c.tail===s.tail&&c.total===s.total&&c.target===s.target&&c.locked===s.locked&&s.root?.isConnected&&document.getElementById('mainModal').classList.contains('open')}
+function pagesCameraCurrent(s){const c=pagesCameraScope();return !!s&&pagesCameraSession===s&&c&&c.ctx.token===s.ctx.token&&c.ctx.wh===s.ctx.wh&&c.epoch===s.epoch&&c.free===s.free&&c.id===s.id&&c.strokes===s.strokes&&c.length===s.length&&c.tail===s.tail&&c.total===s.total&&c.target===s.target&&c.locked===s.locked&&c.binding===s.binding&&s.root?.isConnected&&document.getElementById('mainModal').classList.contains('open')}
 function pagesCameraButton(){const b=document.getElementById('btnPagesCamera');if(!b)return;b.hidden=!pagesCameraAvailable()||tallyTab!=='FREE'||!hasPerm('can_tally');b.disabled=tallyPaused;b.setAttribute('aria-label',pagesCamText('የካሜራ ምልክት ቆጠራ ሙከራ','Camera marker count pilot'));b.title=b.getAttribute('aria-label')}
 function pagesCameraMediaStop(s){
   if(!s)return;s.generation++;if(s.timer){clearInterval(s.timer);s.timer=null;}
@@ -18986,7 +19015,7 @@ function pagesCameraApply(s){
 }
 function openPagesCameraPilot(){
   const c=pagesCameraScope(),L=pagesCamText;if(!c||!pagesCameraAvailable())return;
-  const name=String(c.free.label||'');
+  const name=pagesFreeName(c.free);
   const out=(am,en)=>esc(L(am,en));
   openMainModal(L('የካሜራ ምልክት ቆጠራ ሙከራ','Camera marker count pilot'),`<div id="pagesCameraPanel" class="pages-camera-panel">
     <p><strong>${esc(name||L('ነፃ ቆጠራ','Free count'))}</strong> · ${out('ሙከራ ብቻ','Experimental / provisional')}</p>
