@@ -12,7 +12,9 @@ const constants=Object.fromEntries(keys.map(key=>[key,source.match(new RegExp("c
 const read=source.match(/    function readOfflineQueueStrict\(\) \{[\s\S]*?\n    \}/)[0]
 function fixture(){
  const store=new Map(),routes=[],requests=[]
- const location=new URL('https://abdulfet.github.io/coca-stock-master/?org=EXAMPLE')
+ const pagePath=process.env.KORASTOCK_PAGE_PATH||'/coca-stock-master/'
+ assert.ok(['/coca-stock-master/','/kora-stock-warehouse/'].includes(pagePath),'review path only')
+ const location=new URL('https://abdulfet.github.io'+pagePath+'?org=EXAMPLE')
  location.replace=url=>routes.push(url)
  location.assign=url=>routes.push(url)
  const localStorage={key:i=>[...store.keys()][i],get length(){return store.size},getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}

@@ -1,0 +1,81 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright-core');
+(async()=>{
+ const browser=await chromium.launch((process.env.CHROMIUM_PATH||process.env.CHROME_PATH)?{executablePath:process.env.CHROMIUM_PATH||process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome',headless:true});
+ try{
+ const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+ const page=await context.newPage(),errors=[];page.setDefaultTimeout(7000);
+ const screenshot=async name=>{if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:require('node:path').join(process.env.SCREENSHOT_DIR,name+'.png')})}};
+ page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)});
+ const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
+ await page.route('**/*',route=>route.request().url()==='https://abdulfet.github.io/coca-stock-master/'?route.fulfill({status:200,contentType:'text/html',body:html}):route.abort());
+ await page.goto('https://abdulfet.github.io/coca-stock-master/',{waitUntil:'domcontentloaded'});
+ try{await page.waitForFunction(()=>window.rc8BootDone===true,{},{timeout:5000});}catch(e){console.log('boot diagnostic',await page.evaluate(()=>({url:location.href,boot:window.rc8BootDone,open:typeof openMetalCalcModal,body:document.title})));throw e;}
+ await page.evaluate(()=>{
+   session={token:'synthetic-token',user:{id:'user-test',full_name:'Synthetic Admin',role:'ORG_ADMIN'},organization:{id:'org-demo'},warehouses:[{id:'wh-test',name:'Demo'}]};
+   localStorage.setItem(SESSION_KEY,JSON.stringify(session));currentWhId='wh-test';
+   whData.warehouse={id:'wh-test',organization_id:'org-demo',name:'Demo',low_limit:1};
+   whData.is_branch_admin=true;whData.is_org_admin=true;whData.permissions={all:true,can_out:true,can_in:true};
+   whData.categories=[{id:'cat-demo',name:'Steel'}];
+   whData.items=[{id:'steel-demo',warehouse_id:'wh-test',name:'30×30×1.2 SHS',category_name:'Steel',category_id:'cat-demo',unit_weight_kg:9.25,is_active:true,stock:100}, {id:'generic-demo',warehouse_id:'wh-test',name:'Plastic box',category_name:'Plastic',unit_weight_kg:0,is_active:true,stock:10}];
+   lang='en';document.getElementById('loginGate').style.display='none';document.getElementById('appShell').style.display='flex';rebuildWarehouseItemIndexes();
+   callRpc=async()=>{throw Error('Unexpected real call')};
+   openMetalCalcModal('steel-demo');
+ });
+ assert(await page.locator('#pagesUseSavedWeight').isChecked());
+ let r=await page.evaluate(()=>computeMetalCalc());assert.equal(r.kgPerPc,9.25);assert.equal(r.source,'catalog');
+ await page.locator('#pagesUseSavedWeight').uncheck();
+ assert(await page.locator('.pages-profile-guide').isVisible());
+ assert.equal(await page.locator('#mcDim-a').count(),1);await screenshot('synthetic-profile-guide');
+ await page.locator('#pagesMassMethod').selectOption('scale');
+ assert.equal(await page.locator('.pages-profile-guide').count(),0);
+ await page.locator('#pagesMassScaleUnit').selectOption('g');
+ for(const [k,v] of Object.entries({gross:'1250',tare:'250',sample:'4',qty:'8'}))await page.locator('#pagesMass-'+k).fill(v);
+ r=await page.evaluate(()=>computeMetalCalc());assert.equal(r.totalKg,2);assert.equal(r.source,'manual');await screenshot('synthetic-scale-tare');
+ await page.evaluate(()=>addMcToLoadList());
+ await page.locator('#pagesMassMethod').selectOption('block');
+ for(const [k,v] of Object.entries({length:'2',width:'.5',height:'.1',rho:'500',qty:'2'}))await page.locator('#pagesMass-'+k).fill(v);
+ r=await page.evaluate(()=>computeMetalCalc());assert.equal(r.totalKg,100);assert.equal(r.source,'formula');
+ await page.locator('select[aria-label="Length (m) unit"],select[aria-label="Length unit"]').selectOption('cm');
+ r=await page.evaluate(()=>computeMetalCalc());assert.equal(r.totalKg,100);
+ assert.equal(await page.locator('#pagesMass-length').inputValue(),'200');
+ await page.evaluate(()=>addMcToLoadList());
+ const bill=await page.evaluate(()=>{let payload;openLaborPayModal=x=>payload=x;openMcLaborPayModal(true);return payload});
+ assert.equal(bill.kg,102);assert.deepEqual(bill.items.map(x=>x.weightSource),['manual','formula']);await screenshot('synthetic-mixed-load');
+ const more=await page.evaluate(()=>{onMcItemPick('generic-demo');return {method:mcState.method,ok:computeMetalCalc().ok}});
+ assert.deepEqual(more,{method:'scale',ok:false});
+ await page.evaluate(()=>{currentWhId='other-wh';openMetalCalcModal();return mcState.loadList.length});
+ assert.equal(await page.evaluate(()=>mcState.loadList.length),0);
+ await page.evaluate(()=>{currentWhId='wh-test';openMetalCalcModal();closeMainModal();openCatalogManager()});
+ assert(await page.locator('#itNewNameMeasuredKg').isVisible());await screenshot('synthetic-item-registration');
+ await page.locator('#itNewName').fill('Synthetic box');
+ await page.locator('#itNewNameMeasuredKg').fill('1.234567');
+ let extras=await page.evaluate(()=>pagesCreationExtras('itNewName'));assert.equal(extras.unit_weight_kg,1.234567);
+ await page.locator('#itNewName').fill('Synthetic box changed');
+ assert.equal(await page.locator('#itNewNameMeasuredKg').inputValue(),'');
+ await page.locator('#itNewNameMeasuredKg').fill('0');
+ assert.equal(await page.evaluate(()=>pagesCreationExtras('itNewName')),null);
+ await page.locator('#itNewNameMeasuredKg').fill('2.5');
+ await page.evaluate(()=>{
+   window.qaCreateCalls=[];callRpc=async(name,args)=>{
+     qaCreateCalls.push({name,args});
+     if(name!=='rpc_manage_catalog'||args.p_action!=='UPSERT_ITEM')throw Error('Unexpected RPC');
+     whData.items.push({id:'created-demo',warehouse_id:currentWhId,is_active:true,name:args.p_payload.name,category_id:args.p_payload.category_id,unit_weight_kg:args.p_payload.unit_weight_kg});
+     return {success:true,item_id:'created-demo',existing:false};
+   };
+   loadWarehouseData=async()=>{rebuildWarehouseItemIndexes()};
+ });
+ await page.evaluate(()=>addItemNow(document.querySelector('#modalBody button[onclick="addItemNow(this)"]')));
+ let calls=await page.evaluate(()=>qaCreateCalls);assert.equal(calls.length,1);assert.equal(calls[0].args.p_payload.unit_weight_kg,2.5);assert.equal(calls[0].args.p_payload.create_only,true);
+ assert.equal(calls[0].args.p_warehouse_id,'wh-test');
+ await page.evaluate(()=>{closeMainModal();entryMode='IN';entryFilter='ALL';document.getElementById('inpSearch').value='40×40×1.5 SHS';document.getElementById('inpQuickQty').value='2';findSimilarCatalogItems=()=>[whData.items[0]];quickAdd()});
+ assert(await page.locator('#qNewNameMeasuredKg').isVisible());assert(await page.locator('[data-pages-existing-id="steel-demo"]').isVisible());
+ await page.locator('[data-pages-existing-id="steel-demo"]').click();
+ const basket=await page.evaluate(()=>getBasket().map(x=>({id:x.item_id,qty:x.qty})));
+ assert(basket.some(x=>x.id==='steel-demo'&&x.qty===2));
+ assert.equal((await page.evaluate(()=>qaCreateCalls)).length,1);
+ assert.equal(errors.length,0,errors.join('\n'));
+ console.log('PASS 390px synthetic intercepted calculator, A/B/C, scale, mixed load provenance, unit conversion, warehouse isolation, measured creation and explicit stable-ID existing pick');
+ await context.close();
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

@@ -1,0 +1,32 @@
+name: "CocaStock fictional reference: local Supabase Auth and REST review"
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'redat/coca-modern-auth-review'
+      - 'redat/coca-1.7.2-parity-review'
+    paths:
+      - '.github/workflows/coca-real-auth-review.yml'
+      - 'review/coca-auth/**'
+permissions:
+  contents: read
+jobs:
+  synthetic-real-auth-rest:
+    if: github.ref == 'refs/heads/redat/coca-modern-auth-review' || github.ref == 'refs/heads/redat/coca-1.7.2-parity-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SUPABASE_TELEMETRY_DISABLED: 'true'
+      SUPABASE_ACCESS_TOKEN: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '3.8.0'
+      - name: Test reviewed migration against disposable Supabase with actual Auth and data API
+        run: bash review/coca-auth/real-rest/run.sh review/coca-auth/synthetic-workspace-reference.sql

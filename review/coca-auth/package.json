@@ -1,0 +1,1 @@
+{"name":"synthetic-workspace-reference","private":true,"type":"module","scripts":{"test":"node test-workspace.mjs && node test-workspace.mjs --pg19"},"dependencies":{"pglite17":"npm:@electric-sql/pglite@0.3.15","@electric-sql/pglite":"0.6.4"}}
