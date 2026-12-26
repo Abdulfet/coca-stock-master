@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'redat/coca-modern-auth-review'
+      - 'redat/coca-1.7.2-parity-review'
     paths:
       - '.github/workflows/coca-real-auth-review.yml'
       - 'review/coca-auth/**'
@@ -11,7 +12,7 @@ permissions:
   contents: read
 jobs:
   synthetic-real-auth-rest:
-    if: github.ref == 'refs/heads/redat/coca-modern-auth-review'
+    if: github.ref == 'refs/heads/redat/coca-modern-auth-review' || github.ref == 'refs/heads/redat/coca-1.7.2-parity-review'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
