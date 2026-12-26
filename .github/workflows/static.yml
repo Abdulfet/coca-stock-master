@@ -42,6 +42,8 @@ jobs:
           node tests/cutover.cjs
           node --check sw.js
           node tests/check-shell.cjs
+          node --test tests/modern-preview-unit.cjs
+          echo '4ec3b7e87b1e41c3b11e62ff3a5a066bb8f35cc18a9f06ea97e03ed58952b782  vendor/supabase.min.js' | sha256sum -c -
 
       - name: Stage public web files only
         run: |
@@ -50,6 +52,10 @@ jobs:
           for f in index.html sw.js manifest.json icon.svg icon-192.png icon-512.png icon-maskable-512.png; do
             if [ -f "$f" ]; then cp "$f" _site/; fi
           done
+          # Static preview files only; no review SQL, fixtures, or private adapter are deployed.
+          cp workspace-preview.html modern-preview-config.js modern-preview-entry.js modern-preview-auth.js modern-preview-ui.js modern-preview.css _site/
+          mkdir -p _site/vendor
+          cp vendor/supabase.min.js vendor/supabase.LICENSE _site/vendor/
           if [ -d voice ]; then cp -r voice _site/; fi
           ls -la _site
 
