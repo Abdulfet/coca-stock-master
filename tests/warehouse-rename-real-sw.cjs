@@ -27,6 +27,8 @@ const server=http.createServer((req,res)=>{
  if(!req.url.startsWith('/')||!/^127\.0\.0\.1:\d+$/.test(req.headers.host||'')){blockedProxy.push('http');res.writeHead(403);res.end();return}
  requests.push({method:req.method,path:req.url})
  if(req.method!=='GET'){res.writeHead(405);res.end();return}
+ // Explicit 200 seed document; Chrome variants reject navigating to a 404.
+ if(req.url==='/__seed.html'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end('<!doctype html><title>Synthetic cache seed</title>');return}
  const u=new URL(req.url,'http://127.0.0.1'),scope=paths.find(x=>u.pathname.startsWith(x))
  if(!scope||u.search){res.writeHead(404);res.end();return}
  const file=u.pathname.slice(scope.length)||'index.html'
@@ -118,7 +120,7 @@ async function assertOfflineShell(ctx,p,origin,scope){
   const ctx=await context()
   // Seed stale cache names before any worker activates.
   const plain=await ctx.newPage()
-  await plain.goto(origin+'/__seed.html',{waitUntil:'domcontentloaded'})
+  const seeded=await plain.goto(origin+'/__seed.html',{waitUntil:'domcontentloaded'});assert.equal(seeded.status(),200)
   const prefixes=paths.map(p=>'erp-shell-scoped:'+encodeURIComponent(origin+p)+':')
   const oldStale=prefixes[0]+'synthetic-old',newStale=prefixes[1]+'synthetic-old',legacy='synthetic-unscoped'
   await plain.evaluate(async names=>{for(const n of names)await caches.open(n)},[oldStale,newStale,legacy])
