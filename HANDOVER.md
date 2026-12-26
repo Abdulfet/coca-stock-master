@@ -1,8 +1,8 @@
 # KoraStock — active Pages application
 
-Use **https://abdulfet.github.io/coca-stock-master/** for new business. This is the active web application. Sign in with the existing account in the original browser/device, choose the correct warehouse, and confirm the latest posted document, on-hand stock and labor rate. Never re-enter already posted documents.
+Use **https://abdulfet.github.io/kora-stock-warehouse/** for new business. This is the active web application. Sign in with the existing account in the original browser/device, choose the correct warehouse, and confirm the latest posted document, on-hand stock and labor rate. Never re-enter already posted documents.
 
-የአሁኑ የስራ አፕ አድራሻ https://abdulfet.github.io/coca-stock-master/ ነው። በነባሩ መለያ ይግቡ፤ መጋዘኑን፣ የመጨረሻውን ሰነድ፣ ቀሪ ዕቃና የኩንታል ተመን ያመሳክሩ። የተመዘገበውን ሰነድ አይድገሙ።
+የአሁኑ የስራ አፕ አድራሻ https://abdulfet.github.io/kora-stock-warehouse/ ነው። በነባሩ መለያ ይግቡ፤ መጋዘኑን፣ የመጨረሻውን ሰነድ፣ ቀሪ ዕቃና የኩንታል ተመን ያመሳክሩ። የተመዘገበውን ሰነድ አይድገሙ።
 
 ## Device recovery
 - Open the same address with `#recovery` in the original browser profile or installation to review local work. Keep browser/site data, close duplicate tabs, and reconnect/reload normally for the updated worker. Do not clear storage or uninstall an older PWA before confirming pending work.

@@ -15,3 +15,8 @@ jobs:
       - run: node tests/quintal.cjs
       - run: node tests/audit-regression.cjs
       - run: node --check sw.js && node tests/check-shell.cjs
+      - run: node --test tests/modern-preview-unit.cjs
+      - name: Fictional workspace reference on both PostgreSQL engines
+        run: |
+          npm ci --prefix review/coca-auth --ignore-scripts --no-audit --no-fund
+          npm test --prefix review/coca-auth

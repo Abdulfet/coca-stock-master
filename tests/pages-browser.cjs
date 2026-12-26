@@ -3,10 +3,11 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
 const {chromium}=require('playwright-core')
-const origin='https://abdulfet.github.io',path='/coca-stock-master/',home=origin+path
+const origin='https://abdulfet.github.io',path=process.env.KORASTOCK_PAGE_PATH||'/coca-stock-master/',home=origin+path
+assert.ok(['/coca-stock-master/','/kora-stock-warehouse/'].includes(path),'review path only')
 const html=readFileSync('index.html','utf8')
 ;(async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true})
+ const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome',headless:true})
  try{
   for(const mode of ['am','en','pending','recovery','history','corrupt','transfer']){
    const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:360,height:800}})
