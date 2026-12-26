@@ -1,4 +1,4 @@
-name: Pages handover checks
+name: Pages active-origin and recovery checks
 on:
   pull_request:
     branches: [main]
@@ -24,7 +24,7 @@ jobs:
           node --check sw.js
           node tests/check-shell.cjs
           node tests/cutover.cjs
-      - name: Test the Pages client and the public Vercel release together in Chrome
+      - name: Test exact active Pages client and local recovery in isolated Chrome
         run: |
           npm ci --prefix tests --no-audit --no-fund --ignore-scripts
           node tests/pages-browser.cjs

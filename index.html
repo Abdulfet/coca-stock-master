@@ -18457,13 +18457,10 @@ THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
 
     setInterval(() => { if (!document.hidden && session && currentView === 'tally') updateCadenceStrip(); }, 1000);
 
-    // RC8 local handover. Shared by the reviewed Pages shell and the web build.
+    // Local device recovery on the current Pages origin only.
 // A transfer has no sessions, credentials, posting data or server-side writes.
 const ksMove=(()=>{
-  const primary='https://korastock-v24.vercel.app/'
-  const legacy='https://abdulfet.github.io/coca-stock-master/'
-  const old=location.origin===new URL(legacy).origin
-  const title=()=>old?rc8MoveText('ወደ አዲሱ KoraStock ቀይር','Move to the new KoraStock'):rc8MoveText('ወደ KoraStock መዛወሪያ','Move to KoraStock')
+  const title=()=>rc8MoveText('የመሣሪያ መረጃ ማስመለሻ','Device data recovery')
   const max=4*1024*1024,magic='KSM1'
   function ok(test){if(!test)throw Error('MOVE_INVALID')}
   function read(key,empty){
@@ -18649,15 +18646,11 @@ const ksMove=(()=>{
         return
       }
       el('div',L('ክምችትና ሰነዶች በተመሳሳይ መለያ ይታያሉ። ዳግም አይመዝግቡ። በእያንዳንዱ መጋዘን የክፍያ ተመኑንና የመጨረሻውን ሰነድ ያመሳክሩ።','Use the same account and warehouse. Posted stock and documents are shared. Check the rate and last document in each warehouse. Never enter them again.'))
-      const link=(id,href,text)=>{
-        const a=el('a',text);a.className='btn muted';a.id=id;a.target='_blank';a.rel='noopener noreferrer';a.href=href
-        a.onclick=e=>{try{same(c);ok(status(c).clear)}catch{e.preventDefault();error()}}
-      }
-      if(old){
+
         const data=sourceData(c,r)
         el('strong',L('የቆጠራ ታሪክ','Count history')+' '+data.journal.length+' · '+L('የስልክ ክብደቶች','Local weights')+' '+data.weights.length)
         if(data.journal.length||data.weights.length){
-          el('small',L('እነዚህን ለማዛወር ፋይሉን ያውርዱ፣ ኮዱን ይቅዱ። በአዲሱ ምናሌ “ወደ KoraStock መዛወሪያ” ይምረጡ። ኮዱን በሚስጥር ይጠብቁ።','Optional. Download the encrypted file and copy its code. In the new app choose Move to KoraStock. Keep the code private.'))
+          el('small',L('አማራጭ። የተመሰጠረውን ፋይል አውርዱ፣ ኮዱን በሌላ ደህንነቱ የተጠበቀ ቦታ ያስቀምጡ። ተመሳሳይ መለያና መጋዘን ላይ ብቻ ያስመልሱ።','Optional. Download the encrypted recovery file and keep its code separately and privately. Restore only under the same account and warehouse.'))
           button('ksMoveExport',L('የመዛወሪያ ፋይል አውርድ','Download transfer file'),async b=>{
             same(c);ok(status(c).clear)
             const packed=await pack(sourceData(c,await live(c)))
@@ -18666,7 +18659,7 @@ const ksMove=(()=>{
             const download=()=>{same(c);downloadBlobLocally(packed.blob,'KoraStock-'+Date.now()+'.ksmove')}
             download()
             const box=document.createElement('div');b.replaceWith(box)
-            const code=el('input','',box);code.value=packed.code;code.readOnly=true;code.className='inp mono';code.id='ksMoveKey'
+            const code=el('input','',box);code.value=packed.code;code.readOnly=true;code.className='inp mono';code.id='ksMoveExportKey'
             code.setAttribute('aria-label',L('የፋይል ኮድ','Transfer code'))
             button('ksMoveCopy',L('ኮድ ቅዳ','Copy code'),async btn=>{
               same(c);code.select();if(await copyTextSilent(code.value))btn.textContent=L('ተቀድቷል ✓','Copied ✓')
@@ -18674,19 +18667,6 @@ const ksMove=(()=>{
             button('ksMoveAgain',L('ያንኑ ፋይል እንደገና አውርድ','Download same file again'),download,box).className='btn muted'
           })
         }
-        button('ksMoveStart',L('አዲሱን KoraStock ክፈት','Open new KoraStock'),async()=>{
-          try{await ksCutover.choose()}catch{
-            warn.hidden=false
-            warn.textContent=L('ግንኙነቱንና የሚጠብቅ ሥራ ካለ ይፈትሹ። መረጃዎ እዚሁ አለ።','Check the connection and pending work. Your data is still here.')
-            return
-          }
-          if(!active())return
-          same(c);ok(status(c).clear)
-          ksCutover.confirmed()
-        })
-        el('small',L('በአዲሱ ላይ ከጀመሩ በኋላ በዚህ ላይ ምዝገባ አይቀጥሉ። የድሮውን ዳታ አያጥፉ።','Once you switch, use only the new site for new entries. Retain old site data.'))
-        return
-      }
       if(deferredInstallPrompt)button('ksMoveInstall',L('KoraStock ጫን','Install KoraStock'),triggerPwaInstall)
       else if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)
         el('small',L('ለመጫን በአሳሹ ምናሌ “Install app” ወይም “Add to Home Screen” ይምረጡ።','Use Install app or Add to Home Screen in your browser menu.'))
@@ -18721,19 +18701,16 @@ const ksMove=(()=>{
           el('strong',L('✓ የስልክ መረጃ ተቀምጧል። ክምችት አልተቀየረም።','✓ Device data imported. Stock unchanged.'),preview).id='ksMoveDone'
         },preview)
       },pane)
-      link('ksMoveSource',legacy,L('የድሮውን መተግበሪያ ክፈት','Open original app'))
+
     }catch{msg.textContent=L('ማረጋገጥ አልተቻለም','Verification unavailable');error()
       button('ksMoveRetry',L('እንደገና ፈትሽ','Check again'),open)}
   }
   return {open,title}
 })();
-// Pages is the recovery client. Only the public release descriptor is read
-// across origins. All warehouse records remain in the original database.
+// Keep the original device-work scan and storage keys. Pages is the current
+// app; recovery mode is local only and never changes origin.
 const ksCutover=(()=>{
-  const home='https://korastock-v24.vercel.app/'
   const recovery=location.hash==='#recovery'
-  const routeOK=()=>location.origin==='https://abdulfet.github.io'&&
-    /^\/coca-stock-master\/(?:index\.html)?$/.test(location.pathname)&&window.top===window.self
   const L=rc8MoveText
   const record=v=>{if(!v||Array.isArray(v)||typeof v!=='object')throw Error('INVALID_DRAFT');return v}
   const size=v=>{if(v===undefined)return 0;if(!Array.isArray(v))throw Error('INVALID_ROWS');return v.length}
@@ -18790,40 +18767,13 @@ const ksCutover=(()=>{
     if(editing&&currentWhId)branches.add(currentWhId)
     return {blocked:Boolean(work||editing||isBusyAction||isSyncingQueue),local,branches}
   }
-  async function ready(){
-    if(!routeOK()||!navigator.onLine)return false
-    let timer
-    try{
-      const abort=new AbortController()
-      timer=setTimeout(()=>abort.abort(),4500)
-      const resp=await fetch(home+'release.json',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:abort.signal})
-      if(!resp.ok||!/^application\/json\b/i.test(resp.headers.get('content-type')||''))return false
-      const data=await resp.json()
-      return data.handover?.protocol==='rc8-pages-1'&&data.handover.canonical===home&&
-        /^[a-f0-9]{64}$/.test(data.sha256)&&data.edition==='operations-1'
-    }catch{return false}finally{clearTimeout(timer)}
-  }
-  function destination(){
-    return home+'#pages-'+(lang==='en'?'en':'am')
-  }
-  const preference=()=>session?.user?.id?'ks_moved_rc8_'+session.user.id:''
-  function navigate(){
-    if(!routeOK()||!navigator.onLine||scan().blocked)return false
-    location.replace(destination())
-    return true
-  }
-  async function choose(){
-    if(!await ready())throw Error('SITE_UNAVAILABLE')
-    if(scan().blocked)throw Error('WORK_PENDING')
-  }
-  function confirmed(){
-    if(scan().blocked||!navigator.onLine)throw Error('WORK_PENDING')
-    const key=preference()
-    if(key)rc8WritePreference(key,'1')
-    if(!navigate())throw Error('MOVE_BLOCKED')
-  }
   function notice(){
     document.getElementById('ksRouteInfo')?.remove()
+    let state;
+    try{state=scan()}catch{}
+    // The normal Pages entry is the active app. Only a requested recovery
+    // route or unreadable local storage needs a banner.
+    if(!recovery&&state)return
     const gate=!session?.token
     const anchor=document.getElementById(gate?'lblGateSub':'mainTopbar')
     if(!anchor)return
@@ -18833,51 +18783,22 @@ const ksCutover=(()=>{
     const msg=document.createElement('span')
     msg.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere'
     msg.setAttribute('role','status')
-    const b=document.createElement('button')
-    b.type='button';b.className='btn teal'
-    b.style.cssText='width:auto;height:auto;min-height:40px;padding:7px 12px;font-size:13px;white-space:normal'
-    function describe(){
-      let state
-      try{state=scan()}catch{}
-      if(!state)msg.textContent=L('የመሣሪያው ዳታ አልተነበበም። ዳታውን አያጥፉ።','Could not read device storage. Keep the original data.')
-      else if(state.blocked)msg.textContent=L('ያልተጠናቀቀ ሥራ አለ። በዚህ አፕ ያጠናቅቁ። ሰነዶችን አይድገሙ።','Finish pending work here before switching. Do not enter documents twice.')
-      else if(recovery)msg.textContent=L('ይህ የቀድሞው አፕ ነው። አዲስ ሰነድ በKoraStock ብቻ ይመዝግቡ።','Recovery mode. Use KoraStock for new documents.')
-      else if(!navigator.onLine)msg.textContent=L('ኢንተርኔት የለም። ሲገናኙ ወደ KoraStock ይቀይሩ።','Offline. Reconnect to switch to KoraStock.')
-      else if(state.local)msg.textContent=L('ከመቀየርዎ በፊት የስልኩን ታሪክ፣ ክብደትና ተመን ይፈትሹ።','Review local history, weights and rate before switching.')
-      else msg.textContent=L('የቀድሞው አፕ። የKoraStock ግንኙነት ይፈትሹ።','Original app. Check the connection to KoraStock.')
-      b.textContent=gate?L('ደግመው ይፈትሹ','Retry'):L('ወደ KoraStock','Switch')
-    }
-    describe()
-    b.onclick=async()=>{
-      try{
-        if(!gate){await ksMove.open();return}
-        b.disabled=true
-        const s=scan()
-        if(s.blocked||s.local){msg.textContent=L('የቀረውን ሥራ ለመፈተሽ በነባሩ መለያ ይግቡ።','Sign in here to review saved work before moving.');return}
-        if(!await ready()||session?.token||scan().local||!navigate())describe()
-      }catch{describe()}finally{b.disabled=false}
+    if(!state)msg.textContent=L('የመሣሪያው ዳታ አልተነበበም። ዳታውን አያጥፉ።','Could not read device storage. Keep the original data.')
+    else if(state.blocked)msg.textContent=L('ያልተጠናቀቀ ሥራ አለ። በዚህ KoraStock ያጠናቅቁ። ሰነዶችን አይድገሙ።','Finish pending work in this KoraStock app. Do not enter documents twice.')
+    else msg.textContent=L('ይህ ንቁ KoraStock ነው። የመሣሪያውን ዳታ ያቆዩ።','This is the active KoraStock app. Keep your device data.')
+    wrap.append(msg)
+    if(!gate){
+      const b=document.createElement('button')
+      b.type='button';b.className='btn muted'
+      b.style.cssText='width:auto;height:auto;min-height:44px;padding:7px 12px;font-size:13px;white-space:normal'
+      b.textContent=L('የመሣሪያ መረጃ','Device data')
+      b.onclick=()=>ksMove.open()
+      wrap.append(b)
     }
     if(gate){anchor.parentElement.style.maxHeight='100%';anchor.parentElement.style.overflowY='auto'}
-    wrap.append(msg,b);anchor.after(wrap)
+    anchor.after(wrap)
   }
-  async function start(){
-    if(!routeOK()||recovery||!navigator.onLine||document.hidden)return false
-    const allow=()=>{
-      const s=scan()
-      return !s.blocked&&(!s.local||(preference()&&rc8ReadPreference(preference())==='1'))
-    }
-    try{
-      if(!allow())return false
-      const gate=document.getElementById('loginGate')
-      const hint=document.getElementById('lblGateSub')
-      gate.inert=true
-      const label=hint.textContent
-      hint.textContent=L('ከKoraStock ጋር በመገናኘት ላይ…','Connecting to KoraStock…')
-      try{return await ready()&&allow()&&!document.hidden&&navigate()}
-      finally{gate.inert=false;hint.textContent=label}
-    }catch{return false}
-  }
-  return {scan,start,notice,choose,confirmed}
+  return {scan,notice}
 })();
 
     (async function boot() {
@@ -18898,7 +18819,6 @@ const ksCutover=(()=>{
 
       renderStaticLabels();
       window.rc8BootDone=true;
-      if(await ksCutover.start())return;
       if (session?.token) enterApp();
       else ksCutover.notice();
       if(!session?.token){const issue=rc8BrowserLoginIssue();if(issue)showLoginErr(issue);}
