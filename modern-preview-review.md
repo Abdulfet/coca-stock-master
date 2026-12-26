@@ -1,6 +1,6 @@
 # Active Pages ERP — modern workspace review
 
-This is an **independent, default-off** review feature for the active /coca-stock-master/ app. The existing ERP login and operational shell are unchanged. When explicitly enabled in a reviewed staging configuration, the canonical login shows a separate preview link. The preview loads no legacy scripts and does not inspect or modify legacy session, offline queue, count history, ledger, or draft keys.
+This is an **independent, default-off** review feature for the active /kora-stock-warehouse/ app. The existing ERP login and operational shell are unchanged. When explicitly enabled in a reviewed staging configuration, the canonical login shows a separate preview link. The preview loads no legacy scripts and does not inspect or modify legacy session, offline queue, count history, ledger, or draft keys.
 
 - Identity: verified Supabase Auth email/password, phone OTP, Google PKCE. Each provider is disabled until configured. Authentication requests use the publishable frontend key only; never embed service-role credentials.
 - Organization paths: create an organization and its default warehouse, accept a secure invitation link, or create a profile without an organization. The reviewed API does not persist industry/currency or commercial personal-account modes; no unsupported fields or fake marketplace are presented. Invitation tokens use the server's secure long format, not a fabricated six-digit code.

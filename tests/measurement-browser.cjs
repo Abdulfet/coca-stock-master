@@ -8,8 +8,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright-core');
  const screenshot=async name=>{if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:require('node:path').join(process.env.SCREENSHOT_DIR,name+'.png')})}};
  page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)});
  const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
- await page.route('**/*',route=>route.request().url()==='https://abdulfet.github.io/coca-stock-master/'?route.fulfill({status:200,contentType:'text/html',body:html}):route.abort());
- await page.goto('https://abdulfet.github.io/coca-stock-master/',{waitUntil:'domcontentloaded'});
+ await page.route('**/*',route=>route.request().url()==='https://abdulfet.github.io/kora-stock-warehouse/'?route.fulfill({status:200,contentType:'text/html',body:html}):route.abort());
+ await page.goto('https://abdulfet.github.io/kora-stock-warehouse/',{waitUntil:'domcontentloaded'});
  try{await page.waitForFunction(()=>window.rc8BootDone===true,{},{timeout:5000});}catch(e){console.log('boot diagnostic',await page.evaluate(()=>({url:location.href,boot:window.rc8BootDone,open:typeof openMetalCalcModal,body:document.title})));throw e;}
  await page.evaluate(()=>{
    session={token:'synthetic-token',user:{id:'user-test',full_name:'Synthetic Admin',role:'ORG_ADMIN'},organization:{id:'org-demo'},warehouses:[{id:'wh-test',name:'Demo'}]};

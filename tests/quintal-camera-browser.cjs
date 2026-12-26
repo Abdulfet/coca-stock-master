@@ -1,6 +1,6 @@
 // Exact public Pages UI only, synthetic local fixture, zero live network.
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright-core');
-const home='https://abdulfet.github.io/coca-stock-master/',html=fs.readFileSync('index.html','utf8');
+const home='https://abdulfet.github.io/kora-stock-warehouse/',html=fs.readFileSync('index.html','utf8');
 fs.mkdirSync('qa-pages-ui',{recursive:true});
 (async()=>{const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome',headless:true});try{
 for(const [language,width] of [['en',390],['am',320]]){

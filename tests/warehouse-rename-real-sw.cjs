@@ -14,7 +14,9 @@ const index=fs.readFileSync('index.html')
 const worker=fs.readFileSync('sw.js')
 const hash=crypto.createHash('sha256').update(index).digest('hex')
 assert.match(worker.toString(),new RegExp("INDEX_SHA256 = '"+hash+"'"))
-assert.equal(baseManifest.id,undefined,'Test is specifically for the existing unpinned identity')
+assert.equal(baseManifest.id,oldPath+'index.html','Production manifest pins the old identity')
+// This specific discontinuity regression uses a historical unpinned fixture.
+delete baseManifest.id
 const assets=new Map([['index.html',[index,'text/html; charset=utf-8']],['sw.js',[worker,'application/javascript; charset=utf-8']]])
 for(const file of ['icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png']){
  if(fs.existsSync(file))assets.set(file,[fs.readFileSync(file),file.endsWith('.svg')?'image/svg+xml':'image/png'])

@@ -5,7 +5,7 @@ test('validates Ethiopian/E.164 phone, email, secure invite and organization cod
  a.equal(A.phone('0911223344'),'+251911223344');a.equal(A.phone('+12025550101'),'+12025550101');a.throws(()=>A.phone('bad'),/INVALID_PHONE/);
  a.equal(A.email(' USER@Example.Test '),'user@example.test');a.throws(()=>A.email('bad'),/INVALID_EMAIL/);
  a.equal(A.orgCode('demo-1'),'DEMO-1');a.throws(()=>A.orgCode('SYSTEM'),/INVALID_ORG_CODE/);
- const t='ksi1_'+ 'a'.repeat(64);a.equal(A.invite(t,'https://abdulfet.github.io'),t);a.equal(A.invite('https://abdulfet.github.io/coca-stock-master/workspace-preview.html?invite='+t,'https://abdulfet.github.io'),t);
+ const t='ksi1_'+ 'a'.repeat(64);a.equal(A.invite(t,'https://abdulfet.github.io'),t);a.equal(A.invite('https://abdulfet.github.io/kora-stock-warehouse/workspace-preview.html?invite='+t,'https://abdulfet.github.io'),t);
  a.throws(()=>A.invite('123456','https://abdulfet.github.io'),/INVITE_INVALID/);a.throws(()=>A.invite('https://abdulfet.github.io/other/workspace-preview.html?invite='+t,'https://abdulfet.github.io'),/INVITE_INVALID/);
  a.equal(A.score(''),0);a.equal(A.score('Unique-Passphrase!123'),4);
 });
@@ -31,7 +31,7 @@ function mockEngine(){
   if(name===A.RPC.end)return ok(denyEnd?{success:false,error:'AUTH_DISABLED'}:{success:true});
   throw Error('unexpected RPC');
  }};
- const engine=A.createEngine({createClient:()=>client,url:'https://synthetic.supabase.co',key:'sb_publishable_synthetic',redirectTo:'https://abdulfet.github.io/coca-stock-master/workspace-preview.html',providers:{email:true},secure:true});
+ const engine=A.createEngine({createClient:()=>client,url:'https://synthetic.supabase.co',key:'sb_publishable_synthetic',redirectTo:'https://abdulfet.github.io/kora-stock-warehouse/workspace-preview.html',providers:{email:true},secure:true});
  return {engine,first,second,inFlight,release:()=>release(),deny:()=>denyEnd=true};
 }
 test('late previous-warehouse response cannot replace a newly verified context',async()=>{

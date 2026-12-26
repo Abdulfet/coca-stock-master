@@ -1,7 +1,7 @@
 name: Pages UI review (synthetic only)
 on:
   push:
-    branches: [redat/pages-quintal-camera-review, redat/coca-1.7.2-parity-review]
+    branches: [redat/pages-quintal-camera-review, redat/coca-1.7.2-parity-review, redat/warehouse-release-review]
 permissions:
   contents: read
 jobs:
@@ -36,6 +36,7 @@ jobs:
           KORASTOCK_PAGE_PATH=/kora-stock-warehouse/ node tests/pages-browser.cjs
           node tests/warehouse-rename-browser.cjs
           node tests/warehouse-rename-real-sw.cjs
+          node tests/pwa-id-pin-real-sw.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

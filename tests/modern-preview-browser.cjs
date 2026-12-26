@@ -1,7 +1,7 @@
 'use strict';
 // All provider/RPC routes are intercepted; no production credentials, data or external requests.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const ROOT=path.resolve(__dirname,'..'),ORIGIN='https://abdulfet.github.io',PREFIX='/coca-stock-master/',HOME=ORIGIN+PREFIX,PREVIEW=HOME+'workspace-preview.html',PROJECT='https://synthetic.supabase.co';
+const ROOT=path.resolve(__dirname,'..'),ORIGIN='https://abdulfet.github.io',PREFIX='/kora-stock-warehouse/',HOME=ORIGIN+PREFIX,PREVIEW=HOME+'workspace-preview.html',PROJECT='https://synthetic.supabase.co';
 const uid=n=>String(n).padStart(8,'0')+'-0000-4000-8000-000000000000';
 const users=[1,2,3,4].map(n=>({id:uid(n),aud:'authenticated',role:'authenticated',email:'user'+n+'@example.test',phone:'+25191122334'+n,user_metadata:{full_name:'Synthetic User '+n},app_metadata:{provider:'email'},created_at:'2026-01-01T00:00:00Z'}));
 const jwt=u=>[Buffer.from(JSON.stringify({typ:'JWT',alg:'HS256'})).toString('base64url'),Buffer.from(JSON.stringify({sub:u.id,role:'authenticated',aud:'authenticated',iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'c3ludGhldGlj'].join('.');

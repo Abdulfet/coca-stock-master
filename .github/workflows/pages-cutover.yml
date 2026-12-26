@@ -34,3 +34,5 @@ jobs:
           npm ci --prefix tests --no-audit --no-fund --ignore-scripts
           node tests/pages-browser.cjs
           node tests/modern-preview-browser.cjs
+          node tests/pwa-id-pin-real-sw.cjs
+          KORASTOCK_PAGE_PATH=/kora-stock-warehouse/ node tests/pages-browser.cjs
