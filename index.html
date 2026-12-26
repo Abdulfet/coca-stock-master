@@ -18853,98 +18853,6 @@ const ksMove=(()=>{
 })();
 // Keep the original device-work scan and storage keys. Pages is the current
 // app; recovery mode is local only and never changes origin.
-const ksCutover=(()=>{
-  const recovery=location.hash==='#recovery'
-  const L=rc8MoveText
-  const record=v=>{if(!v||Array.isArray(v)||typeof v!=='object')throw Error('INVALID_DRAFT');return v}
-  const size=v=>{if(v===undefined)return 0;if(!Array.isArray(v))throw Error('INVALID_ROWS');return v.length}
-  const taps=row=>row===undefined?0:size(record(row).strokes)
-  const count=(kind,data)=>{
-
-    const d=record(data)
-    if(kind===BASKET_DRAFT_PREFIX){
-      if(!('IN' in d||'OUT' in d))throw Error('INVALID_BASKET')
-      return size(d.IN)+size(d.OUT)
-    }
-    if(kind===WEIGHT_DRAFT_PREFIX&&!('items' in d))throw Error('INVALID_WEIGHT')
-    if(kind===TALLY_STATE_PREFIX&&!['tickets','auditTally','freeTally','freeCounts'].some(k=>k in d))throw Error('INVALID_TALLY')
-    if(kind===WEIGHT_DRAFT_PREFIX)return size(d.items)||Number(Boolean(d.party||d.ref||d.docNo))
-    return size(d.tickets)+taps(d.auditTally)+taps(d.freeTally)+
-      (size(d.freeCounts)?d.freeCounts.reduce((n,x)=>n+taps(x),0):0)
-  }
-  function scan(){
-    const jobs=readOfflineQueueStrict()
-    const who=session?.user?.id
-    const prefix=who?who+'_':''
-    const branches=new Set()
-    let work=jobs.length,local=false
-    const auth=localStorage.getItem(SESSION_KEY)
-    if(auth!==null){
-      const saved=record(JSON.parse(auth))
-      if(!who||!saved.token||saved.token!==session?.token||saved.user?.id!==who)throw Error('SESSION_CHANGED')
-    }else if(who||session?.token)throw Error('SESSION_CHANGED')
-    for(const job of jobs){
-      if(job.user_id===who&&job.params.p_warehouse_id)branches.add(job.params.p_warehouse_id)
-    }
-    for(let i=0;i<localStorage.length;i++){
-      const k=localStorage.key(i)
-      if(!k)continue
-      if(k===ITEM_WEIGHTS_KEY){if(Object.keys(record(JSON.parse(localStorage.getItem(k)))).length)local=true;continue}
-      const kind=[BASKET_DRAFT_PREFIX,WEIGHT_DRAFT_PREFIX,TALLY_STATE_PREFIX].find(x=>k.startsWith(x))
-      if(!kind){
-        if(k!==QUEUE_KEY&&/^erp_(offline_queue|basket_draft|weight_draft|tally_state)_v/.test(k))local=true
-        continue
-      }
-      const d=JSON.parse(localStorage.getItem(k))
-      if(kind===TALLY_STATE_PREFIX&&k.endsWith('_journal1')){
-        if(size(d))local=true
-        continue
-      }
-      const n=count(kind,d)
-      work+=n
-      if(n&&prefix&&k.startsWith(kind+prefix))branches.add(k.slice(kind.length+prefix.length))
-    }
-    if(formCfg.laborRatePerQtl!=null&&Number(formCfg.laborRatePerQtl)!==50)local=true
-    // Include edits that have not reached the debounced localStorage writes.
-    const editing=count(BASKET_DRAFT_PREFIX,baskets)+count(WEIGHT_DRAFT_PREFIX,weightDraft)+
-      count(TALLY_STATE_PREFIX,{tickets,freeCounts,auditTally,freeTally})
-    if(editing&&currentWhId)branches.add(currentWhId)
-    return {blocked:Boolean(work||editing||isBusyAction||isSyncingQueue),local,branches}
-  }
-  function notice(){
-    document.getElementById('ksRouteInfo')?.remove()
-    let state;
-    try{state=scan()}catch{}
-    // The normal Pages entry is the active app. Only a requested recovery
-    // route or unreadable local storage needs a banner.
-    if(!recovery&&state)return
-    const gate=!session?.token
-    const anchor=document.getElementById(gate?'lblGateSub':'mainTopbar')
-    if(!anchor)return
-    const wrap=document.createElement('div')
-    wrap.id='ksRouteInfo'
-    wrap.style.cssText='display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.45'
-    const msg=document.createElement('span')
-    msg.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere'
-    msg.setAttribute('role','status')
-    if(!state)msg.textContent=L('የመሣሪያው ዳታ አልተነበበም። ዳታውን አያጥፉ።','Could not read device storage. Keep the original data.')
-    else if(state.blocked)msg.textContent=L('ያልተጠናቀቀ ሥራ አለ። በዚህ KoraStock ያጠናቅቁ። ሰነዶችን አይድገሙ።','Finish pending work in this KoraStock app. Do not enter documents twice.')
-    else msg.textContent=L('ይህ ንቁ KoraStock ነው። የመሣሪያውን ዳታ ያቆዩ።','This is the active KoraStock app. Keep your device data.')
-    wrap.append(msg)
-    if(!gate){
-      const b=document.createElement('button')
-      b.type='button';b.className='btn muted'
-      b.style.cssText='width:auto;height:auto;min-height:44px;padding:7px 12px;font-size:13px;white-space:normal'
-      b.textContent=L('የመሣሪያ መረጃ','Device data')
-      b.onclick=()=>ksMove.open()
-      wrap.append(b)
-    }
-    if(gate){anchor.parentElement.style.maxHeight='100%';anchor.parentElement.style.overflowY='auto'}
-    anchor.after(wrap)
-  }
-  return {scan,notice}
-})();
-
 // ACTIVE PAGES MARKER MODEL BEGIN
 // Deliberately narrow orange-square cue detector. It recognizes the supplied
 // coloured marker, not steel, people, or the number of pieces in a bundle.
@@ -19107,6 +19015,99 @@ function openPagesCameraPilot(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&pagesCameraSession)pagesCameraReview(pagesCameraSession,true)});
 window.addEventListener('pagehide',pagesCameraDispose);
+
+
+const ksCutover=(()=>{
+  const recovery=location.hash==='#recovery'
+  const L=rc8MoveText
+  const record=v=>{if(!v||Array.isArray(v)||typeof v!=='object')throw Error('INVALID_DRAFT');return v}
+  const size=v=>{if(v===undefined)return 0;if(!Array.isArray(v))throw Error('INVALID_ROWS');return v.length}
+  const taps=row=>row===undefined?0:size(record(row).strokes)
+  const count=(kind,data)=>{
+
+    const d=record(data)
+    if(kind===BASKET_DRAFT_PREFIX){
+      if(!('IN' in d||'OUT' in d))throw Error('INVALID_BASKET')
+      return size(d.IN)+size(d.OUT)
+    }
+    if(kind===WEIGHT_DRAFT_PREFIX&&!('items' in d))throw Error('INVALID_WEIGHT')
+    if(kind===TALLY_STATE_PREFIX&&!['tickets','auditTally','freeTally','freeCounts'].some(k=>k in d))throw Error('INVALID_TALLY')
+    if(kind===WEIGHT_DRAFT_PREFIX)return size(d.items)||Number(Boolean(d.party||d.ref||d.docNo))
+    return size(d.tickets)+taps(d.auditTally)+taps(d.freeTally)+
+      (size(d.freeCounts)?d.freeCounts.reduce((n,x)=>n+taps(x),0):0)
+  }
+  function scan(){
+    const jobs=readOfflineQueueStrict()
+    const who=session?.user?.id
+    const prefix=who?who+'_':''
+    const branches=new Set()
+    let work=jobs.length,local=false
+    const auth=localStorage.getItem(SESSION_KEY)
+    if(auth!==null){
+      const saved=record(JSON.parse(auth))
+      if(!who||!saved.token||saved.token!==session?.token||saved.user?.id!==who)throw Error('SESSION_CHANGED')
+    }else if(who||session?.token)throw Error('SESSION_CHANGED')
+    for(const job of jobs){
+      if(job.user_id===who&&job.params.p_warehouse_id)branches.add(job.params.p_warehouse_id)
+    }
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i)
+      if(!k)continue
+      if(k===ITEM_WEIGHTS_KEY){if(Object.keys(record(JSON.parse(localStorage.getItem(k)))).length)local=true;continue}
+      const kind=[BASKET_DRAFT_PREFIX,WEIGHT_DRAFT_PREFIX,TALLY_STATE_PREFIX].find(x=>k.startsWith(x))
+      if(!kind){
+        if(k!==QUEUE_KEY&&/^erp_(offline_queue|basket_draft|weight_draft|tally_state)_v/.test(k))local=true
+        continue
+      }
+      const d=JSON.parse(localStorage.getItem(k))
+      if(kind===TALLY_STATE_PREFIX&&k.endsWith('_journal1')){
+        if(size(d))local=true
+        continue
+      }
+      const n=count(kind,d)
+      work+=n
+      if(n&&prefix&&k.startsWith(kind+prefix))branches.add(k.slice(kind.length+prefix.length))
+    }
+    if(formCfg.laborRatePerQtl!=null&&Number(formCfg.laborRatePerQtl)!==50)local=true
+    // Include edits that have not reached the debounced localStorage writes.
+    const editing=count(BASKET_DRAFT_PREFIX,baskets)+count(WEIGHT_DRAFT_PREFIX,weightDraft)+
+      count(TALLY_STATE_PREFIX,{tickets,freeCounts,auditTally,freeTally})
+    if(editing&&currentWhId)branches.add(currentWhId)
+    return {blocked:Boolean(work||editing||isBusyAction||isSyncingQueue),local,branches}
+  }
+  function notice(){
+    document.getElementById('ksRouteInfo')?.remove()
+    let state;
+    try{state=scan()}catch{}
+    // The normal Pages entry is the active app. Only a requested recovery
+    // route or unreadable local storage needs a banner.
+    if(!recovery&&state)return
+    const gate=!session?.token
+    const anchor=document.getElementById(gate?'lblGateSub':'mainTopbar')
+    if(!anchor)return
+    const wrap=document.createElement('div')
+    wrap.id='ksRouteInfo'
+    wrap.style.cssText='display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.45'
+    const msg=document.createElement('span')
+    msg.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere'
+    msg.setAttribute('role','status')
+    if(!state)msg.textContent=L('የመሣሪያው ዳታ አልተነበበም። ዳታውን አያጥፉ።','Could not read device storage. Keep the original data.')
+    else if(state.blocked)msg.textContent=L('ያልተጠናቀቀ ሥራ አለ። በዚህ KoraStock ያጠናቅቁ። ሰነዶችን አይድገሙ።','Finish pending work in this KoraStock app. Do not enter documents twice.')
+    else msg.textContent=L('ይህ ንቁ KoraStock ነው። የመሣሪያውን ዳታ ያቆዩ።','This is the active KoraStock app. Keep your device data.')
+    wrap.append(msg)
+    if(!gate){
+      const b=document.createElement('button')
+      b.type='button';b.className='btn muted'
+      b.style.cssText='width:auto;height:auto;min-height:44px;padding:7px 12px;font-size:13px;white-space:normal'
+      b.textContent=L('የመሣሪያ መረጃ','Device data')
+      b.onclick=()=>ksMove.open()
+      wrap.append(b)
+    }
+    if(gate){anchor.parentElement.style.maxHeight='100%';anchor.parentElement.style.overflowY='auto'}
+    anchor.after(wrap)
+  }
+  return {scan,notice}
+})();
 
     (async function boot() {
       // Preserve all existing draft/queue data. An old durable session is not promoted if storage has become restricted.
