@@ -27,7 +27,9 @@ const server=http.createServer((req,res)=>{
  if(!req.url.startsWith('/')||!/^127\.0\.0\.1:\d+$/.test(req.headers.host||'')){blockedProxy.push('http');res.writeHead(403);res.end();return}
  requests.push({method:req.method,path:req.url})
  if(req.method!=='GET'){res.writeHead(405);res.end();return}
- const u=new URL(req.url,'http://127.0.0.1'),scope=paths.find(x=>u.pathname.startsWith(x))
+ const u=new URL(req.url,'http://127.0.0.1');
+ if(u.pathname==='/__seed.html'&&!u.search){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end('<!doctype html><title>Synthetic seed</title>');return;}
+ const scope=paths.find(x=>u.pathname.startsWith(x))
  if(!scope||u.search){res.writeHead(404);res.end();return}
  const file=u.pathname.slice(scope.length)||'index.html'
  let entry=file==='__rename_probe.html'?[probe,'text/html; charset=utf-8']:assets.get(file)
