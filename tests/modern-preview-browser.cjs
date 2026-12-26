@@ -1,6 +1,8 @@
 'use strict';
 // All provider/RPC routes are intercepted; no production credentials, data or external requests.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const shotdir=process.env.SCREENSHOT_DIR;if(shotdir)fs.mkdirSync(shotdir,{recursive:true});
+async function shot(p,name){if(shotdir)await p.screenshot({path:path.join(shotdir,name+'.png'),fullPage:false});}
 const ROOT=path.resolve(__dirname,'..'),ORIGIN='https://abdulfet.github.io',PREFIX='/kora-stock-warehouse/',HOME=ORIGIN+PREFIX,PREVIEW=HOME+'workspace-preview.html',PROJECT='https://synthetic.supabase.co';
 const uid=n=>String(n).padStart(8,'0')+'-0000-4000-8000-000000000000';
 const users=[1,2,3,4].map(n=>({id:uid(n),aud:'authenticated',role:'authenticated',email:'user'+n+'@example.test',phone:'+25191122334'+n,user_metadata:{full_name:'Synthetic User '+n},app_metadata:{provider:'email'},created_at:'2026-01-01T00:00:00Z'}));
@@ -65,9 +67,20 @@ async function signIn(p,email){await fill(p,'Email',email);await fill(p,'Passwor
  const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome',headless:true});
  try{
   let f=await fixture(browser),p=f.page;await p.goto(HOME);await p.locator('#btnLoginSubmit').waitFor({state:'visible'});assert.equal(await p.locator('#modernPreviewLink').count(),0);assert.equal(await p.evaluate(()=>localStorage.getItem('erp_basket_draft_v22_synthetic_wh')),'{"OUT":[{"qty":4}]}');
+  assert.equal(await p.locator('#modernSignupLink').count(),0);await p.locator('#modernAvailabilityLink').waitFor({state:'visible'});
+  assert.equal(await p.locator('#gateModernStatus').isVisible(),true);
+  assert.ok(await p.locator('#loginGate button:visible,#loginGate a:visible').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
+  await p.locator('#btnGateLang').click();await p.getByText('Welcome to KoraStock',{exact:true}).waitFor();
+  await shot(p,'warehouse-existing-account');
   await p.goto(PREVIEW);await f.english();await visible(p,'Modern sign-in is not enabled');assert.equal(f.calls.length,0);f.verify();await f.ctx.close();
   console.log('PASS prior browser scenario');
-  f=await fixture(browser,{enabled:true});p=f.page;await p.goto(HOME);const popup=f.ctx.waitForEvent('page');await p.locator('#modernPreviewLink').click();const w=await popup;await w.waitForURL(PREVIEW);await w.locator('#modern-root .mp-topbar').waitFor({state:'visible'});await f.english(w);assert.equal(await w.locator('#appShell').count(),0);await signIn(w,users[0].email);await w.getByRole('button',{name:/Alpha Private warehouse/}).click();await visible(w,'Read-only · preview');await visible(w,'Alpha Private warehouse');
+  f=await fixture(browser,{enabled:true});p=f.page;await p.goto(HOME);
+  await p.locator('#modernSignupLink').waitFor({state:'visible'});await p.locator('#btnGateLang').click();
+  await shot(p,'warehouse-unified-entry');
+  const signupPopup=f.ctx.waitForEvent('page');await p.locator('#modernSignupLink').click();const signupPage=await signupPopup;await signupPage.waitForURL(PREVIEW);await f.english(signupPage);await signupPage.getByLabel('Full name',{exact:true}).waitFor();await shot(signupPage,'warehouse-register-identity');await signupPage.close();
+  const phonePopup=f.ctx.waitForEvent('page');await p.locator('#modernPhoneLink').click();const phonePage=await phonePopup;await phonePage.waitForURL(PREVIEW);await f.english(phonePage);await phonePage.getByLabel('Phone number',{exact:true}).waitFor();await phonePage.close();
+  assert.equal(f.calls.length,0,'opening new entry routes must not submit credentials');
+  const popup=f.ctx.waitForEvent('page');await p.locator('#modernPreviewLink').click();const w=await popup;await w.waitForURL(PREVIEW);await w.locator('#modern-root .mp-topbar').waitFor({state:'visible'});await f.english(w);assert.equal(await w.locator('#appShell').count(),0);await signIn(w,users[0].email);await w.getByRole('button',{name:/Alpha Private warehouse/}).click();await visible(w,'Read-only · preview');await visible(w,'Alpha Private warehouse');
   assert.ok(await w.locator('button').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
   await w.getByRole('button',{name:'Switch workspace / account',exact:true}).first().click();await w.getByRole('button',{name:/Beta Private warehouse/}).click();await visible(w,'Beta Private warehouse');assert.equal(await w.getByText('Alpha Private warehouse',{exact:true}).count(),0);
   await w.getByRole('button',{name:'Switch workspace / account',exact:true}).first().click();await click(w,'+ Add account');await signIn(w,users[1].email);await w.getByRole('button',{name:/Gamma Private warehouse/}).click();await visible(w,'Gamma Private warehouse');assert.equal(await w.getByText('Beta Private warehouse',{exact:true}).count(),0);

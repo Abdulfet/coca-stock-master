@@ -126,11 +126,32 @@
     }
 
     /* ==================== መግቢያ ==================== */
-    .gate { position: fixed; inset: 0; z-index: 900; background: var(--gate-bg); display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .gate-card { width: 100%; max-width: 368px; background: var(--surface-glass); border: 1px solid var(--border-strong); border-radius: 24px; padding: 24px 18px 20px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 24px 48px var(--shadow); }
-    .gate-mark { width: 58px; height: 58px; margin: 0 auto; border-radius: 17px; border: 1.8px solid var(--teal); background: var(--seg-teal-bg); color: var(--teal); display: flex; align-items: center; justify-content: center; }
-    .gate-title { text-align: center; font-size: 16.5px; font-weight: 900; letter-spacing: 0.2px; }
-    .gate-sub { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: -6px; }
+    .gate { position: fixed; inset: 0; z-index: 900; background: var(--bg); display: flex; align-items: safe center; justify-content: center; overflow-y:auto; padding: max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); }
+    .gate-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px var(--shadow); flex-shrink:0; }
+    .gate-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .gate-brand {display:flex;align-items:center;gap:9px;font-weight:850;font-size:17px;letter-spacing:-.3px}
+    .gate-mark { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border-strong); background: var(--surface-deep); color: var(--teal); display: flex; align-items: center; justify-content: center; }
+    .gate-title { text-align: left; font-size: 25px; line-height:1.25; font-weight: 850; letter-spacing: -0.4px; margin:10px 0 0; }
+    .gate-sub { text-align: left; font-size: 13px; line-height:1.5; font-weight: 500; color: var(--muted); margin-top: -6px; }
+    .gate-field {display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;color:var(--text)}
+    .gate .seg-btn,.gate .btn,.gate .eye-btn,.gate select,.gate a {min-height:44px}
+    .gate .eye-btn {width:44px;right:0}
+    .gate .inp-eye-wrap .inp {padding-right:48px}
+    .gate .inp {font-size:16px}
+    .gate .seg {background:var(--surface-deep);border:1px solid var(--border);border-radius:11px;padding:3px}
+    .gate .seg-btn {border-radius:8px}
+    .gate .btn:focus-visible,.gate .seg-btn:focus-visible,.gate a:focus-visible,.gate select:focus-visible {outline:2px solid var(--primary);outline-offset:2px}
+    .gate-divider {display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:650}
+    .gate-divider:before,.gate-divider:after {content:"";flex:1;height:1px;background:var(--border-strong)}
+    .gate-new-actions[hidden],.gate-divider[hidden],.gate-status[hidden]{display:none!important}
+    .gate-new-actions {display:flex;flex-direction:column;gap:8px}
+    .gate-new-actions a {display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border:1px solid var(--border-strong);border-radius:11px;color:var(--text);background:var(--surface-deep);font-weight:700;font-size:13px;text-align:center;padding:6px 8px}
+    .gate-new-actions a.gate-action-primary {background:var(--seg-teal-bg);color:var(--teal-ink);border-color:var(--teal)}
+    .gate-status {font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+    .gate-release {font-size:11px;text-align:center;color:var(--muted)}
+    .gate-access {display:flex;align-items:center;gap:6px}
+    .gate-access .btn {min-width:44px;padding:0 8px;font-size:12px}
+    @media(max-width:360px){.gate-card{padding:16px 13px}.gate-brand{font-size:15px}.gate-title{font-size:22px}}
     .inp-eye-wrap { position: relative; display: flex; align-items: center; width: 100%; }
     .inp-eye-wrap .inp { padding-right: 40px; }
     .inp-eye-wrap .gate-pin { padding-left: 40px; padding-right: 40px; }
@@ -1134,36 +1155,47 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
   <!-- መግቢያ -->
   <div id="loginGate" class="gate">
     <div class="gate-card">
-      <div class="gate-mark" id="gateMark"></div>
-      <div class="gate-title" id="lblGateTitle"></div>
-      <div class="gate-sub" id="lblGateSub"></div>
+      <header class="gate-head">
+        <div class="gate-brand"><span class="gate-mark" id="gateMark"></span><span>KoraStock</span></div>
+        <div class="gate-access">
+          <button type="button" class="btn muted" id="btnGateLang" onclick="toggleLang()"></button>
+          <button type="button" class="btn muted" id="btnGateTheme" onclick="cycleGateTheme()"></button>
+        </div>
+      </header>
+      <h1 class="gate-title" id="lblGateTitle"></h1>
+      <p class="gate-sub" id="lblGateSub"></p>
+      <div class="gate-new-actions" id="gateModernTop" hidden></div>
+      <div class="gate-divider" id="gateLegacyDivider" hidden></div>
       <div class="seg" style="margin-bottom:2px;">
-        <button type="button" id="btnAuthEmail" class="seg-btn teal" onclick="setAuthMode('EMAIL')"></button>
-        <button type="button" id="btnAuthPin" class="seg-btn" onclick="setAuthMode('PIN')"></button>
+        <button type="button" id="btnAuthEmail" aria-pressed="true" class="seg-btn teal" onclick="setAuthMode('EMAIL')"></button>
+        <button type="button" id="btnAuthPin" aria-pressed="false" class="seg-btn" onclick="setAuthMode('PIN')"></button>
       </div>
       <div id="authEmailBox" style="display:flex;flex-direction:column;gap:10px;">
+        <label class="gate-field" id="lblLoginEmail" for="inpLoginEmail"></label>
         <div class="inp-eye-wrap">
           <input type="email" id="inpLoginEmail" class="inp" style="height:44px;" autocomplete="email" oninput="onLoginFieldChange()">
           <button type="button" id="btnClrLoginEmail" class="eye-btn" style="display:none;" onclick="clearLoginEmail()"></button>
         </div>
+        <label class="gate-field" id="lblLoginPass" for="inpLoginPass"></label>
         <div class="inp-eye-wrap">
           <input type="password" id="inpLoginPass" class="inp" style="height:44px;" autocomplete="current-password" oninput="clearLoginErr()" onkeydown="if(event.key==='Enter') doLogin()">
           <button type="button" id="btnTogglePassEye" class="eye-btn" onclick="toggleSecretVisibility('inpLoginPass','btnTogglePassEye')"></button>
         </div>
       </div>
       <div id="authPinBox" style="display:none;flex-direction:column;gap:10px;">
+        <label class="gate-field" id="lblOrgCode" for="inpOrgCode"></label>
         <input type="text" id="inpOrgCode" class="inp mono" style="height:44px;text-transform:uppercase;" autocomplete="organization" oninput="clearLoginErr()">
+        <label class="gate-field" id="lblLoginPin" for="inpLoginPin"></label>
         <div class="inp-eye-wrap">
           <input type="password" id="inpLoginPin" class="inp gate-pin" maxlength="6" inputmode="numeric" placeholder="••••••" oninput="clearLoginErr()" onkeydown="if(event.key==='Enter') doLogin()">
           <button type="button" id="btnTogglePinEye" class="eye-btn" onclick="toggleSecretVisibility('inpLoginPin','btnTogglePinEye')"></button>
         </div>
       </div>
       <button type="button" class="btn teal" id="btnLoginSubmit" onclick="doLogin()"></button>
-      <div id="loginErr" class="login-err"></div>
-      <div class="grid-2">
-        <button type="button" class="btn muted" style="height:36px;font-size:11.5px;" id="btnGateLang" onclick="toggleLang()"></button>
-        <button type="button" class="btn muted" style="height:36px;font-size:11.5px;" id="btnGateTheme" onclick="toggleTheme()"></button>
-      </div>
+      <div id="loginErr" class="login-err" role="alert" aria-live="polite"></div>
+      <div class="gate-new-actions" id="gateModernBottom" hidden></div>
+      <p class="gate-status" id="gateModernStatus" hidden></p>
+      <p class="gate-release">Warehouse · 1.7.2</p>
     </div>
   </div>
 
@@ -2223,7 +2255,10 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
     };
 
     let lang = rc8ReadPreference(LANG_KEY) === 'en' ? 'en' : 'am';
-    let appTheme = rc8ReadPreference(THEME_KEY) === 'light' ? 'light' : 'dark';
+    let appThemeMode = ['light','dark','auto'].includes(rc8ReadPreference(THEME_KEY)) ? rc8ReadPreference(THEME_KEY) : 'auto';
+    const appThemeMedia = typeof matchMedia==='function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+    const systemTheme = () => appThemeMedia?.matches ? 'dark' : 'light';
+    let appTheme = appThemeMode==='auto' ? systemTheme() : appThemeMode;
     let authMode = 'EMAIL';
     let session = loadJson(SESSION_KEY, null);
 
@@ -2438,9 +2473,9 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
       if (meta) meta.setAttribute('content', appTheme === 'light' ? '#f1f5f9' : '#060a12');
       const gateBtn = document.getElementById('btnGateTheme');
       if (gateBtn) {
-        gateBtn.innerHTML = appTheme === 'light'
-          ? `${ico('moon', 'ic-sm')}<span>${esc(t('themeDark'))}</span>`
-          : `${ico('sun', 'ic-sm')}<span>${esc(t('themeLight'))}</span>`;
+        const modeLabel=appThemeMode==='auto'?(lang==='en'?'Auto':'ራስ-ሰር'):appThemeMode==='light'?(lang==='en'?'Light':'ብርሃን'):(lang==='en'?'Dark':'ጨለማ');
+        gateBtn.textContent=modeLabel;
+        gateBtn.setAttribute('aria-label',(lang==='en'?'Theme: ':'ገጽታ፦ ')+modeLabel);
       }
     }
 
@@ -2448,10 +2483,17 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
       vib(18);
       if (typeof forceLight === 'boolean') appTheme = forceLight ? 'light' : 'dark';
       else appTheme = appTheme === 'light' ? 'dark' : 'light';
-      rc8WritePreference(THEME_KEY, appTheme);
+      appThemeMode=appTheme; rc8WritePreference(THEME_KEY, appThemeMode);
       applyTheme();
       if (session) renderDrawerMenu();
     }
+
+    function cycleGateTheme(){
+      appThemeMode=appThemeMode==='auto'?'light':appThemeMode==='light'?'dark':'auto';
+      appTheme=appThemeMode==='auto'?systemTheme():appThemeMode;
+      rc8WritePreference(THEME_KEY,appThemeMode);applyTheme();
+    }
+    appThemeMedia?.addEventListener?.('change',()=>{if(appThemeMode==='auto'){appTheme=systemTheme();applyTheme();if(session)renderDrawerMenu();}});
 
     async function withBusy(btnEl, fn) {
       if (isBusyAction) return;
@@ -4169,6 +4211,8 @@ button.wt-dock-tot:focus-visible{outline:2px solid var(--teal);outline-offset:2p
       authMode = m; vib(15);
       document.getElementById('btnAuthPin').className = 'seg-btn' + (m === 'PIN' ? ' teal' : '');
       document.getElementById('btnAuthEmail').className = 'seg-btn' + (m === 'EMAIL' ? ' teal' : '');
+      document.getElementById('btnAuthEmail').setAttribute('aria-pressed',String(m==='EMAIL'));
+      document.getElementById('btnAuthPin').setAttribute('aria-pressed',String(m==='PIN'));
       document.getElementById('authPinBox').style.display = m === 'PIN' ? 'flex' : 'none';
       document.getElementById('authEmailBox').style.display = m === 'EMAIL' ? 'flex' : 'none';
       clearLoginErr();
@@ -18843,8 +18887,12 @@ function addWeightDraftLine() {
 
     function renderStaticLabels() {
       document.getElementById('docRoot').lang = lang; applyBrandDisplay(); applyTheme();
-      document.getElementById('lblGateTitle').textContent = t('gateTitle');
-      document.getElementById('lblGateSub').textContent = t('gateSub');
+      document.getElementById('lblGateTitle').textContent = lang==='en'?'Welcome to KoraStock':'እንኳን ወደ KoraStock በደህና መጡ';
+      document.getElementById('lblGateSub').textContent = lang==='en'?'Sign in to manage your warehouse.':'መጋዘንዎን ለማስተዳደር ወደ መለያዎ ይግቡ።';
+      document.getElementById('lblLoginEmail').textContent = lang==='en'?'Email address':'ኢሜይል አድራሻ';
+      document.getElementById('lblLoginPass').textContent = lang==='en'?'Password':'የይለፍ ቃል';
+      document.getElementById('lblOrgCode').textContent = lang==='en'?'Organization code':'የድርጅት ኮድ';
+      document.getElementById('lblLoginPin').textContent = lang==='en'?'Staff PIN':'የሰራተኛ PIN';
       document.getElementById('btnAuthPin').textContent = t('authPin');
       document.getElementById('btnAuthEmail').textContent = t('authEmail');
       document.getElementById('inpOrgCode').placeholder = t('orgCodePh');

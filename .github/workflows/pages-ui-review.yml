@@ -1,7 +1,7 @@
 name: Pages UI review (synthetic only)
 on:
   push:
-    branches: [redat/pages-quintal-camera-review, redat/coca-1.7.2-parity-review, redat/warehouse-release-review]
+    branches: [redat/pages-quintal-camera-review, redat/coca-1.7.2-parity-review, redat/warehouse-release-review, redat/warehouse-auth-1.7.3-review]
 permissions:
   contents: read
 jobs:
@@ -37,6 +37,7 @@ jobs:
           node tests/warehouse-rename-browser.cjs
           node tests/warehouse-rename-real-sw.cjs
           node tests/pwa-id-pin-real-sw.cjs
+          SCREENSHOT_DIR=qa-pages-ui node tests/modern-preview-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
