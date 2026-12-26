@@ -1,0 +1,7 @@
+# Synthetic workspace architecture reference
+
+This is a **test-only generic reference**, not the site's database migration, not a copy of the actual production schema, and not a production fixture. It uses fictional `demo_adapter` business/location/actor relations and fabricated data exclusively. It implements the public interface expected by the optional dark-gated workspace frontend without exposing actual backend names, stored procedures, data, configuration, or operational writers.
+
+To run the fixture, install pinned PGlite packages, then run `node test-workspace.mjs` (PostgreSQL 17.5) and `node test-workspace.mjs --pg19` (PostgreSQL 19). The fixture sets a synthetic-only session guard and uses actual PostgreSQL SQL semantics inside disposable embedded WASM; never supply a remote database connection. Keep production schema adapter, live preflight, security recovery documents, hosted settings and credentials separate and private.
+
+The tested interface provides separately verified identity mapping, profile creation, atomic owner/default warehouse, hashed single-use scoped invitation, membership isolation, scoped JWT session-bound bridge token rotation and operator kill switch. Preview is metadata only. Legacy RPC in the fixture is an invented contract simulation and **not a test of production ledger writers**. Hosted GoTrue/PostgREST and concurrent real transactions need separate disposable testing, and production Auth activation requires recovery, staging and explicit approval. Do not install this reference on any live database.
