@@ -31,6 +31,7 @@ function mockEngine(){
   if(name===A.RPC.end)return ok(denyEnd?{success:false,error:'AUTH_DISABLED'}:{success:true});
   throw Error('unexpected RPC');
  }};
+ const origRpc=client.rpc.bind(client);client.rpc=(...args)=>{const call=origRpc(...args);call.setHeader=(name,value)=>{a.equal(name,'Authorization');a.equal(value,'Bearer MEMORY_ACCESS');return call};return call};
  const engine=A.createEngine({createClient:()=>client,url:'https://synthetic.supabase.co',key:'sb_publishable_synthetic',redirectTo:'https://abdulfet.github.io/kora-stock-warehouse/workspace-preview.html',providers:{email:true},secure:true});
  return {engine,first,second,inFlight,release:()=>release(),deny:()=>denyEnd=true};
 }

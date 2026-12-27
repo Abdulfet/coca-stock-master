@@ -13,10 +13,10 @@ const A=member(1,'Alpha Private'),B=member(2,'Beta Private','STAFF'),C=member(3,
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).click();
 const fill=(p,label,value)=>p.getByLabel(label,{exact:true}).fill(value);
 const visible=(p,name)=>p.getByText(name,{exact:true}).first().waitFor({state:'visible'});
-async function fixture(browser,{enabled=false,providers={email:true,phone:true,google:true},serverOff=false,seed=true,retryCreate=false}={}){
+async function fixture(browser,{enabled=false,providers={email:true,phone:true,google:true},serverOff=false,seed=true,retryCreate=false,loseCreateAck=false}={}){
  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',isMobile:true,hasTouch:true});
  if(seed)await ctx.addInitScript(({origin})=>{if(location.origin===origin){localStorage.setItem('erp_basket_draft_v22_synthetic_wh','{"OUT":[{"qty":4}]}');localStorage.setItem('erp_offline_queue_v4','[]');}}, {origin:ORIGIN});
- const calls=[],errors=[],outs=[],bridge=new Map();let createCount=0,gotPkce=false,oauthSeen=false;
+ const calls=[],errors=[],outs=[],bridge=new Map();let createCount=0,createMutations=0,gotPkce=false,oauthSeen=false;const createRequests=new Map();
  const memberships=new Map([[users[0].id,[A,B]],[users[1].id,[C]],[users[2].id,[]],[users[3].id,[]]]),profiles=new Map();
  const cors={'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'authorization, apikey, content-type, x-client-info, x-supabase-api-version, prefer, accept-profile, content-profile','vary':'Origin'};
  const json=(r,data,status=200)=>r.fulfill({status,headers:{...cors,'content-type':'application/json'},body:JSON.stringify(data)});
@@ -51,7 +51,7 @@ async function fixture(browser,{enabled=false,providers={email:true,phone:true,g
   if(rpc==='rpc_erp_auth_switch'){const m=memberships.get(user.id).find(m=>m.organization_id===body.p_organization_id),w=m?.warehouses.find(w=>w.id===body.p_warehouse_id);if(!m||!w)return json(r,{success:false,error:'NO_ACCESS'});for(const [t,b] of bridge)if(b.uid===user.id)bridge.delete(t);const t='SYNTHETIC_BRIDGE_'+m.organization_id;bridge.set(t,{uid:user.id,m,w});return json(r,{success:true,token:t,user:{id:m.staff_id,full_name:'Synthetic',role:m.role,organization_id:m.organization_id},organization:m.organization,warehouses:m.warehouses,warehouse_id:w.id,expires_at:new Date(Date.now()+20*60*1000).toISOString()});}
   if(rpc==='rpc_erp_auth_get_initial_data'){const b=bridge.get(body.p_token);if(!b||b.uid!==user.id||b.w.id!==body.p_warehouse_id)return json(r,{success:false,error:'NO_ACCESS'});return json(r,{success:true,preview_only:true,organization:b.m.organization,organization_id:b.m.organization_id,warehouse:b.w});}
   if(rpc==='rpc_erp_auth_upsert_profile'){const profile={id:user.id,display_name:body.p_display_name};profiles.set(user.id,profile);return json(r,{success:true,profile});}
-  if(rpc==='rpc_erp_auth_create_organization'){createCount++;if(retryCreate&&createCount===1)return json(r,{success:false,error:'FAILED'});memberships.set(user.id,[D]);return json(r,{success:true,organization_id:D.organization_id,warehouse_id:D.warehouses[0].id});}
+  if(rpc==='rpc_erp_auth_create_organization'){createCount++;if(retryCreate&&createCount===1)return json(r,{success:false,error:'FAILED'});const key=user.id+'/'+body.p_request_id;let receipt=createRequests.get(key);if(!receipt){createMutations++;memberships.set(user.id,[{...D,organization:{...D.organization,code:body.p_code}}]);receipt={success:true,organization_id:D.organization_id,warehouse_id:D.warehouses[0].id};createRequests.set(key,receipt);if(loseCreateAck&&createCount===1)return json(r,{success:false,error:'FAILED'});}return json(r,receipt);}
   if(rpc==='rpc_erp_auth_accept_invite'){if(body.p_invite_token!==INV)return json(r,{success:false,error:'INVITE_INVALID'});memberships.set(user.id,[B]);return json(r,{success:true,organization_id:B.organization_id,warehouse_id:B.warehouses[0].id});}
   if(rpc==='rpc_erp_auth_create_invite')return json(r,{success:true,invite_id:uid(99),invite_token:INV,expires_at:new Date(Date.now()+86400000).toISOString()});
   if(rpc==='rpc_erp_auth_revoke_invite')return json(r,{success:true});
@@ -60,12 +60,26 @@ async function fixture(browser,{enabled=false,providers={email:true,phone:true,g
  const page=await ctx.newPage();page.setDefaultTimeout(15000);ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));page.on('pageerror',e=>errors.push(e.message));
  async function english(p=page){await p.locator('#modern-root .mp-topbar').waitFor({state:'visible'});const b=p.getByRole('button',{name:'Switch to English'});if(await b.isVisible())await b.click();}
  function verify(){assert.deepEqual(errors,[]);assert.ok(outs.every(x=>!x.includes('supabase.co')&&!x.includes('vercel.app')));}
- return {ctx,page,calls,errors,outs,english,verify,get gotPkce(){return gotPkce},get oauthSeen(){return oauthSeen}};
+ return {ctx,page,calls,errors,outs,english,verify,get createMutations(){return createMutations},get gotPkce(){return gotPkce},get oauthSeen(){return oauthSeen}};
 }
 async function signIn(p,email){await fill(p,'Email',email);await fill(p,'Password','Synthetic-passphrase');await p.locator('form button[type=submit]').click();}
 (async()=>{
  const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome',headless:true});
  try{
+  if(process.env.KORA_AUTH_INTENT_ONLY==='1'){
+   const f=await fixture(browser,{enabled:true,loseCreateAck:true}),p=f.page;
+   const fields=async(code)=>{await fill(p,'Full name','Synthetic User 4');await fill(p,'Organization name','New Business');await fill(p,'Organization code',code);await fill(p,'Main warehouse','Main');};
+   try{
+    await p.goto(PREVIEW);await f.english();await signIn(p,users[3].email);await p.getByRole('button',{name:/Create a business/}).click();await fields('NEW1');await click(p,'Get started');await visible(p,'Could not complete the request. Please try again.');
+    assert.equal(f.createMutations,1);let creates=f.calls.filter(x=>x.rpc==='rpc_erp_auth_create_organization');assert.equal(creates.length,1);let original=creates[0].body.p_request_id;
+    const raw=await p.evaluate(()=>Object.entries(localStorage).find(([k])=>k.startsWith('coca-modern-create-v1:'))?.[1]);assert.ok(raw);assert.ok(!raw.includes('New Business')&&!raw.includes('SYNTHETIC_REFRESH'));assert.equal(JSON.parse(raw).id,original);
+    await p.reload();await f.english();await signIn(p,users[3].email);await p.getByRole('button',{name:/Create a business/}).click();await fields('NEW2');await click(p,'Get started');await visible(p,'An earlier creation is unresolved. Check your organizations or retry with the same details.');assert.equal(f.calls.filter(x=>x.rpc==='rpc_erp_auth_create_organization').length,1);
+    await fields('NEW1');await click(p,'Get started');await p.getByRole('button',{name:/New Business warehouse/}).click();await visible(p,'Read-only · preview');
+    creates=f.calls.filter(x=>x.rpc==='rpc_erp_auth_create_organization');assert.equal(creates.length,2);assert.equal(creates[1].body.p_request_id,original);assert.equal(f.createMutations,1);
+    assert.equal(await p.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('coca-modern-create-v1:'))),false);assert.equal(await p.evaluate(()=>localStorage.getItem('erp_basket_draft_v22_synthetic_wh')),'{"OUT":[{"qty":4}]}');f.verify();console.log('PASS targeted Warehouse browser: committed creation with unknown reply, reload, mismatched draft blocked, exact replay, one business, no lost ERP draft.');
+   }finally{await f.ctx.close();}
+   return;
+  }
   let f=await fixture(browser),p=f.page;await p.goto(HOME);await p.locator('#btnLoginSubmit').waitFor({state:'visible'});assert.equal(await p.locator('#modernPreviewLink').count(),0);assert.equal(await p.evaluate(()=>localStorage.getItem('erp_basket_draft_v22_synthetic_wh')),'{"OUT":[{"qty":4}]}');
   assert.equal(await p.locator('#modernSignupLink').count(),0);await p.locator('#modernAvailabilityLink').waitFor({state:'visible'});
   const release=await p.locator('.gate-release').innerText();

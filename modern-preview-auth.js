@@ -24,7 +24,7 @@ function invite(v,origin,path='/kora-stock-warehouse/workspace-preview.html'){
  fail('INVITE_INVALID');
 }
 function score(v){v=String(v||'');if(!v)return 0;if(v.length<8)return 1;if(v.length<12)return 2;let classes=[/[a-z]/,/[A-Z]/,/\d/,/[^\p{L}\p{N}]/u].filter(r=>r.test(v)).length;return classes<2?2:v.length>=16&&classes>=3?4:3;}
-function normalizeError(e){const code=String(e?.code||e?.message||'').toUpperCase();if(/RATE.?LIMIT|OVER_REQUEST|OVER_EMAIL|OVER_SMS|429/.test(code))return 'RATE_LIMIT';if(/EMAIL_NOT_CONFIRMED|EMAIL_NOT_VERIFIED/.test(code))return 'VERIFY_EMAIL';if(/INVALID_OTP|OTP_EXPIRED|INVALID_GRANT/.test(code))return 'OTP_FAILED';if(/PROVIDER_DISABLED|SIGNUP_DISABLED|SMS_PROVIDER/.test(code))return 'PROVIDER_DISABLED';if(/NETWORK|FETCH|ABORT|OFFLINE/.test(code))return 'NETWORK';if(/PGRST202|42883|42501|AUTH_DISABLED|PREVIEW_DISABLED|REVIEW_DISABLED|FEATURE_DISABLED|NOT_ENABLED/.test(code))return 'BACKEND_REQUIRED';if(/INVITE/.test(code))return 'INVITE_INVALID';if(['INVALID_INPUT','INVALID_EMAIL','INVALID_PHONE','INVALID_ORG_CODE','INVALID_CONTEXT','WEAK_PASSWORD','AUTH_REQUIRED','ACCOUNT_MISMATCH','SESSION_EXPIRED','PROVIDER_DISABLED','BACKEND_REQUIRED','RATE_LIMIT','OTP_FAILED','VERIFY_EMAIL','NETWORK','INVITE_INVALID','NO_ACCESS','STALE_CONTEXT'].includes(code))return code;return 'AUTH_FAILED';}
+function normalizeError(e){const code=String(e?.code||e?.message||'').toUpperCase();if(/RATE.?LIMIT|OVER_REQUEST|OVER_EMAIL|OVER_SMS|429/.test(code))return 'RATE_LIMIT';if(/EMAIL_NOT_CONFIRMED|EMAIL_NOT_VERIFIED/.test(code))return 'VERIFY_EMAIL';if(/INVALID_OTP|OTP_EXPIRED|INVALID_GRANT/.test(code))return 'OTP_FAILED';if(/PROVIDER_DISABLED|SIGNUP_DISABLED|SMS_PROVIDER/.test(code))return 'PROVIDER_DISABLED';if(/NETWORK|FETCH|ABORT|OFFLINE/.test(code))return 'NETWORK';if(/PGRST202|42883|42501|AUTH_DISABLED|PREVIEW_DISABLED|REVIEW_DISABLED|FEATURE_DISABLED|NOT_ENABLED/.test(code))return 'BACKEND_REQUIRED';if(/INVITE/.test(code))return 'INVITE_INVALID';if(['INVALID_INPUT','INVALID_EMAIL','INVALID_PHONE','INVALID_ORG_CODE','INVALID_CONTEXT','WEAK_PASSWORD','AUTH_REQUIRED','ACCOUNT_MISMATCH','SESSION_EXPIRED','PROVIDER_DISABLED','BACKEND_REQUIRED','RATE_LIMIT','OTP_FAILED','VERIFY_EMAIL','NETWORK','INVITE_INVALID','ORG_REQUEST_HOLD','ORG_STORAGE_UNAVAILABLE','ORGANIZATION_CODE_UNAVAILABLE','INVALID_ORGANIZATION_INPUT','REQUEST_CONFLICT','NO_ACCESS','STALE_CONTEXT'].includes(code))return code;return 'AUTH_FAILED';}
 const must=async promise=>{const v=await promise;if(!v||v.error)fail(normalizeError(v?.error));return v.data;};
 const pkceRoot='coca-modern-pkce-v1:';
 const handoffKey='coca-modern-oauth-handoff-v1';
@@ -46,7 +46,7 @@ function contextData(data){
  const profile=data.profile==null?null:{id:id(data.profile.id),display_name:String(data.profile.display_name||'')};
  return {profile,memberships};
 }
-function createEngine({createClient,url,key,redirectTo,providers,tabStorage,secure,now=Date.now,onInvalid=()=>{}}){
+function createEngine({createClient,url,key,redirectTo,providers,tabStorage,durableStorage,lockManager,secure,now=Date.now,onInvalid=()=>{}}){
  if(typeof createClient!=='function'||!secure)fail('BACKEND_REQUIRED');
  const api=new URL(url),callback=new URL(redirectTo);
  if(api.username||api.password||api.port||callback.username||callback.password||api.protocol!=='https:'||!/^([a-z0-9-]+\.)supabase\.co$/.test(api.hostname)||api.pathname!=='/'||api.search||api.hash||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)||callback.protocol!=='https:'||callback.search||callback.hash||callback.pathname!=='/kora-stock-warehouse/workspace-preview.html'||callback.origin!=='https://abdulfet.github.io')fail('BACKEND_REQUIRED');
@@ -59,10 +59,16 @@ function createEngine({createClient,url,key,redirectTo,providers,tabStorage,secu
  function invalidate(){epoch++;controller?.abort();controller=null;snapshot=null;}
  async function stopClient(){const old=client,sub=watch;watch=null;sub?.unsubscribe?.();try{await old?.removeAllChannels?.();}catch{}try{await old?.auth.stopAutoRefresh?.();}catch{}}
  async function fresh(existing){const at=epoch;await stopClient();if(at!==epoch)fail('STALE_CONTEXT');vault?.wipe();storageKey=existing||'coca-modern-v1-'+root.crypto.randomUUID();vault=storage(tabStorage,storageKey);client=createClient(api.origin,key,{auth:{storageKey,storage:vault,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}});return client;}
- async function verified(expected,which=client){if(!which)fail('AUTH_REQUIRED');const s=(await must(which.auth.getSession()))?.session;if(!s?.access_token||!s?.refresh_token)fail('AUTH_REQUIRED');const u=(await must(which.auth.getUser()))?.user;if(!u?.id||!UUID.test(u.id)||u.id!==s.user?.id||(expected&&u.id!==expected))fail('ACCOUNT_MISMATCH');return {u,s};}
+ async function verified(expected,which=client){if(!which)fail('AUTH_REQUIRED');const s=(await must(which.auth.getSession()))?.session;if(!s?.access_token||!s?.refresh_token)fail('AUTH_REQUIRED');const u=(await must(which.auth.getUser(s.access_token)))?.user;if(!u?.id||!UUID.test(u.id)||u.id!==s.user?.id||(expected&&u.id!==expected))fail('ACCOUNT_MISMATCH');return {u,s};}
  function watchActive(){watch?.unsubscribe?.();const watched=client;const r=client.auth.onAuthStateChange?.((event,s)=>{setTimeout(()=>{if(client!==watched||!active)return;if(event==='SIGNED_OUT'||(s?.user?.id&&s.user.id!==active.id)){invalidate();saved.delete(active.id);active=null;onInvalid('AUTH_REQUIRED');}},0);});watch=r?.data?.subscription;}
  async function activateIdentity(expected){const at=epoch,c=client;const {u,s}=await verified(expected,c);if(at!==epoch||c!==client)fail('STALE_CONTEXT');active={id:u.id,label:String(u.email||u.phone||'Account'),name:String(u.user_metadata?.full_name||u.user_metadata?.name||'')};saved.set(u.id,{...active,access_token:s.access_token,refresh_token:s.refresh_token});watchActive();return {...active};}
- async function rpc(name,args={},signal){if(!Object.values(RPC).includes(name))fail('NO_ACCESS');if(!active)fail('AUTH_REQUIRED');const c=client,uid=active.id,e=epoch;await verified(uid,c);if(c!==client||active?.id!==uid||epoch!==e)fail('STALE_CONTEXT');const call=c.rpc(name,args);const r=await must(signal&&typeof call.abortSignal==='function'?call.abortSignal(signal):call);if(c!==client||active?.id!==uid||epoch!==e)fail('STALE_CONTEXT');if(!r||r.success!==true){const err=normalizeError({code:r?.error});fail(name===RPC.accept&&!['RATE_LIMIT','AUTH_REQUIRED','NETWORK','BACKEND_REQUIRED'].includes(err)?'INVITE_INVALID':err);}return r;}
+ async function pinnedRpc(c,name,args,session,signal){
+  const call=c.rpc(name,args);
+  if(typeof call?.setHeader!=='function'||typeof session?.access_token!=='string'||!session.access_token)fail('BACKEND_REQUIRED');
+  const pinned=call.setHeader('Authorization','Bearer '+session.access_token);
+  return must(signal&&typeof pinned.abortSignal==='function'?pinned.abortSignal(signal):pinned);
+ }
+ async function rpc(name,args={},signal){if(!Object.values(RPC).includes(name))fail('NO_ACCESS');if(!active)fail('AUTH_REQUIRED');const c=client,uid=active.id,e=epoch;const {s}=await verified(uid,c);if(c!==client||active?.id!==uid||epoch!==e)fail('STALE_CONTEXT');const r=await pinnedRpc(c,name,args,s,signal);if(c!==client||active?.id!==uid||epoch!==e)fail('STALE_CONTEXT');if(!r||r.success!==true){const err=normalizeError({code:r?.error});fail(name===RPC.accept&&!['RATE_LIMIT','AUTH_REQUIRED','NETWORK','BACKEND_REQUIRED'].includes(err)?'INVITE_INVALID':err);}return r;}
  async function park(){invalidate();let problem=null;if(active){const uid=active.id;try{await rpc(RPC.end);const {s}=await verified(uid);saved.set(uid,{...active,access_token:s.access_token,refresh_token:s.refresh_token});}catch(e){saved.delete(uid);problem=e;}}active=null;await stopClient();vault?.wipe();client=null;vault=null;if(problem)fail(normalizeError(problem));}
  async function identityStep(action){
   if(active)fail('STALE_CONTEXT');
@@ -80,14 +86,50 @@ function createEngine({createClient,url,key,redirectTo,providers,tabStorage,secu
  async function consumeCallback(code,flow){if(!code||typeof code!=='string'||code.length>2048||/[\s<>]/.test(code)||flow&& !/^[A-Za-z0-9_-]{8,64}$/.test(flow))fail('AUTH_FAILED');const k=takeHandoff();if(!k)fail('AUTH_REQUIRED');await fresh(k);try{await identityStep(c=>c.auth.exchangeCodeForSession(code,flow?{flowId:flow}:undefined));return activateIdentity();}finally{forgetHandoff();}}
  async function switchAccount(userId){id(userId);const record=saved.get(userId);if(!record)fail('AUTH_REQUIRED');await park();await fresh();try{await must(client.auth.setSession({access_token:record.access_token,refresh_token:record.refresh_token}));return await activateIdentity(userId);}catch(e){saved.delete(userId);await stopClient();vault?.wipe();client=null;active=null;fail(normalizeError(e));}}
  async function logout(all=false){const current=active?.id;invalidate();if(active)try{await rpc(RPC.end);}catch{}watch?.unsubscribe?.();watch=null;active=null;let uncertain=false;if(client)try{await must(client.auth.signOut({scope:'local'}));}catch{uncertain=true;}if(current)saved.delete(current);await stopClient();vault?.wipe();client=null;
-  if(all){for(const [uid,s] of saved){try{await fresh();await must(client.auth.setSession({access_token:s.access_token,refresh_token:s.refresh_token}));await verified(uid);try{await must(client.rpc(RPC.end));}catch{}await must(client.auth.signOut({scope:'local'}));}catch{uncertain=true;}finally{await stopClient();vault?.wipe();client=null;}}saved.clear();}if(uncertain)fail('NETWORK');
+  if(all){for(const [uid,s] of saved){try{await fresh();await must(client.auth.setSession({access_token:s.access_token,refresh_token:s.refresh_token}));const {s:verifiedSession}=await verified(uid);try{await pinnedRpc(client,RPC.end,{},verifiedSession);}catch{}await must(client.auth.signOut({scope:'local'}));}catch{uncertain=true;}finally{await stopClient();vault?.wipe();client=null;}}saved.clear();}if(uncertain)fail('NETWORK');
  }
  async function select(m,w){const o=id(m.organization_id),wh=id(w.id);if(w.organization_id!==o||!m.warehouses.some(x=>x.id===wh))fail('NO_ACCESS');invalidate();const at=epoch,ctrl=new AbortController();controller=ctrl;try{const c=client,uid=active?.id;await c?.removeAllChannels?.();if(epoch!==at||c!==client||uid!==active?.id)fail('STALE_CONTEXT');const b=await rpc(RPC.switch,{p_organization_id:o,p_warehouse_id:wh},ctrl.signal);if(epoch!==at)fail('STALE_CONTEXT');if(b.user?.id!==m.staff_id||b.organization?.id!==o||b.user?.organization_id!==o||b.user?.role!==m.role||!ROLES.has(b.user?.role)||b.warehouse_id!==wh||!b.token||!Array.isArray(b.warehouses)||b.warehouses.some(x=>x.organization_id!==o)||b.warehouses.filter(x=>x.id===wh).length!==1)fail('INVALID_CONTEXT');const p=await rpc(RPC.preview,{p_token:b.token,p_warehouse_id:wh},ctrl.signal);if(epoch!==at)fail('STALE_CONTEXT');if(p.preview_only!==true||p.organization_id!==o||p.organization?.id!==o||p.warehouse?.id!==wh||p.warehouse?.organization_id!==o)fail('INVALID_CONTEXT');snapshot={organization:{id:o,name:String(p.organization.name||m.organization.name),code:String(p.organization.code||m.organization.code)},warehouse:{id:wh,name:String(p.warehouse.name||w.name),code:String(p.warehouse.code||w.code)},role:m.role};return {...snapshot,organization:{...snapshot.organization},warehouse:{...snapshot.warehouse}};}catch(e){if(epoch===at)snapshot=null;throw e;}finally{if(controller===ctrl)controller=null;}}
  async function context(){const v=contextData(await rpc(RPC.context));if(!active||v.profile&&v.profile.id!==active.id)fail('ACCOUNT_MISMATCH');return v;}
+ async function createOrganization({name,code,warehouse,displayName,requestId}){
+  if(!active)fail('AUTH_REQUIRED');
+  const uid=active.id,at=epoch,c=client;
+  const payload={p_name:text(name),p_code:orgCode(code),p_default_warehouse_name:text(warehouse),p_display_name:text(displayName)};
+  if(!durableStorage||typeof lockManager?.request!=='function'||!root.crypto?.subtle)fail('ORG_STORAGE_UNAVAILABLE');
+  const storageId='coca-modern-create-v1:'+api.hostname+':'+uid;
+  const lock='coca-modern-create-v1:'+api.hostname+':'+uid;
+  const hash=[...new Uint8Array(await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(Object.values(payload)))))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return lockManager.request(lock,{mode:'exclusive'},async()=>{
+   if(epoch!==at||client!==c||active?.id!==uid)fail('STALE_CONTEXT');
+   let record;
+   try{
+    const raw=durableStorage.getItem(storageId);
+    if(raw){try{record=JSON.parse(raw)}catch{fail('ORG_REQUEST_HOLD')}
+     if(record?.v!==1||!UUID.test(String(record.id||''))||!/^([a-f0-9]{64})$/.test(String(record.hash||''))||record.hash!==hash)fail('ORG_REQUEST_HOLD');}
+    else{record={v:1,id:id(requestId||root.crypto.randomUUID()),hash};durableStorage.setItem(storageId,JSON.stringify(record));}
+    const savedRecord=JSON.parse(durableStorage.getItem(storageId)||'null');if(savedRecord?.v!==1||savedRecord.id!==record.id||savedRecord.hash!==hash)fail('ORG_STORAGE_UNAVAILABLE');
+   }catch(e){fail(e?.message==='ORG_REQUEST_HOLD'?'ORG_REQUEST_HOLD':'ORG_STORAGE_UNAVAILABLE');}
+   if(epoch!==at||client!==c||active?.id!==uid)fail('STALE_CONTEXT');
+   let result;
+   try{result=await rpc(RPC.create,{p_request_id:record.id,...payload});}
+   catch(e){
+    // Only explicit, atomic validation/code rejections are known not to create a business.
+    // Network, expiry, stale state, conflict, and malformed replies retain the exact intent.
+    if(['INVALID_ORGANIZATION_INPUT','ORGANIZATION_CODE_UNAVAILABLE'].includes(e?.message)&&epoch===at&&client===c&&active?.id===uid){try{durableStorage.removeItem(storageId)}catch{}}
+    throw e;
+   }
+   const org=id(result.organization_id),wh=id(result.warehouse_id);
+   const ctx=await context();
+   if(epoch!==at||client!==c||active?.id!==uid)fail('STALE_CONTEXT');
+   if(!ctx.memberships.some(m=>m.organization_id===org&&m.role==='OWNER'&&String(m.organization.code||'').trim().toUpperCase()===payload.p_code&&m.warehouses.some(w=>w.id===wh)))fail('ORG_REQUEST_HOLD');
+   // Clear only after matching confirmed membership; if storage cleanup fails, retry replays same request.
+   try{durableStorage.removeItem(storageId);if(durableStorage.getItem(storageId)!==null)fail('ORG_STORAGE_UNAVAILABLE')}catch{fail('ORG_STORAGE_UNAVAILABLE')}
+   return result;
+  });
+ }
  const engine={signinEmail,signup,requestOtp,verifyOtp,google,consumeCallback,park,switchAccount,logout,select,context,clearView:invalidate,
   account:()=>active?{...active}:null,accounts:()=>[...saved.values()].map(({id,label,name})=>({id,label,name})),
   profile:name=>rpc(RPC.profile,{p_display_name:text(name)}),
-  create:({name,code,warehouse,displayName,requestId})=>rpc(RPC.create,{p_request_id:id(requestId),p_name:text(name),p_code:orgCode(code),p_default_warehouse_name:text(warehouse),p_display_name:text(displayName)}),
+  create:createOrganization,
   accept:(token,name)=>rpc(RPC.accept,{p_invite_token:invite(token,callback.origin),p_display_name:text(name)}),
   invite:({org,warehouse,role,hours})=>{if(!['ADMIN','BRANCH_ADMIN','STAFF','VIEWER'].includes(role)||!Number.isInteger(hours)||hours<1||hours>168)fail('INVALID_INPUT');return rpc(RPC.invite,{p_organization_id:id(org),p_warehouse_id:id(warehouse),p_role:role,p_expires_in_hours:hours});},
   revoke:inviteId=>rpc(RPC.revoke,{p_invite_id:id(inviteId)}),

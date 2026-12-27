@@ -1,0 +1,27 @@
+name: Warehouse Auth continuation (synthetic only)
+on:
+  push:
+    branches: [dot/warehouse-auth-continuation-20261227]
+permissions:
+  contents: read
+jobs:
+  changed-auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Targeted durable intent, identity and account tests
+        run: |
+          node --check modern-preview-auth.js
+          node --check modern-preview-ui.js
+          node --test tests/modern-preview-create-intent.cjs
+          node --test --test-name-pattern='late previous-warehouse|failed bridge-ending|enforce actor' tests/modern-preview-unit.cjs
+      - name: Test the changed onboarding through isolated Chrome
+        run: |
+          npm ci --prefix tests --no-audit --no-fund --ignore-scripts
+          KORA_AUTH_INTENT_ONLY=1 node tests/modern-preview-browser.cjs
