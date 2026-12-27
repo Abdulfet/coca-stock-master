@@ -1,6 +1,8 @@
 'use strict';
 // All provider/RPC routes are intercepted; no production credentials, data or external requests.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const shotdir=process.env.SCREENSHOT_DIR;if(shotdir)fs.mkdirSync(shotdir,{recursive:true});
+async function shot(p,name){if(shotdir)await p.screenshot({path:path.join(shotdir,name+'.png'),fullPage:false});}
 const ROOT=path.resolve(__dirname,'..'),ORIGIN='https://abdulfet.github.io',PREFIX='/kora-stock-warehouse/',HOME=ORIGIN+PREFIX,PREVIEW=HOME+'workspace-preview.html',PROJECT='https://synthetic.supabase.co';
 const uid=n=>String(n).padStart(8,'0')+'-0000-4000-8000-000000000000';
 const users=[1,2,3,4].map(n=>({id:uid(n),aud:'authenticated',role:'authenticated',email:'user'+n+'@example.test',phone:'+25191122334'+n,user_metadata:{full_name:'Synthetic User '+n},app_metadata:{provider:'email'},created_at:'2026-01-01T00:00:00Z'}));
@@ -65,9 +67,23 @@ async function signIn(p,email){await fill(p,'Email',email);await fill(p,'Passwor
  const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome',headless:true});
  try{
   let f=await fixture(browser),p=f.page;await p.goto(HOME);await p.locator('#btnLoginSubmit').waitFor({state:'visible'});assert.equal(await p.locator('#modernPreviewLink').count(),0);assert.equal(await p.evaluate(()=>localStorage.getItem('erp_basket_draft_v22_synthetic_wh')),'{"OUT":[{"qty":4}]}');
+  assert.equal(await p.locator('#modernSignupLink').count(),0);await p.locator('#modernAvailabilityLink').waitFor({state:'visible'});
+  const release=await p.locator('.gate-release').innerText();
+  assert.match(release,/^Warehouse · [0-9]+[.][0-9]+[.][0-9]+$/);
+  assert.equal(await p.locator('.ver-pill').first().textContent(),release);
+  assert.equal(await p.locator('#gateModernStatus').isVisible(),true);
+  assert.ok(await p.locator('#loginGate button:visible,#loginGate a:visible').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
+  await p.locator('#btnGateLang').click();await p.getByText('Welcome to KoraStock',{exact:true}).waitFor();
+  await shot(p,'warehouse-existing-account');
   await p.goto(PREVIEW);await f.english();await visible(p,'Modern sign-in is not enabled');assert.equal(f.calls.length,0);f.verify();await f.ctx.close();
   console.log('PASS prior browser scenario');
-  f=await fixture(browser,{enabled:true});p=f.page;await p.goto(HOME);const popup=f.ctx.waitForEvent('page');await p.locator('#modernPreviewLink').click();const w=await popup;await w.waitForURL(PREVIEW);await w.locator('#modern-root .mp-topbar').waitFor({state:'visible'});await f.english(w);assert.equal(await w.locator('#appShell').count(),0);await signIn(w,users[0].email);await w.getByRole('button',{name:/Alpha Private warehouse/}).click();await visible(w,'Read-only · preview');await visible(w,'Alpha Private warehouse');
+  f=await fixture(browser,{enabled:true});p=f.page;await p.goto(HOME);
+  await p.locator('#modernSignupLink').waitFor({state:'visible'});await p.locator('#btnGateLang').click();
+  await shot(p,'warehouse-unified-entry');
+  const signupPopup=f.ctx.waitForEvent('page');await p.locator('#modernSignupLink').click();const signupPage=await signupPopup;await signupPage.waitForURL(PREVIEW);await f.english(signupPage);await signupPage.getByLabel('Full name',{exact:true}).waitFor();await shot(signupPage,'warehouse-register-identity');await signupPage.close();
+  const phonePopup=f.ctx.waitForEvent('page');await p.locator('#modernPhoneLink').click();const phonePage=await phonePopup;await phonePage.waitForURL(PREVIEW);await f.english(phonePage);await phonePage.getByLabel('Phone number',{exact:true}).waitFor();await phonePage.close();
+  assert.equal(f.calls.length,0,'opening new entry routes must not submit credentials');
+  const popup=f.ctx.waitForEvent('page');await p.locator('#modernPreviewLink').click();const w=await popup;await w.waitForURL(PREVIEW);await w.locator('#modern-root .mp-topbar').waitFor({state:'visible'});await f.english(w);assert.equal(await w.locator('#appShell').count(),0);await signIn(w,users[0].email);await w.getByRole('button',{name:/Alpha Private warehouse/}).click();await visible(w,'Read-only · preview');await visible(w,'Alpha Private warehouse');
   assert.ok(await w.locator('button').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
   await w.getByRole('button',{name:'Switch workspace / account',exact:true}).first().click();await w.getByRole('button',{name:/Beta Private warehouse/}).click();await visible(w,'Beta Private warehouse');assert.equal(await w.getByText('Alpha Private warehouse',{exact:true}).count(),0);
   await w.getByRole('button',{name:'Switch workspace / account',exact:true}).first().click();await click(w,'+ Add account');await signIn(w,users[1].email);await w.getByRole('button',{name:/Gamma Private warehouse/}).click();await visible(w,'Gamma Private warehouse');assert.equal(await w.getByText('Beta Private warehouse',{exact:true}).count(),0);
@@ -76,8 +92,18 @@ async function signIn(p,email){await fill(p,'Email',email);await fill(p,'Passwor
   console.log('PASS prior browser scenario');
   f=await fixture(browser,{enabled:true});p=f.page;await p.goto(PREVIEW+'?invite='+INV);await f.english();await click(p,'Phone number');await fill(p,'Phone number','0911223344');await click(p,'Send code');await fill(p,'6-digit verification code','123456');await click(p,'Verify');await visible(p,'Join a team');await fill(p,'Full name','Synthetic User 3');await fill(p,'Invitation link or secure token','123456');await click(p,'Join');await visible(p,'Invitation unavailable. Ask for a new link.');await fill(p,'Invitation link or secure token',INV);await click(p,'Join');await p.getByRole('button',{name:/Beta Private warehouse/}).click();await visible(p,'Read-only · preview');assert.equal(new URL(p.url()).search,'');assert.equal(f.calls.find(x=>x.rpc==='otp').phone,'+251911223344');assert.equal(f.calls.filter(x=>x.rpc==='rpc_erp_auth_accept_invite').length,1);f.verify();await f.ctx.close();
   console.log('PASS phone/invite scenario');
+  f=await fixture(browser,{enabled:true});p=f.page;await p.setViewportSize({width:320,height:640});
+  await p.goto(PREVIEW+'#invite='+INV);await f.english();assert.equal(p.url(),PREVIEW);
+  await p.clock.install();await click(p,'Phone number');await fill(p,'Phone number','0911223344');await click(p,'Send code');
+  const otp=p.getByLabel('6-digit verification code',{exact:true});await otp.fill('123');await p.clock.fastForward(62000);
+  assert.equal(await otp.inputValue(),'123');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await otp.fill('123456');await click(p,'Verify');await p.locator('#mp-token').waitFor();assert.equal(await p.locator('#mp-token').inputValue(),INV);
+  f.verify();await f.ctx.close();console.log('PASS invite fragment and OTP retention at 320px');
   f=await fixture(browser,{enabled:true,retryCreate:true});p=f.page;await p.goto(PREVIEW);await f.english();await click(p,'Create account');await fill(p,'Full name','Synthetic User 4');await fill(p,'Email',users[3].email);await fill(p,'Password','Synthetic-long-passphrase!');await p.locator('form button[type=submit]').click();await visible(p,'Check your email');assert.equal(f.calls.some(x=>x.rpc==='rpc_erp_auth_context'),false);await click(p,'Sign in');await signIn(p,users[3].email);await p.getByRole('button',{name:/Create a business/}).click();await fill(p,'Full name','Synthetic User 4');await fill(p,'Organization name','New Business');await fill(p,'Organization code','NEW1');await fill(p,'Main warehouse','Main');await click(p,'Get started');await visible(p,'Could not complete the request. Please try again.');await click(p,'Get started');await p.getByRole('button',{name:/New Business warehouse/}).click();await visible(p,'Read-only · preview');const creates=f.calls.filter(x=>x.rpc==='rpc_erp_auth_create_organization');assert.equal(creates.length,2);assert.equal(creates[0].body.p_request_id,creates[1].body.p_request_id);
-  await click(p,'Create invitation');await click(p,'Create invitation');await p.locator('.mp-token').waitFor();await click(p,'Revoke invitation');await p.locator('.mp-token').waitFor({state:'detached'});assert.equal(f.calls.filter(x=>x.rpc==='rpc_erp_auth_revoke_invite').length,1);f.verify();await f.ctx.close();
+  await click(p,'Create invitation');await click(p,'Create invitation');await p.locator('.mp-token').waitFor();
+  const link=new URL(await p.locator('.mp-token').textContent());assert.equal(link.search,'');assert.equal(link.hash,'#invite='+INV);
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}}}));
+  await click(p,'Copy link');await visible(p,'Copied');await click(p,'Revoke invitation');await p.locator('.mp-token').waitFor({state:'detached'});assert.equal(f.calls.filter(x=>x.rpc==='rpc_erp_auth_revoke_invite').length,1);f.verify();await f.ctx.close();
   console.log('PASS prior browser scenario');
   f=await fixture(browser,{enabled:true});p=f.page;await p.goto(PREVIEW);await f.english();await click(p,'Continue with Google');await visible(p,'How will you use KoraStock?');assert.equal(f.oauthSeen,true);assert.equal(f.gotPkce,true);assert.equal(new URL(p.url()).search,'');await p.getByRole('button',{name:/Personal profile/}).click();await fill(p,'Full name','Synthetic User 4');await click(p,'Get started');await visible(p,'Your personal profile is ready');assert.equal(f.calls.some(x=>x.rpc==='rpc_erp_auth_switch'),false);f.verify();await f.ctx.close();
   f=await fixture(browser,{enabled:true,providers:{google:false,email:false,phone:false}});p=f.page;await p.goto(PREVIEW);await f.english();assert.equal(await p.getByRole('button',{name:'Continue with Google'}).isDisabled(),true);assert.equal(await p.locator('form button[type=submit]').isDisabled(),true);await click(p,'Phone number');assert.equal(await p.locator('form button[type=submit]').isDisabled(),true);assert.equal(f.calls.length,0);f.verify();await f.ctx.close();
