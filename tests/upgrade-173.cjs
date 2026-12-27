@@ -57,7 +57,7 @@ server.on('connect',(_,socket)=>socket.destroy());
    await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
    await navigator.serviceWorker.ready;
   },data);
-  await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
   assert((await p.evaluate(()=>caches.keys())).some(k=>k.startsWith(prefix+'warehouse-1.7.2-')));
   selected=release;
   await p.evaluate(async()=>{
@@ -65,6 +65,9 @@ server.on('connect',(_,socket)=>socket.destroy());
    const activated=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',()=>resolve(true),{once:true}));
    await reg.update();return activated;
   });
+  // controllerchange may fire while the new worker is still activating. Its
+  // activate.waitUntil includes cleanup and claim. Check only once that settles.
+  await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
   const keys=await p.evaluate(()=>caches.keys());
   assert.equal(keys.filter(k=>k.startsWith(prefix)).length,1);
   assert(keys.some(k=>k.startsWith(prefix+'warehouse-1.7.3-')));
@@ -74,7 +77,9 @@ server.on('connect',(_,socket)=>socket.destroy());
   const response=await p.goto(base,{waitUntil:'commit'});
   assert(response.fromServiceWorker());assert.equal(response.status(),200);
   assert.equal(digest(await response.body()),digest(release.html));
-  assert.deepEqual(await p.evaluate(()=>({...localStorage})),data);
+  await p.waitForLoadState('domcontentloaded');
+  const preserved=await p.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(data));
+  assert.deepEqual(preserved,data);
   console.log('PASS 1.7.2 to 1.7.3 same-origin worker upgrade, manifest identity, offline shell, queued entry, draft and unrelated cache');
  }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
