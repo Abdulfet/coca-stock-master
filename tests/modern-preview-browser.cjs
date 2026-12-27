@@ -68,6 +68,9 @@ async function signIn(p,email){await fill(p,'Email',email);await fill(p,'Passwor
  try{
   let f=await fixture(browser),p=f.page;await p.goto(HOME);await p.locator('#btnLoginSubmit').waitFor({state:'visible'});assert.equal(await p.locator('#modernPreviewLink').count(),0);assert.equal(await p.evaluate(()=>localStorage.getItem('erp_basket_draft_v22_synthetic_wh')),'{"OUT":[{"qty":4}]}');
   assert.equal(await p.locator('#modernSignupLink').count(),0);await p.locator('#modernAvailabilityLink').waitFor({state:'visible'});
+  const release=await p.locator('.gate-release').innerText();
+  assert.match(release,/^Warehouse · [0-9]+[.][0-9]+[.][0-9]+$/);
+  assert.equal(await p.locator('.ver-pill').first().textContent(),release);
   assert.equal(await p.locator('#gateModernStatus').isVisible(),true);
   assert.ok(await p.locator('#loginGate button:visible,#loginGate a:visible').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
   await p.locator('#btnGateLang').click();await p.getByText('Welcome to KoraStock',{exact:true}).waitFor();

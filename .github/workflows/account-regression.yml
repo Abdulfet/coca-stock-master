@@ -12,10 +12,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Check the unchanged stock shell and identity handling
+      - name: Check the stock shell and identity handling
         run: |
           node tests/check-shell.cjs
           node tests/quintal.cjs
@@ -25,3 +26,5 @@ jobs:
         run: |
           npm ci --prefix tests --no-audit --no-fund --ignore-scripts
           node tests/modern-preview-browser.cjs
+      - name: Verify same-origin PWA update and offline drafts in Chromium
+        run: node tests/upgrade-173.cjs
