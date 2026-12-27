@@ -19,9 +19,9 @@ jobs:
         run: |
           node --check modern-preview-auth.js
           node --check modern-preview-ui.js
-          node --test tests/modern-preview-create-intent.cjs
-          node --test --test-name-pattern='late previous-warehouse|failed bridge-ending|enforce actor' tests/modern-preview-unit.cjs
+          node --test tests/modern-preview-create-intent.cjs tests/modern-preview-unit.cjs
       - name: Test the changed onboarding through isolated Chrome
         run: |
           npm ci --prefix tests --no-audit --no-fund --ignore-scripts
+          node tests/modern-preview-browser.cjs
           KORA_AUTH_INTENT_ONLY=1 node tests/modern-preview-browser.cjs
